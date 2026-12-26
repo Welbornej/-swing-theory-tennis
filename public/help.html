@@ -1,0 +1,9 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Help. Swing Theory Tennis</title><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="stylesheet" href="plain.css"></head>
+<body><main><a class="back" href="./">Back to the game</a><h1>Help</h1>
+<h2>How do I get my progress on another phone?</h2><p>On the phone you already play on, tap your name on the home page to see your player number. On the new phone, type the same first name, then that number.</p>
+<h2>The court won't load</h2><p>Check your connection and open the game again. It needs a phone or browser from about 2023 or later.</p>
+<h2>There's no sound</h2><p>Check the speaker button at the top, and that your phone isn't on silent.</p>
+<h2>How do I delete my data?</h2><p>Tap your name on the home page, then "Delete my data."</p>
+<h2>Something else?</h2><form id="f"><label for="t">Your message</label><textarea id="t" rows="5" maxlength="4000" required></textarea><label for="r">Want an answer? Add your email or phone</label><input id="r" maxlength="120" autocomplete="email" autocapitalize="off" placeholder="Optional"><p id="m" role="status"></p><button>Send it</button></form></main>
+<script>const $=i=>document.getElementById(i);$('f').onsubmit=async e=>{e.preventDefault();const b=e.target.querySelector('button');b.disabled=true;$('m').textContent='Sending';try{const r=await fetch(""+'/api/note',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({text:$('t').value,reply:$('r').value})});if(!r.ok)throw Error((await r.json()).error);e.target.innerHTML='<p class="lead"><strong>Got it. Thank you!</strong></p>'}catch(x){$('m').textContent=x.message&&!/fetch|load/i.test(x.message)?x.message:'It didn\'t send. Check your connection and try again.';b.disabled=false}}</script></body></html>

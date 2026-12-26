@@ -1,0 +1,13 @@
+{
+  // Cloudflare settings. "npm run deploy" or a push to GitHub puts everything online
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "play",
+  "main": "worker/index.js",
+  "compatibility_date": "2026-12-26",
+  "assets": { "directory": "public", "binding": "ASSETS", "run_worker_first": ["/api/*"] },
+  // the players database
+  "d1_databases": [{ "binding": "DB", "database_name": "swing-theory", "database_id": "e082d076-9ba7-413c-a2d0-cc0f5c6cb688", "migrations_dir": "migrations" }],
+  "ratelimits": [{ "name": "SLOW", "namespace_id": "4101", "simple": { "limit": 20, "period": 60 } }],
+  "placement": { "region": "aws:us-east-1" },
+  "observability": { "enabled": true, "traces": { "enabled": true } }
+}

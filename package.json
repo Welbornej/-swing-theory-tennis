@@ -1,0 +1,10 @@
+{
+  "name": "swing-theory-tennis",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler d1 migrations apply swing-theory --local && wrangler dev",
+    "deploy": "wrangler d1 migrations apply swing-theory --remote && wrangler deploy"
+  },
+  "devDependencies": { "wrangler": "^4.177.0" }
+}

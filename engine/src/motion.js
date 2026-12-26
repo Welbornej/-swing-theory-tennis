@@ -1,0 +1,187 @@
+// How a tennis player moves. Strokes are timed in seconds from contact (0 is the hit), from published motion capture:
+//   forehand (Landlinger 2010): hips and shoulders fully turned .24 to .21 s before contact, racket furthest back at .146, hips fastest at .075,
+//   shoulders fastest at .057, racket head fastest at contact, brushing up hardest .04 after it.
+//   serve (Kovacs & Ellenbecker 2011, Jacquier-Bret 2024): knees about 65 degrees in the trophy position, racket lowest .09 s before contact, elbow nearly straight at contact.
+//   split step (Leskosek 2017): lands about .3 s after the other player hits, .25 at the net.
+// Pictures below are drawn in body space: facing +z, right hand on -x, feet on y=0, about 2 units tall.
+import{S,lerp,sm}from'./geo.js';
+const PI=Math.PI,rotY=(v,a)=>{const c=Math.cos(a),s=Math.sin(a);return[v[0]*c+v[2]*s,v[1],-v[0]*s+v[2]*c]},add=(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]],sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],nrm=v=>{const l=Math.hypot(...v)||1;return[v[0]/l,v[1]/l,v[2]/l]};
+export const RK=.56;                             // hand to sweet spot
+// where a shoulder is for a given trunk position. Same order of turns the rig uses.
+export function shoulder(P,side,sx){let x=side*sx,y=.4,z=-.004;const cr=Math.cos(P.roll),sr=Math.sin(P.roll);[x,y]=[x*cr-y*sr,x*sr+y*cr];const cl=Math.cos(P.lean),sl=Math.sin(P.lean);[y,z]=[y*cl-z*sl,y*sl+z*cl];const v=rotY([x,y,z],P.tw);return[v[0]+P.px+Math.sin(P.tw)*P.lean*.05,v[1]+P.py+.11,v[2]+P.pz+P.lean*.03]}
+const NUM=['px','py','pz','hyaw','lean','roll','tw','two','open'],REF=.19;
+const DEF={px:0,py:.9,pz:0,hyaw:0,lean:.14,roll:0,tw:0,two:0,open:0,L:null};
+// L null keeps the free hand on the racket throat
+const k=(t,o)=>({t,...DEF,...o});
+const RAW={
+ fh:{out:[.42,.86],keys:[
+  k(-.85,{tw:-.75,hyaw:-.45,py:.88,R:[-.30,1.26,.26],rd:[.12,.96,.02],rn:[.75,0,.65],two:.22}),
+  k(-.52,{tw:-1.45,hyaw:-1.0,py:.86,px:-.05,R:[-.50,1.46,-.14],rd:[.02,.98,-.10],rn:[.95,0,-.1],L:[-.30,1.34,.42]}),
+  k(-.30,{tw:-1.82,hyaw:-1.3,py:.80,px:-.09,lean:.16,R:[-.58,1.36,-.42],rd:[-.22,.66,-.72],rn:[.9,.1,-.4],L:[-.34,1.30,.46]}),
+  k(-.21,{tw:-1.76,hyaw:-1.12,py:.795,px:-.08,lean:.17,R:[-.64,1.12,-.46],rd:[-.32,.08,-.94],rn:[.85,.35,-.3],L:[-.22,1.27,.48]}),
+  k(-.145,{tw:-1.44,hyaw:-.86,py:.82,px:-.05,lean:.17,R:[-.70,.97,-.30],rd:[-.36,-.26,-.90],rn:[.82,.42,-.42],L:[-.02,1.24,.46]}),
+  k(-.075,{tw:-.74,hyaw:-.34,py:.865,px:-.01,lean:.15,R:[-.73,.93,.00],rd:[-.52,-.28,-.81],rn:[.78,.30,-.55],L:[.20,1.22,.38]}),
+  k(-.03,{tw:-.24,hyaw:.02,py:.905,px:.01,lean:.13,R:[-.65,.965,.24],rd:[-.88,-.20,-.36],rn:[.42,.12,.90],L:[.29,1.22,.27]}),
+  k(0,{tw:-.03,hyaw:.16,py:.925,px:.02,lean:.12,R:[-.53,1.00,.37],rd:[-.98,-.06,.12],rn:[.12,-.10,.99],L:[.32,1.23,.20]}),
+  k(.04,{tw:.24,hyaw:.29,py:.94,px:.025,lean:.11,R:[-.36,1.12,.50],rd:[-.80,.36,.48],rn:[-.30,-.34,.89],L:[.34,1.23,.13]}),
+  k(.10,{tw:.60,hyaw:.42,py:.94,px:.03,lean:.10,R:[-.10,1.33,.53],rd:[-.20,.86,.47],rn:[-.86,-.28,.42],L:[.34,1.24,.10]}),
+  k(.19,{tw:.98,hyaw:.52,py:.92,px:.03,lean:.10,R:[.19,1.47,.40],rd:[.52,.66,-.54],rn:[-.62,-.12,-.78],L:[.36,1.30,.10]}),
+  k(.32,{tw:1.14,hyaw:.55,py:.905,px:.03,lean:.12,R:[.30,1.45,.26],rd:[.42,.02,-.91],rn:[-.86,.10,-.50],L:[.36,1.36,.08]}),
+  k(.5,{tw:1.05,hyaw:.45,py:.90,px:.02,lean:.13,R:[.30,1.40,.26],rd:[.34,-.10,-.93],rn:[-.88,.10,-.46],L:[.34,1.34,.10]})],
+  R:[[-.36,-.42,0,-.10,-1.15],[-.04,-.42,0,-.10,-1.15],[.10,-.40,.02,-.07,-.8],[.24,-.34,.11,.12,-.45],[.42,-.27,0,.26,-.25]],
+  L:[[-.24,.17,0,.24,-.45],[.12,.17,0,.24,-.3],[.40,.17,0,.24,-.1]]},
+ bh:{out:[.42,.86],keys:[                        // two hands on it, so the trunk does more of the work
+  k(-.85,{tw:.75,hyaw:.45,py:.88,two:.13,R:[.02,1.12,.38],rd:[.28,.94,.05],rn:[-.8,0,.6]}),
+  k(-.52,{tw:1.45,hyaw:1.0,py:.86,px:.05,two:.13,R:[.34,1.18,.06],rd:[.18,.90,-.40],rn:[-.95,0,-.2]}),
+  k(-.30,{tw:1.88,hyaw:1.32,py:.80,px:.08,lean:.17,two:.13,R:[.46,1.10,-.22],rd:[.26,.46,-.85],rn:[-.92,.1,-.35]}),
+  k(-.21,{tw:1.78,hyaw:1.12,py:.795,px:.07,lean:.18,two:.13,R:[.50,.96,-.24],rd:[.30,-.10,-.95],rn:[-.88,.35,-.32]}),
+  k(-.145,{tw:1.45,hyaw:.88,py:.82,px:.05,lean:.18,two:.13,R:[.53,.87,-.08],rd:[.42,-.34,-.84],rn:[-.82,.38,-.42]}),
+  k(-.075,{tw:.86,hyaw:.44,py:.865,px:.01,lean:.16,two:.13,R:[.48,.88,.18],rd:[.72,-.30,-.62],rn:[-.62,.18,.70]}),
+  k(-.03,{tw:.44,hyaw:.14,py:.90,px:-.01,lean:.14,two:.13,R:[.38,.94,.34],rd:[.93,-.19,-.28],rn:[-.30,.05,.95]}),
+  k(0,{tw:.24,hyaw:.02,py:.92,px:-.02,lean:.13,two:.13,R:[.29,1.00,.42],rd:[.98,-.05,.12],rn:[-.12,-.10,.99]}),
+  k(.04,{tw:.02,hyaw:-.12,py:.935,px:-.02,lean:.12,two:.13,R:[.15,1.11,.52],rd:[.80,.36,.48],rn:[.30,-.34,.89]}),
+  k(.10,{tw:-.36,hyaw:-.24,py:.94,px:-.03,lean:.11,two:.13,R:[-.05,1.30,.52],rd:[.18,.88,.44],rn:[.86,-.28,.42]}),
+  k(.19,{tw:-.76,hyaw:-.36,py:.92,px:-.03,lean:.10,two:.13,R:[-.24,1.44,.36],rd:[-.46,.70,-.54],rn:[.66,-.12,-.74]}),
+  k(.32,{tw:-.95,hyaw:-.42,py:.905,px:-.03,lean:.12,two:.13,R:[-.32,1.44,.22],rd:[-.42,.06,-.90],rn:[.86,.10,-.50]}),
+  k(.5,{tw:-.85,hyaw:-.35,py:.90,px:-.02,lean:.13,two:.13,R:[-.30,1.40,.24],rd:[-.34,-.08,-.93],rn:[.88,.10,-.46]})],
+  R:[[-.23,-.05,0,.34,.35],[.14,-.05,0,.34,.2],[.40,-.05,0,.34,.0]],
+  L:[[-.38,.40,0,-.12,1.15],[-.04,.40,0,-.12,1.15],[.12,.38,.02,-.08,.8],[.27,.34,.10,.12,.45],[.45,.30,0,.24,.25]]},
+ sfh:{out:[.44,.86],keys:[                       // high to low, face a little open, long reach forward
+  k(-.85,{tw:-.7,hyaw:-.4,py:.88,R:[-.30,1.30,.26],rd:[.08,.97,.0],rn:[.75,.1,.6],two:.22}),
+  k(-.46,{tw:-1.38,hyaw:-.9,py:.86,px:-.05,R:[-.48,1.52,-.10],rd:[.02,.92,-.38],rn:[.85,.25,.2],L:[-.28,1.34,.44]}),
+  k(-.24,{tw:-1.5,hyaw:-.95,py:.83,px:-.05,lean:.18,R:[-.52,1.50,-.20],rd:[-.16,.80,-.58],rn:[.80,.40,.35],L:[-.18,1.30,.48]}),
+  k(-.12,{tw:-1.2,hyaw:-.68,py:.83,px:-.02,pz:.02,lean:.21,R:[-.58,1.34,.00],rd:[-.52,.66,-.54],rn:[.55,.52,.65],L:[.04,1.26,.46]}),
+  k(-.05,{tw:-.86,hyaw:-.48,py:.83,px:.0,pz:.03,lean:.24,R:[-.56,1.15,.23],rd:[-.83,.46,-.30],rn:[.28,.48,.83],L:[.16,1.24,.38]}),
+  k(0,{tw:-.62,hyaw:-.38,py:.835,px:.01,pz:.04,lean:.25,R:[-.48,1.01,.42],rd:[-.95,.28,.06],rn:[.10,.36,.93],L:[.24,1.22,.28]}),
+  k(.06,{tw:-.42,hyaw:-.3,py:.835,px:.01,pz:.05,lean:.26,R:[-.35,.91,.58],rd:[-.84,.12,.50],rn:[.26,.66,.70],L:[.29,1.20,.18]}),
+  k(.15,{tw:-.18,hyaw:-.2,py:.84,px:.01,pz:.05,lean:.25,R:[-.14,.88,.68],rd:[-.48,.05,.88],rn:[.20,.86,.47],L:[.33,1.19,.08]}),
+  k(.30,{tw:.05,hyaw:-.08,py:.86,pz:.04,lean:.21,R:[.05,.98,.62],rd:[-.05,.30,.95],rn:[.10,.90,.40],L:[.35,1.20,.04]}),
+  k(.5,{tw:.08,hyaw:0,py:.88,pz:.02,lean:.17,R:[.06,1.06,.52],rd:[.10,.48,.87],rn:[.15,.80,.50],L:[.32,1.18,.14]})],
+  R:[[-.38,-.36,0,-.16,-1.05],[.02,-.36,0,-.16,-1.0],[.14,-.36,.01,-.13,-.7],[.30,-.32,.09,.06,-.4],[.46,-.27,0,.20,-.25]],
+  L:[[-.20,.10,0,.38,-.35],[.12,.10,0,.38,-.3],[.42,.10,0,.38,-.1]]},
+ sbh:{out:[.46,.90],keys:[                       // one hand: shoulders stay sideways and the left arm goes back for balance
+  k(-.85,{tw:.75,hyaw:.45,py:.88,two:.24,R:[.04,1.22,.36],rd:[.30,.94,-.02],rn:[-.7,.1,.7]}),
+  k(-.46,{tw:1.55,hyaw:1.0,py:.86,px:.04,two:.24,R:[.34,1.48,.06],rd:[.10,.86,-.48],rn:[-.8,.3,.2]}),
+  k(-.24,{tw:1.78,hyaw:1.15,py:.83,px:.04,lean:.18,two:.24,R:[.40,1.52,-.02],rd:[.12,.72,-.68],rn:[-.80,.42,.30]}),
+  k(-.12,{tw:1.58,hyaw:1.02,py:.83,px:.02,pz:.02,lean:.21,R:[.44,1.36,.12],rd:[.46,.66,-.59],rn:[-.55,.55,.62],L:[.42,1.40,-.26]}),
+  k(-.05,{tw:1.36,hyaw:.92,py:.83,px:.0,pz:.04,lean:.24,R:[.38,1.16,.32],rd:[.80,.48,-.34],rn:[-.28,.50,.82],L:[.48,1.24,-.40]}),
+  k(0,{tw:1.18,hyaw:.85,py:.835,pz:.05,lean:.25,R:[.27,1.01,.47],rd:[.95,.28,.06],rn:[-.10,.36,.93],L:[.52,1.12,-.46]}),
+  k(.06,{tw:1.04,hyaw:.78,py:.835,pz:.06,lean:.26,R:[.12,.91,.62],rd:[.84,.12,.50],rn:[-.26,.66,.70],L:[.54,1.08,-.48]}),
+  k(.15,{tw:.88,hyaw:.70,py:.84,pz:.06,lean:.25,R:[-.10,.90,.72],rd:[.44,.08,.89],rn:[-.20,.86,.47],L:[.55,1.10,-.48]}),
+  k(.30,{tw:.70,hyaw:.55,py:.86,pz:.04,lean:.21,R:[-.27,1.04,.68],rd:[.04,.38,.92],rn:[-.10,.88,.44],L:[.52,1.16,-.42]}),
+  k(.5,{tw:.50,hyaw:.35,py:.88,pz:.02,lean:.17,R:[-.26,1.10,.56],rd:[.10,.55,.83],rn:[-.12,.78,.55],L:[.42,1.18,-.20]})],
+  R:[[-.18,-.02,0,.46,.75],[.16,-.02,0,.46,.6],[.42,-.02,0,.46,.2]],
+  L:[[-.38,.38,0,-.18,1.2],[.02,.38,0,-.18,1.2],[.18,.36,.02,-.12,.9],[.36,.32,.09,.06,.5],[.52,.28,0,.20,.25]]},
+ vfh:{out:[.28,.62],keys:[                       // short and firm: turn, step across, punch. The racket never goes past the shoulder
+  k(-.62,{tw:-.35,hyaw:-.2,py:.86,lean:.18,R:[-.32,1.30,.36],rd:[-.02,.98,.08],rn:[.45,.05,.9],two:.22}),
+  k(-.30,{tw:-.80,hyaw:-.45,py:.84,px:-.04,lean:.18,R:[-.46,1.42,.12],rd:[-.18,.95,-.16],rn:[.45,.15,.85],L:[-.02,1.32,.46]}),
+  k(-.13,{tw:-.82,hyaw:-.45,py:.82,px:-.02,pz:.02,lean:.20,R:[-.48,1.42,.13],rd:[-.24,.93,-.20],rn:[.40,.20,.88],L:[.04,1.30,.46]}),
+  k(-.05,{tw:-.58,hyaw:-.30,py:.80,pz:.05,lean:.24,R:[-.47,1.35,.34],rd:[-.46,.86,-.10],rn:[.22,.18,.95],L:[.16,1.27,.42]}),
+  k(0,{tw:-.40,hyaw:-.20,py:.79,pz:.08,lean:.26,R:[-.42,1.26,.52],rd:[-.62,.77,.04],rn:[.08,.18,.98],L:[.24,1.24,.36]}),
+  k(.07,{tw:-.28,hyaw:-.12,py:.79,pz:.10,lean:.27,R:[-.35,1.18,.66],rd:[-.60,.74,.26],rn:[.10,.42,.90],L:[.30,1.22,.28]}),
+  k(.18,{tw:-.18,hyaw:-.05,py:.81,pz:.09,lean:.24,R:[-.29,1.14,.66],rd:[-.46,.80,.36],rn:[.12,.46,.87],L:[.32,1.20,.24]}),
+  k(.34,{tw:-.1,py:.85,pz:.05,lean:.19,R:[-.26,1.14,.50],rd:[-.18,.90,.36],rn:[.15,.30,.94],L:[.24,1.20,.30]})],
+  R:[[-.34,-.36,0,-.06,-.75],[.06,-.36,0,-.06,-.6],[.22,-.33,.07,.12,-.35],[.38,-.28,0,.26,-.2]],
+  L:[[-.30,.20,0,.06,-.2],[-.24,.20,.0,.06,-.2],[-.10,.10,.10,.32,-.25],[.03,.02,0,.52,-.25],[.34,.02,0,.52,-.1]]},
+ vbh:{out:[.28,.62],keys:[
+  k(-.62,{tw:.35,hyaw:.2,py:.86,lean:.18,two:.24,R:[-.04,1.26,.42],rd:[.22,.96,.05],rn:[-.35,.05,.93]}),
+  k(-.30,{tw:.85,hyaw:.5,py:.84,px:.04,lean:.18,two:.24,R:[.20,1.38,.24],rd:[.24,.93,-.22],rn:[-.45,.15,.85]}),
+  k(-.13,{tw:.92,hyaw:.55,py:.82,px:.02,pz:.02,lean:.20,two:.24,R:[.24,1.38,.24],rd:[.28,.90,-.26],rn:[-.42,.20,.88]}),
+  k(-.05,{tw:.76,hyaw:.45,py:.80,pz:.05,lean:.24,R:[.25,1.32,.40],rd:[.48,.85,-.10],rn:[-.22,.18,.95],L:[.42,1.40,.12]}),
+  k(0,{tw:.62,hyaw:.38,py:.79,pz:.08,lean:.26,R:[.21,1.24,.55],rd:[.62,.77,.04],rn:[-.08,.18,.98],L:[.48,1.32,-.08]}),
+  k(.07,{tw:.52,hyaw:.32,py:.79,pz:.10,lean:.27,R:[.12,1.16,.68],rd:[.60,.74,.26],rn:[-.10,.42,.90],L:[.52,1.24,-.18]}),
+  k(.18,{tw:.42,hyaw:.25,py:.81,pz:.09,lean:.24,R:[.04,1.13,.68],rd:[.46,.80,.36],rn:[-.12,.46,.87],L:[.50,1.22,-.14]}),
+  k(.34,{tw:.2,hyaw:.12,py:.85,pz:.05,lean:.19,R:[-.08,1.13,.54],rd:[.30,.88,.36],rn:[-.10,.30,.94],L:[.34,1.22,.12]})],
+  R:[[-.30,-.20,0,.06,.2],[-.24,-.20,0,.06,.2],[-.10,-.06,.10,.32,.35],[.03,.04,0,.52,.4],[.34,.04,0,.52,.2]],
+  L:[[-.34,.36,0,-.06,.85],[.06,.36,0,-.06,.7],[.22,.33,.07,.12,.4],[.38,.28,0,.26,.2]]},
+ serve:{out:[.55,1.0],in:[-1.75,-1.45],go:[-.30,.24,.46],keys:[
+  k(-1.45,{tw:-1.2,hyaw:-1.1,py:.95,lean:.10,R:[-.04,1.10,.42],rd:[.12,.20,.97],rn:[.8,.5,-.2],L:[.10,1.08,.46],open:1}),
+  k(-1.18,{tw:-1.28,hyaw:-1.12,py:.94,px:.0,pz:-.05,lean:.12,R:[-.10,.98,.34],rd:[.0,-.15,.98],rn:[.9,.3,.0],L:[.12,.98,.44],open:1}),
+  k(-1.0,{tw:-1.38,hyaw:-1.15,py:.93,pz:-.04,lean:.08,R:[-.26,.86,.08],rd:[-.18,-.78,.45],rn:[.95,.1,.2],L:[.12,1.18,.48],open:1}),
+  k(-.84,{tw:-1.5,hyaw:-1.15,py:.92,pz:-.01,lean:.02,roll:.06,R:[-.42,.92,-.18],rd:[-.36,-.55,-.72],rn:[.9,-.1,-.3],L:[.12,1.62,.46],open:1}),
+  k(-.70,{tw:-1.56,hyaw:-1.15,py:.90,pz:.02,lean:-.04,roll:.14,R:[-.52,1.10,-.34],rd:[-.36,.05,-.93],rn:[.9,-.2,-.35],L:[.10,1.98,.34],open:1}),
+  k(-.48,{tw:-1.62,hyaw:-1.15,py:.83,pz:.07,lean:-.12,roll:.26,R:[-.52,1.40,-.36],rd:[-.12,.82,-.52],rn:[.95,.1,-.1],L:[.08,2.04,.28],open:1}),
+  k(-.31,{tw:-1.62,hyaw:-1.08,py:.75,pz:.10,lean:-.16,roll:.34,R:[-.46,1.53,-.30],rd:[.14,.96,-.12],rn:[.9,-.1,.3],L:[.10,1.98,.28],open:1}),
+  k(-.20,{tw:-1.40,hyaw:-.80,py:.84,pz:.11,lean:-.14,roll:.30,R:[-.42,1.56,-.32],rd:[.10,.50,-.84],rn:[.95,-.1,.1],L:[.16,1.76,.32],open:1}),
+  k(-.09,{tw:-.86,hyaw:-.30,py:1.00,pz:.10,lean:-.06,roll:.06,R:[-.40,1.70,-.18],rd:[-.10,-.94,-.30],rn:[.92,-.15,.30],L:[.24,1.46,.34],open:.5}),
+  k(-.055,{tw:-.56,hyaw:-.10,py:1.04,pz:.09,lean:.02,roll:-.10,R:[-.40,1.84,-.06],rd:[-.36,-.60,-.71],rn:[.90,-.35,-.20],L:[.26,1.36,.32]}),
+  k(-.025,{tw:-.32,hyaw:.06,py:1.075,pz:.085,lean:.10,roll:-.24,R:[-.34,1.99,.12],rd:[-.42,.30,-.86],rn:[.72,.45,-.40],L:[.25,1.28,.30]}),
+  k(0,{tw:-.10,hyaw:.18,py:1.09,pz:.08,lean:.18,roll:-.34,R:[-.24,2.07,.30],rd:[-.04,.97,.20],rn:[.12,-.20,.97],L:[.22,1.24,.28]}),
+  k(.045,{tw:.22,hyaw:.32,py:1.07,pz:.08,lean:.32,roll:-.30,R:[-.16,1.92,.54],rd:[-.10,.30,.94],rn:[-.55,-.80,.20],L:[.18,1.18,.26]}),
+  k(.11,{tw:.55,hyaw:.45,py:1.0,pz:.07,lean:.46,roll:-.18,R:[.00,1.48,.72],rd:[.04,-.56,.82],rn:[-.80,-.50,-.30],L:[.16,1.14,.24]}),
+  k(.20,{tw:.85,hyaw:.55,py:.88,pz:.05,lean:.52,roll:-.06,R:[.26,1.04,.58],rd:[.34,-.90,.20],rn:[-.90,-.35,.0],L:[.18,1.16,.20]}),
+  k(.34,{tw:1.0,hyaw:.55,py:.82,pz:.03,lean:.44,R:[.40,.86,.34],rd:[.42,-.62,-.66],rn:[-.88,-.1,-.45],L:[.20,1.18,.22]}),
+  k(.52,{tw:.8,hyaw:.38,py:.86,pz:.02,lean:.28,R:[.34,.94,.32],rd:[.36,-.38,-.85],rn:[-.9,.1,-.42],L:[.22,1.16,.28]})],
+  // drives up off both feet, lands on the left one inside the court, right leg kicks back then steps through
+  R:[[-1.6,-.10,0,-.34,-1.5],[-.66,-.10,0,-.34,-1.5],[-.52,-.10,.05,-.12,-1.35],[-.40,-.10,0,.04,-1.2],[-.12,-.10,.02,.05,-1.0],[.0,-.13,.22,.0,-.7],[.12,-.16,.46,-.02,-.45],[.24,-.18,.50,.10,-.3],[.42,-.22,.16,.62,-.15],[.54,-.24,0,.78,-.1]],
+  L:[[-1.6,.06,0,.20,-.75],[-.12,.06,0,.20,-.7],[.0,.08,.17,.28,-.5],[.10,.10,.12,.46,-.35],[.19,.11,0,.60,-.3],[.44,.11,0,.60,-.1]]}
+};
+RAW.smash={out:[.5,.95],in:[-1.25,-.85],go:[-.22,.24,.30],keys:RAW.serve.keys.filter(q=>q.t>-.6).map(q=>({...q})),
+  R:[[-.48,-.18,0,-.26,-1.4],[-.12,-.18,0,-.26,-1.2],[0,-.16,.18,-.14,-.8],[.12,-.18,.30,.12,-.45],[.28,-.22,0,.42,-.2]],
+  L:[[-.42,.10,0,.24,-.7],[-.12,.10,0,.24,-.6],[.0,.12,.16,.16,-.4],[.12,.14,.14,.02,-.3],[.24,.14,0,-.02,-.3],[.44,.16,.06,.14,-.2],[.6,.18,0,.34,-.1]]};
+RAW.smash.keys.unshift(k(-.95,{tw:-1.3,hyaw:-1.0,py:.9,R:[-.42,1.34,-.12],rd:[-.02,.95,-.25],rn:[.95,0,.1],L:[-.05,1.72,.44],open:1}));
+/* ---------- smooth curves through the pictures. The arm is stored relative to the shoulder and turns with the trunk, so the hand travels in arcs ---------- */
+export const STROKE={};
+const VEC=['A','rd','rn','B'];
+for(const id in RAW){const q=RAW[id];const K=q.keys.map(o=>{const s=shoulder(o,-1,REF),l=shoulder(o,1,REF),two=o.two;const rd=nrm(o.rd),Lh=o.L||add(o.R,rd.map(v=>v*two));return{t:o.t,...Object.fromEntries(NUM.map(n=>[n,o[n]])),two:o.L?0:1,grip:two||0,A:rotY(sub(o.R,s),-o.tw),rd:rotY(rd,-o.tw),rn:rotY(nrm(o.rn),-o.tw),B:rotY(sub(Lh,l),-o.tw)}});
+  let gp=K.find(o=>o.grip)?.grip||.11;for(const o of K){if(o.grip)gp=o.grip;else o.grip=gp}
+  STROKE[id]={...q,K,in:q.in||[K[0].t-.12,K[0].t+.26]}}
+// which face of the racket is which, carried back and forward from the hit, so the hand never has to swap sides
+const FACE={fh:1,sfh:1,vfh:1,serve:1,smash:1,bh:-1,sbh:-1,vbh:-1},X3=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],D3=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+for(const id in STROKE){const K=STROKE[id].K;let c=0;K.forEach((o,i)=>{if(Math.abs(o.t)<Math.abs(K[c].t))c=i});const flat=o=>{const d=D3(o.rn,o.rd);o.rn=nrm(o.rn.map((x,i)=>x-o.rd[i]*d))};K.forEach(flat);if(FACE[id]<0)K[c].rn=K[c].rn.map(x=>-x);
+  const carry=(a,b)=>{const ax=X3(a.rd,b.rd),s=Math.hypot(...ax),co=D3(a.rd,b.rd);let n=a.rn;if(s>1e-4){const k=ax.map(x=>x/s),u=X3(k,n),d=D3(k,n)*(1-co);n=n.map((x,i)=>x*co+u[i]*s+k[i]*d)}if(D3(n,b.rn)<0)b.rn=b.rn.map(x=>-x);b.rn=nrm(b.rn.map((x,i)=>x*.45+n[i]*.55));flat(b)};
+  for(let i=c;i>0;i--)carry(K[i],K[i-1]);for(let i=c;i<K.length-1;i++)carry(K[i],K[i+1])}
+const N2=[...NUM,'grip'];
+const herm=(p0,p1,p2,p3,t0,t1,t2,t3,u)=>{const h=t2-t1,m1=t0==null?(p2-p1):((p1-p0)/(t1-t0)*(t2-t1)+(p2-p1)/(t2-t1)*(t1-t0))/(t2-t0)*h,m2=t3==null?0:((p2-p1)/(t2-t1)*(t3-t2)+(p3-p2)/(t3-t2)*(t2-t1))/(t3-t1)*h,a=u*u,b=a*u;return(2*b-3*a+1)*p1+(b-2*a+u)*m1*(t0==null?.0:1)+(-2*b+3*a)*p2+(b-a)*m2};
+export function stroke(id,f,sx=REF){             // the body at f seconds from contact
+  const{K}=STROKE[id],n=K.length;f=S(f,K[0].t,K[n-1].t);let i=0;while(i<n-2&&f>K[i+1].t)i++;const a=K[i-1],b=K[i],c=K[i+1],d=K[i+2],u=(f-b.t)/(c.t-b.t),g=(x,y,z,w)=>herm(x,y,z,w,a?.t,b.t,c.t,d?.t,u),P={};
+  for(const q of N2)P[q]=g(a?.[q]??0,b[q],c[q],d?.[q]??0);P.two=lerp(b.two,c.two,S(u*1.6-.3));P.open=S(P.open);
+  for(const q of VEC)P[q]=[0,1,2].map(j=>g(a?.[q][j]??0,b[q][j],c[q][j],d?.[q][j]??0));
+  const w=v=>rotY(v,P.tw);P.R=add(shoulder(P,-1,sx),w(P.A));P.L=add(shoulder(P,1,sx),w(P.B));P.rd=nrm(w(P.rd));P.rn=nrm(w(P.rn));return P;
+}
+export const sweet=(id,f=0,sx=REF)=>{const P=stroke(id,f,sx);return add(P.R,P.rd.map(v=>v*RK))};
+export const shift=(id,f)=>{const g=STROKE[id].go;return g?g[2]*sm(g[0],g[1],f):0};
+/* ---------- footwork: every step is planned, so a foot on the ground stays where it is ---------- */
+const W0=.27,clampA=a=>Math.atan2(Math.sin(a),Math.cos(a));
+export class Plan{
+  // o: at(t)->[x,y] the body's path on the court, T, face, s scale, feet {R,L:[x,y,yaw]}, split [take off, land], prev/hit {id,t,at:[x,y]}
+  constructor(o){
+    Object.assign(this,o);const s=o.s,V=[],n=Math.ceil((o.T+.9)/.02)+1;this.n=n;
+    for(let i=0;i<n;i++){const v=this.vel(i*.02+.05),sp=Math.hypot(...v),a=clampA(Math.atan2(v[0],v[1])-o.face),run=sm(1.25*s,2.7*s,sp);V.push([run*S(a,-2.7,2.7)*.8,sp])}
+    this.Y=V.map((_,i)=>{let q=0,w=0;for(let j=-7;j<=7;j++){const e=V[S(i+j,0,n-1)],k=8-Math.abs(j);q+=e[0]*k;w+=k}return q/w});
+    this.F={R:[],L:[]};this.end={R:null,L:null};let t0=o.t0??0;
+    const init={R:o.feet?.R,L:o.feet?.L},off=(f,t,m=1)=>{const y=this.yaw(t),p=this.at(t),sd=f==='R'?-1:1,q=rotY([sd*W0*s*m,0,0],y);return[p[0]+q[0],p[1]+q[2],y]};
+    for(const f of['R','L'])init[f]??=off(f,t0);
+    const key=(st,f)=>{const S2=STROKE[st.id],A=st.at,back=S2.R[0][0]<S2.L[0][0]?'R':'L',q=st.run?S2[f].map((r,i)=>i?r:[Math.min(Math.max(r[0],f===back?-.17:-.06),S2[f][1][0]-.03),...r.slice(1)]):S2[f],out=[];   // hitting on the run plants later
+      for(const r of q){const w=rotY([r[1]*s,0,r[3]*s],o.face);out.push([st.t+r[0],A[0]+w[0],A[1]+w[2],o.face+r[4],r[2]*s])}return out};
+    const put=(f,a,b,t0,t1,h,k)=>this.F[f].push({a,b,t0,t1,h,k});
+    let from=t0;const cur={R:{p:init.R,free:t0},L:{p:init.L,free:t0}};
+    if(o.prev)for(const f of['R','L']){const q=key(o.prev,f);let last=cur[f].p;const away=t=>{const p=this.at(t);let c=q[0];for(const r of q)if(r[0]<=t)c=r;return Math.hypot(c[1]-p[0],c[2]-p[1])>.60*s};for(let i=0;i<q.length-1;i++){const a=q[i],b=q[i+1];if(b[0]<=t0)continue;if(a[0]>.14&&(away(a[0])||away(b[0])&&b[0]-a[0]>.2))break;put(f,a.slice(1,4),b.slice(1,4),a[0],b[0],[a[4],b[4]],1);cur[f].free=Math.max(cur[f].free,b[0]);last=b.slice(1,4)}cur[f].p=last}
+    const plant={};if(o.hit)for(const f of['R','L']){const q=key(o.hit,f);plant[f]={q,t:q[0][0],p:q[0].slice(1,4)}}
+    let sp0=o.split,done={},last=null;const stop=o.hit?Math.max(plant.R.t,plant.L.t):o.T+.8;
+    for(let t=t0;t<stop+.005;t+=.01){
+      const v=this.vel(t+.09),sp=Math.hypot(...v)/s,run=sm(1.25,2.7,sp),D=lerp(.27,.19,S(sp/3.4));
+      if(sp0&&t>=sp0[0]){const l=sp0[1];for(const f of['R','L']){if(done[f]||cur[f].free>t+.05)continue;if(plant[f]&&plant[f].t<l+.12)continue;const p=off(f,l+.04,1.22);put(f,cur[f].p,p,Math.max(t,cur[f].free),l,.10*s);cur[f].p=p;cur[f].free=l}sp0=null;last=null;this.hop=o.split;continue}
+      for(const f of['R','L'])if(plant[f]&&!done[f]){const d=Math.min(.24,Math.max(.10,plant[f].t-cur[f].free)),e=Math.hypot(plant[f].p[0]-cur[f].p[0],plant[f].p[1]-cur[f].p[1]);if(t>=plant[f].t-d-.005){done[f]=1;const a=Math.max(cur[f].free,Math.min(t,plant[f].t-.06));put(f,cur[f].p,plant[f].p,a,plant[f].t,Math.min(.10,.03+e/s*.12)*s);cur[f].p=plant[f].p;cur[f].free=plant[f].t;last=f}}
+      if(sp0&&t>sp0[0]-.16)continue;
+      const DF=f=>plant[f]?Math.min(D,plant[f].t-.12-t):D,C=['R','L'].filter(f=>!done[f]&&cur[f].free<=t&&DF(f)>=.11).map(f=>{const tl=t+DF(f),p=off(f,tl+D*.5*S(sp),lerp(1,.42,run));return{f,p,e:Math.hypot(p[0]-cur[f].p[0],p[1]-cur[f].p[1])/s}}).sort((a,b)=>b.e-a.e);
+      let c=C[0];if(c&&c.f===last&&C[1]&&C[1].e>.10)c=C[1];if(!c||c.e<lerp(.15,.1,S(sp)))continue;
+      const o2=c.f==='R'?'L':'R',lf=cur[o2].free-t,over=lerp(0,.075,S((sp-1.6)/1.4));if(lf>over)continue;
+      const d=DF(c.f);put(c.f,cur[c.f].p,c.p,t,t+d,(.035+.07*S(c.e)+.10*run)*s*S(d/D,.5,1));cur[c.f].p=c.p;cur[c.f].free=t+d;last=c.f;
+    }
+    if(o.hit)for(const f of['R','L']){const q=plant[f].q;if(!done[f])cur[f].p=plant[f].p;for(let i=0;i<q.length-1;i++)put(f,q[i].slice(1,4),q[i+1].slice(1,4),q[i][0],q[i+1][0],[q[i][4],q[i+1][4]],1);cur[f].p=q.at(-1).slice(1,4)}
+    this.init=init;
+  }
+  vel(t){const a=this.at(Math.max(0,t-.03)),b=this.at(Math.max(0,t-.03)+.06);return[(b[0]-a[0])/.06,(b[1]-a[1])/.06]}
+  acc(t){const a=this.vel(t-.05),b=this.vel(t+.07);return[(b[0]-a[0])/.12,(b[1]-a[1])/.12]}
+  turn(t){const q=S(t/.02,0,this.n-1.01),i=Math.floor(q);return lerp(this.Y[i],this.Y[i+1],q-i)}
+  yaw(t){return this.face+this.turn(t)}
+  foot(f,t){                                     // {x,y,h,yaw,pitch,w} w is how much weight it can take
+    const L=this.F[f];let c=null;for(const q of L)if(q.t0<=t)c=q;if(!c){const p=this.init[f];return{x:p[0],y:p[1],h:0,yaw:p[2],pitch:0,w:1}}
+    if(t>=c.t1){const h=Array.isArray(c.h)?c.h[1]:0;return{x:c.b[0],y:c.b[1],h,yaw:c.b[2],pitch:h>.02?.5:0,w:h>.02?0:1}}
+    const u=(t-c.t0)/(c.t1-c.t0),dy=clampA(c.b[2]-c.a[2]);
+    if(c.k){const e=u*u*(3-2*u),h=lerp(c.h[0],c.h[1],e),mv=Math.hypot(c.b[0]-c.a[0],c.b[1]-c.a[1])/this.s;return{x:lerp(c.a[0],c.b[0],e),y:lerp(c.a[1],c.b[1],e),h,yaw:c.a[2]+dy*e,pitch:S(h/this.s*2.4,0,.95)*(c.h[1]<c.h[0]?.6:1),w:h>.03*this.s?0:mv>.05?.6:1}}
+    const e=u*u*u*(u*(u*6-15)+10),d=Math.hypot(c.b[0]-c.a[0],c.b[1]-c.a[1])/this.s;
+    return{x:lerp(c.a[0],c.b[0],e),y:lerp(c.a[1],c.b[1],e),h:c.h*Math.pow(Math.sin(PI*Math.pow(u,.9)),.9),yaw:c.a[2]+dy*e,pitch:(.75*Math.sin(PI*Math.min(1,u*1.5))-.28*Math.sin(PI*S((u-.55)/.45)))*S(d*1.4,.15,1),w:u>.86?(u-.86)/.14:u<.12?1-u/.12:0}
+  }
+}

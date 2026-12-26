@@ -1,0 +1,39 @@
+# Builds the iPhone app on a rented Mac and sends it to TestFlight. Works from codemagic.io, no Mac needed.
+# Before the first run: connect App Store Connect in Codemagic under the name "swing-theory", create the signing
+# certificate and profile there, and put the app's Apple ID number below.
+workflows:
+  iphone:
+    name: iPhone app to TestFlight
+    instance_type: mac_mini_m2
+    max_build_duration: 40
+    integrations:
+      app_store_connect: swing-theory
+    environment:
+      ios_signing:
+        distribution_type: app_store
+        bundle_identifier: app.swingtheory.tennis
+      vars:
+        APP_STORE_APPLE_ID: "0000000000"
+        XCODE_PROJECT: app/ios/App/App.xcodeproj
+        XCODE_SCHEME: App
+      node: 24
+      xcode: latest
+    scripts:
+      - name: Install the app toolkit
+        script: cd app && npm ci
+      - name: Put the game into the iPhone project
+        script: cd app && npx cap sync ios
+      - name: Sign it
+        script: xcode-project use-profiles --project "$XCODE_PROJECT"
+      - name: Give this build its own number
+        script: cd app/ios/App && agvtool new-version -all $(($(app-store-connect get-latest-testflight-build-number "$APP_STORE_APPLE_ID" || echo 0) + 1))
+      - name: Build
+        script: xcode-project build-ipa --project "$XCODE_PROJECT" --scheme "$XCODE_SCHEME"
+    artifacts:
+      - build/ios/ipa/*.ipa
+      - /tmp/xcodebuild_logs/*.log
+    publishing:
+      app_store_connect:
+        auth: integration
+        submit_to_testflight: true
+        submit_to_app_store: false

@@ -1,0 +1,8 @@
+{
+  "appId": "app.swingtheory.tennis",
+  "appName": "Swing Theory",
+  "webDir": "www",
+  "backgroundColor": "#0f7f93",
+  "ios": { "contentInset": "never", "scrollEnabled": false, "preferredContentMode": "mobile" },
+  "plugins": { "SplashScreen": { "launchShowDuration": 600, "launchAutoHide": true, "backgroundColor": "#0f7f93", "showSpinner": false }, "StatusBar": { "style": "DARK" } }
+}
