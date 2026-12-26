@@ -149,12 +149,14 @@ const TOUGH=TUNE.lvl;
    r is the number you see. f is how your last dozen points went. Lose more than half of them and he quietly eases off, a little at a time. Win again and he's back */
 const lerp=(a,b,t)=>a+(b-a)*t;
 const Elo={start:()=>({r:1000,f:.5,n:0}),odds:(e,l,ease=0)=>1/(1+10**((lerp(TUNE.elo.foe[l],TUNE.elo.foe[0],ease)-e.r)/1000)),
-  point(e,l,won,ease=0){const x=Elo.odds(e,l,ease);return{r:clamp(e.r+TUNE.elo.k*((won?1:0)-x),500,2600),f:e.f+((won?1:0)-e.f)*TUNE.elo.memory,n:e.n+1}},
+  point(e,l,won,ease=0){const x=Elo.odds(e,l,ease),up=e.r+TUNE.elo.k*((won?1:0)-x);return{r:clamp(won?Math.max(e.r,Math.min(up,TUNE.elo.cap[l])):up,500,2600),f:e.f+((won?1:0)-e.f)*TUNE.elo.memory,n:e.n+1}},
   // a new match starts closer to even
   fresh:e=>({...e,f:.5+(e.f-.5)*.6}),
   ease:(e,l)=>clamp((TUNE.elo.below-e.f)/.26,0,1)*TUNE.elo.help[l],
   // the daily tiebreak has no level to pick, so your rating picks it
-  level:e=>e.r<1080?1:e.r<1420?2:3};
+  level:e=>e.r<1080?1:e.r<1440?2:3,
+  // what people see: club tennis levels, 2.0 for somebody new up to 7.0. Beating easy rivals only gets you so far (cap above)
+  club(r=1000){const S=TUNE.elo.steps;let i=0;while(i<S.length&&r>=S[i])i++;const lo=i?S[i-1]:S[0]-140,hi=S[i];return{at:(2+i/2).toFixed(1),next:hi?(2.5+i/2).toFixed(1):null,part:hi?clamp((r-lo)/(hi-lo),0,.99):1}}};
 function rival(id='lobbo',l=0,ease=0){let q=TOUGH[l];if(ease>0){const z=TOUGH[0];q=Object.fromEntries(Object.keys(q).map(n=>[n,lerp(q[n],z[n],ease)]))}S.M.amax=7*q.legs;S.M.vmax=6*q.legs;S.M.react=q.start;S.M.aid=q.aid;HIS.v=q.v*q.legs;HIS.react=q.react+q.start-.2;MISS=q.miss;TUF=q;HISID=id;Object.assign(OPP,JSON.parse(JSON.stringify(OPP0)),STYLE[id]||{})}
                               // how often he just misses a ball he should make
 const offBy=(q,l)=>end('oppOut',-(({side:.45,base:.7})[l]+q),l);

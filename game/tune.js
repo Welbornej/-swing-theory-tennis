@@ -26,7 +26,7 @@ const TUNE={
   ball:{kick:.72,skid:1.4,topSpin:320,topV:1.22,flatV:1.30,sliceV:1.40},
   // the rating. foe: what each level is rated (first is the easiest he ever gets). k: how far one point moves you. memory: how fast form fades.
   // below: the share of points where help starts. help: the most he eases off, per level
-  elo:{foe:[760,900,1200,1500],k:26,memory:.12,below:.5,help:[0,.85,.65,.40]},
+  elo:{foe:[760,900,1200,1500],cap:[1300,1430,1745,2600],steps:[940,1080,1200,1320,1440,1550,1650,1750,1850,1950],k:26,memory:.12,below:.5,help:[0,.85,.65,.40]},
   // net cords: how many balls that hit the tape crawl over, and how many of those sit up instead of dying
   cord:{often:.10,up:.5},
   // the star: great shots to fill it, and how often each special ends the point
