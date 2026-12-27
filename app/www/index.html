@@ -2612,7 +2612,7 @@ const lastBy=()=>ROSTER.filter(k=>k!==self())[DAY%3];
 const bump=(k,id)=>(st[k]??={})[id]??={};
 const foeAt=(win,rd=0)=>Cups.foe({win},rd,st.elo.r,st.elo.n|0,M.Elo);
 // a tournament in progress, for this player. One at a time
-const cupNow=()=>{const c=st.cup;return c&&Cups.get(c.id,c.n)?c:null},cupDef=c=>Cups.get(c.id,c.n),cupDraw=c=>Cups.draw(cupDef(c),c.seed,c.as);
+const cupNow=()=>{const c=st.cup;return c&&Cups.get(c.id,c.n)&&(c.id!=='week'||c.n===Cups.week(DAY).n)?c:null},cupDef=c=>Cups.get(c.id,c.n),cupDraw=c=>Cups.draw(cupDef(c),c.seed,c.as);
 const wk=()=>Cups.week(DAY),cupBest=id=>st.tro?.[id]?.b|0,cupWins=id=>st.tro?.[id]?.n|0,cupOpen=i=>i<1||cupBest(Cups.LIST[i-1].id)>=3||cupWins(Cups.LIST[i].id)>0;     // reach a final and the next one opens
 const trophies=()=>Cups.LIST.reduce((a,c)=>a+(cupWins(c.id)?1:0),0)+cupWins('week');
 // everything newMatch needs to know about these three modes
