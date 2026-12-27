@@ -45,5 +45,7 @@
 	<true/>
 	<key>LSApplicationCategoryType</key>
 	<string>public.app-category.sports-games</string>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>Saves the replay videos you choose to keep.</string>
 </dict>
 </plist>
