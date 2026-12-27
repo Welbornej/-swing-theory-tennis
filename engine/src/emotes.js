@@ -16,7 +16,7 @@ export const EMOTE={
 /* ---------- winning ---------- */
 guitar(t){                                         // the racket is a guitar, and then he drops to his knees for the solo
   const b=t*B,u=t%5.2,k=sm(1.25,1.6,u)*(1-sm(3.9,4.3,u)),h=sin(b*TAU),d=nm([-.56,-.27,.05]),p=mix([.42,1.27,.34],[.42,1.36,.30],k),fret=.06*sin(b*PI*1.5),g=[p[0]+d[0]*(.12+fret),p[1]+d[1]*(.12+fret),p[2]+.05];
-  return{mv:[0,k*.55],P:{py:lerp(.80+.025*abs(h),.46,k),lean:lerp(.12+.1*h,-.34+.05*h,k),tw:.10*sin(b*PI),roll:.05*sin(b*PI),hp:lerp(.25*h,-.12+.16*h,k),L:g,R:[p[0]+d[0]*.60,p[1]+d[1]*.60+.12*sin(b*TAU*2),p[2]+.12],open:0,fR:mix([-.27,0,.06],[-.26,0,-.40],k),fL:mix([.27,.07*max(0,h),.02],[.26,0,-.38],k),fpR:k*1.35||undefined,fpL:k*1.35||undefined},
+  return{mv:[0,k*.55],up:-.075*k,P:{py:lerp(.80+.025*abs(h),.46,k),lean:lerp(.12+.1*h,-.34+.05*h,k),tw:.10*sin(b*PI),roll:.05*sin(b*PI),hp:lerp(.25*h,-.12+.16*h,k),L:g,R:[p[0]+d[0]*.60,p[1]+d[1]*.60+.12*sin(b*TAU*2),p[2]+.12],open:0,fR:mix([-.27,0,.06],[-.26,0,-.40],k),fL:mix([.27,.07*max(0,h),.02],[.26,0,-.38],k),fpR:k*1.35||undefined,fpL:k*1.35||undefined},
     rk:{p,d,n:[0,.1,1]},mood:k>.5?'joy':'grit',eyes:k>.4?.55:1,brow:k>.4?-.3:.5,fx:notes(t)}},
 disco(t){                                          // point up, point down, spin
   const b=(t*B)%8,n=floor(b),e=sm(0,.42,b%1),sp=sm(6,7.3,b),up=n>5?1:n%2?1-e:e,hip=lerp(-.09,.09,up);
