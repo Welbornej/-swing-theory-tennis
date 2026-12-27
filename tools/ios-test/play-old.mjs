@@ -12,5 +12,5 @@ await p.evaluate(()=>{let n=0;const R=window.requestAnimationFrame;window.reques
   setInterval(()=>{const B=__roo,g=B.g,m=B.match,x=new XMLHttpRequest;x.open('GET','/log?'+encodeURIComponent([`frames ${n}`,m?.mode,B.Rep.on?'replay':g.phase,'point '+(m?.pt??'-'),'games '+(m?.games||''),'pts '+(m?.pts||''),document.getElementById('sheet').open?'sheet: '+(document.getElementById('nmMsg')?.textContent||'open'):'',document.getElementById('hint')?.textContent.slice(0,50)].join(' | ')),false);try{x.send()}catch{}},2000)});
 await p.waitForTimeout(2000);await p.click('#side .go',{timeout:120000});await p.waitForTimeout(1500);await p.fill('#nm','Tess');await p.click('#nameF button[type=submit]',{timeout:120000});log('pressed');
 await p.evaluate(s=>{(0,eval)(s);__auto(1)},probe);
-for(let i=0;i<60;i++){await new Promise(r=>setTimeout(r,5000));if(Date.now()-last>40000){log('quiet for 40 s');break}if(i===8||i===30||i===59)await p.screenshot({path:`${out}/${name}-play-${i}.png`,timeout:20000}).catch(e=>log('no picture'))}
+for(let i=0;i<60;i++){await new Promise(r=>setTimeout(r,5000));if(Date.now()-last>40000){log('quiet for 40 s');break}}
 log('last: '+steps.at(-1));fs.writeFileSync(`${out}/${name}-steps.txt`,steps.join('\n'));process.exit(0);
