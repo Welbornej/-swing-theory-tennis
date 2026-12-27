@@ -5,8 +5,9 @@ const srv=http.createServer((q,r)=>{if(q.url.startsWith('/log?')){last=Date.now(
 const log=t=>{fs.appendFileSync(`${out}/why.txt`,`${name}: ${t}\n`);console.log(name,t)},b=await webkit.launch();log('engine '+b.version());
 const c=await b.newContext({viewport:{width:375,height:667},deviceScaleFactor:1,hasTouch:true,isMobile:true}),p=await c.newPage();p.on('pageerror',e=>log('error '+e));p.on('console',m=>m.type()==='error'&&!/503/.test(m.text())&&log('console '+m.text().slice(0,200)));
 const probe=fs.readFileSync(new URL('./probe.js',import.meta.url),'utf8').replace("fetch(S+'/state'","Promise.reject('')&&fetch(S+'/state'");
+await p.addInitScript(()=>Object.defineProperty(window,'devicePixelRatio',{get:()=>.15}));
 await p.goto(`http://127.0.0.1:${srv.address().port}/`);await p.waitForFunction(()=>window.World&&World.ready,null,{timeout:120000});
-await p.evaluate(()=>{const r=World.ren(),f=r.setPixelRatio.bind(r);f(.12);r.setPixelRatio=()=>f(.12);__roo.resize?.();let n=0;const R=window.requestAnimationFrame;(function k(){n++;R(k)})();
+await p.evaluate(()=>{let n=0;const R=window.requestAnimationFrame;(function k(){n++;R(k)})();
   setInterval(()=>{const B=__roo,g=B.g,m=B.match,x=new XMLHttpRequest;x.open('GET','/log?'+encodeURIComponent([`frames ${n}`,m?.mode,B.Rep.on?'replay':g.phase,'point '+(m?.pt??'-'),'games '+(m?.games||''),'pts '+(m?.pts||''),document.getElementById('sheet').open?'sheet: '+(document.getElementById('nmMsg')?.textContent||'open'):'',document.getElementById('hint')?.textContent.slice(0,50)].join(' | ')),false);try{x.send()}catch{}},2000)});
 await p.waitForTimeout(2000);await p.click('#side .go',{timeout:120000});await p.waitForTimeout(1500);await p.fill('#nm','Tess');await p.click('#nameF button[type=submit]',{timeout:120000});log('pressed');
 await p.evaluate(s=>{(0,eval)(s);__auto(1)},probe);
