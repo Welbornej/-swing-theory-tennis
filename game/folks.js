@@ -36,7 +36,7 @@ if(API!==null){const N={site:true,me:get('roosMe',null),state:'wait',owner:false
   const own=(m,id,name)=>{m.id=id+'-'+m.id.split('-').pop();m.who=id;m.name=name};
   // sends whatever is waiting: a new name, then progress, then matches. One round at a time, and it tries again later if the connection drops
   async function send(){if(busy){again=true;return}const id=N.me?.id;if(!id)return;busy=true;try{if(!P[id].token)await join(id);const p=P[N.me?.id];if(p&&p.sent!==p.at){const at=p.at;await call('PUT','me',{save:p.save,at},{keep:document.hidden});p.sent=at;keep()}
-      for(const m of[...Q]){const q=P[m.who];if(!q?.token){if(!q&&m.who!=='guest')Q=Q.filter(z=>z!==m);continue}const v=m.v,r=await call('PUT','match/'+m.id,m,{key:q.token,keep:document.hidden&&(m.pts?.length|0)<60});if(r.elo)far=r.elo;const z=Q.find(z=>z.id===m.id);if(z&&z.v===v){if(z.over)Q=Q.filter(y=>y!==z);else z.done=v}put('roosQ',Q)}
+      for(const m of[...Q]){if(m.done===m.v)continue;const q=P[m.who];if(!q?.token){if(!q&&m.who!=='guest')Q=Q.filter(z=>z!==m);continue}const v=m.v,r=await call('PUT','match/'+m.id,m,{key:q.token,keep:document.hidden&&(m.pts?.length|0)<60});if(r.elo&&m.who===N.me?.id)far=r.elo;const z=Q.find(z=>z.id===m.id);if(z&&z.v===v){if(z.over)Q=Q.filter(y=>y!==z);else z.done=v}put('roosQ',Q)}
       // everything is in, so the server's level is the real one
       if(far&&!Q.some(z=>z.who===N.me?.id&&z.done!==z.v))N.level(far);far=null}
     catch(e){if(e?.status===401&&N.me){delete P[N.me.id];N.me=null;keep();N.changed()}else if(e?.status>=400&&e.status<500&&e.status!==429&&Q.length){Q.shift();put('roosQ',Q)}else soonSend(20000+Math.random()*20000)}
@@ -46,12 +46,13 @@ if(API!==null){const N={site:true,me:get('roosMe',null),state:'wait',owner:false
   // somebody playing without a name keeps their matches on the phone. They're only sent if they add a name later
   N.log=m=>{const id=N.me?.id||'guest',q=JSON.parse(JSON.stringify(m));own(q,id,N.me?.name||'Guest');q.v=(q.pts?.length||0)+(q.over?.5:0)+(q.feel?.25:0)+(q.left?.125:0);const i=Q.findIndex(z=>z.id===q.id);if(i<0)Q.push(q);else if(Q[i].v!==q.v)Q[i]=q;Q=Q.filter(z=>z.done!==z.v||z.id===q.id).slice(-40);put('roosQ',Q);soonSend(300)};
   N.flush=()=>{clearTimeout(t0);send()};
-  N.on=name=>Object.entries(P).filter(([id,p])=>slug(p.name)===slug(name)).map(([id,p])=>({...p,id})).sort((a,b)=>(b.at||0)-(a.at||0));
+  const played=p=>(p.save?.agg?.p||[0,0]).reduce((a,b)=>a+b,0);
+  N.on=name=>Object.entries(P).filter(([id,p])=>slug(p.name)===slug(name)).map(([id,p])=>({...p,id})).sort((a,b)=>played(b)-played(a)||(b.at||0)-(a.at||0));
   N.find=async name=>N.on(name)[0]||null;
   N.taken=async name=>{try{return(await call('GET','taken?name='+encodeURIComponent(name),null,{key:null,ms:3500})).n|0}catch{return 0}};
   // rec: somebody already on this phone. Without it, a brand new player
   N.enter=(name,rec)=>{name=clean(name);if(rec?.id&&P[rec.id]){N.me={id:rec.id,name:rec.name,no:rec.no};Q=Q.filter(m=>m.who!=='guest')}else{const id=slug(name)+'-new'+Math.random().toString(36).slice(2,8);P[id]={name,save:{},at:Date.now()};N.me={id,name};for(const m of Q)if(m.who==='guest')own(m,id,name)}put('roosQ',Q);keep();N.changed();soonSend(200)};
-  N.back=async(name,no)=>{const r=await call('POST','back',{name,no},{key:null}),mine=P[r.id];const w=merge(mine?{name:r.name,save:mine.save,at:mine.at}:null,{name:r.name,save:r.save,at:r.at});P[r.id]={...w,no:r.no,token:r.token};N.me={id:r.id,name:r.name,no:r.no};Q=Q.filter(m=>m.who!=='guest');put('roosQ',Q);keep();N.changed();return P[r.id]};
+  N.back=async(name,no)=>{const r=await call('POST','back',{name,no},{key:null}),mine=P[r.id];const w=merge(mine?{name:r.name,save:mine.save,at:mine.at}:null,{name:r.name,save:r.save,at:r.at});P[r.id]={...w,no:r.no,token:r.token};N.me={id:r.id,name:r.name,no:r.no};for(const[id,p]of Object.entries(P))if(id!==r.id&&slug(p.name)===slug(r.name)&&!played(p)&&!Q.some(m=>m.who===id))delete P[id];Q=Q.filter(m=>m.who!=='guest');put('roosQ',Q);keep();N.changed();return P[r.id]};
   N.leave=()=>{N.me=null;keep();N.changed()};N.unsent=()=>0;
   N.here=()=>Object.entries(P).filter(([id])=>id!==N.me?.id).sort((a,b)=>(b[1].at||0)-(a[1].at||0)).slice(0,2).map(([,p])=>p.name);
   // wipes a player here and on the server

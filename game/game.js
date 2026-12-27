@@ -32,7 +32,7 @@ const HUE={green:'purple',red:'black',Green:'Purple',Red:'Black'},hue=t=>st.cb?S
 const paint2=()=>{M.tint(st.cb);TONES[st.cb?1:0].forEach((c,i)=>TONE[i]=c)},recolor=()=>{st.cb=st.cb?0:1;paint2();if(g.k&&g.map&&mapOn())g.mapper=chart(g.k);save()};
 const key4=()=>`<span class="key4">${[[3,'Great shot'],[2,'Safe'],[1,'Risky'],[0,'Usually misses']].map(([i,t])=>`<span><i style="background:rgb(${M.TINT[i]})"></i>${t}</span>`).join('')}</span>`,cbBtn=()=>`<button class="quiet" data-cb="1">${st.cb?'Back to the usual colors':'Colors hard to tell apart?'}<small>${st.cb?'The map is set for color blindness':'Set the map for color blindness'}</small></button>`;
 const buzz=p=>{try{window.Native?Native.buzz(p):navigator.vibrate?.(p)}catch{}};
-const BUILD='2026-12-27e',LINK=/*LINK*/'https://claude.ai/artifact/4eupfkP8733wBUug9ropDo';
+const BUILD='2026-12-27f',LINK=/*LINK*/'https://claude.ai/artifact/4eupfkP8733wBUug9ropDo';
 const starsOf=id=>st.stars[id]|0,total=()=>TOUR.reduce((a,s)=>a+starsOf(s.id),0),need2=k=>BONUS.find(b=>b[1]===k)?.[0]||0;
 const has=k=>k==='chip'||k==='beach'||(k in CREW?starsOf(k)>0:TOUR.some(s=>s.ven===k)?starsOf(TOUR.find(s=>s.ven===k).id)>0:total()>=need2(k));
 const opened=i=>i===0||starsOf(TOUR[i].id)>0||starsOf(TOUR[i-1].id)>0,stop1=()=>TOUR.find((s,i)=>opened(i)&&!starsOf(s.id))||TOUR.reduce((a,b)=>starsOf(b.id)<starsOf(a.id)?b:a);
@@ -796,8 +796,9 @@ function allHTML(){if(!crowd){Folks.all().then(L=>{crowd=L;if(open==='all')sheet
 let isNew=false;
 const SAVES=`<p class="note">Your name and how you play are saved to make the game better. <a href="privacy.html">Privacy</a></p>`;
 function nameNet(){
-  if(found){const e=Math.round(found.save?.elo?.r||1000);return`<h2>Welcome back, ${esc(found.name)}</h2><p class="lead">Level ${club(e).at}. Last played ${day(found.at)}.</p><button class="go" data-n="yes">That's me</button><button class="quiet" data-n="new">I'm a different ${esc(found.name)}</button>`}
-  if(isNew)return`<h2>New here, ${esc(typed)}?</h2><button class="go" data-n="new">Yes, let's play</button><form class="code" id="noF"><label for="no"><span>Played before? Type your player number</span></label><input id="no" inputmode="numeric" autocomplete="off" maxlength="5" placeholder="4 digits"><p class="note" id="noMsg" role="status">On your other phone, tap your name to see it. Or tap "Text me my link" there and open the link here.</p><button class="quiet" type="submit">That's me</button></form>`;
+  if(found){const e=Math.round(found.save?.elo?.r||1000);return`<h2>Welcome back, ${esc(found.name)}</h2><p class="lead">Level ${club(e).at}. Last played ${day(found.at)}.</p><button class="go" data-n="yes">That's me</button><button class="quiet" data-n="other">I'm a different ${esc(found.name)}</button>`}
+  // the name is taken. It's usually somebody coming back, so their own game comes first and starting over comes second
+  if(isNew)return`<h2>Played before, ${esc(typed)}?</h2><form class="code" id="noF"><label for="no"><span>Type your player number</span></label><input id="no" inputmode="numeric" autocomplete="off" maxlength="5" placeholder="4 digits"><p class="note" id="noMsg" role="status">On the phone you played on, tap your name to see it. Or tap "Text me my link" there and open the link here.</p><button class="go" type="submit">Open my game</button></form><button class="quiet" data-n="new">No, I'm new here</button>`;
   const H=Folks.here();return`<h2>Your first name?</h2><p class="lead">Your progress and level are saved under it.</p><form class="code" id="nameF"><label for="nm"><span>First name</span></label><input id="nm" autocomplete="given-name" autocapitalize="words" spellcheck="false" maxlength="16" enterkeyhint="go" value="${esc(typed)}"><p class="note" id="nmMsg" role="status">${esc(said)}</p><button class="go" type="submit">Let's play</button></form>${H.length?`<div class="${H.length>1?'two':''}">${H.map(n=>`<button class="quiet" data-n="as" data-arg="${esc(n)}">I'm ${esc(n)}</button>`).join('')}</div>`:''}<button class="quiet" data-n="skip">Play without a name</button>${SAVES}`}
 function meNet(){const a=st.agg||{},f=form(a),m=a.m||[0,0],p=ratio(a.p),F=Folks.me;
   return`<h2>Hi, ${esc(F.name)}</h2><div class="three"><p><b>${club(st.elo.r).at}</b>Level</p><p><b>${m[0]}-${m[1]}</b>Matches</p><p><b>${p==null?'None yet':p+'%'}</b>Points won</p></div>${f?`<p class="lead"><strong>Best:</strong> ${WK[f[0][0]]}, ${Math.round(f[0][1]*100)}% great shots.<br><strong>Work on:</strong> ${WK[f[1][0]]}, ${Math.round(f[1][1]*100)}%.</p>`:''}
@@ -840,6 +841,7 @@ async function folksDo(a,b){
   if(a==='stay'){tidy();return shut()}
   if(a==='walk'){b.disabled=true;return walkIn(ticket())}
   if(a==='bell0'){try{delete localStorage.roosBell}catch{}ring();said='';return sheet('me')}
+  if(a==='other'){typed=found.name;found=null;isNew=true;return sheet('name')}
   if(a==='new'){const n=typed||found.name;found=null;return start(n)}
   if(a==='erase'){b.disabled=true;try{await Folks.erase();become(null);save();home();side();said='All gone. Type a name to start again.';found=null;typed='';return sheet('name')}catch(e){b.disabled=false;$('erMsg').textContent=e.error||'It didn\'t work. Try again.';return}}
   if(a==='yes'){become(found.save);st.anon=0;Folks.enter(found.name,found);save();Folks.sync();if(st.coached&&['lesson','train'].includes(askFor?.[0]))askFor=null;carryOn()}
