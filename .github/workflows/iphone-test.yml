@@ -79,8 +79,8 @@ jobs:
           node-version: 20
       - run: |
           mkdir -p out t && cd t && cp ../tools/ios-test/{old,play-old}.mjs ../tools/ios-test/probe.js . && npm init -y > /dev/null
-          if [ "${{ github.ref_name }}" = iphone-test-why ]; then L="1.31.2:ios164 1.38.1:ios170"; S=play-old.mjs; else L="1.43.1:ios174 1.31.2:ios164 1.38.1:ios170"; S=old.mjs; fi
-          for v in $L; do npm i -s playwright@${v%%:*} && npx playwright install --with-deps webkit > ../out/install.txt 2>&1; case $v in *ios16*|*ios170) S=play-old.mjs;; esac; timeout 900 node $S ../public ../out ${v##*:} || echo "${v} did not finish" >> ../out/old.txt; done
+          if [ "${{ github.ref_name }}" = iphone-test-why ]; then L="1.31.2:ios164 1.31.2:ios164b"; S=play-old.mjs; else L="1.43.1:ios174 1.31.2:ios164 1.38.1:ios170"; S=old.mjs; fi
+          for v in $L; do npm i -s playwright@${v%%:*} && npx playwright install --with-deps webkit > ../out/install.txt 2>&1; case $v in *ios16*|*ios170) S=play-old.mjs;; esac; QUIET=$(case $v in *b) echo 1;; esac) timeout 900 node $S ../public ../out ${v##*:} || echo "${v} did not finish" >> ../out/old.txt; done
       - if: always()
         run: |
           mkdir -p out; tail -c 1500 out/install.txt > out/install-end.txt || true; rm -f out/install.txt
