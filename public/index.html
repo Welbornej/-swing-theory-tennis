@@ -103,16 +103,19 @@ const TUNE={
   // aid: how steady your own hand is, 1 is no help. sit: how often a ball from an even rally sits up short, yours to attack. legs: how fast he runs, 1 is normal. start: seconds before he moves. v and react: the same two, but only for judging
   // whether a winner was clean or he got a racket on it. miss: how often he misses. un: how often a good shot of yours is too good for him.
   // wit: how well he picks the shot that hurts. d: how awkward his ball is for you. pace: how hard he hits. att: how soon he attacks
-  lvl:[{sit:.36,aid:.56,legs:.90,start:.26,v:6.1,react:.20,miss:.040,un:.75,wit:.4,d:0,pace:.88,att:-.10},{sit:.18,aid:.72,legs:.95,start:.22,v:6.1,react:.20,miss:.018,un:.42,wit:.8,d:0,pace:.95,att:-.05},{sit:.09,aid:.81,legs:1,start:.20,v:6.6,react:.17,miss:.015,un:.32,wit:2.2,d:.04,pace:1.03,att:.05},{sit:.06,aid:.955,legs:1,start:.20,v:7.1,react:.14,miss:.011,un:.25,wit:4.0,d:.10,pace:1.12,att:.14}],
+  lvl:[{sit:.36,aid:.56,legs:.90,start:.26,v:6.1,react:.20,miss:.040,un:.75,wit:.4,d:0,pace:.88,att:-.10},{sit:.18,aid:.72,legs:.95,start:.22,v:6.1,react:.20,miss:.018,un:.42,wit:.8,d:0,pace:.95,att:-.05},{sit:.09,aid:.81,legs:1,start:.20,v:6.6,react:.17,miss:.015,un:.32,wit:2.2,d:.04,pace:1.03,att:.05},{sit:.06,aid:.955,legs:1,start:.20,v:7.1,react:.14,miss:.007,un:.165,wit:4.3,d:.04,pace:1.10,att:.06}],
   /* How each of them likes to play. att: how easy a ball has to be before he attacks it. err: how much he misses. def: how well he digs.
      ang, line, lob, slice, net: how much he likes each of those. v: extra pace */
-  ways:{lobbo:{att:.13,err:.72,def:.6,ang:.7,line:.6,lob:1.9,slice:.45,net:.12,v:-1},nova:{att:.25,err:1,def:1,ang:2.6,line:1,lob:.4,slice:.12,net:.25,v:0},ace:{att:.44,err:1.3,def:1.25,ang:.6,line:1.9,lob:.3,slice:.05,net:.2,v:2},chip:{att:.30,err:1.05,def:1,ang:.9,line:1,lob:.7,slice:.35,net:.85,v:0}},
+  ways:{lobbo:{att:.13,err:.72,def:.6,ang:.7,line:.6,lob:1.9,slice:.45,net:.12,v:-1},nova:{att:.34,err:.67,def:.85,ang:2,line:1,lob:.4,slice:.12,net:.25,v:0},ace:{att:.38,err:1.42,def:1.25,ang:.6,line:1.9,lob:.3,slice:.05,net:.2,v:1.6},chip:{att:.36,err:.80,def:1,ang:.9,line:1,lob:.7,slice:.35,net:.85,v:0}},
   // the rally: where each phase begins, and what running does to your next ball
   rally:{defAt:.58,attAt:.24,runBase:.90,runK:.80,hisDefAt:.56,shortK:1.15,neuWin:.18,atkPace:33.2,passPace:28.5,comeIn:9.3,tiredAt:10},
   // your legs
   you:{v:6.1,back:5.3},
   // how wild each spin is in each phase. Lower is safer
   wild:{def:{top:1.55,flat:1.75,slice:1.02,power:2.6},neu:{top:.95,flat:1.16,slice:1.10,power:1.7},att:{top:.80,flat:.90,slice:1.08,power:1.15}},
+  /* what each spin is worth. def: what slice adds when you're defending, first in a little trouble, then in a lot. neu: what deep topspin and slice add in an even rally.
+     heavy: how many more short balls deep topspin earns you there. float: the same for slice. push: how much deep topspin hurries him. hang: how much of the sting a rally slice still takes out of his next ball, 1 is none */
+  spin:{def:[-.02,.09],neu:[.02,-.05],heavy:1.6,float:.5,hang:.9,push:.09},
   aim:{spread:1,line:1.28,tight:1.1,net:.17,weak:.55},
   // the clock: how slow the ball gets while you're still choosing, per level, and when that starts
   clock:{tempo:1,slow:[.10,.13,.19,.26],from:1.02,to:.40},
@@ -123,8 +126,9 @@ const TUNE={
   // the ball itself
   ball:{kick:.72,skid:1.4,topSpin:320,topV:1.22,flatV:1.30,sliceV:1.40},
   // the rating. foe: what each level is rated (first is the easiest he ever gets). k: how far one point moves you. memory: how fast form fades.
+  // star: how strong a rival is for his first, second and third star, for somebody at 2.5 and then at 4.5. He grows with you in between
   // below: the share of points where help starts. help: the most he eases off, per level
-  elo:{foe:[760,900,1200,1500],cap:[1300,1430,1745,2600],steps:[940,1080,1200,1320,1440,1550,1650,1750,1850,1950],k:26,memory:.12,below:.5,help:[0,.85,.65,.40]},
+  elo:{foe:[760,900,1200,1500],star:[[900,1150],[1010,1360],[1130,1500]],cap:[1300,1430,1745,2600],steps:[940,1080,1200,1320,1440,1550,1650,1750,1850,1950],k:26,memory:.12,below:.5,help:[0,.85,.65,.40]},
   // net cords: how many balls that hit the tape crawl over, and how many of those sit up instead of dying
   cord:{often:.10,up:.5},
   // the star: great shots to fill it, and how often each special ends the point
@@ -349,6 +353,8 @@ function aimServe(s,x,y,spin='flat'){
 const PH=TUNE.wild;
 const SK2=[1.16,1.07,1,.94,.88],PULL={top:12.4,flat:11.3,slice:7.6,power:10.6},tape=x=>.95+.13*Math.min(1,Math.abs(x)/6.05)**1.6;
 const phase=s=>s.ph||'neu';
+// a little trouble or a lot: a on a ball you only just had to run for, b when you're really stretched
+const mixd=(a,b,d)=>a+(b-a)*clamp((d-.56)/.22,0,1);
 // height over the tape on the way to o.tx, o.ty, in metres
 function room(s,o){
   const D=Math.hypot(o.tx-s.bx,o.ty+s.by),T=D/o.sp,f=s.by/(s.by+o.ty),g=PULL[o.spin]||PULL.top;
@@ -360,7 +366,7 @@ function land(s,o){                          // spread of landing spots
     const A=s.assist?(o.adv!=null?.62+.5*(1-o.adv):.78):1,B=s.assist?(o.adv!=null?.3+.5*(1-o.adv):.3):1,dm=1+.95*s.d,k=M.aid**.7*A*SKILL[o.rate-1]*dm*o.sx*clamp((s.by+o.ty)/22,.58,1.1)*(s.sty==='chip'&&z==='net'?.82:1)*(soft&&s.ph==='def'?1.25:1);
     return{sx:.62*k*(o.line?1.12:1),sy:(o.kind==='drop'?.75:o.kind==='angle'||o.kind==='feet'?.95:1.12)*k,net:clamp(B*o.net*dm*dm*SKILL[o.rate-1]*(o.line?1.2:1)+(z==='net'?.30*clamp(1.0-(s.h??1.1),0,.5):0),0,.6)}}
   const st=s.sty,ph=phase(s),sp=o.spin,ang=o.kind==='angle';
-  let k=TUNE.aim.spread*M.aid*PH[ph][sp]*SK2[o.rate-1]*(1+.42*s.d)*clamp((s.by+o.ty)/22,.78,1.1)*(o.line?ph==='att'?1+(TUNE.aim.line-1)*.12/.28:TUNE.aim.line:1);
+  let k=TUNE.aim.spread*M.aid*(ph==='def'&&sp!=='slice'?mixd(PH.neu[sp]*1.08,PH.def[sp],s.d):PH[ph][sp])*SK2[o.rate-1]*(1+.42*s.d)*clamp((s.by+o.ty)/22,.78,1.1)*(o.line?ph==='att'?1+(TUNE.aim.line-1)*.12/.28:TUNE.aim.line:1);
   // a short angle is hard to make from the middle of the court. Pulled wide, going back across, it opens right up
   const tight=clamp((8-o.ty)/3.6,0,1)*clamp((Math.abs(o.tx)-1)/2,0,1),open=o.tx*s.bx<0?clamp((Math.abs(s.bx)-1)/2.4,0,1):0;if(sp!=='slice')k*=1+(ph==='att'?.5:1)*TUNE.aim.tight*tight*(1-.85*open);else k*=1+.5*tight*(1-.7*open);
   if(sp==='power')k*=1.2-.4*(o.adv||0);
@@ -420,7 +426,7 @@ function after(s,o,x,y,weak){
     else if(z==='mid')V=ow*.93+(1-ow)*(.80-.1*c-(o.kind==='angle'?.04:0)+(o.dir===0?-.04:0));
     else V=ow*.95+(1-ow)*((z==='smash'?.84:.83)-.09*c+(o.dir===0?-.04:0));
     if(z==='back'&&o.kind==='angle')V-=.035;
-    if(o.spin==='slice'&&z!=='net'&&z!=='smash'){V+=o.kind==='approach'?.045:s.ph==='def'?.11:s.d>.38?.03:-.03;ow+=bh?.03:.01}else if(o.spin==='top'&&z!=='net'){V+=.02*Math.max(0,deep);if(bh)ow+=.015}else if(s.ph==='def'&&(o.spin==='flat'||o.spin==='power'))V-=.07;   // no time to get back
+    if(o.spin==='slice'&&z!=='net'&&z!=='smash'){V+=o.kind==='approach'?.045:s.ph==='def'?mixd(TUNE.spin.def[0],TUNE.spin.def[1],s.d):TUNE.spin.neu[1];ow+=bh?.03:.01}else if(o.spin==='top'&&z!=='net'){V+=.02*Math.max(0,deep)+(s.ph==='neu'?TUNE.spin.neu[0]*clamp((y-7.6)/2,0,1):0);if(bh)ow+=.015}else if(s.ph==='def'&&(o.spin==='flat'||o.spin==='power'))V-=.07;   // no time to get back
     if(s.ph==='att'&&z!=='net'&&z!=='smash'&&(o.spin==='flat'||o.spin==='power'))V+=.03;
     const sit=o.kind==='angle'?0:.85*clamp((8.4-y)/2.7,0,1)*(1-.6*clamp((Math.abs(x)-2)/1.4,0,1));if(sit&&!weak&&z!=='smash'){const lo=z==='back'?.48:z==='mid'?.53:.62;ow*=1-.6*sit;V+=(lo-V)*sit}
     if(weak){ow*=.35;un*=.8;V=z==='back'?.48:z==='mid'?.53:.61}
@@ -463,6 +469,30 @@ function afterServe(s,o,x,y){
 return{HALF,WIDE,WEAKY,M,clamp,sig,cdf,arrive,options,serveOptions,aim,shape,odds,room,phase,aimServe,after,afterServe,land,zone,sitter,SKILL,PACE};
 })();
 if(typeof module!=='undefined')module.exports=Sim;
+
+</script>
+<script>
+/* ---------- your level. The game and the server both run this file, so they always agree ----------
+   It moves after every single point, the way chess ratings do. r is the number behind the level you see. f is how your last dozen points went.
+   Lose more than half of them and he quietly eases off, a little at a time. Win again and he's back.
+   A rival has a rating too, called foe here. Anywhere below, 0 to 3 also works, for coach, Friendly, Serious and Legend */
+const Rate=(()=>{
+const T=typeof module!=='undefined'?require('./tune.js'):{TUNE},C=T.TUNE.elo,clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),lerp=(a,b,t)=>a+(b-a)*t,R=v=>v<=3?C.foe[v]:v;
+// where a rating sits between the four levels: 900 is 1, 1050 is one and a half
+const at=foe=>{foe=clamp(R(foe),C.foe[0],C.foe[3]);let i=0;while(i<2&&foe>=C.foe[i+1])i++;return i+(foe-C.foe[i])/(C.foe[i+1]-C.foe[i])},mid=(L,v)=>{const i=Math.min(2,Math.floor(v));return lerp(L[i],L[i+1],v-i)};
+const E={at,mid,start:()=>({r:1000,f:.5,n:0}),odds:(e,foe,ease=0)=>1/(1+10**((lerp(R(foe),C.foe[0],ease)-e.r)/1000)),
+  point(e,foe,won,ease=0){const x=E.odds(e,foe,ease),up=e.r+C.k*((won?1:0)-x);return{r:clamp(won?Math.max(e.r,Math.min(up,mid(C.cap,at(foe)))):up,500,2600),f:e.f+((won?1:0)-e.f)*C.memory,n:e.n+1}},
+  // a new match starts closer to even
+  fresh:e=>({...e,f:.5+(e.f-.5)*.6}),
+  ease:(e,foe)=>clamp((C.below-e.f)/.26,0,1)*mid(C.help,at(foe)),
+  // rivals grow with you. For somebody new, the next star is a small step up. For a strong player it's a big one
+  foe(r,star){const q=C.star[clamp(star,1,3)-1];return Math.round(clamp(lerp(q[0],q[1],(r-1000)/550),C.foe[0]+60,q[1]))},
+  // the daily rival plays a touch under your level, in steps small enough to fit in a friend's code
+  daily:r=>760+30*Math.round((clamp(r-90,880,1500)-760)/30),
+  // what people see: club tennis levels, 2.0 for somebody new up to 7.0. Beating easy rivals only gets you so far (cap above)
+  club(r=1000){const S=C.steps;let i=0;while(i<S.length&&r>=S[i])i++;const lo=i?S[i-1]:S[0]-140,hi=S[i];return{at:(2+i/2).toFixed(1),next:hi?(2.5+i/2).toFixed(1):null,part:hi?clamp((r-lo)/(hi-lo),0,.99):1}}};
+return E})();
+if(typeof module!=='undefined')module.exports=Rate;
 
 </script>
 <script>
@@ -613,19 +643,9 @@ const STYLE={lobbo:{},nova:{wide:{sprint:.32,drift:.24,burst:.44},mid:{hold:.32,
 const WAYS=TUNE.ways;
 // how fast and how steady he is. un: how often a good shot of yours is too good. wit: how well he picks. d: how awkward his ball is for you
 const TOUGH=TUNE.lvl;
-/* ---------- your rating. It moves after every single point, the way chess ratings do ----------
-   r is the number you see. f is how your last dozen points went. Lose more than half of them and he quietly eases off, a little at a time. Win again and he's back */
-const lerp=(a,b,t)=>a+(b-a)*t;
-const Elo={start:()=>({r:1000,f:.5,n:0}),odds:(e,l,ease=0)=>1/(1+10**((lerp(TUNE.elo.foe[l],TUNE.elo.foe[0],ease)-e.r)/1000)),
-  point(e,l,won,ease=0){const x=Elo.odds(e,l,ease),up=e.r+TUNE.elo.k*((won?1:0)-x);return{r:clamp(won?Math.max(e.r,Math.min(up,TUNE.elo.cap[l])):up,500,2600),f:e.f+((won?1:0)-e.f)*TUNE.elo.memory,n:e.n+1}},
-  // a new match starts closer to even
-  fresh:e=>({...e,f:.5+(e.f-.5)*.6}),
-  ease:(e,l)=>clamp((TUNE.elo.below-e.f)/.26,0,1)*TUNE.elo.help[l],
-  // the daily tiebreak has no level to pick, so your rating picks it
-  level:e=>e.r<1080?1:e.r<1440?2:3,
-  // what people see: club tennis levels, 2.0 for somebody new up to 7.0. Beating easy rivals only gets you so far (cap above)
-  club(r=1000){const S=TUNE.elo.steps;let i=0;while(i<S.length&&r>=S[i])i++;const lo=i?S[i-1]:S[0]-140,hi=S[i];return{at:(2+i/2).toFixed(1),next:hi?(2.5+i/2).toFixed(1):null,part:hi?clamp((r-lo)/(hi-lo),0,.99):1}}};
-function rival(id='lobbo',l=0,ease=0){let q=TOUGH[l];if(ease>0){const z=TOUGH[0];q=Object.fromEntries(Object.keys(q).map(n=>[n,lerp(q[n],z[n],ease)]))}S.M.amax=7*q.legs;S.M.vmax=6*q.legs;S.M.react=q.start;S.M.aid=q.aid;HIS.v=q.v*q.legs;HIS.react=q.react+q.start-.2;MISS=q.miss;TUF=q;HISID=id;Object.assign(OPP,JSON.parse(JSON.stringify(OPP0)),STYLE[id]||{})}
+const lerp=(a,b,t)=>a+(b-a)*t,Elo=typeof module!=='undefined'?require('./elo.js'):Rate;
+// foe is his rating. Between two levels he's a blend of both
+function rival(id='lobbo',l=0,ease=0,foe){const v=foe?Elo.at(foe):l,i=Math.min(2,Math.floor(v));let q=v===i?TOUGH[i]:Object.fromEntries(Object.keys(TOUGH[i]).map(n=>[n,lerp(TOUGH[i][n],TOUGH[i+1][n],v-i)]));if(ease>0){const z=TOUGH[0];q=Object.fromEntries(Object.keys(q).map(n=>[n,lerp(q[n],z[n],ease)]))}S.M.amax=7*q.legs;S.M.vmax=6*q.legs;S.M.react=q.start;S.M.aid=q.aid;HIS.v=q.v*q.legs;HIS.react=q.react+q.start-.2;MISS=q.miss;TUF=q;HISID=id;Object.assign(OPP,JSON.parse(JSON.stringify(OPP0)),STYLE[id]||{})}
                               // how often he just misses a ball he should make
 const offBy=(q,l)=>end('oppOut',-(({side:.45,base:.7})[l]+q),l);
 const forced=u=>u<.45?end('oppFrame'):u<.75?end('oppNet'):offBy(1.6*(u-.75),'base');
@@ -668,9 +688,9 @@ function answer(k,o,out,a,pos,x={}){
   const r=rng(k.seed*15485863+NO(k.pt)*313+Math.round(k.n*977)+Math.round((out.x||0)*50)),st=state(k),W=WAYS[HISID]||WAYS.lobbo,sv=k.why==='toss',drop=o.kind==='drop',net=st.oy<8&&!sv&&!x.sit&&!x.dig,hx=clamp(out.ix??0,-6,6),hy=clamp(out.iy??12.6,x.dig?1.6:drop?2.2:net?3.4:x.sit?4.5:7.5,14.6);
   pos??=drift(k,o,out);const me=backAt(k,o,out,pos),up=me[1]<9.2;out.me=me;
   // how much trouble he's in, 0 to 1
-  const late=1-clamp(a.slack/.80,0,1),wide=clamp((Math.abs(hx)-1.8)/3,0,1),deep=clamp((out.y-8.4)/3,-1,1),short=!drop&&!net&&o.kind!=='angle'?clamp((8.2-out.y)/2.6,0,1):0,top=o.spin==='top',sl=o.spin==='slice';
-  let q=(x.ret?.13:.10)+(k.ph==='att'||net?.62:.50)*late*late+.20*wide+.10*Math.max(0,deep)+(top?.07*Math.max(0,deep):0)-.30*short+(o.spin==='flat'||o.spin==='power'?.05:0)+(drop?.18:0);if(out.weak)q-=.45;if(x.got)q=Math.max(q,.9);q=x.sit?0:x.dig?Math.max(q,.74):clamp(q,0,1);let cord=x.cord||null;
-  const low=sl&&!out.weak?1:0,ph=x.sit?'att':q>TUNE.rally.hisDefAt?'def':q<(W.att+TUF.att)*(low?.42:1)*(x.ret?.55:1)-(low&&!short?.04:0)&&!drop?'att':'neu';out.he.ph=ph;
+  const late=1-clamp(a.slack/.80,0,1),wide=clamp((Math.abs(hx)-1.8)/3,0,1),deep=clamp((out.y-8.4)/3,-1,1),short=!drop&&!net&&o.kind!=='angle'?clamp((8.2-out.y)/2.6,0,1):0,top=o.spin==='top',sl=o.spin==='slice',heavy=top&&k.ph==='neu'&&!sv&&!out.weak?clamp((out.y-7.6)/2,0,1):0;
+  let q=(x.ret?.13:.10)+(k.ph==='att'||net?.62:.50)*late*late+.20*wide+.10*Math.max(0,deep)+(top?.07*Math.max(0,deep):0)-.30*short+(o.spin==='flat'||o.spin==='power'?.05:0)+(drop?.18:0);q+=TUNE.spin.push*heavy-(sl&&!out.weak&&!sv&&k.ph==='neu'?TUNE.spin.push*.6:0);if(out.weak)q-=.45;if(x.got)q=Math.max(q,.9);q=x.sit?0:x.dig?Math.max(q,.74):clamp(q,0,1);let cord=x.cord||null;
+  const low=sl&&!out.weak?1:0,ph=x.sit?'att':q>TUNE.rally.hisDefAt?'def':q<(W.att+TUF.att)*(low?k.ph==='neu'?TUNE.spin.hang:.42:1)*(x.ret?.55:1)*(1-.35*heavy)-(low&&!short?.04:0)&&!drop?'att':'neu';out.he.ph=ph;
   // does he miss? More when he's rushed, more when he's going for it
   const tired=clamp((k.n-TUNE.rally.tiredAt)/22,0,.4),er=(ph==='def'?.055+.30*(q-.56):ph==='att'?.055:.018)*(MISS/.05)*W.err*(ph==='def'?W.def:1)+(up&&ph!=='att'?.05+.07*q:0)*(MISS/.05)**.5+(net?.03+.10*q:0)+tired;
   if(!cord&&r()<er){const e=r()<.42?end('oppNet'):r()<.25?end('oppFrame'):offBy(.5*r(),r()<.55?'base':'side');if(e.end==='oppNet')cord=cordRoll(k,2);if(!cord)return{...out,...e}}
@@ -686,7 +706,7 @@ function answer(k,o,out,a,pos,x={}){
     else{add('loop',cr*j(1,2.8),j(8.6,10.6),21,260,1.2,1,0);add('loop',j(-1.4,1.4),j(8.8,10.8),21,240,1.3,1,0);add('slice',cr*j(.6,2.6),j(8,10.4),19,-170,.5,W.slice*2.2,0);if(HISID==='lobbo')add('high',j(-1.6,1.6),j(9.4,11),0,120,0,.7,0)}
   }else if(ph==='neu'){
     add('cross',cr*j(1.9,3.1),j(8.8,10.8),24.5,230,.55,1.25,.01);add('mid',j(-1.2,1.2),j(9.2,10.9),24,225,.6,.7,0);add('line',-cr*j(2.2,3.1),j(8.8,10.6),25,205,.4,.55*W.line,.03);
-    add('slice',cr*j(.4,2.6),j(8.4,10.4),19.5,-170,.35,W.slice,.005);add('angle',cr*j(3.0,3.7),j(5.6,7),20,290,.4,.30*W.ang*can,.05);if(TUF.sit>0&&r()<TUF.sit){L.length=0;add('short',cr*j(-.4,2.4),j(5.4,7.2),17,r()<.5?-90:90,.8,1,0)}
+    add('slice',cr*j(.4,2.6),j(8.4,10.4),19.5,-170,.35,W.slice,.005);add('angle',cr*j(3.0,3.7),j(5.6,7),20,290,.4,.30*W.ang*can,.05);if(TUF.sit>0&&r()<TUF.sit*(heavy?1+(TUNE.spin.heavy-1)*heavy:low?TUNE.spin.float:1)){L.length=0;add('short',cr*j(-.4,2.4),j(5.4,7.2),17,r()<.5?-90:90,.8,1,0)}
   }else{
     const v=(low?TUNE.rally.atkPace-5.2:TUNE.rally.atkPace)+(short||out.weak?1.2:0);add('line',-cr*j(2.7,3.6),j(8.8,11),v,150,.2,1.1*W.line,.05);add('cross',cr*j(2.6,3.6),j(8.6,10.8),v,175,.22,1.1,.04);add('angle',cr*j(3.2,3.8),j(4.9,6.4),20,300,.35,.7*W.ang*(can+short),.05);
     if(me[1]>13.2&&hy<11.5)add('drop',j(-2.6,2.6),j(1.9,2.8),0,-200,.2,.35,.05);

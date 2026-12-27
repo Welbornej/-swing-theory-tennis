@@ -98,6 +98,8 @@ function aimServe(s,x,y,spin='flat'){
 const PH=TUNE.wild;
 const SK2=[1.16,1.07,1,.94,.88],PULL={top:12.4,flat:11.3,slice:7.6,power:10.6},tape=x=>.95+.13*Math.min(1,Math.abs(x)/6.05)**1.6;
 const phase=s=>s.ph||'neu';
+// a little trouble or a lot: a on a ball you only just had to run for, b when you're really stretched
+const mixd=(a,b,d)=>a+(b-a)*clamp((d-.56)/.22,0,1);
 // height over the tape on the way to o.tx, o.ty, in metres
 function room(s,o){
   const D=Math.hypot(o.tx-s.bx,o.ty+s.by),T=D/o.sp,f=s.by/(s.by+o.ty),g=PULL[o.spin]||PULL.top;
@@ -109,7 +111,7 @@ function land(s,o){                          // spread of landing spots
     const A=s.assist?(o.adv!=null?.62+.5*(1-o.adv):.78):1,B=s.assist?(o.adv!=null?.3+.5*(1-o.adv):.3):1,dm=1+.95*s.d,k=M.aid**.7*A*SKILL[o.rate-1]*dm*o.sx*clamp((s.by+o.ty)/22,.58,1.1)*(s.sty==='chip'&&z==='net'?.82:1)*(soft&&s.ph==='def'?1.25:1);
     return{sx:.62*k*(o.line?1.12:1),sy:(o.kind==='drop'?.75:o.kind==='angle'||o.kind==='feet'?.95:1.12)*k,net:clamp(B*o.net*dm*dm*SKILL[o.rate-1]*(o.line?1.2:1)+(z==='net'?.30*clamp(1.0-(s.h??1.1),0,.5):0),0,.6)}}
   const st=s.sty,ph=phase(s),sp=o.spin,ang=o.kind==='angle';
-  let k=TUNE.aim.spread*M.aid*PH[ph][sp]*SK2[o.rate-1]*(1+.42*s.d)*clamp((s.by+o.ty)/22,.78,1.1)*(o.line?ph==='att'?1+(TUNE.aim.line-1)*.12/.28:TUNE.aim.line:1);
+  let k=TUNE.aim.spread*M.aid*(ph==='def'&&sp!=='slice'?mixd(PH.neu[sp]*1.08,PH.def[sp],s.d):PH[ph][sp])*SK2[o.rate-1]*(1+.42*s.d)*clamp((s.by+o.ty)/22,.78,1.1)*(o.line?ph==='att'?1+(TUNE.aim.line-1)*.12/.28:TUNE.aim.line:1);
   // a short angle is hard to make from the middle of the court. Pulled wide, going back across, it opens right up
   const tight=clamp((8-o.ty)/3.6,0,1)*clamp((Math.abs(o.tx)-1)/2,0,1),open=o.tx*s.bx<0?clamp((Math.abs(s.bx)-1)/2.4,0,1):0;if(sp!=='slice')k*=1+(ph==='att'?.5:1)*TUNE.aim.tight*tight*(1-.85*open);else k*=1+.5*tight*(1-.7*open);
   if(sp==='power')k*=1.2-.4*(o.adv||0);
@@ -169,7 +171,7 @@ function after(s,o,x,y,weak){
     else if(z==='mid')V=ow*.93+(1-ow)*(.80-.1*c-(o.kind==='angle'?.04:0)+(o.dir===0?-.04:0));
     else V=ow*.95+(1-ow)*((z==='smash'?.84:.83)-.09*c+(o.dir===0?-.04:0));
     if(z==='back'&&o.kind==='angle')V-=.035;
-    if(o.spin==='slice'&&z!=='net'&&z!=='smash'){V+=o.kind==='approach'?.045:s.ph==='def'?.11:s.d>.38?.03:-.03;ow+=bh?.03:.01}else if(o.spin==='top'&&z!=='net'){V+=.02*Math.max(0,deep);if(bh)ow+=.015}else if(s.ph==='def'&&(o.spin==='flat'||o.spin==='power'))V-=.07;   // no time to get back
+    if(o.spin==='slice'&&z!=='net'&&z!=='smash'){V+=o.kind==='approach'?.045:s.ph==='def'?mixd(TUNE.spin.def[0],TUNE.spin.def[1],s.d):TUNE.spin.neu[1];ow+=bh?.03:.01}else if(o.spin==='top'&&z!=='net'){V+=.02*Math.max(0,deep)+(s.ph==='neu'?TUNE.spin.neu[0]*clamp((y-7.6)/2,0,1):0);if(bh)ow+=.015}else if(s.ph==='def'&&(o.spin==='flat'||o.spin==='power'))V-=.07;   // no time to get back
     if(s.ph==='att'&&z!=='net'&&z!=='smash'&&(o.spin==='flat'||o.spin==='power'))V+=.03;
     const sit=o.kind==='angle'?0:.85*clamp((8.4-y)/2.7,0,1)*(1-.6*clamp((Math.abs(x)-2)/1.4,0,1));if(sit&&!weak&&z!=='smash'){const lo=z==='back'?.48:z==='mid'?.53:.62;ow*=1-.6*sit;V+=(lo-V)*sit}
     if(weak){ow*=.35;un*=.8;V=z==='back'?.48:z==='mid'?.53:.61}

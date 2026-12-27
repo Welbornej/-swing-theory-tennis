@@ -18,12 +18,12 @@ function LabJobs(Engine){
   // hundreds of whole points at one skill
   function*sim(j){
     const q=SK[j.skill],R={skill:j.skill,n:0,won:0,shots:0,hist:Array(13).fill(0),ph:{def:0,neu:0,att:0},phw:{def:0,neu:0,att:0},end:{},spin:{},shot:{},balls:0,late:0,star:0,ctl:0,ease:0,cord:0,mw:0,mn:0},st={v:0,n:0};let e0=null,g=[0,0],pt=[0,0];
-    for(let i=0;i<j.n;i++){const e=get(j),M=e.M,r=rng(j.seed*7+i*131+5),seen={def:0,neu:0,att:0};st.need=e.TUNE.star.need;let c=0,last=null;e0??=M.Elo.start();const es=j.help===false?0:M.Elo.ease(e0,j.lvl);M.rival(j.riv,j.lvl,es);R.ease+=es;
+    for(let i=0;i<j.n;i++){const e=get(j),M=e.M,r=rng(j.seed*7+i*131+5),seen={def:0,neu:0,att:0};st.need=e.TUNE.star.need;let c=0,last=null;e0??={...M.Elo.start(),r:j.pin||1000};const f=j.grow?R.foe??=M.Elo.foe(e0.r,j.lvl):j.lvl,es=j.help===false?0:M.Elo.ease(e0,f);M.rival(j.riv,j.lvl,es,j.grow?f:0);R.ease+=es;
       const x=out(M,M.start(j.seed+i*97,{role:i%2?'serve':'return',court:i%4<2?'ad':'deuce',n:i},j.ratings),q,r,st,(k,o,z,l)=>{last=k;if(!z.fault)c++;if(z.cord||z.hisCord)R.cord++;if(l)R.late++;if(k.why!=='toss'){R.balls++;seen[k.ph]++;R.ph[k.ph]++;const s=k.ph+' '+(o.spin||'late');R.spin[s]=(R.spin[s]||0)+1;if(!l){const n=o.name;R.shot[n]=(R.shot[n]||0)+1}}});
       // did you win it, or did he hand it over? In control: your winner, a miss you forced, or his miss while you were on the attack
       if(x.won&&(['winner','ace','oppFrame'].includes(x.end)||x.he?.ph==='def'||!x.he||last?.ph==='att'))R.ctl++;
       // the real match: games from 30-all, no-ad, first to four, tiebreak to five
-      e0=M.Elo.point(e0,j.lvl,!!x.won,es);pt[x.won?0:1]++;const tb=g[0]===3&&g[1]===3,to=tb?5:2;if(pt[0]>=to||pt[1]>=to){g[pt[0]>=to?0:1]++;pt=[0,0];if(Math.max(...g)>=4){R.mn++;if(g[0]>g[1])R.mw++;g=[0,0];e0=M.Elo.fresh(e0)}}
+      e0=M.Elo.point(e0,f,!!x.won,es);pt[x.won?0:1]++;const tb=g[0]===3&&g[1]===3,to=tb?5:2;if(pt[0]>=to||pt[1]>=to){g[pt[0]>=to?0:1]++;pt=[0,0];if(Math.max(...g)>=4){R.mn++;if(g[0]>g[1])R.mw++;g=[0,0];e0=M.Elo.fresh(e0);if(j.grow){R.foe=M.Elo.foe(e0.r,j.lvl);if(j.pin)e0={...e0,r:j.pin}}}}
       R.r=e0.r;R.n++;R.won+=x.won?1:0;R.shots+=c;R.hist[Math.min(12,c)]++;R.end[x.end]=(R.end[x.end]||0)+1;if(x.won)for(const p in seen)R.phw[p]+=seen[p];R.star=st.n;yield R}
     R.p=R.won/R.n;R.match=dp(R.p);return R}
   // one ball, several shots: plays each one out n times with the same luck, and counts who wins the point
