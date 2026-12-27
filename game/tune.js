@@ -38,6 +38,8 @@ const TUNE={
   elo:{foe:[560,900,1200,1500],star:[[900,1150],[1010,1360],[1130,1500]],cap:[1300,1430,1745,2600],steps:[940,1080,1200,1320,1440,1550,1650,1750,1850,1950],k:26,memory:.12,below:.5,soon:.18,help:[0,.80,.42,.30],step:120,rookie:[320,90,1080]},
   // net cords: how many balls that hit the tape crawl over, and how many of those sit up instead of dying
   cord:{often:.10,up:.5},
+  // the rival's misses off the rim get their picture taken
+  framed:true,
   // the star: great shots to fill it, and how often each special ends the point
   star:{need:5,chip:.72,lobbo:.16,nova:.46,ace:.66}};
 const TUNE0=JSON.parse(JSON.stringify(TUNE));

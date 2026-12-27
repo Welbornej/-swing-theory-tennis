@@ -33,7 +33,7 @@ const HUE={green:'purple',red:'black',Green:'Purple',Red:'Black'},hue=t=>st.cb?S
 const paint2=()=>{M.tint(st.cb);TONES[st.cb?1:0].forEach((c,i)=>TONE[i]=c)},recolor=()=>{st.cb=st.cb?0:1;paint2();if(g.k&&g.map&&mapOn())g.mapper=chart(g.k);save()};
 const key4=()=>`<span class="key4">${[[3,'Great shot'],[2,'Safe'],[1,'Risky'],[0,'Usually misses']].map(([i,t])=>`<span><i style="background:rgb(${M.TINT[i]})"></i>${t}</span>`).join('')}</span>`,cbBtn=()=>`<button class="quiet" data-cb="1">${st.cb?'Back to the usual colors':'Colors hard to tell apart?'}<small>${st.cb?'The map is set for color blindness':'Set the map for color blindness'}</small></button>`;
 const buzz=p=>{try{window.Native?Native.buzz(p):navigator.vibrate?.(p)}catch{}};
-const BUILD='2026-12-27j',LINK=/*LINK*/'https://claude.ai/artifact/4eupfkP8733wBUug9ropDo';
+const BUILD='2026-12-27k',LINK=/*LINK*/'https://claude.ai/artifact/4eupfkP8733wBUug9ropDo';
 const starsOf=id=>st.stars[id]|0,total=()=>TOUR.reduce((a,s)=>a+starsOf(s.id),0),need2=k=>BONUS.find(b=>b[1]===k)?.[0]||0;
 const has=k=>k==='chip'||k==='beach'||(k in CREW?starsOf(k)>0:TOUR.some(s=>s.ven===k)?starsOf(TOUR.find(s=>s.ven===k).id)>0:total()>=need2(k));
 const opened=i=>i===0||starsOf(TOUR[i].id)>0||starsOf(TOUR[i-1].id)>0,stop1=()=>TOUR.find((s,i)=>opened(i)&&!starsOf(s.id))||TOUR.reduce((a,b)=>starsOf(b.id)<starsOf(a.id)?b:a);
@@ -46,7 +46,7 @@ const dress=()=>{window.World?.who?.(st.who);window.World?.rival?.(riv())};
 function earn(){const m=match;m.unlock=null;if(m.mode!=='set'||!m.stop||m.won<3)return;st.wins++;const was=starsOf(m.riv),mine0=has(m.riv),T0=total();if(m.lvl>was){st.stars[m.riv]=m.lvl;m.gain=true;if(!was&&!mine0)m.unlock=[0,'who',m.riv];const b=BONUS.find(b=>b[0]>T0&&b[0]<=total());if(b)m.bonus=b[1]}}
 let g={phase:'home'},match=null,T=0,last=0,db=null;
 /* ---------- replays ---------- */
-const Rep=Replay({grab:w=>grab(w),gl:()=>$('gl'),cv:()=>cv,site:'play.swingtheorytennis.workers.dev',show(){if(Rep.on)call('');side();bug();ui()},progress(n){const e=$('repP');if(e)e.textContent=n+'%'},
+const Rep=Replay({gl:()=>$('gl'),cv:()=>cv,site:'play.swingtheorytennis.workers.dev',show(){if(Rep.on)call('');side();bug();ui()},progress(n){const e=$('repP');if(e)e.textContent=n+'%'},
   note(how){vidHow=how;st.dev=device();save()},
   back(){match?.unlock&&g.phase==='final'?World.who(match.unlock[2]):dress();theme()},
   video(u){const d=$('sheet');$('sheetIn').innerHTML='<h2>Your video</h2><video class="out" controls playsinline></video><p class="lead">Press and hold the video to save it.</p><button class="go" data-done="1">Done</button>';d.querySelector('video').src=u;if(!d.open){d.showModal?.();ring0(d)}}});
@@ -384,9 +384,12 @@ function tossBall(n){const k=g.k,f=n-TOSS-LAG,A=[k.you[0],SVX],so=spot('you','se
 function hisToss(f){const x=g.k.from[0],A=[x,-OSVX],so=spot('opp','serve'),c=[x+so[0],A[1]+go('opp','serve',0)+so[1],so[2]],hand=f=>{const h=World.palm('opp','serve',f);return[x+h[0],A[1]+go('opp','serve',f)+h[1],h[2]]};if(f<REL)return hand(f);return Phys.toss(hand(REL),c,-REL)(f-REL)}
 /* ---------- the last ball, traced through to the end ---------- */
 // a ball off the frame can get its picture taken and hung on a wall. TUNE.framed says which wall, or none
-const FLASH=.24,picOf=who=>{const m=TUNE.framed,q=typeof window!=='undefined'&&window.__frm||(typeof m==='function'?m({who,big:set()&&match.pts[who==='opp'?0:1]===(tb()?4:3),n:match.snaps?.length|0}):'');return q&&set()&&!LAB?{s:q,who,n:match.snaps?.length|0,name:who==='opp'?CREW[riv()].name:me(),old:[...match.snaps||[]]}:null};
+// The gallery is for points that win you the game, the nail is for the first ordinary one, and after that it's the wall, where the others are already hanging. Your own misses don't get one
+const FLASH=.24,picOf=who=>{const n=match.snaps?.length|0,q=window.__frm??(!TUNE.framed||who!=='opp'?'':match.pts[0]===(tb()?4:3)?'gallery':n?'wall':'nail');return q&&set()&&!LAB?{s:q,who,n:match.snaps?.length|0,name:who==='opp'?CREW[riv()].name:me(),old:[...match.snaps||[]]}:null};
 // the picture is whatever the court showed at that moment
-function grab(who){const a=$('gl'),k=Math.min(1,720/a.width),q=document.createElement('canvas');q.width=Math.round(a.width*k);q.height=Math.round(a.height*k);try{q.getContext('2d').drawImage(a,0,0,q.width,q.height);const p=World.headAt(who==='you'?'y':'o'),[W,H]=Art.size();q.at=[clamp(p[0]/W,0,1),clamp(p[1]/H,0,1)]}catch{}return q}
+function grab(){const a=$('gl'),k=Math.min(1,720/a.width),q=document.createElement('canvas');q.width=Math.round(a.width*k);q.height=Math.round(a.height*k);try{q.getContext('2d').drawImage(a,0,0,q.width,q.height)}catch{}return q}
+// it's a posed picture: back to the moment he hit it, with the ball on the rim and a face to match
+function pose(){const t0=g.t,L=g.trail;g.posing=true;g.t=g.fin.opphit;g.trail=[];let q;try{paint();q=grab()}finally{g.t=t0;g.trail=L;g.posing=false}return q}
 function finale(){
   const k=g.k,o=g.o,r=g.res,a=g.cp,c=r.cine,end=r.end||'fault',R=M.rng(match.seed*37+match.pt*11+g.log.length),you=stand(k),rnd=R(),f={end,ev:[]},cross=(p,q)=>p[0]+(q[0]-p[0])*p[1]/(p[1]-q[1]||1);
   const intoNet=(p,xn,t0,v,top)=>{const B=Phys.netted(p,xn,(.5+.32*rnd)*Phys.TALL,{v,top}),h=B.hit||{t:.8,x:xn};f.key=t0+h.t;f.at=[h.x,Math.sign(p[1])*.2,.9*Phys.TALL];f.tag='Net!';f.net=h.x;f.ev.push([f.key,'net']);return t=>B.at(t-t0)};
@@ -534,7 +537,8 @@ function scene(o={}){
   if(match&&o.you&&!o.view&&['in','out','aim'].includes(g.phase)&&!lesson()){const a=g.phase==='in'?Math.min(1,(T-(g.phT||0))/.25+(g.phNew?0:1)):g.phase==='out'?clamp(1-g.t/.45,0,1):0;if(a>0&&g.ph)o.glow={x:o.you.x,y:o.you.y,c:PHASE[g.ph][1],a:a*(g.ph==='neu'?.55:1),p:g.ph==='att'?1:0}}
   if(g.map&&g.k&&(g.phase==='in'||g.phase==='aim'&&leant()||g.phase==='out'&&g.t<.25)){const m=g.map,a=clamp((T-g.mapT)/.18,0,1)*(g.phase==='out'?1-g.t/.25:g.pick?.55:1)*mapA();o.map={C:m.C,w:m.w,h:m.h,x0:X0,x1:X1,y0:Y0,y1:Y1,a,key:m};if(m.hi>m.lo)o.fan={x:g.k.you[0],y:g.k.you[1],lo:m.lo,hi:m.hi,a:a*(g.pick?.4:1)}}
   if(g.cordT&&T-g.cordT<1.1){o.ripple=Math.exp(-(T-g.cordT)*4.5)*.8;o.ripX=g.cordX}
-  if(match&&!LAB&&!spins())Rep.see(o,g,DT);if(g.cw>0)o.cam={...SIDE,f:sideF(),w:g.cw};Art.clear();o.ghosts=null;o.cut??=g.phase==='result'?'key'+match?.pt:g.phase==='home'||g.phase==='final'?'home':'pt'+match?.pt+(g.fresh||0);World.draw(o,T,DT);if(o.under)o.under();if(o.over)o.over();if(o.hud)o.hud();
+  if(g.posing){o.rim=1;o.cut='pose';o.trail=[];o.stamp=o.framed=null;o.shake=0;o.opp={...o.opp,mood:'oh',eyes:1.35,brow:-.75}}
+  if(match&&!LAB&&!spins()&&!g.posing)Rep.see(o,g,DT);if(g.cw>0)o.cam={...SIDE,f:sideF(),w:g.cw};Art.clear();o.ghosts=null;o.cut??=g.phase==='result'?'key'+match?.pt:g.phase==='home'||g.phase==='final'?'home':'pt'+match?.pt+(g.fresh||0);World.draw(o,T,DT);if(o.under)o.under();if(o.over)o.over();if(o.hud)o.hud();
 }
 function runner(k,t){const e=at(k.path,t),run=k.move==='net'?1:clamp(Math.abs(e.v)/3.6,0,1);return{e,o:{x:e.x,y:-e.y,run,dir:Math.abs(e.v)>.3?Math.sign(e.v):0,ph:t*(9+Math.abs(e.v)*1.6)}}}
 // everything the court needs to draw one player right now. st is [stroke, seconds from contact]
@@ -629,7 +633,7 @@ function paint(){
         scene({view:'cheer',star:first?'opp':'you',vt,opp:Lo,you:Ch,ball:null,off,still:calm,cheer:w?1:.4});return bits()}
     if(b&&b[2]>.02)push(b);
     scene({opp:O,you:Yo,ball:b,spin:f?.opphit&&t>f.opphit?210:t>g.hopT?240:g.fly?.top,trail:ph==='fault'||(f&&t>f.key+.12&&!f.quick)||g.sig&&st.who==='ace'&&t>g.hopT?[]:g.trail,off,zoom,fin,shake:!calm&&g.big&&T-g.hitAt<.14?.09:!calm&&f&&f.quick&&t<.05?.05:0,mark:mk,framed:g.snap&&ph==='fin'?[t-g.snapT,f.pic,f.good?'#e6f034':'#ff6a45']:null,stamp:ph==='fin'&&!r.fault&&g.evT&&t>=f.key-.001&&g.keyT&&!f.pic?[f.tag,(T-g.keyT-.1)/.2,f.good?'#e6f034':'#ff6a45',f.who?.15:.22]:null,ripple:f?.net!=null&&t>f.key?Math.exp(-(t-f.key)*4):0,ripX:f?.net||0,
-      under(){if(ph==='out'&&u<.8&&!spins())mark(o,true)},over(){if(spins())return spinTrails();if(ph==='out')steerUI()},hud(){if(spins())return;graded();if(ph==='fin'&&f.pic&&t>=f.key+FLASH){if(!g.snap){g.snap=grab(f.who);g.snapT=t;g.snapI=0;(match.snaps??=[]).push(g.snap)}return Cine.framed(Art.c,...Art.size(),g.snap,t-g.snapT,f.pic,calm,f.good?'#e6f034':'#ff6a45')}if(ph==='fin'&&!r.fault&&!f.pic&&g.evT&&t>=f.key-.001)Cine.stamp(Art.c,...Art.size(),f.tag,(T-g.keyT-.1)/.2,f.good?'#e6f034':'#ff6a45',f.who?.15:.22);if(ph==='fin'&&t>=f.key)g.keyT??=T}});
+      under(){if(ph==='out'&&u<.8&&!spins())mark(o,true)},over(){if(spins())return spinTrails();if(ph==='out')steerUI()},hud(){if(spins()||g.posing)return;graded();if(ph==='fin'&&f.pic&&t>=f.key+FLASH){if(!g.snap){g.snap=f.pic.img=pose();g.snapT=t;g.snapI=0;(match.snaps??=[]).push(g.snap)}return Cine.framed(Art.c,...Art.size(),g.snap,t-g.snapT,f.pic,calm,f.good?'#e6f034':'#ff6a45')}if(ph==='fin'&&!r.fault&&!f.pic&&g.evT&&t>=f.key-.001)Cine.stamp(Art.c,...Art.size(),f.tag,(T-g.keyT-.1)/.2,f.good?'#e6f034':'#ff6a45',f.who?.15:.22);if(ph==='fin'&&t>=f.key)g.keyT??=T}});
   }
 }
 /* ---------- between games they rest, eat, nap and argue ---------- */
@@ -700,7 +704,7 @@ function ui(){sigUI();spinUI();
   if(tips()&&PLAN().help&&ph==='out'&&g.res?.he&&!g.pos)return hint(Coach.move(g.k,g.res.he));
   if(tips()&&g.fb&&['out','fin','fault'].includes(ph))return hint(g.fb);
   if(lesson()&&['in','aim','out','fin'].includes(ph))return hint(COACH[Math.max(0,n)].did);
-  if(ph==='after')return hint('Tap to skip.');
+  if(ph==='after'||g.snap)return hint('Tap to skip.');
   hint(g.sig&&['out','fin'].includes(ph)?SIG[st.who].name+'. '+SIG[st.who].line+'.':g.o&&['out','fin'].includes(ph)?g.o.name+'.':g.pick?g.pick.name+'.':'');
 }
 const WAITS='Take your time. Press a spot, then tap or flick.';
@@ -715,7 +719,7 @@ function bug(){
 }
 const at2=e=>{const r=$('stage').getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
 const stage=$('stage');
-stage.addEventListener('pointerdown',e=>{if(g.held&&!e.button){e.preventDefault();return spinNext()}if(!e.button&&moving()){e.preventDefault();return swDown(e,at2(e))}if(e.button||!live()&&!(g.pick&&(g.phase==='in'||g.phase==='aim')))return;e.preventDefault();try{stage.setPointerCapture(e.pointerId)}catch{}press(...at2(e),e.pointerId)});
+stage.addEventListener('pointerdown',e=>{if(g.snap&&g.phase==='fin'&&g.t-g.snapT>.3){e.preventDefault();g.t=Math.max(g.t,g.fin.T);return}if(g.held&&!e.button){e.preventDefault();return spinNext()}if(!e.button&&moving()){e.preventDefault();return swDown(e,at2(e))}if(e.button||!live()&&!(g.pick&&(g.phase==='in'||g.phase==='aim')))return;e.preventDefault();try{stage.setPointerCapture(e.pointerId)}catch{}press(...at2(e),e.pointerId)});
 stage.addEventListener('pointermove',e=>{if(sw)return swMove(e);if(!live()||!g.aim?.held)return;const l=e.getCoalescedEvents?.()||[];(l.length?l:[e]).slice(-1);drag(...at2(e),e.pointerId,e.timeStamp)});
 stage.addEventListener('pointerup',e=>{if(sw)return swUp(e);release(e.pointerId,e.timeStamp)});stage.addEventListener('pointercancel',()=>{sw=null;if(g.aim)g.aim.held=false});
 {const b=$('sig');for(const e of['pointerdown','pointerup'])b.addEventListener(e,x=>x.stopPropagation());b.addEventListener('click',e=>{e.stopPropagation();sigArm()})}

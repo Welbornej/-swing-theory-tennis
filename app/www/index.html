@@ -148,6 +148,8 @@ const TUNE={
   elo:{foe:[560,900,1200,1500],star:[[900,1150],[1010,1360],[1130,1500]],cap:[1300,1430,1745,2600],steps:[940,1080,1200,1320,1440,1550,1650,1750,1850,1950],k:26,memory:.12,below:.5,soon:.18,help:[0,.80,.42,.30],step:120,rookie:[320,90,1080]},
   // net cords: how many balls that hit the tape crawl over, and how many of those sit up instead of dying
   cord:{often:.10,up:.5},
+  // the rival's misses off the rim get their picture taken
+  framed:true,
   // the star: great shots to fill it, and how often each special ends the point
   star:{need:5,chip:.72,lobbo:.16,nova:.46,ace:.66}};
 const TUNE0=JSON.parse(JSON.stringify(TUNE));
@@ -1264,8 +1266,7 @@ const back=u=>{u=S(u,0,1)-1;return 1+2.5*u*u*u+1.5*u*u},ease=u=>{u=S(u,0,1);retu
 const LEN={gallery:2.7,nail:2.0,wall:2.6},TITLES=['Still Life with Rim','Ball, Leaving','Portrait of a Near Miss','Study in Edges','Strings, Unused'];
 const rr=(c,x,y,w,h,r)=>{c.beginPath();c.roundRect(x,y,w,h,r)},grad=(c,x0,y0,x1,y1,L)=>{const g=c.createLinearGradient(x0,y0,x1,y1);L.forEach((k,i)=>g.addColorStop(i/(L.length-1),k));return g};
 // the picture itself: z 0 is the whole screen, 1 is cut to the frame around whoever hit it
-// img.at is the top of their head, as a share of the picture
-function photo(c,img,x,y,w,h,z){const iw=img.width,ih=img.height,sw=lerp(iw,iw*.80,z),sh=lerp(ih,Math.min(ih,iw*.80*h/w),z),[ax,ay]=img.at||[.5,.2];c.drawImage(img,lerp(0,S(iw*ax-sw*.5,0,iw-sw),z),lerp(0,S(ih*ay-sh*.15,ih*.05,ih*.95-sh),z),sw,sh,x,y,w,h)}
+function photo(c,img,x,y,w,h,z){const iw=img.width,ih=img.height,s1=Math.min(iw*.8,ih*.9*w/h),sw=lerp(iw,s1,z),sh=lerp(ih,s1*h/w,z);c.drawImage(img,(iw-sw)/2,(ih-sh)/2,sw,sh,x,y,w,h)}
 const shade=(c,x,y,w,h,b,a,dy=.5)=>{c.save();c.shadowColor=`rgba(0,0,0,${a})`;c.shadowBlur=b;c.shadowOffsetY=b*dy;c.fillStyle='#000';c.fillRect(x,y,w,h);c.restore()};
 function goldFrame(c,x,y,w,h,b){                 // carved and gilded, with a cream border inside
   shade(c,x-b,y-b,w+2*b,h+2*b,b*1.6,.55);c.fillStyle=grad(c,x-b,y-b,x+w+b,y+h+b,['#fff3bd','#d8a437','#8d5c12','#f0c95f','#b27a1f','#ffe79a']);rr(c,x-b,y-b,w+2*b,h+2*b,b*.18);c.fill();
@@ -1465,7 +1466,7 @@ function Replay(H){
     const x=Art.c,[W,Hh]=Art.size(),k=Math.min(1,W/390),F=(q,z)=>`400 ${Math.round(q*k*z)}px "Passion One","Arial Narrow",sans-serif`,z=W>700?1.35:1.12,ink='#10264a';x.save();x.textBaseline='alphabetic';x.lineJoin='round';
     const word=(q,X,Y,size,col,al='left',lw=6)=>{x.font=F(size,z);x.textAlign=al;x.lineWidth=lw*k*z;x.strokeStyle=ink;x.strokeText(q,X,Y);x.fillStyle=col;x.fillText(q,X,Y)};
     // the big words keep clear of the names in the corner
-    if(s.framed){if(!on.snap)on.snap=H.grab(s.framed[1].who);Cine.framed(x,W,Hh,on.snap,s.framed[0],{...s.framed[1],top:.24},false,s.framed[2])}else on.snap=null;
+    if(s.framed){Cine.framed(x,W,Hh,s.framed[1].img,s.framed[0],{...s.framed[1],top:.24},false,s.framed[2])}
     if(s.stamp){const f=Math.min(Hh*.2,W*.2);Cine.stamp(x,W,Hh,...s.stamp.slice(0,3),Math.max(s.stamp[3]??.27,(56*k*z+f*.48)/Hh))}
     const u=t-c.len;if(c.won&&u>0){const cs=[Art.v.trim,'#fff',Art.v.you.a,'#ff8f7a'];for(let i=0;i<54;i++){const r=Math.abs(Math.sin(i*12.9)*43758.5)%1,q=Math.abs(Math.sin(i*78.2)*24634.6)%1,y=(-.35*q+u*(.24+.22*r))*Hh*1.2;x.save();x.translate(r*W+Math.sin(u*3+i)*9,y);x.rotate(i+u*4);x.fillStyle=cs[i%4];x.fillRect(-4,-2.5,8,5);x.restore()}}
     const m=12*k*z;word(c.title,m,m+20*k*z,24,'#e6f034');word(c.names,m,m+44*k*z,18,'#ffffff','left',5);
@@ -1555,7 +1556,7 @@ const HUE={green:'purple',red:'black',Green:'Purple',Red:'Black'},hue=t=>st.cb?S
 const paint2=()=>{M.tint(st.cb);TONES[st.cb?1:0].forEach((c,i)=>TONE[i]=c)},recolor=()=>{st.cb=st.cb?0:1;paint2();if(g.k&&g.map&&mapOn())g.mapper=chart(g.k);save()};
 const key4=()=>`<span class="key4">${[[3,'Great shot'],[2,'Safe'],[1,'Risky'],[0,'Usually misses']].map(([i,t])=>`<span><i style="background:rgb(${M.TINT[i]})"></i>${t}</span>`).join('')}</span>`,cbBtn=()=>`<button class="quiet" data-cb="1">${st.cb?'Back to the usual colors':'Colors hard to tell apart?'}<small>${st.cb?'The map is set for color blindness':'Set the map for color blindness'}</small></button>`;
 const buzz=p=>{try{window.Native?Native.buzz(p):navigator.vibrate?.(p)}catch{}};
-const BUILD='2026-12-27j',LINK="https://play.swingtheorytennis.workers.dev/";
+const BUILD='2026-12-27k',LINK="https://play.swingtheorytennis.workers.dev/";
 const starsOf=id=>st.stars[id]|0,total=()=>TOUR.reduce((a,s)=>a+starsOf(s.id),0),need2=k=>BONUS.find(b=>b[1]===k)?.[0]||0;
 const has=k=>k==='chip'||k==='beach'||(k in CREW?starsOf(k)>0:TOUR.some(s=>s.ven===k)?starsOf(TOUR.find(s=>s.ven===k).id)>0:total()>=need2(k));
 const opened=i=>i===0||starsOf(TOUR[i].id)>0||starsOf(TOUR[i-1].id)>0,stop1=()=>TOUR.find((s,i)=>opened(i)&&!starsOf(s.id))||TOUR.reduce((a,b)=>starsOf(b.id)<starsOf(a.id)?b:a);
@@ -1568,7 +1569,7 @@ const dress=()=>{window.World?.who?.(st.who);window.World?.rival?.(riv())};
 function earn(){const m=match;m.unlock=null;if(m.mode!=='set'||!m.stop||m.won<3)return;st.wins++;const was=starsOf(m.riv),mine0=has(m.riv),T0=total();if(m.lvl>was){st.stars[m.riv]=m.lvl;m.gain=true;if(!was&&!mine0)m.unlock=[0,'who',m.riv];const b=BONUS.find(b=>b[0]>T0&&b[0]<=total());if(b)m.bonus=b[1]}}
 let g={phase:'home'},match=null,T=0,last=0,db=null;
 /* ---------- replays ---------- */
-const Rep=Replay({grab:w=>grab(w),gl:()=>$('gl'),cv:()=>cv,site:'play.swingtheorytennis.workers.dev',show(){if(Rep.on)call('');side();bug();ui()},progress(n){const e=$('repP');if(e)e.textContent=n+'%'},
+const Rep=Replay({gl:()=>$('gl'),cv:()=>cv,site:'play.swingtheorytennis.workers.dev',show(){if(Rep.on)call('');side();bug();ui()},progress(n){const e=$('repP');if(e)e.textContent=n+'%'},
   note(how){vidHow=how;st.dev=device();save()},
   back(){match?.unlock&&g.phase==='final'?World.who(match.unlock[2]):dress();theme()},
   video(u){const d=$('sheet');$('sheetIn').innerHTML='<h2>Your video</h2><video class="out" controls playsinline></video><p class="lead">Press and hold the video to save it.</p><button class="go" data-done="1">Done</button>';d.querySelector('video').src=u;if(!d.open){d.showModal?.();ring0(d)}}});
@@ -1906,9 +1907,12 @@ function tossBall(n){const k=g.k,f=n-TOSS-LAG,A=[k.you[0],SVX],so=spot('you','se
 function hisToss(f){const x=g.k.from[0],A=[x,-OSVX],so=spot('opp','serve'),c=[x+so[0],A[1]+go('opp','serve',0)+so[1],so[2]],hand=f=>{const h=World.palm('opp','serve',f);return[x+h[0],A[1]+go('opp','serve',f)+h[1],h[2]]};if(f<REL)return hand(f);return Phys.toss(hand(REL),c,-REL)(f-REL)}
 /* ---------- the last ball, traced through to the end ---------- */
 // a ball off the frame can get its picture taken and hung on a wall. TUNE.framed says which wall, or none
-const FLASH=.24,picOf=who=>{const m=TUNE.framed,q=typeof window!=='undefined'&&window.__frm||(typeof m==='function'?m({who,big:set()&&match.pts[who==='opp'?0:1]===(tb()?4:3),n:match.snaps?.length|0}):'');return q&&set()&&!LAB?{s:q,who,n:match.snaps?.length|0,name:who==='opp'?CREW[riv()].name:me(),old:[...match.snaps||[]]}:null};
+// The gallery is for points that win you the game, the nail is for the first ordinary one, and after that it's the wall, where the others are already hanging. Your own misses don't get one
+const FLASH=.24,picOf=who=>{const n=match.snaps?.length|0,q=window.__frm??(!TUNE.framed||who!=='opp'?'':match.pts[0]===(tb()?4:3)?'gallery':n?'wall':'nail');return q&&set()&&!LAB?{s:q,who,n:match.snaps?.length|0,name:who==='opp'?CREW[riv()].name:me(),old:[...match.snaps||[]]}:null};
 // the picture is whatever the court showed at that moment
-function grab(who){const a=$('gl'),k=Math.min(1,720/a.width),q=document.createElement('canvas');q.width=Math.round(a.width*k);q.height=Math.round(a.height*k);try{q.getContext('2d').drawImage(a,0,0,q.width,q.height);const p=World.headAt(who==='you'?'y':'o'),[W,H]=Art.size();q.at=[clamp(p[0]/W,0,1),clamp(p[1]/H,0,1)]}catch{}return q}
+function grab(){const a=$('gl'),k=Math.min(1,720/a.width),q=document.createElement('canvas');q.width=Math.round(a.width*k);q.height=Math.round(a.height*k);try{q.getContext('2d').drawImage(a,0,0,q.width,q.height)}catch{}return q}
+// it's a posed picture: back to the moment he hit it, with the ball on the rim and a face to match
+function pose(){const t0=g.t,L=g.trail;g.posing=true;g.t=g.fin.opphit;g.trail=[];let q;try{paint();q=grab()}finally{g.t=t0;g.trail=L;g.posing=false}return q}
 function finale(){
   const k=g.k,o=g.o,r=g.res,a=g.cp,c=r.cine,end=r.end||'fault',R=M.rng(match.seed*37+match.pt*11+g.log.length),you=stand(k),rnd=R(),f={end,ev:[]},cross=(p,q)=>p[0]+(q[0]-p[0])*p[1]/(p[1]-q[1]||1);
   const intoNet=(p,xn,t0,v,top)=>{const B=Phys.netted(p,xn,(.5+.32*rnd)*Phys.TALL,{v,top}),h=B.hit||{t:.8,x:xn};f.key=t0+h.t;f.at=[h.x,Math.sign(p[1])*.2,.9*Phys.TALL];f.tag='Net!';f.net=h.x;f.ev.push([f.key,'net']);return t=>B.at(t-t0)};
@@ -2056,7 +2060,8 @@ function scene(o={}){
   if(match&&o.you&&!o.view&&['in','out','aim'].includes(g.phase)&&!lesson()){const a=g.phase==='in'?Math.min(1,(T-(g.phT||0))/.25+(g.phNew?0:1)):g.phase==='out'?clamp(1-g.t/.45,0,1):0;if(a>0&&g.ph)o.glow={x:o.you.x,y:o.you.y,c:PHASE[g.ph][1],a:a*(g.ph==='neu'?.55:1),p:g.ph==='att'?1:0}}
   if(g.map&&g.k&&(g.phase==='in'||g.phase==='aim'&&leant()||g.phase==='out'&&g.t<.25)){const m=g.map,a=clamp((T-g.mapT)/.18,0,1)*(g.phase==='out'?1-g.t/.25:g.pick?.55:1)*mapA();o.map={C:m.C,w:m.w,h:m.h,x0:X0,x1:X1,y0:Y0,y1:Y1,a,key:m};if(m.hi>m.lo)o.fan={x:g.k.you[0],y:g.k.you[1],lo:m.lo,hi:m.hi,a:a*(g.pick?.4:1)}}
   if(g.cordT&&T-g.cordT<1.1){o.ripple=Math.exp(-(T-g.cordT)*4.5)*.8;o.ripX=g.cordX}
-  if(match&&!LAB&&!spins())Rep.see(o,g,DT);if(g.cw>0)o.cam={...SIDE,f:sideF(),w:g.cw};Art.clear();o.ghosts=null;o.cut??=g.phase==='result'?'key'+match?.pt:g.phase==='home'||g.phase==='final'?'home':'pt'+match?.pt+(g.fresh||0);World.draw(o,T,DT);if(o.under)o.under();if(o.over)o.over();if(o.hud)o.hud();
+  if(g.posing){o.rim=1;o.cut='pose';o.trail=[];o.stamp=o.framed=null;o.shake=0;o.opp={...o.opp,mood:'oh',eyes:1.35,brow:-.75}}
+  if(match&&!LAB&&!spins()&&!g.posing)Rep.see(o,g,DT);if(g.cw>0)o.cam={...SIDE,f:sideF(),w:g.cw};Art.clear();o.ghosts=null;o.cut??=g.phase==='result'?'key'+match?.pt:g.phase==='home'||g.phase==='final'?'home':'pt'+match?.pt+(g.fresh||0);World.draw(o,T,DT);if(o.under)o.under();if(o.over)o.over();if(o.hud)o.hud();
 }
 function runner(k,t){const e=at(k.path,t),run=k.move==='net'?1:clamp(Math.abs(e.v)/3.6,0,1);return{e,o:{x:e.x,y:-e.y,run,dir:Math.abs(e.v)>.3?Math.sign(e.v):0,ph:t*(9+Math.abs(e.v)*1.6)}}}
 // everything the court needs to draw one player right now. st is [stroke, seconds from contact]
@@ -2151,7 +2156,7 @@ function paint(){
         scene({view:'cheer',star:first?'opp':'you',vt,opp:Lo,you:Ch,ball:null,off,still:calm,cheer:w?1:.4});return bits()}
     if(b&&b[2]>.02)push(b);
     scene({opp:O,you:Yo,ball:b,spin:f?.opphit&&t>f.opphit?210:t>g.hopT?240:g.fly?.top,trail:ph==='fault'||(f&&t>f.key+.12&&!f.quick)||g.sig&&st.who==='ace'&&t>g.hopT?[]:g.trail,off,zoom,fin,shake:!calm&&g.big&&T-g.hitAt<.14?.09:!calm&&f&&f.quick&&t<.05?.05:0,mark:mk,framed:g.snap&&ph==='fin'?[t-g.snapT,f.pic,f.good?'#e6f034':'#ff6a45']:null,stamp:ph==='fin'&&!r.fault&&g.evT&&t>=f.key-.001&&g.keyT&&!f.pic?[f.tag,(T-g.keyT-.1)/.2,f.good?'#e6f034':'#ff6a45',f.who?.15:.22]:null,ripple:f?.net!=null&&t>f.key?Math.exp(-(t-f.key)*4):0,ripX:f?.net||0,
-      under(){if(ph==='out'&&u<.8&&!spins())mark(o,true)},over(){if(spins())return spinTrails();if(ph==='out')steerUI()},hud(){if(spins())return;graded();if(ph==='fin'&&f.pic&&t>=f.key+FLASH){if(!g.snap){g.snap=grab(f.who);g.snapT=t;g.snapI=0;(match.snaps??=[]).push(g.snap)}return Cine.framed(Art.c,...Art.size(),g.snap,t-g.snapT,f.pic,calm,f.good?'#e6f034':'#ff6a45')}if(ph==='fin'&&!r.fault&&!f.pic&&g.evT&&t>=f.key-.001)Cine.stamp(Art.c,...Art.size(),f.tag,(T-g.keyT-.1)/.2,f.good?'#e6f034':'#ff6a45',f.who?.15:.22);if(ph==='fin'&&t>=f.key)g.keyT??=T}});
+      under(){if(ph==='out'&&u<.8&&!spins())mark(o,true)},over(){if(spins())return spinTrails();if(ph==='out')steerUI()},hud(){if(spins()||g.posing)return;graded();if(ph==='fin'&&f.pic&&t>=f.key+FLASH){if(!g.snap){g.snap=f.pic.img=pose();g.snapT=t;g.snapI=0;(match.snaps??=[]).push(g.snap)}return Cine.framed(Art.c,...Art.size(),g.snap,t-g.snapT,f.pic,calm,f.good?'#e6f034':'#ff6a45')}if(ph==='fin'&&!r.fault&&!f.pic&&g.evT&&t>=f.key-.001)Cine.stamp(Art.c,...Art.size(),f.tag,(T-g.keyT-.1)/.2,f.good?'#e6f034':'#ff6a45',f.who?.15:.22);if(ph==='fin'&&t>=f.key)g.keyT??=T}});
   }
 }
 /* ---------- between games they rest, eat, nap and argue ---------- */
@@ -2222,7 +2227,7 @@ function ui(){sigUI();spinUI();
   if(tips()&&PLAN().help&&ph==='out'&&g.res?.he&&!g.pos)return hint(Coach.move(g.k,g.res.he));
   if(tips()&&g.fb&&['out','fin','fault'].includes(ph))return hint(g.fb);
   if(lesson()&&['in','aim','out','fin'].includes(ph))return hint(COACH[Math.max(0,n)].did);
-  if(ph==='after')return hint('Tap to skip.');
+  if(ph==='after'||g.snap)return hint('Tap to skip.');
   hint(g.sig&&['out','fin'].includes(ph)?SIG[st.who].name+'. '+SIG[st.who].line+'.':g.o&&['out','fin'].includes(ph)?g.o.name+'.':g.pick?g.pick.name+'.':'');
 }
 const WAITS='Take your time. Press a spot, then tap or flick.';
@@ -2237,7 +2242,7 @@ function bug(){
 }
 const at2=e=>{const r=$('stage').getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
 const stage=$('stage');
-stage.addEventListener('pointerdown',e=>{if(g.held&&!e.button){e.preventDefault();return spinNext()}if(!e.button&&moving()){e.preventDefault();return swDown(e,at2(e))}if(e.button||!live()&&!(g.pick&&(g.phase==='in'||g.phase==='aim')))return;e.preventDefault();try{stage.setPointerCapture(e.pointerId)}catch{}press(...at2(e),e.pointerId)});
+stage.addEventListener('pointerdown',e=>{if(g.snap&&g.phase==='fin'&&g.t-g.snapT>.3){e.preventDefault();g.t=Math.max(g.t,g.fin.T);return}if(g.held&&!e.button){e.preventDefault();return spinNext()}if(!e.button&&moving()){e.preventDefault();return swDown(e,at2(e))}if(e.button||!live()&&!(g.pick&&(g.phase==='in'||g.phase==='aim')))return;e.preventDefault();try{stage.setPointerCapture(e.pointerId)}catch{}press(...at2(e),e.pointerId)});
 stage.addEventListener('pointermove',e=>{if(sw)return swMove(e);if(!live()||!g.aim?.held)return;const l=e.getCoalescedEvents?.()||[];(l.length?l:[e]).slice(-1);drag(...at2(e),e.pointerId,e.timeStamp)});
 stage.addEventListener('pointerup',e=>{if(sw)return swUp(e);release(e.pointerId,e.timeStamp)});stage.addEventListener('pointercancel',()=>{sw=null;if(g.aim)g.aim.held=false});
 {const b=$('sig');for(const e of['pointerdown','pointerup'])b.addEventListener(e,x=>x.stopPropagation());b.addEventListener('click',e=>{e.stopPropagation();sigArm()})}

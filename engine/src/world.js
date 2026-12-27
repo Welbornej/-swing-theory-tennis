@@ -329,6 +329,9 @@ function draw(o,T0,dt=.016){
     else{const p=c.on==='y'?cast.you:cast.opp;p.root.updateMatrixWorld();const w=p.world(new V3(...c.p));g.position.copy(w);g.scale.setScalar(p.root.scale.y*.98)}
     // cameras going off in the stands
     const L=[];for(let i=0;i<7;i++){const q=T0*1.7+i*3.7,n=Math.floor(q),f=q-n,h=Math.abs(Math.sin(n*12.9898+i*78.233)*43758.5453)%1,h2=Math.abs(Math.sin(n*39.346+i*11.135)*24634.6345)%1;if(f<.16&&!o.still)L.push(['star',-8+16*h,3.2+4.4*h2,-19-4*h2,.75*(1-f/.16)+.2,'#ffffff',h*6])}hud.emfx.push([L,0,0,0,1])}
+  // a posed picture of a miss: the ball sits right on the rim, on the side that's easiest to see
+  if(o.rim&&o.opp&&cast.opp.rkT){const p=cast.opp,k=p.rkT;p.root.updateMatrixWorld(true);const m=k.localToWorld(new V3(0,.385,0)),s=k.getWorldScale(new V3).x,bd=new V3(o.opp.x,m.y,o.opp.y),out=m.clone().sub(bd).setY(0).normalize().multiplyScalar(.8).add(new V3(0,.75,.25));let best=null,v=-9;for(let i=0;i<48;i++){const a=i/48*6.2832,e=k.localToWorld(new V3(Math.cos(a)*.176,.385+Math.sin(a)*.208,0)),d=e.clone().sub(m).normalize(),q=d.dot(out);if(q>v&&Math.sin(a)>-.35){v=q;best=[e,d]}}
+    b=best[0].clone().addScaledVector(best[1],.155*.80);hud.rim=[p.head.localToWorld(new V3(0,crown(p.c)+.05,0)),b.clone(),m,out];const c=best[0].clone().addScaledVector(best[1],.34);hud.emfx.push([[['star',c.x,c.y,c.z-.16,.52,'#fff3a0',.3],['star',c.x,c.y,c.z-.22,.72,'#ff9a2e',.75],...[0,1,2,3,4,5].map(i=>['glow',c.x+Math.cos(i*1.05+.4)*.62,c.y+Math.sin(i*1.05+.4)*.62,c.z-.1,.05,'#fff3a0',0])],0,0,0,1])}
   officials(o,T0,b||look);
   ballAt(b,.155,o.spin,dt,o.ball);if(b)blobAt(b.x,b.z,.62,b.y*.5);
   if(o.trail&&o.trail.length>2&&b)strip(hud.trail,o.trail.map(q=>[q[0],q[2]+GB,q[1]]),.17,A.trailCol||'#f2ff6a',.8);
@@ -362,6 +365,9 @@ function draw(o,T0,dt=.016){
   if(o.view==='cheer'||o.cut==='rv'){const e=(o.star==='opp'?cast.opp:cast.you).em;hud.low=lerp(hud.low||0,e?.low||0,1-Math.exp(-dt*5));if(hud.low>.01){lk.y-=hud.low*(W/H<.9?.95:1.45);pos.y-=hud.low*.25}hud.high=lerp(hud.high||0,e?.high||0,1-Math.exp(-dt*7));if(hud.high>.01){lk.y+=hud.high*1.05;pos.y+=hud.high*.30}{const q=o.star==='opp'?o.opp:o.you,R=META[q?.emote]?.room||0,s0=(o.star==='opp'?cast.opp:cast.you).root.scale.y/((e?.sq?.[1])||1),hw=Math.tan(fov/114.592)*pos.distanceTo(lk)*W/H/s0,w=Math.max(0,R/hw-1);hud.wide=lerp(hud.wide||0,w,o.vt<.1||hud.fresh?1:1-Math.exp(-dt*6));if(hud.wide>.01)fov=Math.min(66,2*Math.atan(Math.tan(fov/114.592)*(1+hud.wide))*57.296)}if(e?.shake&&!o.still)o.shake=Math.max(o.shake||0,e.shake)}else hud.low=hud.high=hud.wide=0;
   if(o.shake){pos.x+=(Math.random()-.5)*o.shake;pos.y+=(Math.random()-.5)*o.shake}
   if(o.dbg||window.World.dbg){const d=window.World.dbg,q=cast[d.w].last,c=q?[q.x,q.y]:[0,0];pos.set(c[0]+d.p[0],d.p[1],c[1]+d.p[2]);lk.set(c[0]+(d.l?.[0]||0),d.l?.[1]??1.5,c[1]+(d.l?.[2]||0));fov=d.f||30;am=0}
+  // the posed picture has its own camera: from the side the ball is on, just far enough back to fit the hair, the shirt, the racket and the ball
+  if(o.rim&&o.opp){const[top,ba,mid]=hud.rim,az=.42*Math.sign(ba.x-top.x||1),X=q=>q.x*Math.cos(az)-q.z*Math.sin(az),e=.34,xs=[X(top)-.62,X(top)+.62,X(ba)-e,X(ba)+e,X(mid)-.1,X(mid)+.1],ys=[top.y+.12,top.y-1.5,ba.y-e,ba.y+e,mid.y-.40],x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys),hs=Math.max(x1-x0,y1-y0)/2*1.04;
+    fov=30;const d=hs/(Math.tan(fov/114.592)*Math.min(.8*W/H,.9)),z=(top.z+ba.z)/2,zr=(top.x+ba.x)/2*Math.sin(az)+z*Math.cos(az),cx=(x0+x1)/2;lk.set(cx*Math.cos(az)+zr*Math.sin(az),(y0+y1)/2,-cx*Math.sin(az)+zr*Math.cos(az));pos.set(lk.x+Math.sin(az)*d,lk.y,lk.z+Math.cos(az)*d);hud.net.visible=false;env.sg.visible=true;foc=d;rg=2.2;am=.010;vg=.30;bar=0}
   aimCam(pos,lk,fov);hud.fxs.begin();for(const q of hud.emfx)hud.fxs.add(...q,cam);hud.fxs.end();dust(dt);render(foc,rg,am,vg,bar);tick++;
 }
 const breath=()=>new Promise(r=>setTimeout(r,0));

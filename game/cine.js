@@ -7,8 +7,7 @@ const back=u=>{u=S(u,0,1)-1;return 1+2.5*u*u*u+1.5*u*u},ease=u=>{u=S(u,0,1);retu
 const LEN={gallery:2.7,nail:2.0,wall:2.6},TITLES=['Still Life with Rim','Ball, Leaving','Portrait of a Near Miss','Study in Edges','Strings, Unused'];
 const rr=(c,x,y,w,h,r)=>{c.beginPath();c.roundRect(x,y,w,h,r)},grad=(c,x0,y0,x1,y1,L)=>{const g=c.createLinearGradient(x0,y0,x1,y1);L.forEach((k,i)=>g.addColorStop(i/(L.length-1),k));return g};
 // the picture itself: z 0 is the whole screen, 1 is cut to the frame around whoever hit it
-// img.at is the top of their head, as a share of the picture
-function photo(c,img,x,y,w,h,z){const iw=img.width,ih=img.height,sw=lerp(iw,iw*.80,z),sh=lerp(ih,Math.min(ih,iw*.80*h/w),z),[ax,ay]=img.at||[.5,.2];c.drawImage(img,lerp(0,S(iw*ax-sw*.5,0,iw-sw),z),lerp(0,S(ih*ay-sh*.15,ih*.05,ih*.95-sh),z),sw,sh,x,y,w,h)}
+function photo(c,img,x,y,w,h,z){const iw=img.width,ih=img.height,s1=Math.min(iw*.8,ih*.9*w/h),sw=lerp(iw,s1,z),sh=lerp(ih,s1*h/w,z);c.drawImage(img,(iw-sw)/2,(ih-sh)/2,sw,sh,x,y,w,h)}
 const shade=(c,x,y,w,h,b,a,dy=.5)=>{c.save();c.shadowColor=`rgba(0,0,0,${a})`;c.shadowBlur=b;c.shadowOffsetY=b*dy;c.fillStyle='#000';c.fillRect(x,y,w,h);c.restore()};
 function goldFrame(c,x,y,w,h,b){                 // carved and gilded, with a cream border inside
   shade(c,x-b,y-b,w+2*b,h+2*b,b*1.6,.55);c.fillStyle=grad(c,x-b,y-b,x+w+b,y+h+b,['#fff3bd','#d8a437','#8d5c12','#f0c95f','#b27a1f','#ffe79a']);rr(c,x-b,y-b,w+2*b,h+2*b,b*.18);c.fill();
