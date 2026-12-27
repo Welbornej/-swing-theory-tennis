@@ -1,0 +1,25 @@
+
+added 104 packages, and audited 107 packages in 3s
+
+11 packages are looking for funding
+  run `npm fund` for details
+
+found 0 vulnerabilities
+npm warn install-scripts 1 package has install scripts not yet covered by allowScripts:
+npm warn install-scripts   esbuild@0.25.12 (postinstall: node install.js)
+npm warn install-scripts
+npm warn install-scripts Run `npm install-scripts ls` to review, or `npm install-scripts approve <pkg>` to allow.
+✔ Copying web assets from www to android/app/src/main/assets/public in 10.39ms
+✔ Creating capacitor.config.json in android/app/src/main/assets in 499.09μs
+✔ copy android in 19.91ms
+✔ Updating Android plugins in 1.33ms
+[info] Found 7 Capacitor plugins for android:
+       @capacitor/app@9.0.3
+       @capacitor/haptics@9.0.0
+       @capacitor/local-notifications@9.0.1
+       @capacitor/share@9.0.3
+       @capacitor/splash-screen@9.0.3
+       @capacitor/status-bar@9.0.3
+       swing-theory-store@1.0.0
+✔ update android in 47.53ms
+[info] Sync finished in 0.086s

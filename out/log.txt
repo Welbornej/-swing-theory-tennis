@@ -1,0 +1,93 @@
+12-27 22:08:25.327     0     0 I         : Linux version 6.6.50-android15-8-g8adecb593e9b-ab12525588 (kleaf@build-host) (Android (11368308, +pgo, +bolt, +lto, +mlgo, based on r510928) clang version 18.0.0 (https://android.googlesource.com/toolchain/llvm-project 477610d4d0d988e69dbc3fae4fe86bff3f07f2b5), LLD 18.0.0) #1 SMP PREEMPT Fri Oct 18 23:59:20 UTC 2024
+12-27 22:08:41.552   553   553 W PackageManager: Dropping cache of /apex/com.android.permission/priv-app/GoogleSafetyCenterResources@350820360
+12-27 22:08:45.379   474   492 W idmap2d : failed to parse idmap header of '/data/resource-cache/product@overlay@DisplayCutoutEmulationCorner@DisplayCutoutEmulationCornerOverlay.apk@idmap'
+12-27 22:08:45.386   474   492 W idmap2d : failed to find resource 'string/display_cutout_emulation_overlay'
+12-27 22:08:45.387   474   492 W idmap2d : failed to parse idmap header of '/data/resource-cache/product@overlay@DisplayCutoutEmulationDouble@DisplayCutoutEmulationDoubleOverlay.apk@idmap'
+12-27 22:08:45.389   474   492 W idmap2d : failed to find resource 'string/display_cutout_emulation_overlay'
+12-27 22:08:45.400   474   474 W idmap2d : failed to parse idmap header of '/data/resource-cache/product@overlay@SystemUIEmulationPixel3XL@SystemUIEmulationPixel3XLOverlay.apk@idmap'
+12-27 22:08:45.413   474   474 W idmap2d : failed to parse idmap header of '/data/resource-cache/product@overlay@SystemUIEmulationPixel4XL@SystemUIEmulationPixel4XLOverlay.apk@idmap'
+12-27 22:08:45.419   474   474 W idmap2d : failed to parse idmap header of '/data/resource-cache/product@overlay@SystemUIEmulationPixelFold@SystemUIEmulationPixelFoldOverlay.apk@idmap'
+12-27 22:08:45.448   474   474 W idmap2d : failed to parse idmap header of '/data/resource-cache/product@overlay@EmulationPixel3aXL@EmulationPixel3aXLOverlay.apk@idmap'
+12-27 22:08:45.449   474   474 W idmap2d : failed to parse idmap header of '/data/resource-cache/product@overlay@EmulationPixel6Pro@EmulationPixel6ProOverlay.apk@idmap'
+12-27 22:08:45.449   474   474 W idmap2d : failed to parse idmap header of '/data/resource-cache/product@overlay@EmulationPixel7Pro@EmulationPixel7ProOverlay.apk@idmap'
+12-27 22:08:45.450   474   640 W idmap2d : failed to parse idmap header of '/data/resource-cache/product@overlay@EmulationPixel8Pro@EmulationPixel8ProOverlay.apk@idmap'
+12-27 22:08:45.455   474   640 W idmap2d : failed to parse idmap header of '/data/resource-cache/product@overlay@EmulationPixel9Pro@EmulationPixel9ProOverlay.apk@idmap'
+12-27 22:08:45.456   474   640 W idmap2d : failed to parse idmap header of '/data/resource-cache/product@overlay@EmulationPixel3a@EmulationPixel3aOverlay.apk@idmap'
+12-27 22:08:45.456   474   474 W idmap2d : failed to parse idmap header of '/data/resource-cache/product@overlay@EmulationPixel4a@EmulationPixel4aOverlay.apk@idmap'
+12-27 22:08:45.464   474   474 W idmap2d : failed to parse idmap header of '/data/resource-cache/product@overlay@EmulationPixel6a@EmulationPixel6aOverlay.apk@idmap'
+12-27 22:08:45.465   474   474 W idmap2d : failed to parse idmap header of '/data/resource-cache/product@overlay@EmulationPixel7a@EmulationPixel7aOverlay.apk@idmap'
+12-27 22:08:45.467   474   474 W idmap2d : failed to parse idmap header of '/data/resource-cache/product@overlay@EmulationPixel8a@EmulationPixel8aOverlay.apk@idmap'
+12-27 22:08:45.471   474   474 W idmap2d : failed to parse idmap header of '/data/resource-cache/product@overlay@DisplayCutoutEmulationHole@DisplayCutoutEmulationHoleOverlay.apk@idmap'
+12-27 22:08:45.474   474   474 W idmap2d : failed to find resource 'string/display_cutout_emulation_overlay'
+12-27 22:08:45.476   474   474 W idmap2d : failed to parse idmap header of '/data/resource-cache/product@overlay@DisplayCutoutEmulationTall@DisplayCutoutEmulationTallOverlay.apk@idmap'
+12-27 22:08:45.478   474   474 W idmap2d : failed to find resource 'string/display_cutout_emulation_overlay'
+12-27 22:08:45.493   474   474 W idmap2d : failed to parse idmap header of '/data/resource-cache/product@overlay@SystemUIEmulationPixel3@SystemUIEmulationPixel3Overlay.apk@idmap'
+12-27 22:08:45.498   474   474 W idmap2d : failed to parse idmap header of '/data/resource-cache/product@overlay@SystemUIEmulationPixel4@SystemUIEmulationPixel4Overlay.apk@idmap'
+12-27 22:08:45.503   474   474 W idmap2d : failed to parse idmap header of '/data/resource-cache/product@overlay@SystemUIEmulationPixel5@SystemUIEmulationPixel5Overlay.apk@idmap'
+12-27 22:08:45.512   474   474 W idmap2d : failed to parse idmap header of '/data/resource-cache/product@overlay@SystemUIEmulationPixel6@SystemUIEmulationPixel6Overlay.apk@idmap'
+12-27 22:08:45.520   474   474 W idmap2d : failed to parse idmap header of '/data/resource-cache/product@overlay@SystemUIEmulationPixel7@SystemUIEmulationPixel7Overlay.apk@idmap'
+12-27 22:08:45.528   474   474 W idmap2d : failed to parse idmap header of '/data/resource-cache/product@overlay@SystemUIEmulationPixel8@SystemUIEmulationPixel8Overlay.apk@idmap'
+12-27 22:08:45.537   474   640 W idmap2d : failed to parse idmap header of '/data/resource-cache/product@overlay@SystemUIEmulationPixel9@SystemUIEmulationPixel9Overlay.apk@idmap'
+12-27 22:08:45.552   474   474 W idmap2d : failed to parse idmap header of '/data/resource-cache/product@overlay@EmulationPixel9ProFold@EmulationPixel9ProFoldOverlay.apk@idmap'
+12-27 22:08:45.553   474   640 W idmap2d : failed to parse idmap header of '/data/resource-cache/product@overlay@EmulationPixel3@EmulationPixel3Overlay.apk@idmap'
+12-27 22:08:45.554   474   640 W idmap2d : failed to parse idmap header of '/data/resource-cache/product@overlay@EmulationPixel4@EmulationPixel4Overlay.apk@idmap'
+12-27 22:08:45.554   474   640 W idmap2d : failed to parse idmap header of '/data/resource-cache/product@overlay@EmulationPixel5@EmulationPixel5Overlay.apk@idmap'
+12-27 22:08:45.557   474   474 W idmap2d : failed to parse idmap header of '/data/resource-cache/product@overlay@EmulationPixel6@EmulationPixel6Overlay.apk@idmap'
+12-27 22:08:45.559   474   474 W idmap2d : failed to parse idmap header of '/data/resource-cache/product@overlay@EmulationPixel7@EmulationPixel7Overlay.apk@idmap'
+12-27 22:08:45.560   474   474 W idmap2d : failed to parse idmap header of '/data/resource-cache/product@overlay@EmulationPixel8@EmulationPixel8Overlay.apk@idmap'
+12-27 22:08:45.560   474   474 W idmap2d : failed to parse idmap header of '/data/resource-cache/product@overlay@EmulationPixel9@EmulationPixel9Overlay.apk@idmap'
+12-27 22:08:45.561   474   474 W idmap2d : failed to parse idmap header of '/data/resource-cache/product@overlay@DisplayCutoutEmulationEmu01@DisplayCutoutEmulationEmu01Overlay.apk@idmap'
+12-27 22:08:45.563   474   474 W idmap2d : failed to find resource 'string/display_cutout_emulation_overlay'
+12-27 22:08:45.570   474   640 W idmap2d : failed to parse idmap header of '/data/resource-cache/product@overlay@DisplayCutoutEmulationWaterfall@DisplayCutoutEmulationWaterfallOverlay.apk@idmap'
+12-27 22:08:45.571   474   474 W idmap2d : failed to find resource 'string/display_cutout_emulation_overlay'
+12-27 22:08:45.573   474   474 W idmap2d : failed to parse idmap header of '/data/resource-cache/product@overlay@SystemUIEmulationPixel3aXL@SystemUIEmulationPixel3aXLOverlay.apk@idmap'
+12-27 22:08:45.577   474   640 W idmap2d : failed to parse idmap header of '/data/resource-cache/product@overlay@SystemUIEmulationPixel6Pro@SystemUIEmulationPixel6ProOverlay.apk@idmap'
+12-27 22:08:45.580   474   474 W idmap2d : failed to parse idmap header of '/data/resource-cache/product@overlay@SystemUIEmulationPixel7Pro@SystemUIEmulationPixel7ProOverlay.apk@idmap'
+12-27 22:08:45.584   474   474 W idmap2d : failed to parse idmap header of '/data/resource-cache/product@overlay@SystemUIEmulationPixel8Pro@SystemUIEmulationPixel8ProOverlay.apk@idmap'
+12-27 22:08:45.586   474   474 W idmap2d : failed to parse idmap header of '/data/resource-cache/product@overlay@SystemUIEmulationPixel9Pro@SystemUIEmulationPixel9ProOverlay.apk@idmap'
+12-27 22:08:45.593   474   474 W idmap2d : failed to parse idmap header of '/data/resource-cache/product@overlay@EmulationPixel9ProXL@EmulationPixel9ProXLOverlay.apk@idmap'
+12-27 22:08:45.593   474   640 W idmap2d : failed to parse idmap header of '/data/resource-cache/product@overlay@EmulationPixel2XL@EmulationPixel2XLOverlay.apk@idmap'
+12-27 22:08:45.594   474   474 W idmap2d : failed to parse idmap header of '/data/resource-cache/product@overlay@EmulationPixel3XL@EmulationPixel3XLOverlay.apk@idmap'
+12-27 22:08:45.595   474   474 W idmap2d : failed to parse idmap header of '/data/resource-cache/product@overlay@EmulationPixel4XL@EmulationPixel4XLOverlay.apk@idmap'
+12-27 22:08:45.596   474   640 W idmap2d : failed to parse idmap header of '/data/resource-cache/product@overlay@EmulationPixelFold@EmulationPixelFoldOverlay.apk@idmap'
+12-27 22:08:45.597   474   474 W idmap2d : failed to parse idmap header of '/data/resource-cache/product@overlay@SystemUIEmulationPixel3a@SystemUIEmulationPixel3aOverlay.apk@idmap'
+12-27 22:08:45.600   474   474 W idmap2d : failed to parse idmap header of '/data/resource-cache/product@overlay@SystemUIEmulationPixel4a@SystemUIEmulationPixel4aOverlay.apk@idmap'
+12-27 22:08:45.602   474   474 W idmap2d : failed to parse idmap header of '/data/resource-cache/product@overlay@SystemUIEmulationPixel6a@SystemUIEmulationPixel6aOverlay.apk@idmap'
+12-27 22:08:45.606   474   474 W idmap2d : failed to parse idmap header of '/data/resource-cache/product@overlay@SystemUIEmulationPixel7a@SystemUIEmulationPixel7aOverlay.apk@idmap'
+12-27 22:08:45.610   474   474 W idmap2d : failed to parse idmap header of '/data/resource-cache/product@overlay@SystemUIEmulationPixel8a@SystemUIEmulationPixel8aOverlay.apk@idmap'
+12-27 22:08:45.618   474   474 W idmap2d : failed to parse idmap header of '/data/resource-cache/product@overlay@SystemUIEmulationPixel9ProXL@SystemUIEmulationPixel9ProXLOverlay.apk@idmap'
+12-27 22:08:45.623   474   474 W idmap2d : failed to parse idmap header of '/data/resource-cache/product@overlay@SystemUIEmulationPixel9ProFold@SystemUIEmulationPixel9ProFoldOverlay.apk@idmap'
+12-27 22:08:47.003   698   717 I artd    : Dex parent of /apex/com.android.permission/priv-app/GoogleSafetyCenterResources@350820360/GoogleSafetyCenterResources.apk is not writable: Read-only file system
+12-27 22:08:47.003   698   717 I artd    : GetBestInfo checking odex in dalvik-cache (/data/dalvik-cache/x86_64/apex@com.android.permission@priv-app@GoogleSafetyCenterResources@350820360@GoogleSafetyCenterResources.apk@classes.dex)
+12-27 22:08:47.003   698   717 I artd    : Loading /data/dalvik-cache/x86_64/apex@com.android.permission@priv-app@GoogleSafetyCenterResources@350820360@GoogleSafetyCenterResources.apk@classes.dex with executable: 0
+12-27 22:08:47.003   698   717 I artd    : OatFileAssistant test for existing oat file /data/dalvik-cache/x86_64/apex@com.android.permission@priv-app@GoogleSafetyCenterResources@350820360@GoogleSafetyCenterResources.apk@classes.dex: File /data/dalvik-cache/x86_64/apex@com.android.permission@priv-app@GoogleSafetyCenterResources@350820360@GoogleSafetyCenterResources.apk@classes.vdex does not exist.
+12-27 22:08:47.003   698   717 I artd    : GetBestInfo checking odex next to the dex file (/apex/com.android.permission/priv-app/GoogleSafetyCenterResources@350820360/oat/x86_64/GoogleSafetyCenterResources.odex)
+12-27 22:08:47.003   698   717 I artd    : Loading /apex/com.android.permission/priv-app/GoogleSafetyCenterResources@350820360/oat/x86_64/GoogleSafetyCenterResources.odex with executable: 0
+12-27 22:08:47.003   698   717 I artd    : OatFileAssistant test for existing oat file /apex/com.android.permission/priv-app/GoogleSafetyCenterResources@350820360/oat/x86_64/GoogleSafetyCenterResources.odex: File /apex/com.android.permission/priv-app/GoogleSafetyCenterResources@350820360/oat/x86_64/GoogleSafetyCenterResources.vdex does not exist.
+12-27 22:08:47.003   698   717 I artd    : GetBestInfo checking vdex in dalvik-cache (/data/dalvik-cache/x86_64/apex@com.android.permission@priv-app@GoogleSafetyCenterResources@350820360@GoogleSafetyCenterResources.apk@classes.vdex)
+12-27 22:08:47.003   698   717 I artd    : unable to open vdex file /data/dalvik-cache/x86_64/apex@com.android.permission@priv-app@GoogleSafetyCenterResources@350820360@GoogleSafetyCenterResources.apk@classes.vdex: File /data/dalvik-cache/x86_64/apex@com.android.permission@priv-app@GoogleSafetyCenterResources@350820360@GoogleSafetyCenterResources.apk@classes.vdex does not exist.
+12-27 22:08:47.003   698   717 I artd    : OatFileAssistant test for existing oat file /data/dalvik-cache/x86_64/apex@com.android.permission@priv-app@GoogleSafetyCenterResources@350820360@GoogleSafetyCenterResources.apk@classes.vdex: File /data/dalvik-cache/x86_64/apex@com.android.permission@priv-app@GoogleSafetyCenterResources@350820360@GoogleSafetyCenterResources.apk@classes.vdex does not exist.
+12-27 22:08:47.003   698   717 I artd    : GetBestInfo checking vdex next to the dex file (/apex/com.android.permission/priv-app/GoogleSafetyCenterResources@350820360/oat/x86_64/GoogleSafetyCenterResources.vdex)
+12-27 22:08:47.003   698   717 I artd    : unable to open vdex file /apex/com.android.permission/priv-app/GoogleSafetyCenterResources@350820360/oat/x86_64/GoogleSafetyCenterResources.vdex: File /apex/com.android.permission/priv-app/GoogleSafetyCenterResources@350820360/oat/x86_64/GoogleSafetyCenterResources.vdex does not exist.
+12-27 22:08:47.003   698   717 I artd    : OatFileAssistant test for existing oat file /apex/com.android.permission/priv-app/GoogleSafetyCenterResources@350820360/oat/x86_64/GoogleSafetyCenterResources.vdex: File /apex/com.android.permission/priv-app/GoogleSafetyCenterResources@350820360/oat/x86_64/GoogleSafetyCenterResources.vdex does not exist.
+12-27 22:08:47.003   698   717 I artd    : GetBestInfo checking dm (/apex/com.android.permission/priv-app/GoogleSafetyCenterResources@350820360/GoogleSafetyCenterResources.dm)
+12-27 22:08:47.003   698   717 W ziparchive: Unable to open '/apex/com.android.permission/priv-app/GoogleSafetyCenterResources@350820360/GoogleSafetyCenterResources.dm': No such file or directory
+12-27 22:08:47.003   698   717 I artd    : OatFileAssistant test for existing oat file /apex/com.android.permission/priv-app/GoogleSafetyCenterResources@350820360/GoogleSafetyCenterResources.dm: I/O error
+12-27 22:08:47.003   698   717 I artd    : GetBestInfo checking dm (/apex/com.android.permission/priv-app/GoogleSafetyCenterResources@350820360/GoogleSafetyCenterResources.dm)
+12-27 22:08:47.003   698   717 W ziparchive: Unable to open '/apex/com.android.permission/priv-app/GoogleSafetyCenterResources@350820360/GoogleSafetyCenterResources.dm': No such file or directory
+12-27 22:08:47.003   698   717 I artd    : OatFileAssistant test for existing oat file /apex/com.android.permission/priv-app/GoogleSafetyCenterResources@350820360/GoogleSafetyCenterResources.dm: I/O error
+12-27 22:08:47.003   698   717 I artd    : No dex file found in /apex/com.android.permission/priv-app/GoogleSafetyCenterResources@350820360/GoogleSafetyCenterResources.apk
+12-27 22:08:47.003   698   717 I artd    : No dex file found in /apex/com.android.permission/priv-app/GoogleSafetyCenterResources@350820360/GoogleSafetyCenterResources.apk
+12-27 22:08:47.003   553   693 I ArtService: Dexopt result: [packageName = com.google.android.safetycenter.resources] DexContainerFileDexoptResult{dexContainerFile=/apex/com.android.permission/priv-app/GoogleSafetyCenterResources@350820360/GoogleSafetyCenterResources.apk, primaryAbi=true, abi=x86_64, actualCompilerFilter=verify, status=SKIPPED, dex2oatWallTimeMillis=0, dex2oatCpuTimeMillis=0, sizeBytes=0, sizeBeforeBytes=0, extendedStatusFlags=[EXTENDED_SKIPPED_NO_DEX_CODE]}
+12-27 22:08:49.265   698   704 I artd    : Dex parent of /system_ext/priv-app/GoogleSdkSetup/GoogleSdkSetup.apk is not writable: Read-only file system
+12-27 22:08:49.265   698   704 I artd    : GetBestInfo checking odex in dalvik-cache (/data/dalvik-cache/x86_64/system_ext@priv-app@GoogleSdkSetup@GoogleSdkSetup.apk@classes.dex)
+12-27 22:08:49.265   698   704 I artd    : Loading /data/dalvik-cache/x86_64/system_ext@priv-app@GoogleSdkSetup@GoogleSdkSetup.apk@classes.dex with executable: 0
+12-27 22:08:49.266   698   704 I artd    : OatFileAssistant test for existing oat file /data/dalvik-cache/x86_64/system_ext@priv-app@GoogleSdkSetup@GoogleSdkSetup.apk@classes.dex: File /data/dalvik-cache/x86_64/system_ext@priv-app@GoogleSdkSetup@GoogleSdkSetup.apk@classes.vdex does not exist.
+12-27 22:08:49.266   698   704 I artd    : GetBestInfo checking odex next to the dex file (/system_ext/priv-app/GoogleSdkSetup/oat/x86_64/GoogleSdkSetup.odex)
+12-27 22:08:49.266   698   704 I artd    : Loading /system_ext/priv-app/GoogleSdkSetup/oat/x86_64/GoogleSdkSetup.odex with executable: 0
+12-27 22:08:49.267   698   704 I artd    : Successfully loaded /system_ext/priv-app/GoogleSdkSetup/oat/x86_64/GoogleSdkSetup.odex with executable: 0
+12-27 22:08:49.267   698   704 I artd    : /system_ext/priv-app/GoogleSdkSetup/oat/x86_64/GoogleSdkSetup.odex is kOatUpToDate with filter verify
+12-27 22:08:49.268   553   694 I ArtService: Dexopt result: [packageName = com.google.android.googlesdksetup] DexContainerFileDexoptResult{dexContainerFile=/system_ext/priv-app/GoogleSdkSetup/GoogleSdkSetup.apk, primaryAbi=true, abi=x86_64, actualCompilerFilter=verify, status=SKIPPED, dex2oatWallTimeMillis=0, dex2oatCpuTimeMillis=0, sizeBytes=0, sizeBeforeBytes=0, extendedStatusFlags=[]}
+12-27 22:08:55.163   553   825 E WifiActiveModeWarden: Something is wrong, no client mode toggles enabled
+12-27 22:08:56.125   908   908 W BatteryControllerGoogle: 	at com.google.android.systemui.dagger.DaggerSysUIGoogleGlobalRootComponent$SysUIGoogleSysUIComponentImpl.inject(go/retraceme 2affaa3798c2c8bbee3b481cb73ba41bdb6ef6846da601c9baa6a3ad5af735e3:29)
+Segmentation fault 

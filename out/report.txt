@@ -1,0 +1,26 @@
+sdk_gphone64_x86_64 Android 15 web view versionName=124.0.6367.219
+top bar 68 dots a point 1.3125
+court ready true
+1 home 
+home, ms a frame 402 [541,713,false,0,1,1.8,156824,{"geometries":114,"textures":48}]
+2 home-later 
+later, ms a frame 477 [541,713,false,0,1,1.8,156824,{"geometries":114,"textures":48}]
+phone parts store,buzz,share,remind,games,boards size 412,840,1.3125 top 0px
+store {"owned":false,"founder":false} full founder
+asks for a name true
+3 name 
+first lesson true
+4 lesson 
+after a flick aim,0
+5 flick 
+6 home2 
+7 drill 
+drill ms a frame 484
+8 daily 
+daily ms a frame 490
+9 tournaments 
+back closes the window true
+10 cup 
+back goes home home
+11 back-again 
+errors []
