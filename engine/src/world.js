@@ -1,7 +1,7 @@
 // The 3D stadium with human players. Draws the same game state the kangaroo court does.
 import * as T from 'three';
 import{RoomEnvironment}from'three/examples/jsm/environments/RoomEnvironment.js';
-import{S,lerp,sm,C,mixc,rng,paint,flatUV,put,join,ball as orb,cap,loft,soft,canvas,RIM}from'./geo.js';
+import{S,lerp,sm,C,mixc,rng,paint,flatUV,put,join,ball as orb,cap,loft,soft,canvas,redraw,RIM}from'./geo.js';
 import{hat}from'./head.js';
 import{LIFE,load as body3,HOOK}from'./life.js';
 import{Person,mats,MAT,kitMat}from'./person.js';
@@ -163,7 +163,7 @@ function fixed(){
   hud.mark=new T.Mesh(put(new T.CircleGeometry(.2,20),0,.014,0,-Math.PI/2,0,0,[1,1,.62]),new T.MeshBasicMaterial({color:'#123',transparent:true,opacity:.5,depthWrite:false}));hud.mark.visible=false;scene.add(hud.mark);
   // painted on the court under everybody: the glow at your feet, the safe map on his side, and the angles you have
   const flat=(geo,mat)=>{const m=new T.Mesh(geo,mat);m.visible=false;m.frustumCulled=false;scene.add(m);return m},fade=(o={})=>new T.MeshBasicMaterial({transparent:true,depthWrite:false,toneMapped:false,fog:false,...o});
-  {const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d'),g=x.createRadialGradient(64,64,8,64,64,63);g.addColorStop(0,'rgba(255,255,255,.55)');g.addColorStop(.62,'rgba(255,255,255,.34)');g.addColorStop(.74,'rgba(255,255,255,1)');g.addColorStop(.84,'rgba(255,255,255,1)');g.addColorStop(.87,'rgba(12,24,60,.62)');g.addColorStop(.93,'rgba(12,24,60,.42)');g.addColorStop(1,'rgba(12,24,60,0)');x.fillStyle=g;x.fillRect(0,0,128,128);const t=new T.CanvasTexture(c);
+  {const t=canvas(128,128,x=>{const g=x.createRadialGradient(64,64,8,64,64,63);g.addColorStop(0,'rgba(255,255,255,.55)');g.addColorStop(.62,'rgba(255,255,255,.34)');g.addColorStop(.74,'rgba(255,255,255,1)');g.addColorStop(.84,'rgba(255,255,255,1)');g.addColorStop(.87,'rgba(12,24,60,.62)');g.addColorStop(.93,'rgba(12,24,60,.42)');g.addColorStop(1,'rgba(12,24,60,0)');x.fillStyle=g;x.fillRect(0,0,128,128)});
    hud.glow=flat(new T.PlaneGeometry(1,1).rotateX(-Math.PI/2),fade({map:t}));hud.glow.position.y=.017;hud.glow.renderOrder=3}
   hud.map=flat(new T.PlaneGeometry(1,1).rotateX(-Math.PI/2),fade());hud.map.position.y=.012;hud.map.renderOrder=1;
   {const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(new Float32Array(33),3));g.setIndex([0,1,2,3,4,5,3,5,6,7,8,9,7,9,10]);g.addGroup(0,3,0);g.addGroup(3,12,1);hud.fan=flat(g,[fade({color:'#ffffff',side:T.DoubleSide}),fade({color:'#ffffff',side:T.DoubleSide})]);hud.fan.position.y=.015;hud.fan.renderOrder=2}
@@ -371,7 +371,7 @@ async function start(art,canvasEl,w,h,k,tm){
   ready=true;{const L=['chip','lobbo','nova','ace'];(async()=>{await new Promise(r=>setTimeout(r,2500));for(const id of L)await need([id]).catch(()=>{})})()}
 }
 // the phone took the graphics away for a moment and gave them back
-function revive(){sky0();fit(W,H,true)}
+function revive(){redraw();sky0();fit(W,H,true);setTimeout(redraw,700)}
 // lower the resolution if the phone can't keep up. If that doesn't help, it wasn't the resolution (Low Power Mode caps every page at 30), so put it back
 let slow=0,seen=0,was=null,settled=false;function pace(ms){if(!ready||settled||ms>400)return;slow=seen++?lerp(slow,ms,.06):ms;if(seen<60)return;
   if(was){if(slow>was.ms*.88){quality=was.q;settled=true;fit(W,H);return}was=null}

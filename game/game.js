@@ -980,7 +980,7 @@ addEventListener('pointerdown',()=>Snd.wake(),{passive:true});document.addEventL
 const need=()=>{const a=$('side'),h=a.style.flex;a.style.flex='none';const n=a.offsetHeight;a.style.flex=h;return n};
 let sz='';function resize(){
   const w=$('stage').clientWidth,ph=g.phase,live=!['home','final','result'].includes(ph),top=$('stage').getBoundingClientRect().top+scrollY,room=innerHeight-top;if(!w)return;
-  const h=Math.round(LAB?Lab.h(w,room):narrow()?live?clamp(room-(helped()?100:50),260,w*1.75):clamp(room-need(),Math.min(186,room*.4),w*1.45):Math.min(w*.86,room-(live?(helped()?100:56):0)-20));
+  const h=Math.round(LAB?Lab.h(w,room):narrow()?live?clamp(room-(helped()?100:50)-(parseFloat(getComputedStyle($('row')).paddingBottom)||0),260,w*1.75):clamp(room-need(),Math.min(186,room*.4),w*1.45):Math.min(w*.86,room-(live?(helped()?100:56):0)-20));
   const k=w+'x'+Math.max(186,h);if(k!==sz){sz=k;Art.fit(w,Math.max(186,h))}}
 const ro=new ResizeObserver(()=>resize());ro.observe($('stage').parentElement);ro.observe($('side'));
 let iw=innerWidth;addEventListener('resize',()=>{const n=innerWidth!==iw;iw=innerWidth;sz='';resize();if(n)side()});

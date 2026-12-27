@@ -32,4 +32,8 @@ export function soft(m,skin=.0){
     #include <opaque_fragment>`)};
   m.customProgramCacheKey=()=>'soft'+skin;return m;
 }
-export function canvas(w,h,fn){const e=document.createElement('canvas');e.width=w;e.height=h;fn(e.getContext('2d'),w,h);const t=new T.CanvasTexture(e);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;return t}
+// when an iPhone takes the 3D view away it can wipe every drawn picture too. Each one remembers how it was drawn, so it can be drawn again
+const DRAWN=new Set;
+export function drawn(t,fn){const o={t:new WeakRef(t),fn};DRAWN.add(o);t.addEventListener('dispose',()=>DRAWN.delete(o));return t}
+export function redraw(){for(const o of DRAWN){const t=o.t.deref();if(!t){DRAWN.delete(o);continue}const e=t.image;e.width=e.width;o.fn(e.getContext('2d'),e.width,e.height);t.needsUpdate=true}return DRAWN.size}
+export function canvas(w,h,fn){const e=document.createElement('canvas');e.width=w;e.height=h;fn(e.getContext('2d'),w,h);const t=new T.CanvasTexture(e);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;return drawn(t,fn)}
