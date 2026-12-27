@@ -1,6 +1,7 @@
 test01_NewPlayer
+test02_MatchWithFingers
+test03_ReplayAndSaveVideo
+test04_LeaveAndComeBack
+test05_IPhoneTakesThingsAway
+test06_ReminderAndGameCenter
 test07_LinksAndSharing
-test08_RoughHands
-test09_DarkAndBigText
-test10_LongRun
-test11_Accessibility
