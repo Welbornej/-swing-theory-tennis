@@ -35,7 +35,9 @@ jobs:
           codesign -d --entitlements - --xml build/App.xcarchive/Products/Applications/App.app 2>&1 | tee -a out/package.txt; echo >> out/package.txt
           plutil -p build/App.xcarchive/Products/Applications/App.app/Info.plist >> out/package.txt; du -sh build/App.xcarchive/Products/Applications/App.app >> out/package.txt
           ls build/App.xcarchive/Products/Applications/App.app build/App.xcarchive/Products/Applications/App.app/Frameworks >> out/package.txt; find build/App.xcarchive -name "*.xcprivacy" >> out/package.txt
-          curl -sSL -m 120 https://developer.apple.com/sample-code/app-store-connect/app-store-connect-openapi-specification.zip -o spec.zip && unzip -oq spec.zip -d spec && ls -la spec >> out/package.txt; for f in spec/*.json; do gzip -9c "$f" > "out/$(basename "$f").gz"; done
+          for u in https://developer.apple.com/sample-code/app-store-connect/app-store-connect-openapi-specification.zip https://developer.apple.com/sample-code/app-store-connect/app-store-connect-openapi.zip; do
+            curl -sSL -m 120 -w '%{http_code} %{size_download} %{content_type}\n' "$u" -o spec.zip >> out/package.txt || true; unzip -oq spec.zip -d spec 2>> out/package.txt && break || true; done
+          find spec -name "*.json" 2>/dev/null | while read -r f; do gzip -9c "$f" > "out/$(basename "$f" | tr ' ' '-').gz"; done || true
       - name: Build the test copy
         run: |
           W=app/ios/App/App/public
@@ -57,7 +59,7 @@ jobs:
             echo "$D $U" | tee -a out/mac.txt
             xcrun simctl boot $U; xcrun simctl bootstatus $U -b | tail -1
             python3 tools/ios-test/run.py $U "out/$(echo $D | tr ' ' '-')" "$APP"
-            xcrun simctl shutdown $U
+            xcrun simctl shutdown $U || true
           done
       - name: Hand the results back
         if: always()
