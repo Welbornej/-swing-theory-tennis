@@ -33,6 +33,8 @@ async function newKey(env,player){const t=hex(crypto.getRandomValues(new Uint8Ar
 const cookie=(req,t)=>APPS.includes(req.headers.get('origin'))?{}:{'set-cookie':`bp=${t||''}; Path=/api; Max-Age=${t?YEAR:0}; HttpOnly; SameSite=Lax${new URL(req.url).protocol==='https:'?'; Secure':''}`};
 // a save goes back out with the level the server worked out
 const full=({save,r,f,n,...p})=>{const s=JSON.parse(save);if(n)s.elo={r,f,n};return{...p,save:s,elo:n?{r,f,n}:null}};
+// some phones play their matches but never manage to save progress. Matches on file mean the lesson is behind them
+const known=async(env,p)=>{const o=full(p);if(!o.save.taught){const m=await env.DB.prepare("select count(*) n,max(json_extract(rec,'$.mode')='train' and json_extract(rec,'$.over')=1) c from matches where player=?").bind(p.id).first();if(m.n){o.save.taught=true;if(m.c)o.save.coached=true}}return o};
 const saveOf=s=>{const t=JSON.stringify(s&&typeof s==='object'&&!Array.isArray(s)?s:{});if(t.length>6e4)bad(413,'That was too big to save.');return t},when=v=>Math.min(Date.now()+DAY,Math.max(0,+v||Date.now()));
 
 const R={
@@ -47,8 +49,8 @@ const R={
   'POST back':async(req,env)=>{const b=await body(req,1e3),s=slug(b.name),no=parseInt(b.no,10)||0,now=Date.now(),t=await env.DB.prepare('select n,till from tries where k=?').bind(s).first();if(t&&t.till>now&&t.n>=20)bad(429,'Too many tries. Wait 15 minutes.');
     const p=await env.DB.prepare('select id,name,no,save,at,r,f,n from players where slug=? and no=?').bind(s,no).first();
     if(!p){await env.DB.prepare('insert into tries(k,n,till) values(?1,1,?2) on conflict(k) do update set n=case when till<?3 then 1 else n+1 end,till=?2').bind(s,now+9e5,now).run();bad(404,'That number doesn\'t match. Check it on your other phone.')}
-    const token=await newKey(env,p.id);return json({...full(p),token},200,cookie(req,token))},
-  'GET me':async(req,env)=>{const p=await who(req,env,!!req.headers.get('authorization'));return p?json(full(p),200,cookie(req,p.token)):{}},
+    const token=await newKey(env,p.id);return json({...await known(env,p),token},200,cookie(req,token))},
+  'GET me':async(req,env)=>{const p=await who(req,env,!!req.headers.get('authorization'));return p?json(await known(env,p),200,cookie(req,p.token)):{}},
   'PUT me':async(req,env)=>{const p=await who(req,env),b=await body(req,7e4),at=when(b.at);await env.DB.prepare('update players set save=?,at=? where id=?').bind(saveOf(b.save),at,p.id).run();return{at}},
   // the leaderboard: names, ratings and results of everybody who has finished a match. Never the player number, that's their way back in
   // ?day= gives everybody's first try at that day's tiebreak instead: widest win first, then the better shot score
