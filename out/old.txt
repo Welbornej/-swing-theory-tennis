@@ -1,0 +1,26 @@
+ios164: engine 16.4
+ios164: light: court ready 1
+ios164: stopped: TimeoutError: page.waitForFunction: Timeout 90000ms exceeded.
+ios164: state: no answer
+ios164: light errors: []
+ios164: dark: court ready 1
+ios164: stopped: TimeoutError: page.waitForFunction: Timeout 90000ms exceeded.
+ios164: state: no answer
+ios164: dark errors: []
+ios170: engine 17.0
+ios170: light: court ready 1
+ios170: stopped: TimeoutError: page.waitForFunction: Timeout 90000ms exceeded.
+ios170: state: no answer
+ios170: light errors: ["Failed to load resource: Could not connect to 127.0.0.1: Connection refused"]
+ios170: dark: court ready 1
+ios170: stopped: TimeoutError: page.waitForFunction: Timeout 90000ms exceeded.
+ios170: state: no answer
+ios170: dark errors: []
+ios174: engine 17.4
+ios174: light: court ready 1
+ios174: played: ["in",[1,0],[0,0]]
+ios174: light panel color rgb(255, 255, 255)
+ios174: light errors: ["Failed to load resource: Could not connect to 127.0.0.1: Connection refused"]
+ios174: dark: court ready 1
+ios174: dark panel color rgb(20, 29, 61)
+ios174: dark errors: ["Failed to load resource: Could not connect to 127.0.0.1: Connection refused"]
