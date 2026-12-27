@@ -1,5 +1,6 @@
 test01_NewPlayer
 test02_MatchWithFingers
+test021_Pause
 test03_ReplayAndSaveVideo
 test04_LeaveAndComeBack
 test05_IPhoneTakesThingsAway
