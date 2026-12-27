@@ -1,0 +1,15 @@
+  14.4s JSERR ResizeObserver loop completed with undelivered notifications. localhost:0
+  39.7s INFO {"ready":true,"sec":26.1,"w":402,"h":874,"dpr":3,"ua":"Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148","native":true,"plugins":["CapacitorHttp","Console","WebView","CapacitorCookies","SystemBars","LocalNotifications","App","Share","SplashScreen","Haptics","GameCenter","StatusBar"],"rec":true,"types":[true,true,true],"share":true,"canShareFile":true,"top":"62px"}
+  41.8s INFO {"depthCompare":{"16":[0,0,0],"24":[0,0,0],"32F":[0,0,0]},"want":[255,0]}
+  44.0s SHOT 01-first-open
+ 120.4s SHOT 03-lesson
+ 148.1s SHOT 04-spins
+ 225.5s SHOT 05-coach
+ 244.1s SHOT 06-home
+ 256.5s INFO {"homeBarRoom":"34px"}
+ 256.5s SHOT 07-match
+ 273.6s SHOT 08-dance
+ 287.7s REPLAY {"ready":true,"fail":false,"how":"ok","sec":23.2,"size":6539571,"type":"video/mp4","meta":[370,620,20.7]}
+ 287.7s SHOT 09-replay
+ 304.6s FPS 1
+ 304.6s DONE ok

@@ -1,0 +1,57 @@
+2026-12-27 15:52:18.312 App[7963:31574] DiskCookieStorage changing policy from 2 to 0, cookie file: file:///Users/runner/Library/Developer/CoreSimulator/Devices/8060E8D6-ADAF-40E7-B4A5-AB3667C76B6F/data/Containers/Data/Application/A98AEAA2-51EA-4385-B249-F15A0A529451/Library/Cookies/app.swingtheory.tennis.binarycookies
+⚡️  Loading app at capacitor://localhost...
+SplashScreen.hideSplash: SplashScreen was automatically hidden after default timeout. You should call `SplashScreen.hide()` as soon as your web app is loaded (or increase the timeout). Read more at https://capacitorjs.com/docs/apis/splash-screen#hiding-the-splash-screen
+⚡️  To Native ->  StatusBar setStyle 79246403
+⚡️  TO JS {}
+⚡️  WebView loaded
+
+⚡️  ------ STARTUP JS ERROR ------
+
+⚡️  ResizeObserver loop completed with undelivered notifications.
+⚡️  URL: capacitor://localhost
+⚡️  localhost:0:0
+
+⚡️  See above for help with debugging blank-screen issues
+⚡️  [log] - JSERR:ResizeObserver loop completed with undelivered notifications. localhost:0
+⚡️  [log] - INFO:{"ready":true,"sec":26.1,"w":402,"h":874,"dpr":3,"ua":"Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148","native":true,"plugins":["CapacitorHttp","Console","WebView","CapacitorCookies","SystemBars","LocalNotifications","App","Share","SplashScreen","Haptics","GameCenter","StatusBar"],"rec":true,"types":[true,true,true],"share":true,"canShareFile":true,"top":"62px"}
+⚡️  [log] - INFO:{"depthCompare":{"16":[0,0,0],"24":[0,0,0],"32F":[0,0,0]},"want":[255,0]}
+⚡️  [log] - SHOT:01-first-open
+⚡️  [log] - SHOT:03-lesson
+⚡️  To Native ->  Haptics impact 79246404
+⚡️  TO JS undefined
+⚡️  To Native ->  Haptics impact 79246405
+⚡️  TO JS undefined
+⚡️  To Native ->  Haptics impact 79246406
+⚡️  TO JS undefined
+⚡️  To Native ->  Haptics impact 79246407
+⚡️  TO JS undefined
+⚡️  To Native ->  Haptics impact 79246408
+⚡️  TO JS undefined
+⚡️  To Native ->  Haptics impact 79246409
+⚡️  TO JS undefined
+⚡️  To Native ->  Haptics impact 79246410
+⚡️  TO JS undefined
+⚡️  To Native ->  Haptics impact 79246411
+⚡️  TO JS undefined
+⚡️  To Native ->  Haptics impact 79246412
+⚡️  TO JS undefined
+⚡️  [log] - SHOT:04-spins
+⚡️  To Native ->  Haptics impact 79246413
+⚡️  TO JS undefined
+⚡️  [log] - SHOT:05-coach
+⚡️  [log] - SHOT:06-home
+⚡️  To Native ->  Haptics impact 79246414
+⚡️  TO JS undefined
+⚡️  To Native ->  Haptics impact 79246415
+⚡️  TO JS undefined
+⚡️  To Native ->  Haptics impact 79246416
+⚡️  TO JS undefined
+⚡️  [log] - INFO:{"homeBarRoom":"34px"}
+⚡️  [log] - SHOT:07-match
+⚡️  To Native ->  Haptics impact 79246417
+⚡️  TO JS undefined
+⚡️  [log] - SHOT:08-dance
+⚡️  [log] - REPLAY:{"ready":true,"fail":false,"how":"ok","sec":23.2,"size":6539571,"type":"video/mp4","meta":[370,620,20.7]}
+⚡️  [log] - SHOT:09-replay
+⚡️  [log] - FPS:1
+⚡️  [log] - DONE:ok
