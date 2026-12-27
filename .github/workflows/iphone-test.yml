@@ -60,7 +60,7 @@ jobs:
           xcrun simctl bootstatus $UDID -b | tail -1; APP=$(ls -d dd/Build/Products/Release-iphonesimulator/*.app | head -1); xcrun simctl install $UDID "$APP"
           xcrun simctl status_bar $UDID override --time 9:41 --batteryState charged --batteryLevel 100 --wifiBars 3 --cellularBars 4 || true
           nohup python3 tools/ios-test/server.py $UDID out > /dev/null 2>&1 &
-          sleep 2; cd tools/ios-test/ui; TEST_RUNNER_LONG=${{ matrix.name == 'ios26' && '9' || '3' }} xcodebuild test-without-building -project Tester.xcodeproj -scheme Hands -destination "id=$UDID" -derivedDataPath ../../../dt > ../../../out/tester.txt 2>&1 || true
+          sleep 2; cd tools/ios-test/ui; TEST_RUNNER_LONG=${{ matrix.name == 'ios26' && '9' || '3' }} xcodebuild test-without-building $(sed 's|^|-only-testing:Hands/Play/|' ../only-${{ matrix.name }}.txt 2>/dev/null) -project Tester.xcodeproj -scheme Hands -destination "id=$UDID" -derivedDataPath ../../../dt > ../../../out/tester.txt 2>&1 || true
           cd ../../..; grep -E "Test Case.*(passed|failed)|error:|Executed" out/tester.txt | cut -c1-240 | tee out/tester-short.txt; tail -c 6000 out/tester.txt > out/tester-end.txt; rm out/tester.txt; cat out/report.txt
           find ~/Library/Logs/DiagnosticReports -name "*.ips" -mmin -90 2>/dev/null | head -8 | while read -r f; do head -c 5000 "$f" > "out/crash-$(basename "$f").txt"; done || true
       - name: Hand the results back
