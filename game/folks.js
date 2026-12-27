@@ -20,7 +20,7 @@ const tally=(a,x)=>{a??={};a.p??=[0,0];a.m??=[0,0];a.ph??={};a.sp??={};a.end??={
   if(x.match){const w=x.match.won?0:1;a.m[w]++;(a.lv[x.lvl]??=[0,0,0,0])[2+w]++;(a.rv[x.riv]??=[0,0])[w]++;a.el=[...a.el,Math.round(x.match.r)].slice(-40)}return a};
 
 /* ---------- on the website and in the app ---------- */
-if(API!==null){const N={site:true,me:get('roosMe',null),state:'wait',owner:false,changed(){},apply(){}};let P=get('roosP',{}),Q=get('roosQ',[]),t0=0,busy=false,again=false;
+if(API!==null){const N={site:true,me:get('roosMe',null),state:'wait',owner:false,changed(){},apply(){},level(){}};let far=null,P=get('roosP',{}),Q=get('roosQ',[]),t0=0,busy=false,again=false;
   if(!P||typeof P!=='object')P={};if(!Array.isArray(Q))Q=[];if(!N.me?.id||!N.me.name||!P[N.me.id])N.me=null;const keep=()=>{put('roosP',P);put('roosMe',N.me)};
   async function call(m,p,b,o={}){const c=new AbortController,t=setTimeout(()=>c.abort(),o.ms||12000),k=o.key===undefined?P[N.me?.id]?.token:o.key;let r;
     try{r=await fetch(API+'/api/'+p,{method:m,signal:c.signal,keepalive:!!o.keep,headers:{...(b?{'content-type':'application/json'}:{}),...(k?{authorization:'Bearer '+k}:{})},body:b?JSON.stringify(b):undefined})}catch{N.state='off';throw{status:0,error:'You\'re offline. Connect and try again.'}}finally{clearTimeout(t)}
@@ -30,28 +30,31 @@ if(API!==null){const N={site:true,me:get('roosMe',null),state:'wait',owner:false
   const own=(m,id,name)=>{m.id=id+'-'+m.id.split('-').pop();m.who=id;m.name=name};
   // sends whatever is waiting: a new name, then progress, then matches. One round at a time, and it tries again later if the connection drops
   async function send(){if(busy){again=true;return}const id=N.me?.id;if(!id)return;busy=true;try{if(!P[id].token)await join(id);const p=P[N.me?.id];if(p&&p.sent!==p.at){const at=p.at;await call('PUT','me',{save:p.save,at});p.sent=at;keep()}
-      for(const m of[...Q]){const q=P[m.who];if(!q?.token){if(!q)Q=Q.filter(z=>z!==m);continue}const v=m.v;await call('PUT','match/'+m.id,m,{key:q.token});const z=Q.find(z=>z.id===m.id);if(z&&z.v===v){if(z.over)Q=Q.filter(y=>y!==z);else z.done=v}put('roosQ',Q)}}
+      for(const m of[...Q]){const q=P[m.who];if(!q?.token){if(!q&&m.who!=='guest')Q=Q.filter(z=>z!==m);continue}const v=m.v,r=await call('PUT','match/'+m.id,m,{key:q.token});if(r.elo)far=r.elo;const z=Q.find(z=>z.id===m.id);if(z&&z.v===v){if(z.over)Q=Q.filter(y=>y!==z);else z.done=v}put('roosQ',Q)}
+      // everything is in, so the server's level is the real one
+      if(far&&!Q.some(z=>z.who===N.me?.id&&z.done!==z.v))N.level(far);far=null}
     catch(e){if(e?.status===401&&N.me){delete P[N.me.id];N.me=null;keep();N.changed()}else if(e?.status>=400&&e.status<500&&e.status!==429&&Q.length){Q.shift();put('roosQ',Q)}else soonSend(20000+Math.random()*20000)}
     busy=false;if(again){again=false;soonSend(300)}}
   const soonSend=ms=>{clearTimeout(t0);t0=setTimeout(send,ms)};
   N.keep=save=>{const id=N.me?.id;if(!id)return;P[id]={...P[id],name:N.me.name,save,at:Date.now()};keep();soonSend(1800)};
-  N.log=m=>{const id=N.me?.id;if(!id)return;const q=JSON.parse(JSON.stringify(m));own(q,id,N.me.name);q.v=(q.pts?.length||0)+(q.over?.5:0);const i=Q.findIndex(z=>z.id===q.id);if(i<0)Q.push(q);else if(Q[i].v!==q.v)Q[i]=q;Q=Q.filter(z=>z.done!==z.v||z.id===q.id).slice(-40);put('roosQ',Q);soonSend(300)};
+  // somebody playing without a name keeps their matches on the phone. They're only sent if they add a name later
+  N.log=m=>{const id=N.me?.id||'guest',q=JSON.parse(JSON.stringify(m));own(q,id,N.me?.name||'Guest');q.v=(q.pts?.length||0)+(q.over?.5:0)+(q.feel?.25:0);const i=Q.findIndex(z=>z.id===q.id);if(i<0)Q.push(q);else if(Q[i].v!==q.v)Q[i]=q;Q=Q.filter(z=>z.done!==z.v||z.id===q.id).slice(-40);put('roosQ',Q);soonSend(300)};
   N.flush=()=>{clearTimeout(t0);send()};
   N.on=name=>Object.entries(P).filter(([id,p])=>slug(p.name)===slug(name)).map(([id,p])=>({...p,id})).sort((a,b)=>(b.at||0)-(a.at||0));
   N.find=async name=>N.on(name)[0]||null;
   N.taken=async name=>{try{return(await call('GET','taken?name='+encodeURIComponent(name),null,{key:null,ms:3500})).n|0}catch{return 0}};
   // rec: somebody already on this phone. Without it, a brand new player
-  N.enter=(name,rec)=>{name=clean(name);if(rec?.id&&P[rec.id])N.me={id:rec.id,name:rec.name,no:rec.no};else{const id=slug(name)+'-new'+Math.random().toString(36).slice(2,8);P[id]={name,save:{},at:Date.now()};N.me={id,name}}keep();N.changed();soonSend(200)};
-  N.back=async(name,no)=>{const r=await call('POST','back',{name,no},{key:null}),mine=P[r.id];const w=merge(mine?{name:r.name,save:mine.save,at:mine.at}:null,{name:r.name,save:r.save,at:r.at});P[r.id]={...w,no:r.no,token:r.token};N.me={id:r.id,name:r.name,no:r.no};keep();N.changed();return P[r.id]};
+  N.enter=(name,rec)=>{name=clean(name);if(rec?.id&&P[rec.id]){N.me={id:rec.id,name:rec.name,no:rec.no};Q=Q.filter(m=>m.who!=='guest')}else{const id=slug(name)+'-new'+Math.random().toString(36).slice(2,8);P[id]={name,save:{},at:Date.now()};N.me={id,name};for(const m of Q)if(m.who==='guest')own(m,id,name)}put('roosQ',Q);keep();N.changed();soonSend(200)};
+  N.back=async(name,no)=>{const r=await call('POST','back',{name,no},{key:null}),mine=P[r.id];const w=merge(mine?{name:r.name,save:mine.save,at:mine.at}:null,{name:r.name,save:r.save,at:r.at});P[r.id]={...w,no:r.no,token:r.token};N.me={id:r.id,name:r.name,no:r.no};Q=Q.filter(m=>m.who!=='guest');put('roosQ',Q);keep();N.changed();return P[r.id]};
   N.leave=()=>{N.me=null;keep();N.changed()};N.unsent=()=>0;
   N.here=()=>Object.entries(P).filter(([id])=>id!==N.me?.id).sort((a,b)=>(b[1].at||0)-(a[1].at||0)).slice(0,2).map(([,p])=>p.name);
   // wipes a player here and on the server
   N.erase=async()=>{const id=N.me.id;if(P[id].token)await call('DELETE','me');delete P[id];Q=Q.filter(m=>m.who!==id);N.me=null;put('roosQ',Q);keep();N.changed()};
-  N.board=async()=>{if(P[N.me?.id]?.sent!==P[N.me?.id]?.at)await send();return call('GET','board')};
+  N.board=async day=>{if(P[N.me?.id]?.sent!==P[N.me?.id]?.at||Q.some(m=>m.who===N.me?.id&&m.done!==m.v))await send();return call('GET','board'+(day?'?day='+day:''))};
   N.note=(text,reply)=>call('POST','note',{text,reply});
   // on the way in: bring over anything newer from another phone. Browsers clear old saves, so a cookie can bring a name back too
   N.sync=async()=>{try{if(!N.me){if(API)return;const r=await call('GET','me',null,{key:null});if(!r.id||N.me)return;P[r.id]={name:r.name,no:r.no,token:r.token,save:r.save,at:r.at,sent:r.at};N.me={id:r.id,name:r.name,no:r.no};keep();N.changed();N.apply(r.save);return}
-      const id=N.me.id;if(P[id].token){const r=await call('GET','me'),p=P[id];if(N.me?.id!==id||!p)return;const w=merge({name:p.name,save:p.save,at:p.at},{name:r.name,save:r.save,at:r.at});if(JSON.stringify(w.save)!==JSON.stringify(p.save)){P[id]={...p,save:w.save,at:Date.now()};keep();N.apply(w.save)}}send()}catch(e){if(e?.status===401){delete P[N.me?.id];N.me=null;keep();N.changed()}else soonSend(30000)}};
+      const id=N.me.id;if(P[id].token){const r=await call('GET','me'),p=P[id];if(N.me?.id!==id||!p)return;const w=merge({name:p.name,save:p.save,at:p.at},{name:r.name,save:r.save,at:r.at});if(r.elo&&!Q.some(m=>m.who===id&&m.done!==m.v))w.save.elo=r.elo;if(JSON.stringify(w.save)!==JSON.stringify(p.save)){P[id]={...p,save:w.save,at:Date.now()};keep();N.apply(w.save)}}send()}catch(e){if(e?.status===401){delete P[N.me?.id];N.me=null;keep();N.changed()}else soonSend(30000)}};
   if(typeof window!=='undefined'){addEventListener('online',()=>send());document.addEventListener('visibilitychange',()=>{if(document.hidden)N.flush()})}
   return Object.assign(N,{clean,slug,merge,tally})}
 

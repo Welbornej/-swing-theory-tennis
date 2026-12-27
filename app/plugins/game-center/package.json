@@ -1,0 +1,11 @@
+{
+  "name": "swing-theory-game-center",
+  "version": "1.0.0",
+  "private": true,
+  "description": "The four things the game asks of Apple Game Center: sign in, post a score, give an achievement, open the boards",
+  "type": "module",
+  "main": "index.js",
+  "files": ["index.js", "ios/Sources", "Package.swift"],
+  "capacitor": { "ios": { "src": "ios" } },
+  "peerDependencies": { "@capacitor/core": ">=9.0.0" }
+}

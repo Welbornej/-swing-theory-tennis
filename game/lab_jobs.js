@@ -14,7 +14,7 @@ function LabJobs(Engine){
     else if(star&&star.v>=star.need&&M.ready(k)){star.v=0;star.n++;const a=choose(M,k,q.nz,r,q.sp).o,z=M.special(k,a.tx,a.ty);o=z.o;x=z.res;if(!x.end)x=M.gift(k,o,x);see?.(k,o,x)}
     else{const h=choose(M,k,q.nz,r,q.sp);o=h.o;if(star){const c=60*Math.max(0,Math.min(1,1-h.gap/.2));star.v=Math.min(star.need,star.v+(c>=56?1:c>=40?.5:0))}x=M.play(k,o,EX);see?.(k,o,x)}
     if(x.end)return x;k=x.next}return{won:false,end:'long'}}
-  const tb5=p=>{const f=(a,b)=>a===5?1:b===5?0:p*f(a+1,b)+(1-p)*f(a,b+1);return f(0,0)},dp=p=>{const gm=p*p*(3-2*p),t=tb5(p),f=(a,b)=>a===4?1:b===4?0:a===3&&b===3?t:gm*f(a+1,b)+(1-gm)*f(a,b+1);return f(0,0)};
+  const tb5=p=>{const f=(a,b)=>a===5?1:b===5?0:p*f(a+1,b)+(1-p)*f(a,b+1);return f(0,0)},dp=p=>{const G=(a,b)=>a===4?1:b===4?0:p*G(a+1,b)+(1-p)*G(a,b+1),gm=G(0,0),t=tb5(p),f=(a,b)=>a===2?1:b===2?0:a===1&&b===1?t:gm*f(a+1,b)+(1-gm)*f(a,b+1);return f(0,0)};
   // hundreds of whole points at one skill
   function*sim(j){
     const q=SK[j.skill],R={skill:j.skill,n:0,won:0,shots:0,hist:Array(13).fill(0),ph:{def:0,neu:0,att:0},phw:{def:0,neu:0,att:0},end:{},spin:{},shot:{},balls:0,late:0,star:0,ctl:0,ease:0,cord:0,mw:0,mn:0},st={v:0,n:0};let e0=null,g=[0,0],pt=[0,0];
@@ -22,8 +22,8 @@ function LabJobs(Engine){
       const x=out(M,M.start(j.seed+i*97,{role:i%2?'serve':'return',court:i%4<2?'ad':'deuce',n:i},j.ratings),q,r,st,(k,o,z,l)=>{last=k;if(!z.fault)c++;if(z.cord||z.hisCord)R.cord++;if(l)R.late++;if(k.why!=='toss'){R.balls++;seen[k.ph]++;R.ph[k.ph]++;const s=k.ph+' '+(o.spin||'late');R.spin[s]=(R.spin[s]||0)+1;if(!l){const n=o.name;R.shot[n]=(R.shot[n]||0)+1}}});
       // did you win it, or did he hand it over? In control: your winner, a miss you forced, or his miss while you were on the attack
       if(x.won&&(['winner','ace','oppFrame'].includes(x.end)||x.he?.ph==='def'||!x.he||last?.ph==='att'))R.ctl++;
-      // the real match: games from 30-all, no-ad, first to four, tiebreak to five
-      e0=M.Elo.point(e0,f,!!x.won,es);pt[x.won?0:1]++;const tb=g[0]===3&&g[1]===3,to=tb?5:2;if(pt[0]>=to||pt[1]>=to){g[pt[0]>=to?0:1]++;pt=[0,0];if(Math.max(...g)>=4){R.mn++;if(g[0]>g[1])R.mw++;g=[0,0];e0=M.Elo.fresh(e0);if(j.grow){R.foe=M.Elo.foe(e0.r,j.lvl);if(j.pin)e0={...e0,r:j.pin}}}}
+      // the real match: first to two games, no-ad, tiebreak to five at one each
+      e0=M.Elo.point(e0,f,!!x.won,es);pt[x.won?0:1]++;const tb=g[0]===1&&g[1]===1,to=tb?5:4;if(pt[0]>=to||pt[1]>=to){g[pt[0]>=to?0:1]++;pt=[0,0];if(Math.max(...g)>=2){R.mn++;if(g[0]>g[1])R.mw++;g=[0,0];e0=M.Elo.fresh(e0);if(j.grow){R.foe=M.Elo.foe(e0.r,j.lvl);if(j.pin)e0={...e0,r:j.pin}}}}
       R.r=e0.r;R.n++;R.won+=x.won?1:0;R.shots+=c;R.hist[Math.min(12,c)]++;R.end[x.end]=(R.end[x.end]||0)+1;if(x.won)for(const p in seen)R.phw[p]+=seen[p];R.star=st.n;yield R}
     R.p=R.won/R.n;R.match=dp(R.p);return R}
   // one ball, several shots: plays each one out n times with the same luck, and counts who wins the point

@@ -14,6 +14,10 @@ if 'PrivacyInfo.xcprivacy' not in s:
     s=s.replace('/* Begin PBXFileReference section */','/* Begin PBXFileReference section */\n\t\t'+R+' /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };',1)
     m=re.search(r'\n(\t+)(\w+) /\* Info\.plist \*/,',s);assert m;s=s[:m.end()]+'\n'+m.group(1)+R+' /* PrivacyInfo.xcprivacy */,'+s[m.end():]
     m=re.search(r'isa = PBXResourcesBuildPhase;.*?files = \(',s,re.S);assert m;s=s[:m.end()]+'\n\t\t\t\t'+A+' /* PrivacyInfo.xcprivacy in Resources */,'+s[m.end():]
+# Game Center has to be named as something the app may use
+plistlib.dump({'com.apple.developer.game-center':True},open(I+'/App/App.entitlements','wb'))
+if 'CODE_SIGN_ENTITLEMENTS' not in s:s=s.replace('INFOPLIST_FILE = App/Info.plist;','CODE_SIGN_ENTITLEMENTS = App/App.entitlements;\n\t\t\t\tINFOPLIST_FILE = App/Info.plist;')
+assert s.count('CODE_SIGN_ENTITLEMENTS')==2
 import re
 s=re.sub(r'PRODUCT_BUNDLE_IDENTIFIER = [^;]+;','PRODUCT_BUNDLE_IDENTIFIER = '+S['bundle']+';',s);s=re.sub(r'MARKETING_VERSION = [^;]+;','MARKETING_VERSION = '+S['version']+';',s);open(x,'w').write(s)
 shutil.copy(B+'/site/icon/icon-1024.png',I+'/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png')

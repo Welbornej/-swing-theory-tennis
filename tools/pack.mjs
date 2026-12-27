@@ -1,5 +1,5 @@
 // squeezes a character file for the web: node tools/pack.mjs in.json out.bin
-import fs from'fs';import zlib from'zlib';import{createRequire}from'module';import{walk,guess}from'../court/src/squeeze.js';
+import fs from'fs';import zlib from'zlib';import{createRequire}from'module';import{walk,guess}from'../engine/src/squeeze.js';
 const{MeshoptEncoder:M}=await import(process.env.MESHOPT||'meshoptimizer');await M.ready;
 const[,,src,dst]=process.argv,J=JSON.parse(fs.readFileSync(src)),B=zlib.inflateSync(Buffer.from(J.bin,'base64')),raw=B.buffer.slice(B.byteOffset,B.byteOffset+B.length),C={h:Int16Array,H:Uint16Array,i:Uint32Array,b:Int8Array,B:Uint8Array},rd=x=>new C[x[2]](raw,x[0],x[1]);
 const FINE=+(process.env.FINE||6e-5),lanes={},lane=k=>lanes[k]??=[],size={};

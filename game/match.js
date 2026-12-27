@@ -285,13 +285,14 @@ const LATE=k=>{                              // the clock ran out
   Object.assign(o,{land:{sx:1.7,sy:1.9,net:.30},pin:.55,weak:.9,ow:.05,un:0,slack:1,ifIn:m.ifIn*.72,win:.8*m.ifIn*.72});return o};
 const sitter=k=>S.sitter(state(k));
 /* What a spot is worth, in one color. Green: a great shot. Yellow: safe, but it won't hurt him. Orange: risky. Red: almost surely out.
+   The second set is for color blindness: purple, yellow, orange and near black, each a different brightness too.
    The bar for great comes from playing thousands of shots out: green should win about 60% or more. Stretched, almost nothing does, so
    the bar is high and there's often no green at all. On attack plenty of shots do, so it's low. A smash should beat a decent one.
    Unless you're defending, the best spot always gets a little green, so there's something to aim for */
 const LIFT={def:.12,neu:0,att:-.08},barOf=(k,best)=>{const b=TUNE.map.good+(k.smash?.10:k.volley?.04:LIFT[k.ph]||0);return k.ph==='def'&&!k.volley&&!k.smash?b:Math.max(.55,Math.min(b,best-.035))};
-const TINT=[[232,30,48],[255,132,16],[255,212,0],[20,216,92]],ease=(a,b,v)=>{const t=clamp((v-a)/((b-a)||1),0,1);return t*t*(3-2*t)};
+const TINTS=[[[232,30,48],[255,132,16],[255,212,0],[20,216,92]],[[24,18,34],[222,92,8],[255,222,40],[124,58,255]]],TINT=[...TINTS[0]],tint=on=>TINTS[on?1:0].forEach((c,i)=>TINT[i]=c),ease=(a,b,v)=>{const t=clamp((v-a)/((b-a)||1),0,1);return t*t*(3-2*t)};
 function shade(pin,win,bar){const m=TUNE.map,h=m.red+(m.okay-m.red)*.52,o=ease(m.red-.04,h,pin),y=ease(h,m.okay+.012,pin),g=ease(bar-.04,bar+.03,win)*ease(.5,.64,pin);
   const mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);return{c:mix(mix(mix(TINT[0],TINT[1],o),TINT[2],y),TINT[3],g),g,y,o,grade:g>=.5?3:y>=.5?2:o>=.5?1:0}}
-return{Elo,barOf,shade,TINT,rival,mePlay,phaseOf,TOUGH,WAYS,HIS,forced,sitter,meetAt,runTime,LEGS,backAt,OPP,POINTS,green,exec,aim,shape,odds,steer,drift,ready,special,gift,scripted,search,best,start,toss,state,options,play,LATE,rng,pick};
+return{Elo,barOf,shade,TINT,tint,rival,mePlay,phaseOf,TOUGH,WAYS,HIS,forced,sitter,meetAt,runTime,LEGS,backAt,OPP,POINTS,green,exec,aim,shape,odds,steer,drift,ready,special,gift,scripted,search,best,start,toss,state,options,play,LATE,rng,pick};
 })();
 if(typeof module!=='undefined')module.exports=Match;

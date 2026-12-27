@@ -12,7 +12,7 @@ def page(api,link,app):
     if app:extra+='<script src="native.js"></script>'
     else:extra+=f'<link rel="manifest" href="app.webmanifest"><meta property="og:title" content="{S["name"]}"><meta property="og:description" content="{d}"><meta property="og:image" content="{H}/icon/share.jpg"><meta property="og:url" content="{H}/"><meta name="twitter:card" content="summary_large_image">'
     h=re.sub(r'<meta name="claude:search"[^>]*>',lambda m:extra,h,count=1)
-    if not app:h=h.replace('</body>',"<script>if('serviceWorker'in navigator)addEventListener('load',()=>setTimeout(()=>navigator.serviceWorker.register('sw.js').catch(()=>{}),4000))</script></body>",1) if '</body>' in h else h+"<script>if('serviceWorker'in navigator)addEventListener('load',()=>setTimeout(()=>navigator.serviceWorker.register('sw.js').catch(()=>{}),4000))</script>"
+    if not app:h=h.replace('</body>',"<script>if('serviceWorker'in navigator){const t=setInterval(()=>{if(!window.__roo?.P3())return;clearInterval(t);setTimeout(()=>navigator.serviceWorker.register('sw.js').catch(()=>{}),12000)},1000)}</script></body>",1) if '</body>' in h else h+"<script>if('serviceWorker'in navigator){const t=setInterval(()=>{if(!window.__roo?.P3())return;clearInterval(t);setTimeout(()=>navigator.serviceWorker.register('sw.js').catch(()=>{}),12000)},1000)}</script>"
     assert 'claude.ai' not in h.replace('inside Claude','') ,re.findall(r'.{40}claude\.ai.{20}',h)[:3];return h
 def fill(o,api,link,app):
     shutil.rmtree(o,ignore_errors=True);shutil.copytree(D,o);open(o+'/index.html','w').write(page(api,link,app));shutil.copytree(B+'/site/icon',o+'/icon',ignore=shutil.ignore_patterns('icon-1024*'))

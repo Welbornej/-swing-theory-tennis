@@ -1,15 +1,26 @@
 // The lifelike bodies: one skinned person, driven by the same poses and strokes as the cartoon rig
-import * as T from 'three';import{S,lerp,sm,soft,canvas}from'./geo.js';import{unzlibSync}from'three/examples/jsm/libs/fflate.module.js';import{solve,dot,sub,mul,crs,nrm as unit,add as plus,arm}from'./grip.js';
+import * as T from 'three';import{S,lerp,sm,soft,canvas}from'./geo.js';import{unzlibSync}from'three/examples/jsm/libs/fflate.module.js';import{walk,guess,unfold}from'./squeeze.js';import{solve,dot,sub,mul,crs,nrm as unit,add as plus,arm}from'./grip.js';
 const V=T.Vector3,v=(x=0,y=0,z=0)=>new V(x,y,z),Q=T.Quaternion,M4=T.Matrix4;
 export const LIFE={};const TX=new T.TextureLoader;
-const b64=s=>{const b=atob(s),n=b.length,a=new Uint8Array(n);for(let i=0;i<n;i++)a[i]=b.charCodeAt(i);return a},share={};
+const share={};
 const tex=async(dir,k,f)=>share[f]??=TX.loadAsync(dir+f).then(t=>{t.colorSpace=/facen|facer|lash/.test(k)?T.NoColorSpace:T.SRGBColorSpace;t.anisotropy=4;t.wrapS=t.wrapT=T.RepeatWrapping;if(/lash|teeth|hair|eye/.test(k))t.wrapT=T.ClampToEdgeWrapping;return t});
-export async function load(dir,id){if(LIFE[id])return LIFE[id];const j=await fetch(dir+id+'.json').then(r=>{if(!r.ok)throw Error(id);return r.json()}),raw=unzlibSync(b64(j.bin)).buffer;j.bin=null;j.t={};await Promise.all(Object.entries(j.tex).map(async([k,f])=>{j.t[k]=await tex(dir,k,f)}));
-  const C={h:Int16Array,H:Uint16Array,i:Uint32Array,b:Int8Array,B:Uint8Array},a=x=>new C[x[2]](raw,x[0],x[1]),lin=Float32Array.from({length:256},(_,i)=>{const c=i/255;return c<.04045?c/12.92:Math.pow((c+.055)/1.055,2.4)}),vec=(x,s,o)=>{const q=a(x),r=new Float32Array(q.length);for(let i=0;i<q.length;i++)r[i]=q[i]*s+(o?o[i%3]:0);return r},A=(g,n,v,k,z)=>g.setAttribute(n,new T.BufferAttribute(v,k,z));
-  j.geo=j.parts.map(p=>{const g=new T.BufferGeometry;A(g,'position',vec(p.pos,p.ps,p.po),3);A(g,'normal',vec(p.nor,1/127),3);if(p.uv){const q=a(p.uv),r=new Float32Array(q.length);for(let i=0;i<q.length;i++)r[i]=q[i]/65535*p.ur[i%2]+p.uo[i%2];A(g,'uv',r,2)}if(p.col){const q=a(p.col),r=new Float32Array(q.length);for(let i=0;i<q.length;i++)r[i]=lin[q[i]];A(g,'color',r,3)}if(p.tan)A(g,'tdir',vec(p.tan,1/127),3);if(p.si){A(g,'skinIndex',new Uint16Array(a(p.si)),4);A(g,'skinWeight',a(p.sw),4,true)}
-    const I=a(p.idx);g.setIndex(new T.BufferAttribute(p.pos[1]/3<65536?new Uint16Array(I):new Uint32Array(I),1));g.userData.lod=p.lod;
-    if(p.morph){g.morphAttributes.position=Object.values(p.morph).map(x=>new T.BufferAttribute(vec(x,x[3]),3));g.morphTargetsRelative=true;if(p.mnor)g.morphAttributes.normal=Object.values(p.mnor).map(x=>new T.BufferAttribute(vec(x,x[3]),3))}return g});
-  return LIFE[id]=j}
+const lin=Float32Array.from({length:256},(_,i)=>{const c=i/255;return c<.04045?c/12.92:Math.pow((c+.055)/1.055,2.4)}),busy={};
+// one character: the packed file and the pictures that go on it. A second ask while the first is on its way shares it
+export const load=(dir,id)=>LIFE[id]?Promise.resolve(LIFE[id]):busy[id]??=load1(dir,id).finally(()=>delete busy[id]);
+async function load1(dir,id){
+  const u=unzlibSync(new Uint8Array(await fetch(dir+id+'.bin').then(r=>{if(!r.ok)throw Error(id);return r.arrayBuffer()}))),h=new DataView(u.buffer,u.byteOffset).getUint32(0,true),j=JSON.parse(new TextDecoder().decode(u.subarray(4,4+h))),L={};let o=4+h;for(const[k,n]of j.lanes){L[k]={d:u.subarray(o,o+n),i:0};o+=n}
+  j.t={};const pics=Promise.all(Object.entries(j.tex).map(async([k,f])=>{j.t[k]=await tex(dir,k,f)}));
+  const cut=(k,n)=>{const q=L[k],r=q.d.subarray(q.i,q.i+n);q.i+=n;return r},A=(g,n,v,k,z)=>g.setAttribute(n,new T.BufferAttribute(v,k,z));
+  j.geo=[];for(const p of j.parts){const g=new T.BufferGeometry,n=p.n,{I,near}=walk(n,{code:cut('code',p.c),far:cut('far',p.f)},p.t);
+    const get=(kind,k,how,wide=true)=>{const lo=cut(kind,n*k),hi=wide?cut(kind+'+',n*k):null,a=new Int32Array(n*k);for(let v=0;v<n;v++)for(let i=0;i<k;i++){const z=lo[i*n+v]|(hi?hi[i*n+v]<<8:0),r=(z&1?-(z+1>>1):z>>1)+guess(a,near,v,k,i,how);a[v*k+i]=wide?r:r&255}return a},vec=(a,s,o)=>{const r=new Float32Array(a.length);for(let i=0;i<a.length;i++)r[i]=a[i]*s+(o?o[i%3]:0);return r},dirs=how=>{const a=get('nor',2,how),r=new Float32Array(n*3);for(let v=0;v<n;v++)unfold(a[v*2]/j.nq,a[v*2+1]/j.nq,r,v*3);return r};
+    A(g,'position',vec(get('pos',3,p.pos),p.ps,p.po),3);A(g,'normal',dirs(p.nor),3);if(p.tan!=null)A(g,'tdir',dirs(p.tan),3);
+    if(p.uv!=null){const q=get('uv',2,p.uv),r=new Float32Array(n*2);for(let i=0;i<n*2;i++)r[i]=q[i]/4095.9375*p.ur[i%2]+p.uo[i%2];A(g,'uv',r,2)}
+    {const r=new Float32Array(n*3).fill(1);if(p.col!=null){const q=get('col',3,p.col);for(let i=0;i<n*3;i++)r[i]=lin[Math.min(255,Math.max(0,q[i]*2))]}A(g,'color',r,3)}
+    if(p.si!=null){const q=get('si',4,p.si,false),w=get('sw',3,p.sw),W=new Uint8Array(n*4);for(let v=0;v<n;v++){let s=255;for(let i=0;i<3;i++)s-=W[v*4+1+i]=w[v*3+i];W[v*4]=s}A(g,'skinIndex',Uint16Array.from(q),4);A(g,'skinWeight',W,4,true)}
+    g.setIndex(new T.BufferAttribute(n<65536?new Uint16Array(I):I,1));g.userData.lod=p.lod;
+    if(p.morph){g.morphAttributes.position=Object.values(p.morph).map(([how,s])=>new T.BufferAttribute(vec(get('morph',3,how),s),3));g.morphTargetsRelative=true;if(p.mnor)g.morphAttributes.normal=Object.values(p.mnor).map(([how,s])=>new T.BufferAttribute(vec(get('mnor',3,how),s),3))}
+    j.geo.push(g);if(j.geo.length%6===0)await new Promise(r=>setTimeout(r,0))}
+  await pics;return LIFE[id]=j}
 // cloth and skin surface detail, drawn once
 let DET;const det=()=>DET??={weave:nrm(128,(x,y)=>.5+.5*Math.sin(x/128*Math.PI*2*16)*Math.sin(y/128*Math.PI*2*16)),knit:nrm(128,(x,y)=>{const a=(x%8)/8,b=((y+(x%16<8?0:4))%8)/8;return 1-Math.abs(a-.5)*1.4-Math.abs(b-.5)*.8}),rib:nrm(64,(x)=>Math.abs(Math.sin(x/64*Math.PI*4)),1.6),pore:nrm(256,(()=>{let s=5;const R=()=>(s=(s*16807)%2147483647)/2147483647,a=new Float32Array(65536).map(R);return(x,y)=>{let r=0;for(const[d,w]of[[4,.6],[2,.4]]){const n=256/d,X=x/d,Y=y/d,i=Math.floor(X),j=Math.floor(Y),fx=X-i,fy=Y-j,g=(p,q)=>a[((q+n)%n)*n+((p+n)%n)];r+=w*lerp(lerp(g(i,j),g(i+1,j),fx),lerp(g(i,j+1),g(i+1,j+1),fx),fy)}return r}})(),1)};
 const nrm=(n,f,k=1)=>{const h=new Float32Array(n*n);for(let y=0;y<n;y++)for(let x=0;x<n;x++)h[y*n+x]=f(x,y);const t=canvas(n,n,g=>{const d=g.createImageData(n,n);for(let y=0;y<n;y++)for(let x=0;x<n;x++){const a=h[y*n+(x+1)%n]-h[y*n+(x+n-1)%n],b=h[((y+1)%n)*n+x]-h[((y+n-1)%n)*n+x],i=(y*n+x)*4,l=Math.hypot(a*k,b*k,1);d.data[i]=127.5-127.5*a*k/l;d.data[i+1]=127.5+127.5*b*k/l;d.data[i+2]=127.5+127.5/l;d.data[i+3]=255}g.putImageData(d,0,0)});t.colorSpace=T.NoColorSpace;t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=4;return t};

@@ -207,7 +207,7 @@ function tableHTML(q){
   ${head('The rally, regular player')}${row('Your shots per point','regular',x=>x.shots/x.n,'n',T.shots)}${row('Over in one or two','regular',x=>(x.hist[0]+x.hist[1]+x.hist[2])/x.n,'%')}${row('Ten or more','regular',x=>(x.hist[10]+x.hist[11]+x.hist[12])/x.n,'%')}${row('Balls you defend','regular',x=>x.ph.def/x.balls,'%')}${row('Balls you attack','regular',x=>x.ph.att/x.balls,'%')}
   ${row('Points won from a defending ball','regular',x=>x.phw.def/(x.ph.def||1),'%')}${row('Points won from an attacking ball','regular',x=>x.phw.att/(x.ph.att||1),'%')}
   ${head('How it ends, regular player')}${row('Your winners and aces','regular',x=>grp(x,['winner','ace']),'%')}${row('His misses','regular',x=>grp(x,['oppNet','oppOut','oppFrame']),'%')}${row('Your misses','regular',x=>grp(x,['out','net','frame','df']),'%')}${row('His winners and passes','regular',x=>grp(x,['hisWinner','passed','lobbed']),'%')}</tbody></table>${FV?.n?`<p class="tiny">The sharp player's favorite is ${esc(fav(FV)[0].toLowerCase())}, ${pc(fav(FV)[1])} of shots. If one shot gets much past a third, the game has an easy answer and needs more variety.</p>`:''}`}
-const mp=p=>{const gm=p*p*(3-2*p),f=(a,b)=>a===4?1:b===4?0:(q=>q*f(a+1,b)+(1-q)*f(a,b+1))(a===3&&b===3?p*.5+gm*.5:gm);return f(0,0)};
+const mp=p=>{const R=(a,b,n)=>a===n?1:b===n?0:p*R(a+1,b,n)+(1-p)*R(a,b+1,n),gm=R(0,0,4);return gm*gm+2*gm*(1-gm)*R(0,0,5)};
 async function robots(){
   if(run){run.forEach(j=>j.stop());run=null;L.last=null;if(L.tab==='robot')render();return}
   const d=clean(L.d),c={me:L.cfg.me,riv:L.cfg.riv,lvl:+L.cfg.lvl},q={c,d,a:{},b:count(d)?{}:null},seed=1+rnd(9e4),J=[];L.last=q;run=J;render();let tot=0;const sides=q.b?['a','b']:['a'],goal=L.n*3*sides.length,seen={};
