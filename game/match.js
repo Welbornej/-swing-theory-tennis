@@ -261,11 +261,11 @@ const mk=(k,o,out,n)=>(why,ux,uy,d,type,y0,T,x={})=>{
 const READY={chip:k=>!!(k.volley||k.smash||k.ph==='att'&&k.you[1]<10.8),lobbo:k=>k.ph==='def'&&!k.volley&&!k.smash,nova:k=>!k.volley&&!k.smash&&Math.abs(k.you[0])>2.1,ace:k=>k.ph==='att'&&!k.volley&&!k.smash};
 const ready=k=>k.why!=='toss'&&READY[MINE](k);
 // it always lands. Sometimes it ends the point, and otherwise he can only float one back
-function special(k,x,y){
+function special(k,x,y,sure){
   const r=rng(k.seed*6151+NO(k.pt)*433+Math.round(k.n*71)),s=state(k),w=TUNE.star[MINE],side=x>.3?1:x<-.3?-1:s.ox>0?-1:1;
   const Z={chip:[side*3.35,k.volley||k.smash?6.2:9.4],lobbo:[clamp(x,-2.4,2.4),10.6],nova:[side*3.72,4.6],ace:[side*3.4,10.4]}[MINE];
   const o={...shape(k,Z[0],Z[1],MINE==='nova'||MINE==='lobbo'?'top':'power'),...(MINE==='lobbo'?{kind:'lob',sp:12}:MINE==='nova'?{kind:'angle',sp:16.5}:{}),tx:Z[0],ty:Z[1],spin:MINE==='lobbo'||MINE==='nova'?'top':'power',win:.97,pin:1,sig:true},a=S.after(s,{...o,rate:4},Z[0],Z[1]),out={x:Z[0],y:Z[1],ix:clamp(a.ix??Z[0]*1.4,-6.2,6.2),iy:MINE==='lobbo'?14.4:a.iy??12.6,slack:0,weak:false};
-  const m=Math.min(WIDE-Math.abs(Z[0]),HALF-Z[1]);if(r()<w)return{o,res:{...out,...end('winner',m,'side'),sig:true}};
+  const m=Math.min(WIDE-Math.abs(Z[0]),HALF-Z[1]);if(sure||r()<w)return{o,res:{...out,...end('winner',m,'side'),sig:true}};
   out.he={c:.05,weak:false,hx:out.ix,ph:'def'};return{o,res:{...out,sig:true}};
 }
 // the ball that comes back from one: short, slow, and yours
@@ -281,6 +281,14 @@ function scripted(k,o,n,pos){
   if(n===1){Object.assign(out,{ix:3.6,iy:12.8,he:{c:.2,weak:false,hx:3.6}});return{...out,next:base('volley',.55,3.7,.10,'sprint',12.6,1.0,{volley:true,hx:3.6,from:[.5,5.2],h:1.3})}}
   return{...out,x:2.9,y:9.1,ix:4.4,iy:12.6,...end('winner',1.2,'side')};
 }
+// the spin lesson: whatever you hit, he puts the next one in the same place, so the only thing that changes is the spin
+function spun(k,o,n,pos){
+  const base=mk(k,o,{ix:0},n+1),out={x:o.tx,y:o.ty,slack:.1,weak:false,ix:3.1,iy:12.9,he:{c:.3,weak:false,hx:3.1}};pos??=drift(k,o,out);
+  return{...out,next:base('his',2.2,12.4,.12,'hold',12.9,1.5,{hx:3.1,from:backAt(k,o,out,pos),h:1.05})}}
+// the star lesson: your first ball always comes back as one that suits your special shot
+function gem(k,o,pos){
+  const base=mk(k,o,{ix:0}),out={x:clamp(o.tx,-3.7,3.7),y:clamp(o.ty,3,11),slack:.1,weak:false,ix:-3.4,iy:12.9,he:{c:.1,weak:false,hx:-3.4}};pos??=drift(k,o,out);const x={hx:-3.4,from:backAt(k,o,out,pos),h:1.1};
+  return{...out,next:MINE==='lobbo'?base('rally',3.2,13.0,.74,'drift',12.8,1.6,x):MINE==='nova'?base('his',3.3,11.7,.36,'drift',12.8,1.55,x):MINE==='ace'?base('his',.8,11.2,.1,'drift',12.8,1.5,{...x,his:'short'}):base('his',1.0,8.6,.10,'drift',12.8,1.5,{...x,his:'short'})}}
 const LATE=k=>{                              // the clock ran out
   if(k.why==='toss'){const o={...options(k).find(o=>o.id==='M')};o.name='Rushed serve';o.how='';o.late=true;return o}
   const s=state(k),L=S.options(s),m=L.find(o=>o.id==='M'),o={id:'Z',dir:0,kind:'late',name:'Late block',how:'',tx:0,ty:7,sp:15,net:.08,sx:1.3,line:false,rate:3,late:true};
@@ -295,6 +303,6 @@ const LIFT={def:.12,neu:0,att:-.08},barOf=(k,best)=>{const b=TUNE.map.good+(k.sm
 const TINTS=[[[232,30,48],[255,132,16],[255,212,0],[20,216,92]],[[24,18,34],[222,92,8],[255,222,40],[124,58,255]]],TINT=[...TINTS[0]],tint=on=>TINTS[on?1:0].forEach((c,i)=>TINT[i]=c),ease=(a,b,v)=>{const t=clamp((v-a)/((b-a)||1),0,1);return t*t*(3-2*t)};
 function shade(pin,win,bar){const m=TUNE.map,h=m.red+(m.okay-m.red)*.52,o=ease(m.red-.04,h,pin),y=ease(h,m.okay+.012,pin),g=ease(bar-.04,bar+.03,win)*ease(.5,.64,pin);
   const mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);return{c:mix(mix(mix(TINT[0],TINT[1],o),TINT[2],y),TINT[3],g),g,y,o,grade:g>=.5?3:y>=.5?2:o>=.5?1:0}}
-return{Elo,barOf,shade,TINT,tint,rival,mePlay,phaseOf,TOUGH,WAYS,HIS,forced,sitter,meetAt,runTime,LEGS,backAt,OPP,POINTS,green,exec,aim,shape,odds,steer,drift,ready,special,gift,scripted,search,best,start,toss,state,options,play,LATE,rng,pick};
+return{Elo,barOf,shade,TINT,tint,rival,mePlay,phaseOf,TOUGH,WAYS,HIS,forced,sitter,meetAt,runTime,LEGS,backAt,OPP,POINTS,green,exec,aim,shape,odds,steer,drift,ready,special,gift,scripted,spun,gem,search,best,start,toss,state,options,play,LATE,rng,pick};
 })();
 if(typeof module!=='undefined')module.exports=Match;

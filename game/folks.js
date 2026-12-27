@@ -11,7 +11,7 @@ const API=/*API*/null;
 // two copies of one player: the newer one wins, but nobody ever loses a star, a rating or a finished lesson
 function merge(a,b){if(!a)return b;if(!b)return a;const[n,o]=(a.at||0)>=(b.at||0)?[a,b]:[b,a],s=cp(n.save||{}),z=o.save||{};
   s.stars={...(s.stars||{})};for(const k in z.stars||{})s.stars[k]=Math.max(s.stars[k]|0,z.stars[k]|0);
-  for(const k of['taught','coached','full'])s[k]=s[k]||z[k]||s[k];s.wins=Math.max(s.wins|0,z.wins|0);if((z.elo?.n|0)>(s.elo?.n|0))s.elo=z.elo;
+  for(const k of['taught','coached','spun','full'])s[k]=s[k]||z[k]||s[k];s.wins=Math.max(s.wins|0,z.wins|0);if((z.elo?.n|0)>(s.elo?.n|0))s.elo=z.elo;
   const c=q=>(q?.p?.[0]|0)+(q?.p?.[1]|0);if(c(z.agg)>c(s.agg))s.agg=z.agg;return{name:n.name||o.name,save:s,at:Math.max(a.at||0,b.at||0)}}
 const ok=d=>d&&typeof d==='object'&&d.save&&typeof d.save==='object'?{name:clean(d.name),save:d.save,at:+d.at||0}:null;
 /* running totals, kept with the player. ph: shots, score given up, great shots, for each situation */

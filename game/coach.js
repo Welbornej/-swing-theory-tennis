@@ -5,9 +5,9 @@ const LR=v=>v>0?'right':'left',pc=v=>Math.round(v*100)+'%',lastOf=k=>k.path.at(-
 const PLAN=[
   {title:'Go for green',stake:'Green is a great shot. Yellow is safe. Orange is risky. Red usually misses.',say:'I\'m your coach for these five. The colors on his side show how good each spot is.',help:2,want:['hunt'],spin:'top'},
   {title:'Serve where he isn\'t',stake:'He leans just before you hit.',say:'You serve. Watch him lean, then go the other way.',help:2,want:['T','wide']},
-  {title:'Blue means defend',stake:'Stretched wide? Flick down. A deep slice buys you time.',say:'He\'s going to pull you wide. When the glow turns blue, flick down and slice it back deep.',help:2,spin:'slice',p:{role:'return',court:'deuce',n:2},force:{to:'wide',d:.76}},
+  {title:'Blue means defend',stake:'Stretched wide? Flick down. Slice floats, so you get time to recover.',say:'He\'s going to pull you wide. When the glow turns blue, flick down and slice it back deep.',help:2,spin:'slice',p:{role:'return',court:'deuce',n:2},force:{to:'wide',d:.76}},
   {title:'Gold means go',stake:'Rally with topspin until you get a short ball.',say:'Be patient. When the glow turns gold, hit a corner or an angle and swipe up.',help:1,want:['T','wide','set']},
-  {title:'This one\'s yours',stake:'Read him, pick your spot, hit it.',say:'I\'ll only speak up if you\'re waiting.',help:0,want:['hunt','net']}];
+  {title:'Your star shot',stake:'Great shots fill the star. Five of them, and it\'s ready.',say:'See the star fill up? In a match, great shots do that. Get this ball back and I\'ll show you what it\'s for.',help:0,star:1,p:{role:'return',court:'deuce',n:4},force:{to:'body',type:'hold',d:.15}}];
 const side=b=>b.tx<-1?-1:b.tx>1?1:0;
 // where to hit it and why
 function tip(k,b){
