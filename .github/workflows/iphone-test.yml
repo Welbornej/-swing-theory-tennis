@@ -62,7 +62,7 @@ jobs:
           # a phone that has just been made is busy with itself for a while. Wait until the Mac has some room
           for i in $(seq 40); do L=$(sysctl -n vm.loadavg | awk '{print int($2)}'); [ "$L" -lt 5 ] && break; sleep 12; done; echo "load after $((i*12))s: $(sysctl -n vm.loadavg), memory $(memory_pressure 2>/dev/null | tail -1)" | tee -a out/mac.txt
           nohup python3 tools/ios-test/server.py $UDID out > /dev/null 2>&1 &
-          sleep 2; cd tools/ios-test/ui; TEST_RUNNER_CALM=${{ matrix.name == 'new' && '4' || '1.5' }} TEST_RUNNER_LONG=${{ matrix.name == 'ios26' && '9' || '3' }} xcodebuild test-without-building $(sed 's|^|-only-testing:Hands/Play/|' ../only-${{ matrix.name }}.txt 2>/dev/null) -project Tester.xcodeproj -scheme Hands -destination "id=$UDID" -derivedDataPath ../../../dt > ../../../out/tester.txt 2>&1 || true
+          sleep 2; cd tools/ios-test/ui; TEST_RUNNER_CALM=${{ (matrix.name == 'new' || matrix.name == 'ios18') && '4' || '2' }} TEST_RUNNER_LONG=${{ matrix.name == 'ios26' && '9' || '3' }} xcodebuild test-without-building $(sed 's|^|-only-testing:Hands/Play/|' ../only-${{ matrix.name }}.txt 2>/dev/null) -project Tester.xcodeproj -scheme Hands -destination "id=$UDID" -derivedDataPath ../../../dt > ../../../out/tester.txt 2>&1 || true
           cd ../../..; grep -E "Test Case.*(passed|failed)|error:|Executed" out/tester.txt | cut -c1-240 | tee out/tester-short.txt; tail -c 6000 out/tester.txt > out/tester-end.txt; rm out/tester.txt; cat out/report.txt
           find ~/Library/Logs/DiagnosticReports -name "*.ips" -mmin -90 2>/dev/null | head -8 | while read -r f; do head -c 5000 "$f" > "out/crash-$(basename "$f").txt"; done || true
       - name: Hand the results back
