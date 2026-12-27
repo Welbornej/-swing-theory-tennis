@@ -1682,7 +1682,7 @@ const HUE={green:'purple',red:'black',Green:'Purple',Red:'Black'},hue=t=>st.cb?S
 const paint2=()=>{M.tint(st.cb);TONES[st.cb?1:0].forEach((c,i)=>TONE[i]=c)},recolor=()=>{st.cb=st.cb?0:1;paint2();if(g.k&&g.map&&mapOn())g.mapper=chart(g.k);save()};
 const key4=()=>`<span class="key4">${[[3,'Great shot'],[2,'Safe'],[1,'Risky'],[0,'Usually misses']].map(([i,t])=>`<span><i style="background:rgb(${M.TINT[i]})"></i>${t}</span>`).join('')}</span>`,cbBtn=()=>`<button class="quiet" data-cb="1">${st.cb?'Back to the usual colors':'Colors hard to tell apart?'}<small>${st.cb?'The map is set for color blindness':'Set the map for color blindness'}</small></button>`;
 const buzz=p=>{try{window.Native?Native.buzz(p):navigator.vibrate?.(p)}catch{}};
-const BUILD='2026-12-27m',LINK="https://play.swingtheorytennis.workers.dev/";
+const BUILD='2026-12-27n',LINK="https://play.swingtheorytennis.workers.dev/";
 const starsOf=id=>st.stars[id]|0,total=()=>TOUR.reduce((a,s)=>a+starsOf(s.id),0),need2=k=>BONUS.find(b=>b[1]===k)?.[0]||0;
 const has=k=>k==='chip'||k==='beach'||(k in CREW?starsOf(k)>0:TOUR.some(s=>s.ven===k)?starsOf(TOUR.find(s=>s.ven===k).id)>0:total()>=need2(k));
 const opened=i=>i===0||starsOf(TOUR[i].id)>0||starsOf(TOUR[i-1].id)>0,stop1=()=>TOUR.find((s,i)=>opened(i)&&!starsOf(s.id))||TOUR.reduce((a,b)=>starsOf(b.id)<starsOf(a.id)?b:a);
@@ -1879,7 +1879,7 @@ function press(px,py,id){
   // a serve waits for you, so a tap left over from the screen before, or one nowhere near the box, isn't a serve
   if(g.k.why==='toss'&&!c){if(g.ask<.45){g.skip[0]++;return}const s=(g.k.court==='deuce'?-1:1)*x;if(y<.9&&(s<-.6||s>4.9||-y>7.2||-y<.2)){g.skip[1]++;g.boxT=T;return nudge('Press inside the glowing box.')}}
   if(c){                                      // practice point: only the coached press counts
-    if(!g.frozen){if(!g.aim)nudge('Not yet. Watch him first.');return}
+    if(!g.frozen){if(!g.aim){nudge('Not yet. Watch him first.');return}if(g.aim.id===id)return;g.aim=null;g.frozen=true}      // a new finger while one is still down: the old one is gone
     const o=target();if(!(y<.5&&Math.hypot(x-o.tx,(-y-o.ty)*.7)<2.4))return nudge('Close. Press the glowing spot.');
     g.frozen=false;g.aim={id,held:true,px,py,hist:[[performance.now(),px,py,o.tx,o.ty]]};aimAt(o.tx,o.ty);Snd.tick();ui();return}
   if(y>=.9||y<-17)return;
@@ -2374,7 +2374,10 @@ const at2=e=>{const r=$('stage').getBoundingClientRect();return[e.clientX-r.left
 const stage=$('stage');
 stage.addEventListener('pointerdown',e=>{if(g.snap&&g.phase==='fin'&&g.t-g.snapT>.3){e.preventDefault();g.t=Math.max(g.t,g.fin.T);return}if(g.held&&!e.button){e.preventDefault();return spinNext()}if(!e.button&&moving()){e.preventDefault();return swDown(e,at2(e))}if(e.button||!live()&&!(g.pick&&(g.phase==='in'||g.phase==='aim')))return;e.preventDefault();try{stage.setPointerCapture(e.pointerId)}catch{}press(...at2(e),e.pointerId)});
 stage.addEventListener('pointermove',e=>{if(sw)return swMove(e);if(!live()||!g.aim?.held)return;const l=e.getCoalescedEvents?.()||[];(l.length?l:[e]).slice(-1);drag(...at2(e),e.pointerId,e.timeStamp)});
-stage.addEventListener('pointerup',e=>{if(sw)return swUp(e);release(e.pointerId,e.timeStamp)});stage.addEventListener('pointercancel',()=>{sw=null;if(g.aim)g.aim.held=false});
+stage.addEventListener('pointerup',e=>{if(sw)return swUp(e);release(e.pointerId,e.timeStamp)});
+// a call, a notification or a swipe from the edge can take the finger away in the middle of a shot. In the lessons that has to start the shot again, or nothing would work any more
+const dropped=()=>{sw=null;if(!g.aim)return;if(coach()&&live())again('Press the glowing spot again.');else g.aim.held=false};
+stage.addEventListener('pointercancel',dropped);stage.addEventListener('lostpointercapture',e=>{if(g.aim?.held&&g.aim.id===e.pointerId)dropped()});
 {const b=$('sig');for(const e of['pointerdown','pointerup'])b.addEventListener(e,x=>x.stopPropagation());b.addEventListener('click',e=>{e.stopPropagation();sigArm()})}
 stage.addEventListener('contextmenu',e=>{if(document.body.classList.contains('live'))e.preventDefault()});
 stage.addEventListener('click',()=>{if(drill()&&g.over_&&T-g.hitAt>.7){g.due=T;return}if(g.phase==='after'&&g.t>(g.plain?.25:.5))result();else if(g.phase==='intro')g.t=9});
