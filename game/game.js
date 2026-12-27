@@ -441,7 +441,7 @@ function after(){
 }
 // where somebody was when they stopped, and what they were playing on. It's how we find the spots where people give up
 const device=()=>{const u=navigator.userAgent,v=r=>(r.exec(u)?.[1]||'').replace(/_/g,'.'),app=window.Native?'app':/Instagram|FBA[NV]|Snapchat|TikTok|musical_ly|Line\//.test(u)?'inside another app':/CriOS|Chrome/.test(u)?'Chrome':/FxiOS|Firefox/.test(u)?'Firefox':/Edg/.test(u)?'Edge':/Safari/.test(u)?'Safari':'other';
-  return{on:/iPhone/.test(u)?'iPhone '+v(/OS (\d+(?:_\d+)?)/):/iPad/.test(u)?'iPad '+v(/OS (\d+(?:_\d+)?)/):/Android/.test(u)?'Android '+v(/Android (\d+)/):/Mac/.test(u)?'Mac':/Windows/.test(u)?'Windows':'other',app,w:innerWidth,h:innerHeight,load:ready3,video:vidHow}};
+  return{on:/iPhone/.test(u)?'iPhone '+v(/OS (\d+(?:_\d+)?)/):/iPad/.test(u)?'iPad '+v(/OS (\d+(?:_\d+)?)/):/Android/.test(u)?'Android '+v(/Android (\d+)/):/Mac/.test(u)?'Mac':/Windows/.test(u)?'Windows':'other',app,w:innerWidth,h:innerHeight,load:ready3,video:vidHow,...(window.World?.plain?{plain:World.plain}:{})}};
 let ready3=null,msA=0,vidHow=null;
 const place=()=>match?.auto&&!match.rec&&!g.log?.length?'after a match, with the next one waiting':g.phase==='home'?$('sheet').open?'home, '+(open||'window'):'home':`${{lesson:'first lesson',spins:'spin lesson',train:'coached points',set:'tour match',daily:'daily tiebreak',duel:'friend challenge',cup:'tournament',clutch:'escape room',drill:'drill'}[match?.mode]||'game'}, ${g.phase==='final'?'finished':'point '+((set()?match.n:match?.pt|0)+1)}`;
 function gone(how){const r=match?.rec;if(r&&!r.over)r.left={how,point:r.pts.length+1,during:g.phase,sec:Math.round((Date.now()-r.at)/1000)}}

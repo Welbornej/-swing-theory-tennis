@@ -61,7 +61,7 @@ main{max-width:1280px;margin:auto;display:grid;grid-template-columns:minmax(0,1f
   #row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 12px 0;min-height:50px}#hint{font-weight:600;font-size:15.5px;line-height:1.3}
   #row{flex-wrap:nowrap}@media(max-width:959px){#row{padding-bottom:var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px))}}#tag{flex:none;background:var(--ball);color:#10264a;border-radius:10px;padding:6px 11px;font:400 18px/1.15 "Passion One","Arial Narrow",sans-serif}#tag b{display:block;font:600 12.5px/1.2 Figtree,sans-serif}
   .lesson #row{min-height:100px;justify-content:flex-start;gap:14px}.lesson #hint{font-size:18px;line-height:1.35}
-  @media(pointer:coarse){body{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}input,textarea,video{user-select:text;-webkit-user-select:text;-webkit-touch-callout:default}}
+  html.native body{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}@media(pointer:coarse){body{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}input,textarea,video{user-select:text;-webkit-user-select:text;-webkit-touch-callout:default}}
   .live #stage{touch-action:none;cursor:crosshair;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
   .shake{animation:shake .32s}@keyframes shake{25%{transform:translateX(-7px)}50%{transform:translateX(6px)}75%{transform:translateX(-4px)}}
   </style>

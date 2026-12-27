@@ -198,7 +198,7 @@ function makePost(){
   const q=new T.Mesh(new T.PlaneGeometry(2,2),m);q.frustumCulled=false;const s=new T.Scene;s.add(q);m.scene=s;m.cam=new T.OrthographicCamera(-1,1,1,-1,0,1);return m;
 }
 function render(focus,range,amt,vig=.25,bar=0){
-  cam.updateMatrixWorld();const u=post.uniforms;u.near.value=cam.near;u.far.value=cam.far;u.foc.value=focus;u.rng.value=range;u.amt.value=amt;u.vig.value=vig;u.bar.value=bar;ren.setRenderTarget(rt);ren.render(scene,cam);ren.setRenderTarget(null);u.c.value=rt.texture;u.d.value=rt.depthTexture;ren.render(post.scene,post.cam);
+  cam.updateMatrixWorld();if(plainer>2){ren.setRenderTarget(null);ren.render(scene,cam);return}const u=post.uniforms;u.near.value=cam.near;u.far.value=cam.far;u.foc.value=focus;u.rng.value=range;u.amt.value=amt;u.vig.value=vig;u.bar.value=bar;ren.setRenderTarget(rt);ren.render(scene,cam);ren.setRenderTarget(null);u.c.value=rt.texture;u.d.value=rt.depthTexture;ren.render(post.scene,post.cam);
 }
 /* ---------- camera ---------- */
 const PV=new V3;
@@ -212,7 +212,10 @@ function frameCourt(){const r=W/H,tall=r<1.15,k=S((1.15-r)/.55),q=(x,y,z)=>new V
   Object.assign(base,tall?frameOf(q(0,lerp(15,20.5,k),lerp(31,29.5,k)),q(0,0,lerp(15.4,15.6,k)),[q(lerp(5.9,5.35,k),0,12.3),q(5.9,0,-L)],q(0,lerp(4.4,3.4,k),-18)):frameOf(q(0,18,30.5),q(0,0,15.4),[q(8,0,12.5)],q(0,5.4,-20)));
   Object.assign(close0,tall?frameOf(q(0,lerp(9.6,12.4,k),lerp(16.8,16,k)),q(0,0,lerp(5.6,5.8,k)),[q(5.0,0,1.5),q(5.9,0,-L)],q(0,2.4,-15)):frameOf(q(0,10.6,17.5),q(0,0,6),[q(7.4,0,2)],q(0,4.2,-17)));
 }
-let fitKey='';function fit(w,h,again){const key=[w,h,quality].join();if(key===fitKey&&!again)return;fitKey=key;W=w;H=h;const pr=Math.min(quality,devicePixelRatio||1);ren.setPixelRatio(1);ren.setSize(Math.round(w*pr),Math.round(h*pr),false);rt?.dispose();rt=new T.WebGLRenderTarget(Math.round(w*pr),Math.round(h*pr),{type:T.HalfFloatType,samples:4,depthTexture:new T.DepthTexture(Math.round(w*pr),Math.round(h*pr))});post.uniforms.asp.value=w/h;cam.aspect=w/h;frameCourt();if(env)env.sg.visible=w/h>1.05}
+// a few phones can't draw into the smooth, deep kind of picture this starts with, and show black instead. So the first frames get looked at, and it steps down to a plainer kind until there's something to see
+let plainer=0,looked=0;
+function look1(){if(looked>2)return;const x=ren.getContext(),p=new Uint8Array(4),w=ren.domElement.width,h=ren.domElement.height;let s=0;for(const[a,b]of[[.2,.3],[.5,.15],[.8,.3],[.5,.6],[.3,.85],[.7,.9]]){x.readPixels(Math.floor(a*w),Math.floor(b*h),1,1,x.RGBA,x.UNSIGNED_BYTE,p);s+=p[0]+p[1]+p[2]}if(s<24&&plainer<3){plainer++;looked=0;fit(W,H,true)}else looked++}
+let fitKey='';function fit(w,h,again){const key=[w,h,quality].join();if(key===fitKey&&!again)return;fitKey=key;W=w;H=h;const pr=Math.min(quality,devicePixelRatio||1);ren.setPixelRatio(1);ren.setSize(Math.round(w*pr),Math.round(h*pr),false);rt?.dispose();rt=new T.WebGLRenderTarget(Math.round(w*pr),Math.round(h*pr),{type:plainer>1?T.UnsignedByteType:T.HalfFloatType,samples:plainer?0:4,depthTexture:new T.DepthTexture(Math.round(w*pr),Math.round(h*pr))});post.uniforms.asp.value=w/h;cam.aspect=w/h;frameCourt();if(env)env.sg.visible=w/h>1.05}
 function clock0(){return time}
 function set(k,tm){ven=k||ven;time=tm||time;if(W&&ready)build(ven,time)}
 const P=(x,y,z=0)=>{PV.set(x,z,y).project(cam);const p=[W/2+PV.x*W/2,H/2-PV.y*H/2,0],q=new V3(x+1,z,y).project(cam);p[2]=(q.x-PV.x)*W/2;return p};
@@ -357,7 +360,7 @@ function draw(o,T0,dt=.016){
   if(o.view==='cheer'||o.cut==='rv'){const e=(o.star==='opp'?cast.opp:cast.you).em;hud.low=lerp(hud.low||0,e?.low||0,1-Math.exp(-dt*5));if(hud.low>.01){lk.y-=hud.low*(W/H<.9?.95:1.45);pos.y-=hud.low*.25}hud.high=lerp(hud.high||0,e?.high||0,1-Math.exp(-dt*7));if(hud.high>.01){lk.y+=hud.high*1.05;pos.y+=hud.high*.30}{const q=o.star==='opp'?o.opp:o.you,R=META[q?.emote]?.room||0,s0=(o.star==='opp'?cast.opp:cast.you).root.scale.y/((e?.sq?.[1])||1),hw=Math.tan(fov/114.592)*pos.distanceTo(lk)*W/H/s0,w=Math.max(0,R/hw-1);hud.wide=lerp(hud.wide||0,w,o.vt<.1||hud.fresh?1:1-Math.exp(-dt*6));if(hud.wide>.01)fov=Math.min(66,2*Math.atan(Math.tan(fov/114.592)*(1+hud.wide))*57.296)}if(e?.shake&&!o.still)o.shake=Math.max(o.shake||0,e.shake)}else hud.low=hud.high=hud.wide=0;
   if(o.shake){pos.x+=(Math.random()-.5)*o.shake;pos.y+=(Math.random()-.5)*o.shake}
   if(o.dbg||window.World.dbg){const d=window.World.dbg,q=cast[d.w].last,c=q?[q.x,q.y]:[0,0];pos.set(c[0]+d.p[0],d.p[1],c[1]+d.p[2]);lk.set(c[0]+(d.l?.[0]||0),d.l?.[1]??1.5,c[1]+(d.l?.[2]||0));fov=d.f||30;am=0}
-  aimCam(pos,lk,fov);hud.fxs.begin();for(const q of hud.emfx)hud.fxs.add(...q,cam);hud.fxs.end();dust(dt);render(foc,rg,am,vg,bar);tick++;
+  aimCam(pos,lk,fov);hud.fxs.begin();for(const q of hud.emfx)hud.fxs.add(...q,cam);hud.fxs.end();dust(dt);render(foc,rg,am,vg,bar);look1();tick++;
 }
 const breath=()=>new Promise(r=>setTimeout(r,0));
 const sky0=()=>{const pm=new T.PMREMGenerator(ren);scene.environment=pm.fromScene(new RoomEnvironment,.04).texture;pm.dispose()};
@@ -380,4 +383,4 @@ let slow=0,seen=0,was=null,settled=false;function pace(ms){if(!ready||settled||m
   if(slow>27&&quality>.9){was={ms:slow,q:quality};quality=Math.max(.9,quality*.8);seen=0;fit(W,H)}}
 const headAt=w=>{const p=w==='y'?cast.you:cast.opp,q=p.head.localToWorld(new V3(0,crown(p.c)+.05,0));return P(q.x,q.z,q.y)};
 const SCENES=Object.fromEntries(Object.entries(BENCH).map(([k,b])=>[k,{len:b.len,say:b.say,flash:b.flash}]));
-window.World={who,rival,need,loaded:(...a)=>a.every(has3),headAt,SCENES,EMOTES:META,SHOTS:SHOOT.length,start,revive,fit,set,draw,P,unP,pace,get ready(){return ready},get info(){return{...ren.info.render,mem:ren.info.memory}},ren:()=>ren,get q(){return quality},shot:()=>gl.toDataURL('image/jpeg',.86),SY,SO,spot,palm,go,plan,out,up,still,serveFeet,poof(x,y,n=9,sp=1){puff(x,.08,y,n,A.v.puff||'#ffffff',sp,.07)},get cast(){return cast}};
+window.World={who,rival,need,loaded:(...a)=>a.every(has3),headAt,SCENES,EMOTES:META,SHOTS:SHOOT.length,start,revive,fit,set,draw,P,unP,pace,get ready(){return ready},get info(){return{...ren.info.render,mem:ren.info.memory}},ren:()=>ren,get q(){return quality},get plain(){return plainer},set plain(v){plainer=v;looked=0;fit(W,H,true)},shot:()=>gl.toDataURL('image/jpeg',.86),SY,SO,spot,palm,go,plan,out,up,still,serveFeet,poof(x,y,n=9,sp=1){puff(x,.08,y,n,A.v.puff||'#ffffff',sp,.07)},get cast(){return cast}};

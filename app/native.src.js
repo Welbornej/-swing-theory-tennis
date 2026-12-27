@@ -8,6 +8,7 @@ import{GameCenter}from'swing-theory-game-center';
 import{Store}from'swing-theory-store';
 import{App}from'@capacitor/app';
 if(Capacitor.isNativePlatform()){
+  document.documentElement.classList.add('native');
   StatusBar.setStyle({style:Style.Dark}).catch(()=>{});
   const get=k=>{try{return JSON.parse(localStorage[k]||'null')}catch{return null}},put=(k,v)=>{try{localStorage[k]=JSON.stringify(v)}catch{}},IDS=Array.from({length:14},(_,i)=>({id:1000+i}));
   // the full game: one product, the same name in both stores. until is the end of March 11, 2027 everywhere in the US

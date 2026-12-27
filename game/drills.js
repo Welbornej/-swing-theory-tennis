@@ -14,7 +14,7 @@ const LIST=[
   {id:'open',hard:1,by:'nova',name:'Open court',line:'Find the empty side.',ph:'neu',keep:'Look at your rival, not the ball. The empty side is the shot.',want:(k,b)=>mid(k)&&k.ph!=='def'&&Math.abs(at(k)[1])>1.5&&Math.abs(at(k)[2])<1.5&&at(k)[3]>9&&b.tx*at(k)[1]<0&&Math.abs(b.tx)>1.2},
   {id:'angle',by:'nova',name:'Short angles',line:'Shorter and wider than you think.',ph:'att',keep:'A short angle pulls them off the court. Aim for the side line, not the back.',want:(k,b)=>mid(k)&&k.ph!=='def'&&b.ty<7.2&&Math.abs(b.tx)>2.5&&b.kind!=='drop'},
   {id:'serve',by:'ace',name:'Read and serve',line:'He leans just before you hit.',ph:'serve',keep:'Watch the lean, then serve the other way.',want:k=>k.why==='toss'&&k.no===1&&k.move!=='set'},
-  {id:'ret',by:'ace',name:'Big returns',line:'Big serve. Small swing.',ph:'neu',keep:'On the return, deep is enough. Get into the point first.',want:k=>k.why==='serve'},
+  {id:'ret',hard:1,by:'ace',name:'Big returns',line:'Big serve. Small swing.',ph:'neu',keep:'On the return, deep is enough. Get into the point first.',want:k=>k.why==='serve'},
   {id:'plus',by:'ace',name:'Serve plus one',line:'Two shots, one plan.',ph:'serve',keep:'A good serve gives you an easy next ball. Know where it\'s going before you serve.',len:2,want:k=>k.why==='toss'&&k.no===1&&(k.move==='wide'||k.move==='T')}];
 const COACHES=[['chip','Net school'],['lobbo','Staying alive'],['nova','Reading the rival'],['ace','First strike']];
 // the score you need for each star, out of 100
