@@ -1,0 +1,5 @@
+test01_NewPlayer
+test02_MatchWithFingers
+test03_ReplayAndSaveVideo
+test07_LinksAndSharing
+test09_DarkAndBigText

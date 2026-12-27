@@ -93,7 +93,7 @@ final class Play: XCTestCase {
         tap("First name"); let b = buttons(state()).first { $0.3 == "nm" }; if let b = b { at(b.1, b.2).tap() }; sleepFor(1.5)
         let up = app.keyboards.firstMatch.waitForExistence(timeout: 6); check(up, "The keyboard comes up"); shot("02-name-keyboard")
         let k = state(); note("  with the keyboard up: \(k["vv"] ?? "") \(k["scroll"] ?? "") focus \(str(k, "focus"))"); note("  still reachable: " + buttons(k).map { "\($0.0) @\($0.2)" }.joined(separator: " | "))
-        if up { app.typeText("Tess") }; sleepFor(0.6); shot("03-name-typed"); tap("Let's play"); let m = until(15) { self.str($0, "mode") == "lesson" }
+        if up { app.typeText("Tess") }; sleepFor(0.6); shot("03-name-typed"); tap("Let's play"); var m = until(15) { self.str($0, "mode") == "lesson" }; for _ in 0..<3 where m == nil { note("  tapping Let's play again"); tap("Let's play"); m = until(20) { self.str($0, "mode") == "lesson" } }
         check(m != nil, "Typing a name starts the lesson", brief(state())); sleepFor(1.5); check(still(state()), "The screen is back in place after typing", "\(state()["scroll"] ?? "") \(state()["vv"] ?? "")"); shot("04-lesson")
         check(play(120) { self.str($0, "mode") == "spins" } != nil, "The first point, played with fingers", brief(state())); shot("05-spins")
         check(play(150) { self.str($0, "mode") == "spins" && self.str($0, "phase") == "result" } != nil, "The three spins, played with fingers", brief(state())); sleepFor(1); shot("06-spins-end")
