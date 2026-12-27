@@ -14,6 +14,6 @@ for(const d of D.LIST){if(only.length&&!only.includes(d.id))continue;M.mePlay('c
     // the wrong ideas: the mirror image, the middle, and the other depth. The right one has to beat them all when it's played out, and one of them by a clear margin
     const alt=k.why==='toss'?(w=>[[(Math.abs(b.tx)>2?.7:3.3)*w,5.4],[2*w,5.4]])(k.court==='deuce'?-1:1):[[-b.tx,b.ty],[0,9.6],[b.tx,b.ty>7?4.8:9.8],[-Math.sign(b.tx||1)*3.3,5]],A=alt.map(([x,y])=>spin(k,x,y)).filter(o=>Math.hypot(o.tx-b.tx,o.ty-b.ty)>1.6);
     if(b.win-Math.min(...A.map(o=>o.win))<.12){flat++;continue}const w=roll(k,b.tx,b.ty,b.spin),V=A.map(o=>roll(k,o.tx,o.ty,o.spin));
-    const sv=k.why==='toss';     // a serve only sets up the point, so the right one wins by less
-    if(sv?w<V.reduce((a,b)=>a+b,0)/V.length+.03:w<Math.max(...V)-.03||w-Math.min(...V)<.12){wrong++;if(tried<per*12)continue;break}L.push(e);if(L.length>=per||Date.now()-t0>9e5)break}
+    const sv=k.why==='toss'||k.why==='serve';     // a serve or a return only sets up the point, so the right one wins by less
+    if(sv?w<V.reduce((a,b)=>a+b,0)/V.length+(k.why==='toss'?.03:.015):w<Math.max(...V)-.03||w-Math.min(...V)<.12){wrong++;if(tried<per*12)continue;break}L.push(e);if(L.length>=per||Date.now()-t0>9e5)break}
   O[d.id]=L;fs.writeFileSync(FILE,JSON.stringify(O));console.log(d.id,L.length,'kept of',tried,'too flat',flat,'answer not proven',wrong,Math.round((Date.now()-t0)/1000)+'s')}
