@@ -2,8 +2,14 @@
    On this phone: roosMe is who's playing now, roosP every name used here, roosQ matches still waiting to be sent.
    Inside Claude, players/<id> holds progress, rating and running totals. matches/<id>-<time> holds every shot of one match.
    The shared copy only opens for Joshua and people he invites as editors. Everyone else can send a code instead */
+// Where things are kept on this phone. Some phones are set to block all cookies, and then nothing is stored at all.
+// On those it goes in the tab's own name instead, which lives through a reload but not much longer. ok says which kind this is
+const Box=(()=>{let ok=false,M={};try{localStorage.roosT='1';ok=localStorage.roosT==='1';delete localStorage.roosT}catch{}
+  const tab=typeof window!=='undefined'&&!ok;if(tab)try{if(String(window.name).startsWith('roos{'))M=JSON.parse(window.name.slice(4))||{}}catch{}
+  const keep=()=>{if(tab)try{window.name='roos'+JSON.stringify(M)}catch{}};
+  return{ok,get(k){try{return ok?localStorage[k]:M[k]}catch{return undefined}},set(k,v){try{if(ok)localStorage[k]=v;else{M[k]=String(v);keep()}}catch{}},del(k){try{if(ok)delete localStorage[k];else{delete M[k];keep()}}catch{}}}})();
 const Folks=(()=>{
-const get=(k,d)=>{try{return JSON.parse(localStorage[k]||'null')??d}catch{return d}},put=(k,v)=>{try{v==null?delete localStorage[k]:localStorage[k]=JSON.stringify(v)}catch{}};
+const get=(k,d)=>{try{return JSON.parse(Box.get(k)||'null')??d}catch{return d}},put=(k,v)=>v==null?Box.del(k):Box.set(k,JSON.stringify(v));
 const cp=o=>JSON.parse(JSON.stringify(o)),clean=n=>String(n||'').replace(/[<>&"\u0000-\u001f]/g,'').replace(/\s+/g,' ').trim().slice(0,16).trim();
 const slug=n=>{const s=clean(n).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'');return s||[...clean(n)].map(c=>c.codePointAt(0).toString(16)).join('-')};
 // the website and the app talk to our own server at this address. Inside Claude it stays null
