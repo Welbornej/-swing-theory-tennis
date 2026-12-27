@@ -1,0 +1,18 @@
+name: Tester
+options: {bundleIdPrefix: app.swingtheory.test, deploymentTarget: {iOS: "16.0"}}
+settings: {base: {SWIFT_VERSION: "5.0", GENERATE_INFOPLIST_FILE: YES, CODE_SIGN_IDENTITY: "-", CODE_SIGNING_REQUIRED: NO, TARGETED_DEVICE_FAMILY: "1,2"}}
+targets:
+  Host:
+    type: application
+    platform: iOS
+    sources: [Host]
+    settings: {base: {PRODUCT_BUNDLE_IDENTIFIER: app.swingtheory.test.host, INFOPLIST_KEY_UILaunchScreen_Generation: YES}}
+  Hands:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [Hands]
+    dependencies: [{target: Host}]
+    info: {path: Hands/Info.plist, properties: {NSAppTransportSecurity: {NSAllowsArbitraryLoads: true}}}
+    settings: {base: {GENERATE_INFOPLIST_FILE: NO, TEST_TARGET_NAME: Host}}
+schemes:
+  Hands: {build: {targets: {Host: all, Hands: [test]}}, test: {targets: [Hands]}}

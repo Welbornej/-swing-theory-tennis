@@ -1,4 +1,5 @@
-# Tries the iPhone app on a Mac that GitHub lends out for free: does it compile, open, and play? Runs on the iphone-test branch.
+# Tries the iPhone app the way a person would: real taps, flicks and typing on simulated iPhones and an iPad, on Macs GitHub lends out for free.
+# Runs when the iphone-test branch is pushed. Pictures and a report land in branches named iphone-results-...
 name: Try the iPhone app
 on:
   push:
@@ -9,75 +10,81 @@ concurrency:
   group: iphone-test
   cancel-in-progress: true
 jobs:
-  app:
-    runs-on: macos-26
-    timeout-minutes: 55
+  fingers:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {name: new, runner: xcode-27, ios: new, kind: iphone}
+          - {name: ios26, runner: macos-26, ios: "26", kind: iphone}
+          - {name: ios18, runner: macos-15, ios: "18", kind: small}
+          - {name: ipad, runner: macos-26, ios: "26", kind: ipad}
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 85
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: 24
-      - name: What's on this Mac
+      - name: Pick the tools and the phone
         run: |
           mkdir -p out
-          (xcodebuild -version; ls /Applications | grep -i xcode; xcrun simctl list runtimes; xcrun simctl list devicetypes | grep iPhone) | tee out/mac.txt
-      - name: Put the game into the iPhone project
-        run: |
-          cd app && npm ci && npx cap sync ios 2>&1 | tee ../out/sync.txt
-      - name: Compile for a real iPhone
-        run: |
-          set -o pipefail
-          xcodebuild -project app/ios/App/App.xcodeproj -scheme App -configuration Release -destination 'generic/platform=iOS' -derivedDataPath dd CODE_SIGNING_ALLOWED=NO build > out/release.txt 2>&1 || (echo RELEASE FAILED | tee -a out/mac.txt; tail -80 out/release.txt)
-          grep -E "error:|warning:|BUILD" out/release.txt | sort | uniq -c | sort -rn | head -60 > out/release-short.txt; cat out/release-short.txt
-      - name: Rehearse the App Store package
-        run: |
-          set +e
-          python3 tools/ios-build.py archive 7 2>&1 | tail -30 | tee out/package.txt
-          codesign -d --entitlements - --xml build/App.xcarchive/Products/Applications/App.app 2>&1 | tee -a out/package.txt; echo >> out/package.txt
-          plutil -p build/App.xcarchive/Products/Applications/App.app/Info.plist >> out/package.txt; du -sh build/App.xcarchive/Products/Applications/App.app >> out/package.txt
-          ls build/App.xcarchive/Products/Applications/App.app build/App.xcarchive/Products/Applications/App.app/Frameworks >> out/package.txt; find build/App.xcarchive -name "*.xcprivacy" >> out/package.txt
-          for u in https://developer.apple.com/sample-code/app-store-connect/app-store-connect-openapi-specification.zip https://developer.apple.com/sample-code/app-store-connect/app-store-connect-openapi.zip; do
-            curl -sSL -m 120 -w '%{http_code} %{size_download} %{content_type}\n' "$u" -o spec.zip >> out/package.txt || true; unzip -oq spec.zip -d spec 2>> out/package.txt && break || true; done
-          find spec -name "*.json" 2>/dev/null | while read -r f; do gzip -9c "$f" > "out/$(basename "$f" | tr ' ' '-').gz"; done || true
+          X=$(ls -d /Applications/Xcode_2[67]*.app /Applications/Xcode.app 2>/dev/null | sort -V | grep -v beta | tail -1); [ "${{ matrix.runner }}" = "macos-15" ] && X=$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1); sudo xcode-select -s "$X"; xcodebuild -version | tee out/mac.txt
+          U=$(python3 tools/ios-test/pick.py "${{ matrix.ios }}" "${{ matrix.kind }}" 2> >(tee -a out/mac.txt)); echo "UDID=$U" >> $GITHUB_ENV
+          defaults write com.apple.iphonesimulator ConnectHardwareKeyboard -bool false
+          xcrun simctl boot $U || true
+          brew list xcodegen >/dev/null 2>&1 || brew install -q xcodegen >/dev/null 2>&1; xcodegen --version | tee -a out/mac.txt
       - name: Build the test copy
         run: |
-          W=app/ios/App/App/public
-          python3 - <<'P'
-          p='app/ios/App/App/public/index.html';h=open(p).read()
-          # the test copy never talks to the real server, so it can't add made-up players
-          h=h.replace('https://play.swingtheorytennis.workers.dev','https://test.invalid')
-          h=h.replace('</body>','<script src="drive.js"></script></body>') if '</body>' in h else h+'<script src="drive.js"></script>'
-          open(p,'w').write(h)
-          P
-          cp tools/ios-test/drive.js $W/
-          set -o pipefail
-          xcodebuild -project app/ios/App/App.xcodeproj -scheme App -configuration Debug -destination 'generic/platform=iOS Simulator' -derivedDataPath dd CODE_SIGNING_ALLOWED=NO build > out/debug.txt 2>&1 || (echo DEBUG FAILED | tee -a out/mac.txt; grep -E "error:" out/debug.txt | head -40)
+          (cd app && npm ci && npx cap sync ios) > out/sync.txt 2>&1
+          P=app/ios/App/App; cp tools/ios-test/probe.js $P/public/
+          /usr/libexec/PlistBuddy -c "Add :NSAppTransportSecurity dict" -c "Add :NSAppTransportSecurity:NSAllowsArbitraryLoads bool true" $P/Info.plist
+          python3 - <<'Q'
+          p='app/ios/App/App/public/index.html';h=open(p).read();n=h.count('https://play.swingtheorytennis.workers.dev')
+          # the test copy talks to a server on this Mac, so it can't add made-up players to the real one
+          h=h.replace('"https://play.swingtheorytennis.workers.dev"','"http://127.0.0.1:8799"');h=h.replace('<script src="native.js"></script>','<script src="probe.js"></script><script src="native.js"></script>');assert 'probe.js' in h and '"http://127.0.0.1:8799"' in h,n;open(p,'w').write(h)
+          Q
+          xcodebuild -project app/ios/App/App.xcodeproj -scheme App -configuration Release -destination "generic/platform=iOS Simulator" -derivedDataPath dd CODE_SIGNING_ALLOWED=NO build > out/build.txt 2>&1 || { grep -E "error:" out/build.txt | head -30 | tee -a out/mac.txt; exit 1; }
+          grep -E "warning:|BUILD" out/build.txt | grep -v AppIntents | sort | uniq -c | sort -rn | head -20 | tee -a out/mac.txt; rm out/build.txt
+          cd tools/ios-test/ui && xcodegen generate --quiet && xcodebuild build-for-testing -project Tester.xcodeproj -scheme Hands -destination "id=$UDID" -derivedDataPath ../../../dt > ../../../out/tester.txt 2>&1 || { grep -E "error:" ../../../out/tester.txt | head -30 | tee -a ../../../out/mac.txt; exit 1; }
+          rm -f ../../../out/tester.txt
+      - name: Start a server like the real one
+        run: |
+          npm ci > /dev/null 2>&1; npx wrangler d1 migrations apply swing-theory --local > out/server.txt 2>&1; nohup npx wrangler dev --port 8799 --ip 127.0.0.1 >> out/server.txt 2>&1 &
+          for i in $(seq 40); do sleep 1; curl -s -m 3 -o /dev/null http://127.0.0.1:8799/ && break; done; curl -s -o /dev/null -w 'server %{http_code}\n' http://127.0.0.1:8799/ | tee -a out/mac.txt
       - name: Play it
         run: |
-          APP=$(ls -d dd/Build/Products/Debug-iphonesimulator/*.app | head -1); echo "$APP"
-          for D in "iPhone 17 Pro" "iPhone 16e"; do
-            U=$(xcrun simctl list devices available -j | python3 -c "import json,sys;d=json.load(sys.stdin)['devices'];L=[v['udid'] for k in sorted(d) for v in d[k] if v['name']=='$D'];print(L[-1] if L else '')")
-            echo "$D $U" | tee -a out/mac.txt
-            xcrun simctl boot $U; xcrun simctl bootstatus $U -b | tail -1
-            python3 tools/ios-test/run.py $U "out/$(echo $D | tr ' ' '-')" "$APP"
-            xcrun simctl shutdown $U || true
-          done
+          xcrun simctl bootstatus $UDID -b | tail -1; APP=$(ls -d dd/Build/Products/Release-iphonesimulator/*.app | head -1); xcrun simctl install $UDID "$APP"
+          xcrun simctl status_bar $UDID override --time 9:41 --batteryState charged --batteryLevel 100 --wifiBars 3 --cellularBars 4 || true
+          nohup python3 tools/ios-test/server.py $UDID out > /dev/null 2>&1 &
+          sleep 2; cd tools/ios-test/ui; TEST_RUNNER_LONG=${{ matrix.name == 'ios26' && '9' || '3' }} xcodebuild test-without-building -project Tester.xcodeproj -scheme Hands -destination "id=$UDID" -derivedDataPath ../../../dt > ../../../out/tester.txt 2>&1 || true
+          cd ../../..; grep -E "Test Case.*(passed|failed)|error:|Executed" out/tester.txt | cut -c1-240 | tee out/tester-short.txt; tail -c 6000 out/tester.txt > out/tester-end.txt; rm out/tester.txt; cat out/report.txt
+          find ~/Library/Logs/DiagnosticReports -name "*.ips" -mmin -90 2>/dev/null | head -8 | while read -r f; do head -c 5000 "$f" > "out/crash-$(basename "$f").txt"; done || true
       - name: Hand the results back
         if: always()
         run: |
-          rm -f out/debug.txt; tail -c 60000 out/release.txt > out/release-end.txt; rm -f out/release.txt
+          python3 - <<'Q'
+          # pictures at half size, so the whole set stays small
+          import glob,subprocess
+          for f in glob.glob('out/*.png'):subprocess.run(['sips','-Z','1300',f],capture_output=True)
+          Q
           git config user.name Claude; git config user.email noreply@anthropic.com
-          git checkout --orphan iphone-results; git rm -rfq --cached . ; git add -f out; git commit -qm "Results for ${GITHUB_SHA}"; git push -f origin iphone-results
-  next:
-    # the version of Apple's tools that becomes compulsory in April 2027
-    runs-on: xcode-27
+          git checkout -q --orphan iphone-results-${{ matrix.name }}; git rm -rfq --cached . ; git add -f out; git commit -qm "Results for ${GITHUB_SHA}"; git push -qf origin iphone-results-${{ matrix.name }}
+  older:
+    # iPhones that never got iOS 26. Apple's simulators don't go back that far, but the engine does
+    runs-on: ubuntu-22.04
     timeout-minutes: 30
-    continue-on-error: true
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
-          node-version: 24
+          node-version: 20
       - run: |
-          xcodebuild -version; cd app && npm ci && npx cap sync ios && cd ..
-          xcodebuild -project app/ios/App/App.xcodeproj -scheme App -configuration Release -destination 'generic/platform=iOS' -derivedDataPath dd CODE_SIGNING_ALLOWED=NO build 2>&1 | grep -E "error:|warning:|BUILD" | sort | uniq -c
+          mkdir -p out t && cd t && cp ../tools/ios-test/old.mjs ../tools/ios-test/probe.js . && npm init -y > /dev/null
+          for v in 1.31.2:ios164 1.43.1:ios174; do npm i -s playwright@${v%%:*} && npx playwright install --with-deps webkit > ../out/install.txt 2>&1; node old.mjs ../public ../out ${v##*:} || echo "${v} did not finish" >> ../out/old.txt; done
+      - if: always()
+        run: |
+          tail -c 1500 out/install.txt > out/install-end.txt; rm -f out/install.txt
+          git config user.name Claude; git config user.email noreply@anthropic.com
+          git checkout -q --orphan iphone-results-older; git rm -rfq --cached . ; git add -f out; git commit -qm "Results for ${GITHUB_SHA}"; git push -qf origin iphone-results-older
