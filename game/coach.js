@@ -15,7 +15,7 @@ function tip(k,b){
   if(k.why==='toss'){
     const w=k.court==='deuce'?-1:1,at={wide:'out wide',T:'down the middle line',body:'right at his body'}[b.to]||'in the box',lean=k.move==='wide'||k.move==='T'?k.move:null,away=lean&&b.to!==lean;
     const why=lean==='wide'?'He\'s leaning out wide':lean==='T'?'He\'s leaning to the middle':k.move==='deep'?'He backed way up':k.move==='step'?'He\'s creeping in to attack':'He isn\'t giving anything away';
-    return{s,text:`${k.no===2?'Second serve. ':''}${why}${away||k.move==='deep'&&b.to==='wide'?', so serve ':'. Serve '}${at}.`}}
+    return{s,text:`${k.no===2?'Second serve. ':''}${why}${away||k.move==='deep'&&b.to==='wide'?', so serve ':'. Serve '}${at}. ${{top:'Flick up to kick it.',slice:'Flick down to slice it.',power:'Tap twice to hit it hard.'}[b.spin]||'Tap to hit it flat.'}`}}
   const behind=s&&av>.35&&s===-Math.sign(v),ahead=s&&av>.35&&s===Math.sign(v);
   if(k.smash)return{s,text:av>1.5&&behind?`Short lob! He's running ${d}, so tap twice and smash it behind him.`:`Short lob! Tap twice to smash it ${to}${s?', away from him':''}.`};
   if(b.kind==='drop')return{s,text:`He's way back. Press the front of his court ${s?`on the ${LR(s)} `:''}and flick down for a drop shot.`};

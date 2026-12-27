@@ -148,7 +148,8 @@ const WAYS=TUNE.ways;
 const TOUGH=TUNE.lvl;
 const lerp=(a,b,t)=>a+(b-a)*t,Elo=typeof module!=='undefined'?require('./elo.js'):Rate;
 // foe is his rating. Between two levels he's a blend of both
-function rival(id='lobbo',l=0,ease=0,foe){const v=foe?Elo.at(foe):l,i=Math.min(2,Math.floor(v));let q=v===i?TOUGH[i]:Object.fromEntries(Object.keys(TOUGH[i]).map(n=>[n,lerp(TOUGH[i][n],TOUGH[i+1][n],v-i)]));if(ease>0){const z=TOUGH[0];q=Object.fromEntries(Object.keys(q).map(n=>[n,lerp(q[n],z[n],ease)]))}S.M.amax=7*q.legs;S.M.vmax=6*q.legs;S.M.react=q.start;S.M.aid=q.aid;HIS.v=q.v*q.legs;HIS.react=q.react+q.start-.2;MISS=q.miss;TUF=q;HISID=id;Object.assign(OPP,JSON.parse(JSON.stringify(OPP0)),STYLE[id]||{})}
+// In a match, the easiest rival is TUNE.soft: gentle, but he keeps the ball coming. The coach's own settings (level 0) sit balls up to teach one thing at a time, and points end too soon
+function rival(id='lobbo',l=0,ease=0,foe){const v=foe?Elo.at(foe):l,i=Math.min(2,Math.floor(v)),L=foe?[TUNE.soft,...TOUGH.slice(1)]:TOUGH;let q=v===i?L[i]:Object.fromEntries(Object.keys(L[i]).map(n=>[n,lerp(L[i][n],L[i+1][n],v-i)]));if(ease>0){const z=L[0];q=Object.fromEntries(Object.keys(q).map(n=>[n,lerp(q[n],z[n],ease)]))}S.M.amax=7*q.legs;S.M.vmax=6*q.legs;S.M.react=q.start;S.M.aid=q.aid;HIS.v=q.v*q.legs;HIS.react=q.react+q.start-.2;MISS=q.miss;TUF=q;HISID=id;Object.assign(OPP,JSON.parse(JSON.stringify(OPP0)),STYLE[id]||{})}
                               // how often he just misses a ball he should make
 const offBy=(q,l)=>end('oppOut',-(({side:.45,base:.7})[l]+q),l);
 const forced=u=>u<.45?end('oppFrame'):u<.75?end('oppNet'):offBy(1.6*(u-.75),'base');

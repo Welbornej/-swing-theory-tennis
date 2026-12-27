@@ -97,8 +97,8 @@ final class Play: XCTestCase {
         check(m != nil, "Typing a name starts the lesson", brief(state())); sleepFor(1.5); check(still(state()), "The screen is back in place after typing", "\(state()["scroll"] ?? "") \(state()["vv"] ?? "")"); shot("04-lesson")
         check(play(120) { self.str($0, "mode") == "spins" } != nil, "The first point, played with fingers", brief(state())); shot("05-spins")
         check(play(150) { self.str($0, "mode") == "spins" && self.str($0, "phase") == "result" } != nil, "The three spins, played with fingers", brief(state())); sleepFor(1); shot("06-spins-end")
-        check(play(420) { self.str($0, "mode") == "train" && self.str($0, "phase") == "final" } != nil, "The five coached points", brief(state())); sleepFor(1); shot("07-coached")
-        check(until(25) { self.str($0, "mode") == "set" } != nil, "The first match starts by itself", brief(state()))
+        // the coach sits in on the first game of the first match
+        check(until(25) { self.str($0, "mode") == "set" } != nil || tap("Your first match"), "The spins lead into the first match", brief(state())); check(play(420) { self.str($0, "mode") == "set" && self.str($0, "games") != "0-0" && !self.str($0, "games").isEmpty } != nil, "The first game with the coach", brief(state())); sleepFor(1); shot("07-coached")
         note("  fingers so far: \(tries) tries, \(landed) landed. Not as meant: \(wrong.prefix(14).joined(separator: "; "))"); let e = state(); check(num(e, "errs") == 0, "No errors in the lessons", "\(e["errList"] ?? "")")
     }
     func test02_MatchWithFingers() {

@@ -14,7 +14,8 @@ const E={at,mid,start:()=>({r:1000,f:.5,n:0}),odds:(e,foe,ease=0)=>1/(1+10**((le
   // real beginners make about twice the mistakes the first version was tuned for, so everybody starts against somebody much easier. n is how many points they've played
   rookie:(r,n)=>n==null?0:C.rookie[0]*clamp(1-n/C.rookie[1],0,1)*clamp((C.rookie[2]-r)/80,0,1),
   // rivals grow with you. For somebody new, the next star is a small step up. For a strong player it's a big one
-  foe(r,star,n){const q=C.star[clamp(star,1,3)-1];return Math.round(clamp(lerp(q[0],q[1],(r-1000)/550)-E.rookie(r,n),C.foe[0],q[1]))},
+  // up is how many tour matches in a row you've won 2-0. Each one makes the next rival tougher
+  foe(r,star,n,up=0){const q=C.star[clamp(star,1,3)-1];return Math.round(Math.min(C.foe[3],clamp(lerp(q[0],q[1],(r-1000)/550)-E.rookie(r,n),C.foe[0],q[1])+C.step*clamp(up|0,0,3)))},
   // the daily rival plays a touch under your level, in steps small enough to fit in a friend's code
   daily:(r,n)=>760+30*Math.round((clamp(clamp(r-90,880,1500)-E.rookie(r,n),580,1500)-760)/30),
   // what people see: club tennis levels, 2.0 for somebody new up to 7.0. Beating easy rivals only gets you so far (cap above)
