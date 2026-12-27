@@ -57,7 +57,9 @@ if(API!==null){const N={site:true,me:get('roosMe',null),state:'wait',owner:false
   N.here=()=>Object.entries(P).filter(([id])=>id!==N.me?.id).sort((a,b)=>(b[1].at||0)-(a[1].at||0)).slice(0,2).map(([,p])=>p.name);
   // wipes a player here and on the server
   N.erase=async()=>{const id=N.me.id;if(P[id].token)await call('DELETE','me');delete P[id];Q=Q.filter(m=>m.who!==id);N.me=null;put('roosQ',Q);keep();N.changed()};
-  N.board=async day=>{if(P[N.me?.id]?.sent!==P[N.me?.id]?.at||Q.some(m=>m.who===N.me?.id&&m.done!==m.v))await send();return call('GET','board'+(day?'?day='+day:''))};
+  N.pick=async(b,t)=>N.site?call('POST','pick',{b,t},{key:null}):null;
+  N.tick=k=>{if(N.site)call('POST','tick',{k},{key:null}).catch(()=>{})};
+  N.board=async(day,cup)=>{if(P[N.me?.id]?.sent!==P[N.me?.id]?.at||Q.some(m=>m.who===N.me?.id&&m.done!==m.v))await send();return call('GET','board'+(day?'?day='+day:cup?'?cup='+cup:''))};
   N.note=(text,reply)=>call('POST','note',{text,reply});
   // on the way in: bring over anything newer from another phone. Browsers clear old saves, so a cookie can bring a name back too
   N.sync=async()=>{try{if(!N.me){if(API)return;const r=await call('GET','me',null,{key:null});if(!r.id||N.me)return;P[r.id]={name:r.name,no:r.no,token:r.token,save:r.save,at:r.at,sent:r.at};N.me={id:r.id,name:r.name,no:r.no};keep();N.changed();N.apply(r.save);return}

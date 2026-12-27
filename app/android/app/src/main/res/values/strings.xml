@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Swing Theory</string>
+    <string name="title_activity_main">Swing Theory</string>
+    <string name="package_name">app.swingtheory.tennis</string>
+    <string name="custom_url_scheme">app.swingtheory.tennis</string>
+</resources>

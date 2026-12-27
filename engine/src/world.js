@@ -10,7 +10,7 @@ import{CHIP,LOBBO,CAST,CROWD,PLAYERS}from'./cast.js';
 import{EMOTE,META,SHOOT}from'./emotes.js';import{META2}from'./emotes2.js';import'./props2.js';Object.assign(META,META2);
 import{FX}from'./fx.js';
 import{BENCH,body,lay,hold,Props,BZ,crown}from'./bench.js';
-import{farSky,skyOf}from'./places.js';import{ALT,FAR}from'./places2.js';
+import{prize,PRIZES}from'./prizes.js';import{farSky,skyOf}from'./places.js';import{ALT,FAR}from'./places2.js';
 const V3=T.Vector3,D=5.485,Q=4.115,L=11.885,X=6.4;
 // height and width of each player next to the others. Chip's the tall one, Lobbo's short and solid
 const TOPS={chip:2.57,ace:2.62,nova:2.44,lobbo:2.41},SIZE={chip:[1.10,1.06],ace:[1.0,1.02],nova:[.925,.955],lobbo:[.915,.99]};
@@ -305,8 +305,10 @@ function ringOf(L,c,t,k,cs,n,r){const u=t/.55;if(!c||u>=1)return;const e=1-(1-u)
 const sigFx=(q,b)=>{const L=[];SIGFX[q.who]?.(q.P,L,b,q.t,q.c);return L};
 const show=(on,...l)=>{for(const x of l)x.visible=on};
 function reset(){bi=0;for(const m of hud.blobs)m.visible=false;hud.mark.visible=false;hud.trail.visible=hud.wake.visible=false;for(const m of hud.swish)m.visible=false;hud.spark.visible=false;cast.you.root.visible=cast.opp.root.visible=true;for(const p of cast.all)p.root.visible=true;if(cast.ghosts)for(const p of cast.ghosts)p.root.visible=false;hud.net.visible=true}
+// which trophy is out: a tournament's own one, or the plain gold cup
+const cupOf=k=>{if(!PRIZES.includes(k))return hud.cup;const L=hud.prizes??={};if(!L[k]){L[k]=prize(k,hud.ball.material);L[k].visible=false;scene.add(L[k])}return L[k]};
 function draw(o,T0,dt=.016){
-  if(!ready)return;reset();hud.emfx=[];hud.cup.visible=hud.stand.visible=false;
+  if(!ready)return;reset();hud.emfx=[];hud.cup.visible=hud.stand.visible=false;for(const k in hud.prizes)hud.prizes[k].visible=false;
   const sh=o.shoot!=null?SHOOT[o.shoot%SHOOT.length](o.st||0):null;if(sh){o.you={x:-1.32,y:10.1,face:.10,em:sh.y,shot:o.shoot};o.opp={x:1.40,y:9.35,face:-.10,em:sh.o,shot:o.shoot}}let bs=null;
   if(o.bench){const B=BENCH[o.bench.k],t=o.bench.t%B.len,KO=.86;bs=B.f(t,body(cast.you,SY),body(cast.opp,SO*KO));bs.B=B;const at=(a,x)=>({x:a?a[0]:x,y:BZ+(a?a[1]:0),pose:'bench',shot:'b'+o.bench.k});o.you={...at(bs.yAt,-.95),face:bs.yAt?0:.10,em:bs.y};o.opp={...at(bs.oAt,.95),face:bs.oAt?0:-.10,em:bs.o,k:KO}}else hud.props.begin();
   if(o.view==='home'&&o.opp)o.opp={...o.opp,k:(o.opp.k||1)*.89};      // in pictures together, everybody is drawn to the same scale
@@ -317,7 +319,7 @@ function draw(o,T0,dt=.016){
   if(o.opp)hero(cast.opp,o.opp,T0,false,b,dt);else cast.opp.root.visible=false;
   if(o.you)hero(cast.you,o.you,T0+3,true,b,dt);else cast.you.root.visible=false;
   if(bs)lay(hud.props,bs,cast,bs.none?[]:[['bench',0,0,[0,0,0],0,1],['racket',0,0,[-2.02,.02,.30],[-.42,.1,-.10],1.05],['racket',0,0,[2.04,.02,.30],[-.42,-.1,.10],1.12]]);
-  if(sh){const c=sh.cup,g=hud.cup;g.visible=true;g.rotation.set(0,c.turn||0,c.tilt||0);
+  if(sh){const c=sh.cup,g=cupOf(o.prize);g.visible=true;g.rotation.set(0,c.turn||0,c.tilt||0);
     if(c.floor){hud.stand.visible=true;hud.stand.position.set(c.floor[0],0,c.floor[2]);g.position.set(c.floor[0],.68,c.floor[2]);g.scale.setScalar(1.55);blobAt(c.floor[0],c.floor[2],1.7)}
     else{const p=c.on==='y'?cast.you:cast.opp;p.root.updateMatrixWorld();const w=p.world(new V3(...c.p));g.position.copy(w);g.scale.setScalar(p.root.scale.y*.98)}
     // cameras going off in the stands

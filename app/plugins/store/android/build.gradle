@@ -1,0 +1,21 @@
+// the version numbers come from the app's own variables.gradle, so both always match
+ext {
+    billingVersion = project.hasProperty('billingVersion') ? rootProject.ext.billingVersion : '8.0.0'
+    reviewVersion = project.hasProperty('reviewVersion') ? rootProject.ext.reviewVersion : '2.0.2'
+}
+apply plugin: 'com.android.library'
+android {
+    namespace = "app.swingtheory.store"
+    compileSdk = project.hasProperty('compileSdkVersion') ? rootProject.ext.compileSdkVersion : 36
+    defaultConfig { minSdk = project.hasProperty('minSdkVersion') ? rootProject.ext.minSdkVersion : 24 }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_21
+        targetCompatibility JavaVersion.VERSION_21
+    }
+}
+repositories { google(); mavenCentral() }
+dependencies {
+    implementation project(':capacitor-android')
+    implementation "com.android.billingclient:billing:$billingVersion"
+    implementation "com.google.android.play:review:$reviewVersion"
+}
