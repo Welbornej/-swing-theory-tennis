@@ -13,5 +13,6 @@ One game, two homes: the website at https://play.swingtheorytennis.workers.dev a
 
 **Change the game:** edit `game/`, run `python3 tools/ship.py`, push. Cloudflare puts the site online by itself.
 **Try it on a computer:** `npm install`, then `npm run dev`.
-**New iPhone build:** start "iPhone app to TestFlight" in Codemagic.
+**New iPhone build:** on GitHub, open Actions, pick "iPhone app to TestFlight", and press Run workflow. It builds on a free Mac, signs, uploads and fills in the App Store page. It never submits for review.
+**Try the iPhone app without uploading:** push to the `iphone-test` branch. Pictures and a report land in `iphone-results`.
 **Stats page:** `/stats` on the website.

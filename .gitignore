@@ -6,3 +6,8 @@ __pycache__/
 *.p8
 *.p12
 *.mobileprovision
+build/
+out/
+dd/
+v/
+spec*

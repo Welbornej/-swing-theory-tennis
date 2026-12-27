@@ -1,0 +1,14 @@
+{
+  "name": "Swing Theory Tennis",
+  "subtitle": "Pick the smart shot",
+  "keywords": "shot,strategy,racket,serve,volley,topspin,slice,rally,match,sports,coach,tiebreak,funny,cartoon",
+  "promo": "One good decision beats one big swing. Read your rival, aim where it's green, and win the point with your brain. Then dance about it.",
+  "description": "Tennis is won by the player who picks the better shot. Swing Theory gives you a moment to find it.\n\nWatch which way your rival is running. The court lights up: green is a great shot, yellow is safe, orange is risky, and red usually misses. Press your spot, then flick up for topspin, flick down for slice, or tap for a flat drive. Follow it to the net and finish the point.\n\nNew to tennis? A coach walks you through your first points and shows you what every spin does, in slow motion, from the side of the net.\n\nPlay a tiebreak to 5 every day and see where you land on the day's leaderboard. Everyone's rival plays at their own level, so anybody can win. Tour four home courts, beat each rival to unlock them, and come back when they're tougher. Fill your star with smart choices and it sets off a signature shot. Send a friend the exact same tiebreak and see who picks better.\n\nYou'll meet Chip, who charges the net and forgets why. Lobbo, whose hair has never lost a set. Nova, who needs an encore. And Ace, who is building a rocket.\n\nWatch your best point again, dance included, and save it as a video.\n\nSet a daily reminder, compare with friends in Game Center, and switch the court to colors that work for color blindness.\n\nNo ads and nothing to buy. It works offline.",
+  "support": "https://play.swingtheorytennis.workers.dev/help",
+  "privacy": "https://play.swingtheorytennis.workers.dev/privacy",
+  "site": "https://play.swingtheorytennis.workers.dev",
+  "categories": ["GAMES", "GAMES_SPORTS", "GAMES_CASUAL"],
+  "territories": ["USA"],
+  "reviewNotes": "No sign-in is needed. Tap \"Learn to play,\" then \"Play without a name.\" A name only saves progress and adds a leaderboard entry. To delete an account: tap the name at the top left of the home page, then \"Delete my data.\" To report a leaderboard name: tap the trophy, then \"Tell us.\" All game files are inside the app, and it plays offline. Daily reminder: tap the name at the top left, then \"Daily reminder.\" Game Center signs in after the first finished match.",
+  "testFlight": "Thanks for testing! Play a few matches, try saving a replay as a video, and tap your name, then Send feedback, to tell us what felt off."
+}

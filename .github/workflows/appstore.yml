@@ -1,0 +1,68 @@
+# Builds the iPhone app on a Mac GitHub lends out for free, signs it, sends it to TestFlight, and fills in the App Store page.
+# It never sends the app to Apple for review. That's a button a person presses in App Store Connect.
+# Needs three secrets in this project's settings: ASC_KEY_ID, ASC_ISSUER_ID and ASC_KEY (the text inside the .p8 file).
+# Runs only when started by hand here, or when the appstore branch is pushed. Nobody else's copy of this project can see the secrets.
+name: iPhone app to TestFlight
+on:
+  workflow_dispatch:
+  push:
+    branches: [appstore]
+permissions:
+  contents: write
+concurrency:
+  group: appstore
+jobs:
+  send:
+    runs-on: macos-26
+    timeout-minutes: 60
+    env:
+      ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+      ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+      ASC_KEY_PATH: ${{ github.workspace }}/../key.p8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Get the key ready
+        env:
+          ASC_KEY: ${{ secrets.ASC_KEY }}
+        run: |
+          set -o pipefail
+          mkdir -p out; python3 -m venv v; v/bin/pip -q install pyjwt cryptography pillow
+          v/bin/python - <<'P' | tee out/send.txt
+          import os,re,sys
+          miss=[k for k in('ASC_KEY_ID','ASC_ISSUER_ID','ASC_KEY') if not os.environ.get(k,'').strip()]
+          if miss:sys.exit('These secrets are empty: '+', '.join(miss))
+          # tidies the key in case the line breaks got lost when it was pasted
+          b=re.sub(r'-----[^-]+-----|\s','',os.environ['ASC_KEY']);open(os.environ['ASC_KEY_PATH'],'w').write('-----BEGIN PRIVATE KEY-----\n'+'\n'.join(re.findall('.{1,64}',b))+'\n-----END PRIVATE KEY-----\n')
+          from cryptography.hazmat.primitives.serialization import load_pem_private_key
+          try:load_pem_private_key(open(os.environ['ASC_KEY_PATH'],'rb').read(),None)
+          except Exception:sys.exit('ASC_KEY isn\'t a whole key. Paste everything in the .p8 file, from BEGIN to END.')
+          print('the key looks right')
+          P
+      - name: Register the app's ID
+        id: reg
+        run: |
+          set -o pipefail
+          v/bin/python tools/appstore.py bundle 2>&1 | tee -a out/send.txt
+          v/bin/python tools/appstore.py app 2>&1 | tee -a out/send.txt
+      - name: Pack it
+        run: |
+          set -o pipefail
+          (cd app && npm ci && npx cap sync ios) > out/sync.txt 2>&1
+          python3 tools/ios-build.py archive $((100 + GITHUB_RUN_NUMBER)) 2>&1 | tee -a out/send.txt
+      - name: Sign it and send it to TestFlight
+        run: |
+          set -o pipefail
+          python3 tools/ios-build.py upload "$TEAM_ID" 2>&1 | tee -a out/send.txt
+      - name: Fill in the App Store page
+        if: always() && steps.reg.outcome == 'success'
+        run: |
+          for w in listing gamecenter testers; do v/bin/python tools/appstore.py $w 2>&1 | tee -a out/send.txt; done
+      - name: Hand the results back
+        if: always()
+        run: |
+          rm -f "$ASC_KEY_PATH" out/sync.txt
+          git config user.name Claude; git config user.email noreply@anthropic.com
+          git checkout --orphan appstore-results; git rm -rfq --cached . ; git add -f out; git commit -qm "Results for ${GITHUB_SHA}"; git push -f origin appstore-results
