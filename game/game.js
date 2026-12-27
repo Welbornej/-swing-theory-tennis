@@ -33,7 +33,7 @@ const HUE={green:'purple',red:'black',Green:'Purple',Red:'Black'},hue=t=>st.cb?S
 const paint2=()=>{M.tint(st.cb);TONES[st.cb?1:0].forEach((c,i)=>TONE[i]=c)},recolor=()=>{st.cb=st.cb?0:1;paint2();if(g.k&&g.map&&mapOn())g.mapper=chart(g.k);save()};
 const key4=()=>`<span class="key4">${[[3,'Great shot'],[2,'Safe'],[1,'Risky'],[0,'Usually misses']].map(([i,t])=>`<span><i style="background:rgb(${M.TINT[i]})"></i>${t}</span>`).join('')}</span>`,cbBtn=()=>`<button class="quiet" data-cb="1">${st.cb?'Back to the usual colors':'Colors hard to tell apart?'}<small>${st.cb?'The map is set for color blindness':'Set the map for color blindness'}</small></button>`;
 const buzz=p=>{try{window.Native?Native.buzz(p):navigator.vibrate?.(p)}catch{}};
-const BUILD='2026-12-28a',LINK=/*LINK*/'https://claude.ai/artifact/4eupfkP8733wBUug9ropDo';
+const BUILD='2026-12-27k',LINK=/*LINK*/'https://claude.ai/artifact/4eupfkP8733wBUug9ropDo';
 const starsOf=id=>st.stars[id]|0,total=()=>TOUR.reduce((a,s)=>a+starsOf(s.id),0),need2=k=>BONUS.find(b=>b[1]===k)?.[0]||0;
 const has=k=>k==='chip'||k==='beach'||(k in CREW?starsOf(k)>0:TOUR.some(s=>s.ven===k)?starsOf(TOUR.find(s=>s.ven===k).id)>0:total()>=need2(k));
 const opened=i=>i===0||starsOf(TOUR[i].id)>0||starsOf(TOUR[i-1].id)>0,stop1=()=>TOUR.find((s,i)=>opened(i)&&!starsOf(s.id))||TOUR.reduce((a,b)=>starsOf(b.id)<starsOf(a.id)?b:a);
@@ -46,7 +46,7 @@ const dress=()=>{window.World?.who?.(st.who);window.World?.rival?.(riv())};
 function earn(){const m=match;m.unlock=null;if(m.mode!=='set'||!m.stop||m.won<3)return;st.wins++;const was=starsOf(m.riv),mine0=has(m.riv),T0=total();if(m.lvl>was){st.stars[m.riv]=m.lvl;m.gain=true;if(!was&&!mine0)m.unlock=[0,'who',m.riv];const b=BONUS.find(b=>b[0]>T0&&b[0]<=total());if(b)m.bonus=b[1]}}
 let g={phase:'home'},match=null,T=0,last=0,db=null;
 /* ---------- replays ---------- */
-const Rep=Replay({gl:()=>$('gl'),cv:()=>cv,site:'play.swingtheorytennis.workers.dev',show(){if(Rep.on)call('');side();bug();ui()},progress(n){const e=$('repP');if(e)e.textContent=n+'%'},
+const Rep=Replay({grab:w=>grab(w),gl:()=>$('gl'),cv:()=>cv,site:'play.swingtheorytennis.workers.dev',show(){if(Rep.on)call('');side();bug();ui()},progress(n){const e=$('repP');if(e)e.textContent=n+'%'},
   note(how){vidHow=how;st.dev=device();save()},
   back(){match?.unlock&&g.phase==='final'?World.who(match.unlock[2]):dress();theme()},
   video(u){const d=$('sheet');$('sheetIn').innerHTML='<h2>Your video</h2><video class="out" controls playsinline></video><p class="lead">Press and hold the video to save it.</p><button class="go" data-done="1">Done</button>';d.querySelector('video').src=u;if(!d.open){d.showModal?.();ring0(d)}}});
@@ -385,26 +385,30 @@ function tossBall(n){const k=g.k,f=n-TOSS-LAG,A=[k.you[0],SVX],so=spot('you','se
   if(f<REL)return hand(Math.max(f,-1.18));return Phys.toss(hand(REL),c,-REL)(f-REL)}
 function hisToss(f){const x=g.k.from[0],A=[x,-OSVX],so=spot('opp','serve'),c=[x+so[0],A[1]+go('opp','serve',0)+so[1],so[2]],hand=f=>{const h=World.palm('opp','serve',f);return[x+h[0],A[1]+go('opp','serve',f)+h[1],h[2]]};if(f<REL)return hand(f);return Phys.toss(hand(REL),c,-REL)(f-REL)}
 /* ---------- the last ball, traced through to the end ---------- */
+// a ball off the frame can get its picture taken and hung on a wall. TUNE.framed says which wall, or none
+const FLASH=.24,picOf=who=>{const m=TUNE.framed,q=typeof window!=='undefined'&&window.__frm||(typeof m==='function'?m({who,big:set()&&match.pts[who==='opp'?0:1]===(tb()?4:3),n:match.snaps?.length|0}):'');return q&&set()&&!LAB?{s:q,who,n:match.snaps?.length|0,name:who==='opp'?CREW[riv()].name:me(),old:[...match.snaps||[]]}:null};
+// the picture is whatever the court showed at that moment
+function grab(who){const a=$('gl'),k=Math.min(1,720/a.width),q=document.createElement('canvas');q.width=Math.round(a.width*k);q.height=Math.round(a.height*k);try{q.getContext('2d').drawImage(a,0,0,q.width,q.height);const p=World.headAt(who==='you'?'y':'o'),[W,H]=Art.size();q.at=[clamp(p[0]/W,0,1),clamp(p[1]/H,0,1)]}catch{}return q}
 function finale(){
   const k=g.k,o=g.o,r=g.res,a=g.cp,c=r.cine,end=r.end||'fault',R=M.rng(match.seed*37+match.pt*11+g.log.length),you=stand(k),rnd=R(),f={end,ev:[]},cross=(p,q)=>p[0]+(q[0]-p[0])*p[1]/(p[1]-q[1]||1);
   const intoNet=(p,xn,t0,v,top)=>{const B=Phys.netted(p,xn,(.5+.32*rnd)*Phys.TALL,{v,top}),h=B.hit||{t:.8,x:xn};f.key=t0+h.t;f.at=[h.x,Math.sign(p[1])*.2,.9*Phys.TALL];f.tag='Net!';f.net=h.x;f.ev.push([f.key,'net']);return t=>B.at(t-t0)};
   const clip=(p,t0,sx,sy)=>{const B=Phys.sim(p,[sx*(3+2.4*rnd),sy*(1.8+2*R()),6.4+R()],-120,0,{T:5,solid:true});f.key=t0+.03;f.ev.push([t0,'frame']);return t=>B.at(Math.max(0,t-t0))};
   const net1=end==='net'||r.fault==='net'||(end==='df'&&c.kind==='net');
-  if(end==='frame'){f.ball=clip(a,0,(k.wing==='F'?1:-1),rnd<.5?1:-1);f.at=[lerp(a[0],you[0],.5),lerp(a[1],you[1],.5),1.55];f.who='you';f.tag='Off the frame!';f.quick=true}
+  if(end==='frame'){f.ball=clip(a,0,(k.wing==='F'?1:-1),rnd<.5?1:-1);f.at=[lerp(a[0],you[0],.5),lerp(a[1],you[1],.5),1.55];f.who='you';f.tag='Off the frame!';f.quick=true;f.pic=picOf('you')}
   else if(net1){const L=leave(o,k,r);f.ball=intoNet(a,cross(a,[r.x,-r.y]),0,Math.max(14,L.v||18),L.top)}
   else if(['out','winner','ace','df','fault'].includes(end)){
     const P=g.fly,tb=P.B[0].t;f.ball=t=>P.at(t);f.ev.push([tb,'bounce']);if(P.cordT)f.ev.push([P.cordT,'cord']);if(P.B[1])f.ev.push([P.B[1].t,'bounce2']);f.key=tb;f.at=[r.x,-r.y,.1];f.line=true;
     f.tag=r.fault==='let'?'Let!':r.cord?'Net cord!':end==='out'||end==='df'||end==='fault'?'Out!':end==='ace'?'Ace!':c.kind==='line'?'In!':'Winner!';
   }else{                                      // he plays the last ball
     const C0=g.C,T1=g.Tc,P=g.fly;f.ev.push([g.hopT,'bounce0'],[T1,'opphit']);f.opphit=T1;f.dir=C0[0]-g.s.ox>.25?1:-1;let B;const open=(o.kind==='approach'||k.you[1]<10.2?you[0]*.5:you[0]*.3)>0?-1:1;
-    if(end==='oppFrame'){B=clip(C0,T1,f.dir,rnd<.5?1:-1);f.at=[C0[0]*.75+g.s.ox*.25,C0[1],1.6];f.who='opp';f.tag='He frames it!'}
+    if(end==='oppFrame'){B=clip(C0,T1,f.dir,rnd<.5?1:-1);f.at=[C0[0]*.75+g.s.ox*.25,C0[1],1.6];f.who='opp';f.tag='Off the frame!';f.pic=picOf('opp')}
     else{const m=c.m??.2,Z=r.last?r.last.Z:c.l==='side'?[open*(4.115-m),7.4+3.4*rnd]:[open*(1+2.2*rnd),11.885-m];
       if(end==='oppNet'){B=intoNet(C0,cross([C0[0],-C0[1]],[Z[0],-Z[1]]),T1,24,190);f.path=Phys.shot(C0,[clamp(Z[0],-3.6,3.6),9],{v:26,top:200})}
       else{const Q=r.last?.cord?Phys.cord(C0,Z,{up:r.last.cord==='up',v:r.last.v}):Phys.shot(C0,Z,{v:r.last?.v||28,top:r.last?.top||210,clr:r.last?.22:.3,T:5,solid:true});f.path=Q;f.key=T1+Q.B[0].t;if(Q.cordT)f.ev.push([T1+Q.cordT,'cord']);f.at=[Z[0],Z[1],.1];f.ev.push([f.key,'bounce']);if(Q.B[1])f.ev.push([T1+Q.B[1].t,'bounce2']);B=t=>Q.at(t-T1);f.near=true;f.line=true;f.tag=end==='oppOut'?'Out!':'In!';f.Z=Z}}
     f.ball=t=>t<T1?P.at(t):B(t)}
   // winners, balls on the line, net cords and points that settle a game get the slow motion. Everything else just happens
   f.big=!drill()&&(LAB||lesson()||g.sig||!!(r.cord||r.hisCord)||/^(winner|ace|hisWinner|passed|lobbed)$/.test(end)||!!c?.in&&c.m<.3||set()&&match.pts[r.won?0:1]===(tb()?4:3));
-  f.T=f.key+(r.fault?.6:f.big?.8:.45);f.good=r.won;f.ev.sort((a,b)=>a[0]-b[0]);return f;
+  f.T=f.key+(f.pic?FLASH+Cine.LEN[f.pic.s]:r.fault?.6:f.big?.8:.45);f.good=r.won;f.ev.sort((a,b)=>a[0]-b[0]);return f;
 }
 /* ---------- dances and sulks ---------- */
 const OLD={strut:1,flex:1,tantrum:0,despair:0},bagOf={};let lastEm='';
@@ -454,7 +458,7 @@ function jot(r){const m=match,at=Date.now();m.rec??={id:`${Folks.me?.id||'guest'
   m.rec.pts.push({won:r.won?1:0,end:r.end,serve:PT().role==='serve'?1:0,score:set()?[...m.games,...m.pts]:[m.pt],help:r2(m.ease),shots:g.log.map((l,i)=>[s[i].ph,l.k.his||l.k.why,r2(l.k.d),l.late?'late':l.sig?'star':l.o.spin,r2(l.o.tx),r2(l.o.ty),r3(l.o.win),r3(l.best.win),r2(l.best.tx),r2(l.best.ty),l.best.spin,s[i].t,l.late?1:0,...(l.raw?[l.raw[0],l.raw[1],l.raw[2],l.raw[5]??null]:[null,null,null,null]),l.moved?1:0,l.skip?.some(Boolean)?l.skip.join('/'):0])});
   const lvl=train()?0:m.lvl;st.agg=Folks.tally(st.agg,{point:{won:r.won,end:r.end,s},lvl})}
 function jotEnd(){const m=match,c=m?.rec;if(!c||c.over)return;c.over=1;c.r1=Math.round(st.elo.r);c.score=m.fin||m.games||null;if(m.av?.length)c.shot=Math.round(m.av.reduce((x,y)=>x+y,0)/m.av.length);if(esc_())c.won=m.games[0]>m.games[1]?1:0;else if(set()){c.won=m.games[0]>m.games[1]?1:0;st.agg=Folks.tally(st.agg,{match:{won:!!c.won,r:st.elo.r},lvl:m.lvl,riv:m.riv})}save();Folks.log(c)}
-function result(){Snd.quiet();if(lesson()&&!spins()){st.taught=true;save();if(!st.coached)return newMatch('train')}if(train()&&match.gate){st.step=match.pt+1;save()}if(set()&&match.over)return finishMatch();if(set()&&!match.game)return startPoint(match.n);if(match?.rec)Folks.log(match.rec);g.phase='result';call('');side();bug();ui()}
+function result(){Snd.quiet();if(lesson()&&!spins()){st.taught=true;save();if(!st.coached)return newMatch('train')}if(train()&&match.gate){st.step=match.pt+1;save()}if(set()&&match.over)return finishMatch();if(set()&&!match.game)return startPoint(match.n);if(match?.rec)Folks.log(match.rec);g.phase='result';call('');side();bug();ui();if(set())autoOn(NEXT)}
 function finishMatch(){
   jotEnd();  g={phase:'final'};if(train()&&match.gate){st.coached=true;st.step=0;match.opened=true}const d=match.done.filter(Boolean),avg=a=>Math.round(a.reduce((x,y)=>x+y,0)/Math.max(1,a.length));if(!set()){match.score=avg(d.map(b=>b.avg));match.won=d.filter(x=>x.won).length}else{match.score=avg(match.av);match.won=match.games[0]>match.games[1]?5:0}
   if(match.mode==='set'&&match.stop)st.hot=match.won<3?0:match.fin?st.hot|0:Math.min(3,(st.hot|0)+1);
@@ -467,7 +471,10 @@ Phys.scale(Phys.TALL);
 const HOMETIME='day',SHOOTT=3.6,ORDER=[0,5,2,3,4];
 /* ---------- clockwork ---------- */
 const onSide=matchMedia('(orientation:landscape) and (max-height:480px) and (pointer:coarse)');
-function frame(n){requestAnimationFrame(frame);if(onSide.matches&&!LAB){last=n;return}const raw=n-last,dt=Math.min(.05,raw/1000||0);last=n;DT=dt;T+=dt;if(!P3())return;if(Rep.on){try{Rep.tick(dt,T);bad=0}catch(e){console.error(e);if(++bad>3){bad=0;Rep.stop()}}return}if(raw){World.pace(raw);if(raw<400&&['in','out','fin'].includes(g.phase))msA=msA?lerp(msA,raw,.02):raw}step(dt);Snd.level(ph0());try{paint();bad=0;if(poster>0&&!--poster)$('poster').classList.add('off')}catch(e){if(!bad++)console.error(e);if(bad===40)broken()}}
+// a point waits while a window is open over it. That's all the pause button does: it opens one
+const resting=()=>!!match&&!LAB&&!Rep.on&&!['home','final','result'].includes(g.phase),halted=()=>$('sheet').open&&resting();
+let heldAt='';
+function frame(n){requestAnimationFrame(frame);if(onSide.matches&&!LAB){last=n;return}if(halted()){last=n;if(heldAt!==sz){heldAt=sz;DT=0;try{paint()}catch(e){console.error(e)}}return}heldAt=sz;const raw=n-last,dt=Math.min(.05,raw/1000||0);last=n;DT=dt;T+=dt;if(!P3())return;if(Rep.on){try{Rep.tick(dt,T);bad=0}catch(e){console.error(e);if(++bad>3){bad=0;Rep.stop()}}return}if(raw){World.pace(raw);if(raw<400&&['in','out','fin'].includes(g.phase))msA=msA?lerp(msA,raw,.02):raw}step(dt);Snd.level(ph0());try{paint();bad=0;if(poster>0&&!--poster)$('poster').classList.add('off')}catch(e){if(!bad++)console.error(e);if(bad===40)broken()}}
 const ph0=()=>{const p=g.phase;return['home','final','result'].includes(p)?'menu':p==='fin'&&g.slow>.3?'tense':set()&&match.big?'big':'play'};
 // what the umpire says
 const NM=()=>[ 'n_'+st.who,'n_'+match.riv ];
@@ -481,7 +488,7 @@ let bad=0,poster=3;
 function step(dt){
   if(drill()){if(g.hold>0){g.hold-=dt;return}if(drillStep())return}
   const ph=g.phase;if(LAB){if(g.done)return;if(g.hold>0){g.hold-=dt;dt=0}}if(ph==='in'||ph==='out')dt*=TUNE.clock.tempo;if((ph==='in'||ph==='aim')&&!g.pick)g.ask+=DT;if(g.sig&&!calm){if((ph==='in')&&g.pick&&g.hitIn<.22)dt*=.42;else if((ph==='out'||ph==='fin')&&g.t<.34)dt*=lerp(.28,1,sm(.12,.34,g.t))}
-  if(match)camStep();if(g.auto>0&&ph==='final')autoStep();
+  if(match)camStep();if(g.auto>0&&(ph==='final'||ph==='result'))autoStep();
   if(ph==='intro'){if(starUp())fill();g.t+=dt;if(g.t>(lesson()?2.4:match.news||match.c1?3:train()?match.gate?3.6:3:set()?match.pts[0]+match.pts[1]?1:1.6:1.9)){call('');g.t=0;if(g.k.why==='toss')openBall(g.k);else g.phase='toss'}}
   else if(ph==='toss'){g.t+=dt*(train()?.85:1);if(g.t>1.5)openBall(g.k)}
   else if(ph==='in'||ph==='aim'){
@@ -502,10 +509,11 @@ function step(dt){
     if(mustGo()){if(!g.asked&&g.t>.3){g.asked=true;ui()}dt*=clamp((.44-g.t)/.1,0,1)}
     g.t+=dt;if(!g.hopped&&g.t>=g.hopT&&!g.ovol){g.hopped=true;Snd.bounce();puffAt(g.fly.B[0])}if(g.t>=g.Tc)settle()}
   else if(ph==='fin'){
-    const f=g.fin,t=g.t,flt=!!g.res.fault,w=calm||flt||!f.big?0:sm(f.key-(f.quick?.01:.42),f.key-(f.quick?0:.13),t)*(1-.8*sm(f.key+.1,f.key+.46,t));
-    g.cam=clamp(g.cam+dt/(f.quick||f.key-t<.1?.38:.7)*(t>f.key-.85&&!flt&&f.big?1:0),0,1);g.t+=dt*lerp(1,.15,w);g.slow=w;
+    const f=g.fin,t=g.t,flt=!!g.res.fault,w=calm||flt||!f.big||g.snap?0:sm(f.key-(f.quick?.01:.42),f.key-(f.quick?0:.13),t)*(1-.8*sm(f.key+.1,f.key+.46,t));
+    g.cam=clamp(g.cam+dt/(f.quick||f.key-t<.1?.38:.7)*(t>f.key-.85&&!flt&&(f.big||f.pic)?1:0),0,1);g.t+=dt*lerp(1,.15,w);g.slow=w;
     if(w>.45&&t<f.key&&T>g.beat){Snd.beat();g.beat=T+.5}
     while(g.evi<f.ev.length&&g.t>=f.ev[g.evi][0]){const e=f.ev[g.evi++][1];e==='cord'?clipped(f.ball(g.t)[0]):e==='net'?Snd.net():e==='frame'?Snd.frame():e==='opphit'?(f.end!=='oppFrame'&&Snd.hit(1)):(Snd.bounce(),puffAt(f.ball(f.ev[g.evi-1][0])));if(e!=='bounce0'&&e!=='bounce2'&&e!=='opphit'&&e!=='cord')g.evT=T}
+    if(g.snap)for(const L=Cine.CUES[f.pic.s];g.snapI<L.length&&g.t-g.snapT>=L[g.snapI][0];)Snd.cue(L[g.snapI++][1]);
     if(g.t>=f.T){if(flt){const let_=g.res.fault==='let';g.phase='fault';g.t=0;Snd.ump(let_?'let':'fault');call(let_?'Let':'Fault',let_?'Clipped the tape. Serve it again.':g.res.fault==='net'?'Into the net':'Just out');return}after()}}
   else if(ph==='fault'){g.t+=dt;if(g.t>.9){call('');openBall(g.res.next)}}
   else if(ph==='after'&&g.plain){g.t+=dt;if(g.t>(g.fin?.big?1:.6))result()}
@@ -521,7 +529,7 @@ function hopIn(){if(g.phase!=='in'||g.hopped)return;const f=feed(g.k),b=f.B[0];i
 const sm=(a,b,v)=>{const t=clamp((v-a)/(b-a),0,1);return t*t*(3-2*t)};
 /* ---------- painting ---------- */
 // where the special shot has been, for the show that follows it
-function sigShow(t,end){if(!g.sig||!g.fly||calm)return null;const P=[],Z=Math.min(end??9,t),dt=.026;for(let i=0;i*dt<=Z;i++){const a=t-i*dt;if(a>.7)continue;const b=g.fly.at(i*dt);P.push([b[0],b[1],b[2]+.1,a,i])}return{who:st.who,t,P,c:[g.cp[0],g.cp[1],g.cp[2]]}}
+function sigShow(t,end){if(!g.sig||!g.fly||calm)return null;const P=[],Z=Math.min(end??9,t),dt=st.who==='ace'?.012:.026;for(let i=0;i*dt<=Z;i++){const a=t-i*dt;if(a>.7)continue;const b=g.fly.at(i*dt);P.push([b[0],b[1],b[2]+.1,a,i])}return{who:st.who,t,h:g.hopT,P,c:[g.cp[0],g.cp[1],g.cp[2]]}}
 const push=b=>{g.trail=g.trail||[];g.trail.push(b);if(g.trail.length>9)g.trail.shift()};
 let DT=.016;
 function scene(o={}){
@@ -623,8 +631,8 @@ function paint(){
         const Ch=g.t<eb.t0?{...Yo,mo:null,face:turn(g.t),pose:w?'roar':'slump'}:emo(eb.k,g.t-eb.t0,w,{...Yo,face:turn(g.t)});
         scene({view:'cheer',star:first?'opp':'you',vt,opp:Lo,you:Ch,ball:null,off,still:calm,cheer:w?1:.4});return bits()}
     if(b&&b[2]>.02)push(b);
-    scene({opp:O,you:Yo,ball:b,spin:f?.opphit&&t>f.opphit?210:t>g.hopT?240:g.fly?.top,trail:ph==='fault'||(f&&t>f.key+.12&&!f.quick)?[]:g.trail,off,zoom,fin,shake:!calm&&g.big&&T-g.hitAt<.14?.09:!calm&&f&&f.quick&&t<.05?.05:0,mark:mk,stamp:ph==='fin'&&!r.fault&&g.evT&&t>=f.key-.001&&g.keyT?[f.tag,(T-g.keyT-.1)/.2,f.good?'#e6f034':'#ff6a45',f.who?.15:.22]:null,ripple:f?.net!=null&&t>f.key?Math.exp(-(t-f.key)*4):0,ripX:f?.net||0,
-      under(){if(ph==='out'&&u<.8&&!spins())mark(o,true)},over(){if(spins())return spinTrails();if(drill())return drillMarks();if(ph==='out')steerUI()},hud(){if(spins())return;graded();if(ph==='fin'&&!r.fault&&g.evT&&t>=f.key-.001)Cine.stamp(Art.c,...Art.size(),f.tag,(T-g.keyT-.1)/.2,f.good?'#e6f034':'#ff6a45',f.who?.15:.22);if(ph==='fin'&&t>=f.key)g.keyT??=T}});
+    scene({opp:O,you:Yo,ball:b,spin:f?.opphit&&t>f.opphit?210:t>g.hopT?240:g.fly?.top,trail:ph==='fault'||(f&&t>f.key+.12&&!f.quick)||g.sig&&st.who==='ace'&&t>g.hopT?[]:g.trail,off,zoom,fin,shake:!calm&&g.big&&T-g.hitAt<.14?.09:!calm&&f&&f.quick&&t<.05?.05:0,mark:mk,framed:g.snap&&ph==='fin'?[t-g.snapT,f.pic,f.good?'#e6f034':'#ff6a45']:null,stamp:ph==='fin'&&!r.fault&&g.evT&&t>=f.key-.001&&g.keyT&&!f.pic?[f.tag,(T-g.keyT-.1)/.2,f.good?'#e6f034':'#ff6a45',f.who?.15:.22]:null,ripple:f?.net!=null&&t>f.key?Math.exp(-(t-f.key)*4):0,ripX:f?.net||0,
+      under(){if(ph==='out'&&u<.8&&!spins())mark(o,true)},over(){if(spins())return spinTrails();if(drill())return drillMarks();if(ph==='out')steerUI()},hud(){if(spins())return;graded();if(ph==='fin'&&f.pic&&t>=f.key+FLASH){if(!g.snap){g.snap=grab(f.who);g.snapT=t;g.snapI=0;(match.snaps??=[]).push(g.snap)}return Cine.framed(Art.c,...Art.size(),g.snap,t-g.snapT,f.pic,calm,f.good?'#e6f034':'#ff6a45')}if(ph==='fin'&&!r.fault&&!f.pic&&g.evT&&t>=f.key-.001)Cine.stamp(Art.c,...Art.size(),f.tag,(T-g.keyT-.1)/.2,f.good?'#e6f034':'#ff6a45',f.who?.15:.22);if(ph==='fin'&&t>=f.key)g.keyT??=T}});
   }
 }
 /* ---------- between games they rest, eat, nap and argue ---------- */
@@ -717,7 +725,7 @@ stage.addEventListener('pointerup',e=>{if(sw)return swUp(e);release(e.pointerId,
 {const b=$('sig');for(const e of['pointerdown','pointerup'])b.addEventListener(e,x=>x.stopPropagation());b.addEventListener('click',e=>{e.stopPropagation();sigArm()})}
 stage.addEventListener('contextmenu',e=>{if(document.body.classList.contains('live'))e.preventDefault()});
 stage.addEventListener('click',()=>{if(drill()&&g.over_&&T-g.hitAt>.7){g.due=T;return}if(g.phase==='after'&&g.t>(g.plain?.25:.5))result();else if(g.phase==='intro')g.t=9});
-addEventListener('keydown',e=>{if(e.target.closest?.('input,textarea,a')||e.repeat)return;if(moving()){const A={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[e.code];if(A){e.preventDefault();if(g.need&&A[1]!==-1)return nope();choose(headed(A[0]*90,A[1]*90))}return}
+addEventListener('keydown',e=>{if(e.target.closest?.('input,textarea,a')||e.repeat||$('sheet').open)return;if(e.code==='KeyP'&&resting())return sheet('pause');if(moving()){const A={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[e.code];if(A){e.preventDefault();if(g.need&&A[1]!==-1)return nope();choose(headed(A[0]*90,A[1]*90))}return}
   if(e.code==='KeyS')return sigArm();const id=GRID[+e.key-1];if(id)return quick(id);
   const sp={ArrowUp:'top',ArrowDown:'slice',Space:'flat'}[e.code];if(sp&&live()&&g.aim){e.preventDefault();swing(sp);if(sp==='flat'&&g.pick)g.tap={t:performance.now(),at:null};return}
   if(sp==='flat'&&g.pick&&g.tap&&performance.now()-g.tap.t<700){e.preventDefault();return power()}
@@ -729,14 +737,14 @@ const big=(a,t,s)=>`<button class="go" data-a="${a}">${t}${s?`<small>${s}</small
 const eq=R=>SHOTS.every(([k])=>R[k]===st.ratings[k]),styleName=()=>Object.keys(STYLES).find(s=>eq(STYLES[s]))||'Your own';
 function side(){
   if(LAB){document.body.dataset.ph='play';return}
-  const el=$('side'),ph=g.phase;repUI();if(Rep.on){el.innerHTML=repHTML();el.hidden=false;el.scrollTop=0;sz='';return resize()}document.body.dataset.ph=ph==='home'?'home':ph==='result'||ph==='final'?'panel':'play';$('home').hidden=ph==='home';chipName();if(ph!=='final')g.auto=0;
+  const el=$('side'),ph=g.phase;$('pause').hidden=!resting();repUI();if(Rep.on){el.innerHTML=repHTML();el.hidden=false;el.scrollTop=0;sz='';return resize()}document.body.dataset.ph=ph==='home'?'home':ph==='result'||ph==='final'?'panel':'play';$('home').hidden=ph==='home';chipName();if(ph!=='final')g.auto=0;
   if(ph==='result')el.innerHTML=say(resultHTML());else if(ph==='final')el.innerHTML=say(finalHTML());else if(ph==='home')el.innerHTML=say(homeHTML());
   else{el.hidden=narrow();const p=PT();el.innerHTML=say(`<p class="sub">${where()}</p><h2>${p.title}</h2><p>${p.stake}</p><div class="how">${steps3()}</div>`);return}
   el.hidden=false;el.scrollTop=0;sz='';resize();
   // on a short phone the talk goes before anything you need
   if(narrow()&&['result','final'].includes(ph)){$('row').hidden=true;sz='';resize();for(const q of['.tk .try','.tk']){if(el.scrollHeight<=el.clientHeight+1)break;el.querySelector(q)?.remove();sz='';resize()}}
 }
-const where=()=>drill()?`Ball ${Math.min(match.res.length+1,Drills.N)} of ${Drills.N}`:spins()?'Three spins':lesson()?'Practice point':train()?`Coached point ${match.pt+1} of 5`:tie()?`Tiebreak, ${match.pts.join('-')}`:set()?`Games ${match.games.join('-')}`:`Point ${match.pt+1} of 5`;
+const where=()=>drill()?match.one?'One ball':match.endless?`Ball ${match.res.length+1}`:`Ball ${Math.min(match.res.length+1,Drills.N)} of ${Drills.N}`:spins()?'Three spins':lesson()?'Practice point':train()?`Coached point ${match.pt+1} of 5`:tie()?`Tiebreak, ${match.pts.join('-')}`:set()?`Games ${match.games.join('-')}`:`Point ${match.pt+1} of 5`;
 const PAD='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2" fill="currentColor"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
 const LOCKS=`<div class="two">${['Today\'s tiebreak','World tour'].map(t=>`<button class="quiet lock" data-a="train" aria-label="${t}, opens after your first lesson"><span>${PAD}${t}</span><small>After your lesson</small></button>`).join('')}</div>`;
 const STAR='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2.600 2.900 6.100 6.700.900-4.900 4.600 1.200 6.700L12 17.700 6.100 20.900l1.200-6.700L2.400 9.600l6.700-.900z"/></svg>',starRow=(n,c='')=>`<span class="stars ${c}" role="img" aria-label="${n} of 3 stars">${[1,2,3].map(i=>`<i class="${i<=n?'on':''}">${STAR}</i>`).join('')}</span>`;
@@ -752,9 +760,11 @@ function nextUp(){
 const liveBy=({games:G,pts:P})=>!(G[0]+G[1])?`First game, ${P[0]===P[1]?TENS[P[0]]+'-all':`${TENS[P[0]]}-${TENS[P[1]]}`}`:G[0]===G[1]?`Tiebreak, ${P.join('-')}`:`You're ${G[0]>G[1]?'up':'down'} ${G.join('-')} in games`;
 // after a match the next one starts on its own, unless you touch anything else. It waits for your first serve
 const goNext=(q=nextUp())=>gated('set',{riv:q.id})&&q.id?`<button class="go" data-open="offer" data-arg="career">${q.t}<small>${Art.V[homeOf(q.id)].name}. Part of the full game</small></button>`:/data-open/.test(q.at)?appCard():`${founderNow()?founderCard():''}<button class="go" ${q.at} data-auto="1"><span class="fuse"></span><span>${q.t}</span><small>${q.s}</small></button><p class="note auto">Starts on its own. Tap anywhere to stay here.</p>`;
+// between games it's a shorter wait, and the button counts down
+const NEXT=9;
 function autoOn(sec){const b=$('side').querySelector('[data-auto]');if(!b)return;g.auto=g.auto0=sec;b.classList.add('run');b.style.setProperty('--p',0)}
-function autoOff(){if(!(g.auto>0))return;g.auto=0;const b=$('side').querySelector('[data-auto]');b?.classList.remove('run');$('side').querySelector('.auto')?.remove();sz='';resize()}
-function autoStep(){const b=$('side').querySelector('[data-auto]');if(!b||$('sheet').open)return autoOff();g.auto-=DT;b.classList.add('run');b.style.setProperty('--p',clamp(1-g.auto/g.auto0,0,1));if(g.auto<=0){g.auto=0;const m=match;b.click();if(match&&match!==m)match.auto=1}}
+function autoOff(){if(!(g.auto>0))return;g.auto=0;const b=$('side').querySelector('[data-auto]');b?.classList.remove('run');const n=b?.querySelector('.cnt');if(n)n.textContent='';$('side').querySelector('.auto')?.remove();sz='';resize()}
+function autoStep(){const b=$('side').querySelector('[data-auto]');if(!b||$('sheet').open)return autoOff();g.auto-=DT;b.classList.add('run');b.style.setProperty('--p',clamp(1-g.auto/g.auto0,0,1));{const n=b.querySelector('.cnt'),q=`. Starts in ${Math.max(1,Math.ceil(g.auto))}`;if(n&&n.textContent!==q)n.textContent=q}if(g.auto<=0){g.auto=0;const m=match;b.click();if(match&&match!==m)match.auto=1}}
 for(const e of['pointerdown','keydown'])document.addEventListener(e,x=>{if(g.auto>0&&!x.target.closest?.('[data-auto],[data-feel]'))autoOff()},true);
 /* ---------- the one thing to do next, for the Home Screen ---------- */
 function suggest(){
@@ -901,7 +911,7 @@ const moved=()=>{const a=+club(match?.elo0??st.elo.r).at,b=+club(st.elo.r).at;re
 function resultHTML(){
   if(spins())return`<h2>Same spot, three balls</h2><table class="spt">${[['top','Topspin','To rally','Safe, then it jumps up high'],['flat','Flat','To attack','Fast, but easier to miss'],['slice','Slice','To defend','Slow and low, buys you time']].map(([k,t,u,w])=>`<tr><th><i style="background:${SCOL[k]}"></i>${t}</th><td><b>${u}</b>${w}</td></tr>`).join('')}</table>${st.coached?pick(suggest()):big('train',st.step?'Back to your coach':'Now try it with a coach','Five real points, with tips while you play')}${qt('spins','See it again')}`;
   if(lesson())return`<h2>That's how you win one</h2><p class="lead">See which way he's going, hit the open side, then choose where ${me()} goes. That's the whole game.</p>${big('train','Practice with a coach','5 real points, with tips while you play')}<div class="two">${qt('spins','What spin does')}${qt('learn','Do it again')}</div>`;
-  if(set()){const m=match,w=m.won;return`<p class="sub">You ${m.games[0]}, {R} ${m.games[1]}</p><h2>${w?'Game to you':'Game to {R}'}</h2>${keyHTML()}${talkHTML(talk())}${big('next',tb()?'Play the tiebreak':'Next game',tb()?'First to 5 points':nextServer()?'He serves':'You serve')}`}
+  if(set()){const m=match,w=m.won;return`<p class="sub">You ${m.games[0]}, {R} ${m.games[1]}</p><h2>${w?'Game to you':'Game to {R}'}</h2>${keyHTML()}${talkHTML(talk())}<button class="go" data-a="next" data-auto="1"><span class="fuse"></span><span>${tb()?'Play the tiebreak':'Next game'}</span><small>${tb()?'First to 5 points':nextServer()?'He serves':'You serve'}<span class="cnt"></span></small></button>`}
   const p=M.POINTS[match.pt];return`<p class="sub">${where()}</p><h2>${train()?(g.won?'You won it':'He got that one'):g.won?p.won:p.lost}</h2>${keyHTML()}${big('next',match.pt<4?'Next point':'See how you did')}${match.pt===0&&match.gate?cbBtn():''}`;
 }
 const BLURB={beach:'Sand, surf and sunburn. The owner says the tan is on purpose.',roof:'Sixty floors up, and somebody\'s grilling.',cliff:'White walls, blue sea, and a pool you can\'t afford.',neon:'It\'s always midnight up here. The noodles are excellent.'};
@@ -931,11 +941,11 @@ let open=null;
 let arg='';function sheet(k,a){open=k||open;if(k)arg=a||'';const d=$('sheet'),b=$('sheetIn');
   b.innerHTML=say(open==='how'?`<h2>How to play</h2><div class="how">${steps3()}</div><div class="two three">${qt('learn','First point')}${qt('spins','Three spins')}<button class="quiet" data-open="tips">Tennis tips</button></div>${cbBtn()}${narrow()?'':'<p class="note">Use the mouse the same way. Or press 1 to 6 to aim, the up and down arrows to flick, and the space bar to tap.</p>'}<p class="note odds">Odds are estimates from a simulation. Movement is tuned on serve results from <a href="https://doi.org/10.30827/ijrss.33238" target="_blank" rel="noopener">Wong and Shimada, 2023</a>.</p>`
   :open==='court'?`<h2>Pick a court</h2><div class="ven three">${Object.entries(Art.V).map(([k,v])=>`<button data-v="${k}" ${has(k)?'':'disabled'} aria-pressed="${st.ven===k}"><img src="img/${k}.jpg" alt="" width="300" height="200" decoding="async"><span>${v.short}</span><small>${has(k)?v.place:need2(k)?PAD+need2(k)+' stars':PAD+'Beat '+CREW[TOUR.find(s=>s.ven===k).id].name}</small></button>`).join('')}</div><p class="note">Your home court. Tour matches are played at your rival's place.</p>`
-  :open==='name'?nameHTML():open==='swap'?swapHTML():open==='me'?meHTML():open==='all'?allHTML():open==='board'?boardHTML():open==='note'?noteHTML():open==='erase'?eraseHTML():open==='remind'?remindHTML():open==='tips'?tipsHTML(+arg||0):open==='tour'?tourHTML():open==='stop'?stopHTML(arg):open==='offer'?offerHTML(arg):open==='thanks'?thanksHTML():open==='drills'?drillsHTML():open==='cups'?cupsHTML():open==='cup'?cupHTML(arg):open==='duel'?duelHTML(arg)
+  :open==='name'?nameHTML():open==='swap'?swapHTML():open==='me'?meHTML():open==='all'?allHTML():open==='board'?boardHTML():open==='note'?noteHTML():open==='erase'?eraseHTML():open==='pause'?pauseHTML():open==='remind'?remindHTML():open==='tips'?tipsHTML(+arg||0):open==='tour'?tourHTML():open==='stop'?stopHTML(arg):open==='offer'?offerHTML(arg):open==='thanks'?thanksHTML():open==='drills'?drillsHTML():open==='cups'?cupsHTML():open==='cup'?cupHTML(arg):open==='duel'?duelHTML(arg)
   :open==='who'?`<h2>Pick a player</h2>${(c=>`<div class="now"><img src="img/p-${st.who}.png" alt="" width="150" height="170"><div><strong>${c.full}</strong><p>${c.line}</p>${best(c.r||st.ratings)}</div></div>`)(CREW[st.who])}${st.who==='chip'?`<button class="quiet" data-open="style">Change strengths: ${styleName()}</button>`:''}
   <p class="sigl"><b style="--c:${SIG[st.who].trail}">${SIG[st.who].name}</b> Pick five great shots to charge it. It goes off by itself ${SIG[st.who].auto}.</p><div class="path four faces">${ROSTER.map(k=>{const c=CREW[k],o=has(k);return`<button data-w="${k}" class="pw ${o?'':'off'}" ${o?'':'disabled'} aria-pressed="${st.who===k}" aria-label="${o?c.full:c.name+', locked'}"><img src="img/p-${k}.png" alt="" width="222" height="252" decoding="async"><span>${o?c.name:PAD+'Beat '+(NAMES[k])}</span></button>`}).join('')}</div><button class="go" data-done="1">Play as ${me()}</button>`
   :`<h2>Your style</h2><p class="lead">What Chip is good at in your matches.</p><div class="sty">${Object.keys(STYLES).map(s=>`<button data-s="${s}" aria-pressed="${eq(STYLES[s])}">${s}<small>${{'All-rounder':'No weak spots','Big server':'Huge serve, shaky backhand','Counterpuncher':'Steady from the back, great lobs','Net rusher':'Volleys and drop shots'}[s]}</small></button>`).join('')}</div><details ${tune?'open':''}><summary>Change single shots</summary>${SHOTS.map(([k,n])=>`<div class="rate"><b>${n}</b><span>${[1,2,3,4,5].map(i=>`<button data-r="${k}" data-n="${i}" class="${i<=st.ratings[k]?'f':''}" aria-label="${n}, ${i} of 5" aria-pressed="${st.ratings[k]===i}"></button>`).join('')}</span></div>`).join('')}</details>`);
-  if(!d.open){d.showModal?.()??d.setAttribute('open','');ring0(d)}d.scrollTop=0}
+  if(!d.open){d.showModal?.()??d.setAttribute('open','');ring0(d)}d.scrollTop=0;if(halted())Snd.sleep(true)}
 // an iPhone would put a bright ring round the X, as if you had picked it. The sheet itself takes the focus instead
 function ring0(d){if(d.contains(document.activeElement)&&/INPUT|TEXTAREA/.test(document.activeElement.tagName))return;d.focus({preventScroll:true})}
 let tune=false;
@@ -983,6 +993,7 @@ $('side').addEventListener('click',e=>{
   else if(d.a)act(d.a);
 });
 $('sheet').addEventListener('click',e=>{const tk=e.target.closest('a[data-tick]');if(tk)return Folks.tick?.(tk.dataset.tick);const b=e.target.closest('button'),d=b?.dataset;if(e.target===$('sheet')||b?.id==='shut')return shut();if(!b)return;
+  if(d.z){if(d.z==='home'){shut();return home()}d.z==='music'?st.music=!st.music:st.mute=!st.mute;muteUI();save();sheet('pause');return $('sheet').querySelector(`[data-z=${d.z}]`)?.focus()}
   if(d.n&&!d.r)return folksDo(d.n,b);if(d.shop)return shopDo(d.shop,b);if(modeTap(d,b))return;if(d.done)said='';
   if(d.stop)sheet('stop',d.stop);else if(d.play)stop(d.play);else if(d.host)stop(d.host,true);else if(d.duel){st.duel=null;save();const q=Duel.read(d.duel);shut();newMatch('duel',q)}else if(d.code){const c=$('code').value.trim();if(Duel.read(c))sheet('duel',c);else{$('codeMsg').textContent=c?'That code didn\'t work. Check it and try again.':'Type the code from your friend\'s message.';$('code').focus()}}
   else if(d.v){venue(d.v);shut();side()}
@@ -1016,7 +1027,9 @@ const icon=(id,on,off,isOff,t)=>{$(id).innerHTML=`<svg viewBox="0 0 24 24" width
 const SPK='<path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z" fill="currentColor"/>',NOTE='<path d="M9 18V6l10-2v12"/><circle cx="6.500" cy="18" r="2.500" fill="currentColor"/><circle cx="16.500" cy="16" r="2.500" fill="currentColor"/>';
 const muteUI=()=>{icon('mute',SPK+'<path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/>',SPK+'<path d="m16 9.5 5 5m0-5-5 5"/>',st.mute,'sounds');icon('music',NOTE,NOTE+'<path d="M3 3l18 18"/>',!st.music,'music');Snd.set(!st.mute);Snd.music(st.music)};
 $('mute').onclick=()=>{st.mute=!st.mute;Snd.wake();muteUI();save()};$('music').onclick=()=>{st.music=!st.music;Snd.wake();muteUI();save()};
-addEventListener('pointerdown',()=>Snd.wake(),{passive:true});document.addEventListener('visibilitychange',()=>Snd.sleep(document.hidden));
+addEventListener('pointerdown',()=>{if(!halted())Snd.wake()},{passive:true});document.addEventListener('visibilitychange',()=>Snd.sleep(document.hidden||halted()));
+const pauseHTML=()=>`<h2>Paused</h2><p class="lead">${set()?liveBy(match):where()}. ${tie()?'The clock is stopped too.':'Take your time.'}</p><button class="go" data-done="1">Keep playing</button><div class="two"><button class="quiet" data-z="music">Music<small>${st.music?'On':'Off'}</small></button><button class="quiet" data-z="mute">Sounds<small>${st.mute?'Off':'On'}</small></button></div><button class="quiet" data-z="home">Go home<small>${cup()?'Your place in the draw is saved':set()&&!tie()&&!esc_()?st.live?'Your match is saved':'No points to save yet':'This one starts over next time'}</small></button>`;
+$('pause').onclick=()=>{if(resting())sheet('pause')};$('sheet').addEventListener('close',()=>{Snd.sleep(document.hidden);if(match)Snd.wake()});
 /*MODES*/
 /*SHOP*/
 /* ---------- start ---------- */

@@ -300,12 +300,19 @@ const SIGFX={
   nova(P,L,b,t,c){        // the band comes back on
     for(const[x,y,z,a,i]of P){const u=a/.7,q=['#ff5fb4','#36e4ff','#ffe14a','#ffffff'][i%4];if(i%4===1)L.push(['note',x+(hsh(i,1)-.5)*.8,z+.25+1.0*u,y,.30*(1-u*u),q,Math.sin(t*8+i)*.4]);else L.push(['chip',x+(hsh(i,2)-.5)*1.5*u,z+.5*u-1.5*u*u,y+(hsh(i,3)-.5)*.6,.10*(1-u*.7),q,t*9+i])}
     if(b)for(let i=0;i<6;i++)L.push(['glow',b.x+Math.cos(t*13+i*1.047)*.34,b.y+Math.sin(t*13+i*1.047)*.34,b.z,.07,i%2?'#ff5fb4':'#36e4ff',0]);ringOf(L,c,t,'chip',['#ff5fb4','#36e4ff','#ffe14a'],18,.13)},
-  ace(P,L,b,t,c){         // flame, then smoke, then more smoke
-    for(const[x,y,z,a,i]of P){const u=a/.7,o=hsh(i,1);L.push(u<.16?['glow',x,z,y,.20-.4*u,i%2?'#fff1a0':'#ffb02e',0]:['ball',x+(o-.5)*.6*u,z+.25*u,y+(hsh(i,2)-.5)*.5*u,(.13+.42*u)*(1-u*u),u<.36?'#ff8a2e':u<.5?'#ffd9b8':'#f2f3f8',0])}
-    ringOf(L,c,t,'ball',['#ffffff','#e4e7f2'],22,.38)}};
+  ace(P,L,b,t,c,h=9){     // a launch: a big flame that burns down on the way. The bounce puts it out, and only thin smoke follows the ball from there, so you can see it land
+    const lit=1-S((t-h)/.13);
+    for(const[x,y,z,a,i]of P){const born=t-a,o=hsh(i,1)-.5,o2=hsh(i,2)-.5;
+      if(born>h){const u=a/.6;if(i%3||u>=1||a<.03)continue;L.push(['smoke',x+o*.16*u,z+.03+.22*u,y+o2*.16*u,(.07+.20*u)*(1-u*u*.5),'#f2f4fa',0]);continue}
+      const p=S(born/h),k=1.6-1.1*p,u=a/(.62-.26*p);if(a<.010)continue;
+      if(u<.40){const r=(.33*S(u*14+.25)-.62*u*u)*k*lit;L.push(['glow',x+o*.55*u*k,z+o2*.55*u*k,y,r*(.8+.4*hsh(i,6)),u<.10?'#fffbe0':u<.20?'#ffe066':i%3?'#ff9a2e':'#ff5f28',0])}
+      else if(u<1&&lit>.02&&i%2){const r=(.12+.46*u)*(1-u*u)*k;L.push(['ball',x+o*.7*u,z+.25*u,y+o2*.6*u,r*lit,u<.50?'#ff8a3a':u<.60?'#ffd9b8':'#f2f3f8',0])}
+      if(lit<1&&i%3===0){const v=a/.7;L.push(['smoke',x+o*.7*v,z+.10+.30*v,y+o2*.6*v,(.12+.26*v)*(1-v*v)*(1-lit),'#f2f4fa',0])}}
+    if(t<.46){const u=t/.46;for(let i=0;i<20;i++){const a=i*2.399,r=.10+1.0*u*hsh(i,3);L.push(['glow',c[0]+Math.cos(a)*r,Math.max(.12,c[2]+Math.sin(a)*r*.7),c[1]+.15+1.0*u*hsh(i,5),(.44-.44*u)*(.6+.7*hsh(i,4)),i%3?'#ffb52e':'#fff3b0',0])}}
+    ringOf(L,c,t,'ball',['#ffffff','#e4e7f2'],22,.42)}};
 // everything bursts outward from where the racket met it
 function ringOf(L,c,t,k,cs,n,r){const u=t/.55;if(!c||u>=1)return;const e=1-(1-u)**3;for(let i=0;i<n;i++){const a=i/n*6.2832+hsh(i,9)*.3,d=.25+(1.3+.6*hsh(i,6))*e;L.push([k,c[0]+Math.cos(a)*d,Math.max(.1,c[2]*(1-u*.6)+Math.sin(i*2.4)*.25*e),c[1]+Math.sin(a)*d*.75,r*(1-u)*(.6+.6*hsh(i,4)),cs[i%cs.length],a+t*6])}}
-const sigFx=(q,b)=>{const L=[];SIGFX[q.who]?.(q.P,L,b,q.t,q.c);return L};
+const sigFx=(q,b)=>{const L=[];SIGFX[q.who]?.(q.P,L,b,q.t,q.c,q.h);return L};
 const show=(on,...l)=>{for(const x of l)x.visible=on};
 function reset(){bi=0;for(const m of hud.blobs)m.visible=false;hud.mark.visible=false;hud.trail.visible=hud.wake.visible=false;for(const m of hud.swish)m.visible=false;hud.spark.visible=false;cast.you.root.visible=cast.opp.root.visible=true;for(const p of cast.all)p.root.visible=true;if(cast.ghosts)for(const p of cast.ghosts)p.root.visible=false;hud.net.visible=true}
 // which trophy is out: a tournament's own one, or the plain gold cup

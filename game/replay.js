@@ -53,7 +53,9 @@ function Replay(H){
   function paper(c,t,s){
     const x=Art.c,[W,Hh]=Art.size(),k=Math.min(1,W/390),F=(q,z)=>`400 ${Math.round(q*k*z)}px "Passion One","Arial Narrow",sans-serif`,z=W>700?1.35:1.12,ink='#10264a';x.save();x.textBaseline='alphabetic';x.lineJoin='round';
     const word=(q,X,Y,size,col,al='left',lw=6)=>{x.font=F(size,z);x.textAlign=al;x.lineWidth=lw*k*z;x.strokeStyle=ink;x.strokeText(q,X,Y);x.fillStyle=col;x.fillText(q,X,Y)};
-    if(s.stamp)Cine.stamp(x,W,Hh,...s.stamp);
+    // the big words keep clear of the names in the corner
+    if(s.framed){if(!on.snap)on.snap=H.grab(s.framed[1].who);Cine.framed(x,W,Hh,on.snap,s.framed[0],{...s.framed[1],top:.24},false,s.framed[2])}else on.snap=null;
+    if(s.stamp){const f=Math.min(Hh*.2,W*.2);Cine.stamp(x,W,Hh,...s.stamp.slice(0,3),Math.max(s.stamp[3]??.27,(56*k*z+f*.48)/Hh))}
     const u=t-c.len;if(c.won&&u>0){const cs=[Art.v.trim,'#fff',Art.v.you.a,'#ff8f7a'];for(let i=0;i<54;i++){const r=Math.abs(Math.sin(i*12.9)*43758.5)%1,q=Math.abs(Math.sin(i*78.2)*24634.6)%1,y=(-.35*q+u*(.24+.22*r))*Hh*1.2;x.save();x.translate(r*W+Math.sin(u*3+i)*9,y);x.rotate(i+u*4);x.fillStyle=cs[i%4];x.fillRect(-4,-2.5,8,5);x.restore()}}
     const m=12*k*z;word(c.title,m,m+20*k*z,24,'#e6f034');word(c.names,m,m+44*k*z,18,'#ffffff','left',5);
     const e=Math.max(0,Math.min(1,(u-c.dance.len+.35)/.35));if(e>0){x.globalAlpha=e;const y=Hh-24*k*z;x.fillStyle='rgba(13,24,54,.62)';x.fillRect(0,Hh-96*k*z,W,96*k*z);word(c.result,W/2,y-34*k*z,30,'#ffffff','center',0.01);word(H.site,W/2,y,17,'#e6f034','center',0.01)}

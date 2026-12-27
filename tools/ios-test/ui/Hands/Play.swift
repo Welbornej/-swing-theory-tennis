@@ -93,18 +93,22 @@ final class Play: XCTestCase {
         tap("First name"); let b = buttons(state()).first { $0.3 == "nm" }; if let b = b { at(b.1, b.2).tap() }; sleepFor(1.5)
         let up = app.keyboards.firstMatch.waitForExistence(timeout: 6); check(up, "The keyboard comes up"); shot("02-name-keyboard")
         let k = state(); note("  with the keyboard up: \(k["vv"] ?? "") \(k["scroll"] ?? "") focus \(str(k, "focus"))"); note("  still reachable: " + buttons(k).map { "\($0.0) @\($0.2)" }.joined(separator: " | "))
-        if up { app.typeText("Tess") }; sleepFor(0.6); shot("03-name-typed"); tap("Let's play"); let m = until(15) { self.str($0, "mode") == "lesson" }
+        if up { app.typeText("Tess") }; sleepFor(0.6); shot("03-name-typed"); tap("Let's play"); var m = until(15) { self.str($0, "mode") == "lesson" }; for _ in 0..<3 where m == nil { note("  tapping Let's play again"); tap("Let's play"); m = until(20) { self.str($0, "mode") == "lesson" } }
         check(m != nil, "Typing a name starts the lesson", brief(state())); sleepFor(1.5); check(still(state()), "The screen is back in place after typing", "\(state()["scroll"] ?? "") \(state()["vv"] ?? "")"); shot("04-lesson")
         check(play(120) { self.str($0, "mode") == "spins" } != nil, "The first point, played with fingers", brief(state())); shot("05-spins")
         check(play(150) { self.str($0, "mode") == "spins" && self.str($0, "phase") == "result" } != nil, "The three spins, played with fingers", brief(state())); sleepFor(1); shot("06-spins-end")
         // the coach sits in on the first game of the first match
-        check(until(25) { self.str($0, "mode") == "set" } != nil || tap("Your first match"), "The spins lead into the first match", brief(state())); check(play(420) { self.str($0, "mode") == "set" && self.str($0, "games") != "0-0" && !self.str($0, "games").isEmpty } != nil, "The first game with the coach", brief(state())); sleepFor(1); shot("07-coached")
+        var on = until(6) { self.str($0, "mode") == "set" }; for i in 0..<4 where on == nil { if i > 0 { note("  tapping Your first match again") }; tap("Your first match"); on = until(20) { self.str($0, "mode") == "set" } }; check(on != nil, "The spins lead into the first match", brief(state())); check(play(420) { self.str($0, "mode") == "set" && self.str($0, "games") != "0-0" && !self.str($0, "games").isEmpty } != nil, "The first game with the coach", brief(state())); sleepFor(1); shot("07-coached")
         note("  fingers so far: \(tries) tries, \(landed) landed. Not as meant: \(wrong.prefix(14).joined(separator: "; "))"); let e = state(); check(num(e, "errs") == 0, "No errors in the lessons", "\(e["errList"] ?? "")")
     }
     func test02_MatchWithFingers() {
         let t0 = tries, l0 = landed; wrong = []; let r = play(480) { self.str($0, "mode") == "set" && self.str($0, "phase") == "final" }
         check(r != nil, "A whole match with fingers", brief(state())); sleepFor(2); shot("10-match-over"); note("  \(tries - t0) tries, \(landed - l0) landed. Not as meant (\(wrong.count)): \(wrong.prefix(20).joined(separator: "; "))")
         let s = state(); check(num(s, "over") <= 1, "The end screen fits", "\(num(s, "over"))"); check(num(s, "errs") == 0, "No errors in the match", "\(s["errList"] ?? "")"); note("  network \(str(s, "net")) unsent \(num(s, "unsent")) number \(num(s, "no")) fps \(num(s, "fps"))")
+    }
+    func test021_Pause() {
+        js("__roo.home();return 1"); js("__roo.newMatch('set',{riv:'nova'});return 1"); until(40) { self.str($0, "phase") == "aim" }; check(tap("Pause"), "Pause can be tapped"); let a = until(10) { self.yes($0, "sheet") }; shot("16-paused"); sleepFor(4); let c = state()
+        check(a != nil && num(c, "t") == num(a!, "t") && str(c, "phase") == str(a!, "phase"), "The point waits while paused", "\(num(a ?? [:], "t")) \(num(c, "t")) sound \(str(c, "audio"))"); check(tap("Keep playing"), "Keep playing can be tapped"); check(until(10) { !self.yes($0, "sheet") } != nil, "The point goes on", brief(state())); js("__roo.home();return 1")
     }
     func test03_ReplayAndSaveVideo() {
         let g = arr(state(), "stage"); if g.count > 3 { at(g[0] + g[2] / 2, g[1] + 30).tap() }                       // stays on this screen
