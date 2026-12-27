@@ -18,7 +18,7 @@ function LabJobs(Engine){
   // hundreds of whole points at one skill
   function*sim(j){
     const q=SK[j.skill],R={skill:j.skill,n:0,won:0,shots:0,hist:Array(13).fill(0),ph:{def:0,neu:0,att:0},phw:{def:0,neu:0,att:0},end:{},spin:{},shot:{},balls:0,late:0,star:0,ctl:0,ease:0,cord:0,mw:0,mn:0},st={v:0,n:0};let e0=null,g=[0,0],pt=[0,0];
-    for(let i=0;i<j.n;i++){const e=get(j),M=e.M,r=rng(j.seed*7+i*131+5),seen={def:0,neu:0,att:0};st.need=e.TUNE.star.need;let c=0,last=null;e0??={...M.Elo.start(),r:j.pin||1000};const f=j.grow?R.foe??=M.Elo.foe(e0.r,j.lvl):j.lvl,es=j.help===false?0:M.Elo.ease(e0,f);M.rival(j.riv,j.lvl,es,j.grow?f:0);R.ease+=es;
+    for(let i=0;i<j.n;i++){const e=get(j),M=e.M,r=rng(j.seed*7+i*131+5),seen={def:0,neu:0,att:0};st.need=e.TUNE.star.need;let c=0,last=null;e0??={...M.Elo.start(),r:j.pin||1000};const f=j.grow?R.foe??=M.Elo.foe(e0.r,j.lvl,j.from!=null?e0.n:undefined):j.lvl,es=j.help===false?0:M.Elo.ease(e0,f);M.rival(j.riv,j.lvl,es,j.grow?f:0);R.ease+=es;
       const x=out(M,M.start(j.seed+i*97,{role:i%2?'serve':'return',court:i%4<2?'ad':'deuce',n:i},j.ratings),q,r,st,(k,o,z,l)=>{last=k;if(!z.fault)c++;if(z.cord||z.hisCord)R.cord++;if(l)R.late++;if(k.why!=='toss'){R.balls++;seen[k.ph]++;R.ph[k.ph]++;const s=k.ph+' '+(o.spin||'late');R.spin[s]=(R.spin[s]||0)+1;if(!l){const n=o.name;R.shot[n]=(R.shot[n]||0)+1}}});
       // did you win it, or did he hand it over? In control: your winner, a miss you forced, or his miss while you were on the attack
       if(x.won&&(['winner','ace','oppFrame'].includes(x.end)||x.he?.ph==='def'||!x.he||last?.ph==='att'))R.ctl++;

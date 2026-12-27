@@ -92,9 +92,12 @@ function reticle(x,y,rx,ry,col,pw=0,on){
   if(pw>0){c.lineWidth=5;c.strokeStyle='#ff6a45';c.beginPath();for(let i=0;i<=n*pw;i++){const t=-Math.PI/2+i/n*6.2832,p=P(x+Math.cos(t)*rx*1.22,y+Math.sin(t)*ry*1.22);i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1])}c.stroke()}
   const p=P(x,y);circ(c,p[0],p[1],5.5,'#10264a');circ(c,p[0],p[1],3.6,'#fff');
 }
+// the service box you're aiming at, outlined so it shows on sand too
+function frame4(pts,al){c.save();c.globalAlpha=al;c.lineJoin='round';for(const[w,k]of[[8,'#10264a'],[4,'#e6f034']]){c.lineWidth=w;c.strokeStyle=k;c.beginPath();pts.forEach((q,i)=>{const p=P(...q);i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1])});c.closePath();c.stroke()}c.restore()}
 function area(pts,col,al=1){c.globalAlpha=al;quad(c,pts,col);c.globalAlpha=1}
-function beacon(x,y,t,txt){                  // the glowing spot in the practice point
+function beacon(x,y,t,sp){                  // the glowing spot in the practice point
   for(let i=0;i<3;i++){const k=(t*.8+i/3)%1,p=P(x,y),r=(.35+1.5*k)*p[2];c.globalAlpha=1-k;c.lineWidth=4;c.strokeStyle='#e6f034';c.beginPath();c.ellipse(p[0],p[1],r,r*.5,0,0,7);c.stroke()}c.globalAlpha=1;
+  if(sp)return badge(x,y,sp,1,t,1.55);
   const p=P(x,y),u=Math.max(15,p[2]*.7),by=p[1]-u*(.9+.35*Math.abs(Math.sin(t*4)));c.fillStyle='#e6f034';c.strokeStyle='#10264a';c.lineWidth=5;c.lineJoin='round';c.beginPath();c.moveTo(p[0],by+u*.55);c.lineTo(p[0]-u*.62,by-u*.2);c.lineTo(p[0]-u*.24,by-u*.2);c.lineTo(p[0]-u*.24,by-u*.95);c.lineTo(p[0]+u*.24,by-u*.95);c.lineTo(p[0]+u*.24,by-u*.2);c.lineTo(p[0]+u*.62,by-u*.2);c.closePath();c.stroke();c.fill();
 }
 // one of the places Chip can go: a ring on the court and a button on it. on is true once picked, false if another was
@@ -111,12 +114,12 @@ function place(x,y,name,on,best,t,dx=0,way=null,calm){
   c.beginPath();c.roundRect(X-w/2,Y-h/2,w,h,11);c.fillStyle=on||best?'#e6f034':'#ffffff';c.fill();c.lineWidth=3;c.strokeStyle='#10264a';c.stroke();c.fillStyle='#10264a';c.textAlign='center';c.fillText(name,X+(way==null?0:9),Y+f*.34);if(way!=null){c.save();c.translate(X-w/2+17,Y);c.rotate(way);c.beginPath();c.moveTo(8,0);c.lineTo(-5,-7.5);c.lineTo(-5,7.5);c.closePath();c.fill();c.restore()}
   if(best&&!calm){const u=13,by=Y-h/2-8-6*Math.abs(Math.sin(t*4));c.beginPath();c.moveTo(X,by);c.lineTo(X-u,by-u);c.lineTo(X-u*.4,by-u);c.lineTo(X-u*.4,by-u*2);c.lineTo(X+u*.4,by-u*2);c.lineTo(X+u*.4,by-u);c.lineTo(X+u,by-u);c.closePath();c.fillStyle='#e6f034';c.lineWidth=4;c.lineJoin='round';c.stroke();c.fill()}c.restore()}
 // how far the flick arrows sit from your finger
-const dialR=()=>S(Math.min(W,H)*.165,58,72),dialAt=(x,y)=>{const r=dialR()+17;return[S(x,r,W-r),S(y,r,H-r)]};
+const dialR=()=>S(Math.min(W,H)*.165,58,72),dialAt=(x,y)=>{const r=dialR()+17;return[S(x,r,W-r),S(y,r+46,H-r-8)]};
 // what each flick does, drawn around your finger
 // od: how safe each spin is here, for coloring the names
-function flicks(x,y,names,only,t,tap,od){
+function flicks(x,y,names,only,t,tap,od,hot){
   if(tap&&(!only||only==='power')){const p=dialAt(x,y),sd=p[0]<W/2?1:-1;label(p[0]+sd*(dialR()+50),p[1]+4,tap,od?od[2]:'#ffffff',14,'rgba(13,24,54,.86)')}
-  const p=dialAt(x,y),d=dialR()+27,b=Math.sin(t*7)*4;for(let[i,s,col,k]of[[0,-1,'#ffb347','top'],[1,1,'#86dcff','slice']]){if(only&&only!==k)continue;if(od)col=od[i];const cy=p[1]+s*(d+b),q=9;c.lineCap=c.lineJoin='round';for(const[lw,sc]of[[8,'#10264a'],[4,col]]){c.lineWidth=lw;c.strokeStyle=sc;c.beginPath();for(const o of[0,9]){c.moveTo(p[0]-q,cy+s*(o-q*.7));c.lineTo(p[0],cy+s*o);c.lineTo(p[0]+q,cy+s*(o-q*.7))}c.stroke()}label(p[0]+44,cy+4,names[i],od?od[i]:col,14,'rgba(13,24,54,.86)')}
+  const p=dialAt(x,y),d=dialR()+27,b=Math.sin(t*7)*4;for(let[i,s,col,k]of[[0,-1,'#ffb347','top'],[1,1,'#86dcff','slice']]){if(only&&only!==k)continue;if(od)col=od[i];const hi=hot===k,cy=p[1]+s*(d+(hi?b*1.8:b)),q=hi?15:9;c.lineCap=c.lineJoin='round';for(const[lw,sc]of hi?[[13,'#10264a'],[7,col]]:[[8,'#10264a'],[4,col]]){c.lineWidth=lw;c.strokeStyle=sc;c.beginPath();for(const o of hi?[0,14]:[0,9]){c.moveTo(p[0]-q,cy+s*(o-q*.7));c.lineTo(p[0],cy+s*o);c.lineTo(p[0]+q,cy+s*(o-q*.7))}c.stroke()}label(p[0]+44,cy+4,names[i],od?od[i]:col,14,'rgba(13,24,54,.86)')}
 }
 // arrows marching across the court in the direction he's going
 function chev(x,y,dx,dy,t){c.save();c.lineCap=c.lineJoin='round';for(let i=0;i<3;i++){const d=1.15+i*.74,p=P(x+dx*d,y+dy*d*1.25),q=P(x+dx*(d+.1),y+dy*(d+.1)*1.25),s=Math.max(8,.40*p[2]),a=Math.atan2(q[1]-p[1],q[0]-p[0]),k=.35+.65*Math.pow(.5+.5*Math.cos(t*7-i*1.5),2);c.save();c.translate(p[0],p[1]);c.rotate(a);for(const[w,col,al]of[[Math.max(6,s*.75),'#10264a',Math.min(1,k+.25)],[Math.max(3,s*.40),'#e6f034',k]]){c.globalAlpha=al;c.strokeStyle=col;c.lineWidth=w;c.beginPath();c.moveTo(-s*.5,-s*.8);c.lineTo(s*.4,0);c.lineTo(-s*.5,s*.8);c.stroke()}c.restore()}c.restore()}
@@ -126,5 +129,9 @@ let trailCol=null;
 const RAMP=t=>t<.55?mix('#33145c','#ff6a45',t/.55):mix('#ff6a45','#f0fa4a',(t-.55)/.45);
 function heat(h){let lo=1,hi=0;for(const q of h.H){lo=Math.min(lo,q[2]);hi=Math.max(hi,q[2])}lo=Math.max(lo,hi-.45);for(const[x,y,w]of h.H){const t=S((w-lo)/(hi-lo||1),0,1);quad(c,[[x-h.w/2,-y-h.h/2,0],[x+h.w/2+.03,-y-h.h/2,0],[x+h.w/2+.03,-y+h.h/2+.04,0],[x-h.w/2,-y+h.h/2+.04,0]].map(q=>q),RAMP(t)+'c8')}}
 function ring(x,y,f){const p=P(x,y),r=.98*p[2];c.lineCap='round';c.lineWidth=6;c.strokeStyle='rgba(12,20,60,.28)';c.beginPath();c.ellipse(p[0],p[1],r,r*.46,0,0,7);c.stroke();c.strokeStyle=f<.3?'#ff6b3d':'#e6f034';c.beginPath();c.ellipse(p[0],p[1],r,r*.46,0,-Math.PI/2,-Math.PI/2+6.2832*f);c.stroke()}
-return{flat,burst,chev,flicks,pop,get trailCol(){return trailCol},set trailCol(v){trailCol=v},use3,clear,sky,motif,get w3(){return w3},V,unP,reticle,area,beacon,place,run,ring2,finger,heat,init,fit,set,spot,label,bubble,arrow,ring,P,mix,circ,judges,get c(){return c},get v(){return V[ven]},get id(){return ven},get time(){return time},dark,size:()=>[W,H]};
+// a little button pinned to the court: flick up, flick down, or tap
+function badge(x,y,sp,al,t,big=1){const p=P(x,y),r=S(p[2]*.62,13,19)*big,b=sp==='flat'?0:(sp==='top'?-1:1)*(1.5+1.5*Math.sin(t*6)),col={top:'#ffb347',slice:'#86dcff',flat:'#ffffff'}[sp];c.save();c.globalAlpha=al;c.translate(S(p[0],r+3,W-r-3),p[1]);c.beginPath();c.arc(0,0,r,0,7);c.fillStyle='#10264a';c.fill();c.lineWidth=2.5;c.strokeStyle='#ffffff';c.stroke();
+  if(sp==='flat'){c.beginPath();c.arc(0,0,r*.30,0,7);c.fillStyle=col;c.fill();c.lineWidth=2;c.strokeStyle=col;c.beginPath();c.arc(0,0,r*.60,0,7);c.stroke()}
+  else{const s=sp==='top'?-1:1;c.translate(0,b);c.lineCap=c.lineJoin='round';c.lineWidth=r*.26;c.strokeStyle=col;c.beginPath();c.moveTo(0,-s*r*.5);c.lineTo(0,s*r*.5);c.moveTo(-r*.40,s*r*.10);c.lineTo(0,s*r*.52);c.lineTo(r*.40,s*r*.10);c.stroke()}c.restore()}
+return{badge,frame4,flat,burst,chev,flicks,pop,get trailCol(){return trailCol},set trailCol(v){trailCol=v},use3,clear,sky,motif,get w3(){return w3},V,unP,reticle,area,beacon,place,run,ring2,finger,heat,init,fit,set,spot,label,bubble,arrow,ring,P,mix,circ,judges,get c(){return c},get v(){return V[ven]},get id(){return ven},get time(){return time},dark,size:()=>[W,H]};
 })();

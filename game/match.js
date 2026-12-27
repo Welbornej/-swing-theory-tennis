@@ -48,14 +48,15 @@ let MINE='chip',HISID='lobbo';const mePlay=id=>{MINE=id||'chip'};
 const phaseOf=k=>{if(k.why==='toss')return'neu';if(k.smash)return'att';if(k.volley)return k.d<.52?'att':'def';if(k.lobbed)return'def';if(k.why==='his')return k.d<.5?'att':'neu';if(k.d>TUNE.rally.defAt)return'def';const y=k.you[1];if((k.h??1)<.7&&y>10.2)return'neu';const a=MINE==='ace'?.36:MINE==='lobbo'?.16:TUNE.rally.attAt;return k.d<a&&(y<11.3||MINE==='ace'||k.d<.10)?'att':'neu'};
 // a point is one of the five by number, or any {role, court, n} for a match
 const PTS=i=>typeof i==='object'?i:POINTS[i],NO=i=>typeof i==='object'?i.n:i;
-function start(seed,i,ratings,force={}){
+function start(seed,i,ratings,force){
+  force??={};
   const p=PTS(i),r=rng(seed*7919+NO(i)*131+1);
   if(p.role==='serve')return toss(seed,i,1,ratings,force.type);
   const w=p.court==='ad'?-1:1,to=force.to||pick(r,OPP.serve),type=force.type||pick(r,OPP.after);
   const land={wide:[3.45*w,4.9],T:[.8*w,5.3],body:[1.9*w,5.3]}[to],bx={wide:4.35*w,T:1.2*w,body:2.2*w}[to];
   const wing=(p.court==='ad')===(to==='T')?'F':'B',T=.98,cross=bx<-.3?1:-1;
   return fix({...blank,n:1,pt:i,why:'serve',serve:to,seed,ratings,from:[-.55*w,11.9],land,T,move:type,path:path(type,-.55*w,11.4,T,cross,r()<.5?-.8:.7),
-    you:[bx,12.7],youFrom:[3*w,13.1],wing,h:1.05,d:clamp({wide:.46,T:.36,body:.38}[to]+(r()-.5)*.1+TUF.d*.5,0,1)});
+    you:[bx,12.7],youFrom:[3*w,13.1],wing,h:1.05,d:force.d??clamp({wide:.46,T:.36,body:.38}[to]+(r()-.5)*.1+TUF.d*.5,0,1)});
 }
 const fix=k=>{k.ph=phaseOf(k);return k};
 function toss(seed,i,no,ratings,force){

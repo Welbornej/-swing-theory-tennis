@@ -31,7 +31,7 @@ Free. No ads, nothing to buy, and it works offline.
 First serve!
 
 ## Apple's privacy questions
-Data collected: Name (first name only), User ID (player number), Gameplay Content, Product Interaction. All linked to the player, used for App Functionality and Analytics. Used for tracking: No.
+Data collected: Name (first name only), User ID (player number), Gameplay Content, Product Interaction, Performance Data (load time and frames a second), Other Diagnostic Data (kind of phone and screen size). All linked to the player, used for App Functionality and Analytics. Used for tracking: No.
 If someone types a contact in feedback: Email Address or Phone Number, App Functionality, optional.
 
 ## Age rating answers

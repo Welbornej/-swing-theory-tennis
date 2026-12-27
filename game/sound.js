@@ -1,6 +1,6 @@
 // All sound is made on the spot: no audio files.
 const Snd=(()=>{
-let a,master,noise,amb,on=true,bus=null,show=null,showEnd=0,mOn=true,mBuf=null,mSrc=null,mGain=null,mFilt=null,mLoad=false,mWant='menu',mNow='',dBuf=null,dSrc=null,dGain=null,vBuf=null,vTry=0,uFree=0,uBus=null;
+let cap=null,a,master,noise,amb,on=true,bus=null,show=null,showEnd=0,mOn=true,mBuf=null,mSrc=null,mGain=null,mFilt=null,mLoad=false,mWant='menu',mNow='',dBuf=null,dSrc=null,dGain=null,vBuf=null,vTry=0,uFree=0,uBus=null;
 // where each spoken line sits in voices.mp3: start and length in seconds
 const VO=/*VO*/{};
 // decodes at a lower rate where it can, which keeps phones from running out of memory
@@ -10,7 +10,7 @@ function wake(){try{if(!a){a=new(window.AudioContext||window.webkitAudioContext)
 // the background tune is one file, fetched once the first tap allows sound. It repeats from inside the file so the join is exact
 const LOOP=32*4*60/124,LV={menu:[.115,16000,0],play:[.058,3000,0],big:[.052,5200,.082],tense:[.02,700,.012],off:[0,2600,0]};
 // two tracks cut to the same length and started on the same tick: the surf tune, and a dance beat that joins on big points
-function voiceOf(buf,v0,rate){const q=a.createGain(),f=a.createBiquadFilter(),s=a.createBufferSource();q.gain.value=v0;f.type='lowpass';f.frequency.value=16000;f.Q.value=.3;s.buffer=buf;s.loop=true;s.loopStart=.4;s.loopEnd=.4+LOOP;s.connect(f).connect(q).connect(a.destination);return[s,q,f]}
+function voiceOf(buf,v0,rate){const q=a.createGain(),f=a.createBiquadFilter(),s=a.createBufferSource();q.gain.value=v0;f.type='lowpass';f.frequency.value=16000;f.Q.value=.3;s.buffer=buf;s.loop=true;s.loopStart=.4;s.loopEnd=.4+LOOP;s.connect(f).connect(q).connect(a.destination);if(cap)q.connect(cap);return[s,q,f]}
 // music and voices wait until the court is in, so they never slow down the first point
 let gate=typeof LAB!=='undefined'&&LAB,t0=0;function startMusic(){if(!a||!mOn||mSrc||mLoad||!gate)return;const play=()=>{if(!mOn||mSrc)return;[mSrc,mGain,mFilt]=voiceOf(mBuf,0);t0=a.currentTime+.02;mSrc.start(t0,.4);mNow='';dance();setLevel(mWant)};if(mBuf)return play();mLoad=true;grab('music.mp3').then(b=>dec(b,44100,2)).then(b=>{mBuf=b;mLoad=false;play();return grab('dance.mp3').then(b=>dec(b,32000,2)).then(b=>{dBuf=b;dance()})}).catch(()=>{if(!mBuf)setTimeout(()=>{mLoad=false},15000)})}
 function dance(){if(!dBuf||!mSrc||dSrc)return;[dSrc,dGain]=voiceOf(dBuf,0);const w=a.currentTime+.05;dSrc.start(w,.4+(w-t0)%LOOP);mNow='';setLevel(mWant)}
@@ -53,7 +53,9 @@ const CUE={
   up1(){[0,4,7].forEach((q,i)=>tone(st(523,q),st(523,q),.08,.09,'square',i*.06))},up2(){[2,6,9].forEach((q,i)=>tone(st(523,q),st(523,q),.08,.09,'square',i*.06))},up3(){[4,8,11,16,23].forEach((q,i)=>tone(st(523,q),st(523,q),.09,i===4?.45:.09,'square',i*.07))},hurt(){bend([420,160],.16,.10,'square')},over(){[7,4,2,-1,-5].forEach((q,i)=>tone(st(392,q),st(392,q-.3),.08,i===4?.5:.15,'square',i*.17))},
   poof(){hiss(600,.5,.01,.55,.5);tone(180,60,.3,.2,'sine')},creak(){bend([95,130,110,170,140,210],.85,.06,'sawtooth',0,12,23)},pour(){for(let i=0;i<9;i++)bend([500+i*45,620+i*45],.09,.05,'sine',i*.085);hiss(2200,.05,.05,.7,1)},slurp(){bend([300,720],.42,.05,'sawtooth',0,60,28);hiss(2600,.09,.1,.35,2)},fuse(){hiss(5200,.10,.03,.45,1.2)},bubbles(){for(let i=0;i<7;i++)bend([260+Math.random()*200,560+Math.random()*300],.08,.10,'sine',i*.12+Math.random()*.05)},crunch(){for(let i=0;i<3;i++)hiss(1900,.26,.001,.035,1.1,i*.06)},
   boing(){bend([210,330,250,300,270],1.0,.22,'triangle',0,120,13,1)},whistle(){[0,2,4,0,-3].forEach((q,i)=>bend([st(988,q-.4),st(988,q)],.2,.05,'sine',i*.21,7,6))},womp(){[0,-1,-2].forEach((q,i)=>bend([st(233,q),st(233,q-.3)],.3,.13,'sawtooth',i*.34,3,6));bend([st(233,-3),st(233,-3),st(233,-4.5)],.95,.14,'sawtooth',1.02,9,6)}};
-return{wake,VO,open(){if(gate)return;gate=true;if(a){startMusic();if(on)setTimeout(voices,1500)}},
+return{wake,VO,
+  // everything you hear, as a track for the replay video
+  tap(){if(!a?.createMediaStreamDestination)return null;if(!cap){cap=a.createMediaStreamDestination();master.connect(cap);mGain?.connect(cap);dGain?.connect(cap)}return cap.stream},open(){if(gate)return;gate=true;if(a){startMusic();if(on)setTimeout(voices,1500)}},
   // ump('t21','n_chip') says one after the other. Anything that would come out too late is dropped
   ump(...L){this.umpIn(0,...L)},umpIn(w,...L){voices();if(!vBuf||!a||!on)return;let t=Math.max(a.currentTime+w,uFree);if(t-a.currentTime>w+1.6)return;for(const k of L)if(VO[k]){speak(k,.95,t-a.currentTime,pa());t+=VO[k][1]+.05}uFree=t+.1},
   // one of a player's own lines: w won, l lost, g grunt, x special, h laugh, go hello

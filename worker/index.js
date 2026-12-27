@@ -16,7 +16,7 @@ const ymd=t=>{const d=new Date(t);return d.getUTCFullYear()*1e4+(d.getUTCMonth()
 function rate(p,m,old){
   const o={e:{r:p.r,f:p.f,n:p.n},counted:old?.counted||0,foe:old?.foe||null,done:old?.done||0,w:0,l:0,day:null},star=+m.lvl;if(!MOST[m.mode]||!Array.isArray(m.pts)||!m.pts.length||![1,2,3].includes(star)||o.done)return o;
   const{n,end}=replay(m);if(n>o.counted){
-    if(!o.foe){o.e=Elo.fresh(o.e);const want=m.mode==='set'?Elo.foe(o.e.r,star):m.mode==='daily'?Elo.daily(o.e.r):lim(Math.round(+m.foe)||1000,760,1510),said=Math.round(+m.foe)||0;o.foe=Math.abs(said-want)<=60?said:want}
+    if(!o.foe){o.e=Elo.fresh(o.e);const want=m.mode==='set'?Elo.foe(o.e.r,star,o.e.n):m.mode==='daily'?Elo.daily(o.e.r,o.e.n):lim(Math.round(+m.foe)||1000,580,1510),said=Math.round(+m.foe)||0;o.foe=Math.abs(said-want)<=60?said:want}
     for(const q of m.pts.slice(o.counted,n))o.e=Elo.point(o.e,o.foe,!!q?.won,m.mode==='duel'?0:Elo.ease(o.e,o.foe));o.counted=n}
   if(end&&m.over){o.done=1;end.won?o.w=1:o.l=1;const now=Date.now(),day=+m.day;if(m.mode==='daily'&&day>=ymd(now-7*DAY)&&day<=ymd(now+DAY))o.day={day,us:end.us,him:end.him,score:shotScore(m)}}
   return o}

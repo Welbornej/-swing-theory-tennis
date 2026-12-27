@@ -3,9 +3,9 @@ const Coach=(()=>{
 const LR=v=>v>0?'right':'left',pc=v=>Math.round(v*100)+'%',lastOf=k=>k.path.at(-1);
 // five points, less help each time. help 2: stops the ball and shows the spot. 1: slows down and shades the area. 0: only speaks if you wait
 const PLAN=[
-  {title:'Go for green',stake:'Green is a great shot. Yellow is safe. Orange is risky. Red usually misses.',say:'I\'m your coach for these five. The colors on his side show how good each spot is.',help:2,want:['hunt']},
+  {title:'Go for green',stake:'Green is a great shot. Yellow is safe. Orange is risky. Red usually misses.',say:'I\'m your coach for these five. The colors on his side show how good each spot is.',help:2,want:['hunt'],spin:'top'},
   {title:'Serve where he isn\'t',stake:'He leans just before you hit.',say:'You serve. Watch him lean, then go the other way.',help:2,want:['T','wide']},
-  {title:'Watch the glow',stake:'Blue is defend. White is rally. Gold is attack.',say:'The glow under you shows where you stand. On blue there may be no green, so slice it deep into the yellow.',help:2,want:['wide','T','deep']},
+  {title:'Blue means defend',stake:'Stretched wide? Flick down. A deep slice buys you time.',say:'He\'s going to pull you wide. When the glow turns blue, flick down and slice it back deep.',help:2,spin:'slice',p:{role:'return',court:'deuce',n:2},force:{to:'wide',d:.76}},
   {title:'Gold means go',stake:'Rally with topspin until you get a short ball.',say:'Be patient. When the glow turns gold, hit a corner or an angle and swipe up.',help:1,want:['T','wide','set']},
   {title:'This one\'s yours',stake:'Read him, pick your spot, hit it.',say:'I\'ll only speak up if you\'re waiting.',help:0,want:['hunt','net']}];
 const side=b=>b.tx<-1?-1:b.tx>1?1:0;
@@ -33,7 +33,7 @@ function tip(k,b){
   if(s&&ox*s<-1.4)return{s,text:`He's stuck on the ${LR(ox)}. The ${LR(s)} side is wide open.`};
   return{s,text:s?`He's set, so be patient. Go ${short}${to}, a step inside the line.`:'He\'s set, so be patient. Go deep down the middle.'};
 }
-const FL={top:'flick up for topspin',slice:'flick down for slice',flat:'let go for a flat shot',power:'tap twice for power'},FK={top:'flick up to kick it',slice:'flick down to slice it',flat:'let go to hit it flat',power:'tap twice for a big serve'};
+const FL={top:'flick up for topspin',slice:'flick down for slice',flat:'let go for a flat shot',power:'tap twice for power'},FK={top:'flick up to kick it',slice:'flick down to slice it',flat:'let go to hit it flat',power:'tap to serve it hard'};
 // what to do with the finger that's already down
 function how(k,spin,y){
   const t=(k.why==='toss'?FK:k.volley||k.smash?{...FL,flat:'let go to punch it',power:k.smash?'tap twice to smash it':'tap twice to put it away'}:y<4.7&&spin==='slice'?{slice:'flick down for a drop shot'}:FL)[spin]||FL[spin];return`Now ${t}. {Y} does the rest.`;
@@ -82,7 +82,7 @@ function key(log,won){
   return{...q,text:because(l.k,b)};
 }
 // a start to each point that suits what it teaches
-function seeds(M,ratings,from){return PLAN.map((p,i)=>{for(let s=from+i*977;s<from+i*977+900;s++)if(p.want.includes(M.start(s,i,ratings).move))return s;return from+i})}
+function seeds(M,ratings,from){return PLAN.map((p,i)=>{if(p.p)return from+i;for(let s=from+i*977;s<from+i*977+900;s++)if(p.want.includes(M.start(s,i,ratings).move))return s;return from+i})}
 return{PLAN,tip,move,how,after,key,because,seeds,side};
 })();
 if(typeof module!=='undefined')module.exports=Coach;

@@ -7,8 +7,8 @@ const SHOTS=[['sf','Flat serve'],['ss','Slice serve'],['sk','Kick serve'],['fc',
 const HOUSE={sf:3,ss:4,sk:2,fc:4,fl:3,bc:3,bl:3,ang:3,vol:3,drop:2,lob:3};   // everyone plays the daily with these
 const STYLES={'All-rounder':{sf:3,ss:3,sk:3,fc:3,fl:3,bc:3,bl:3,ang:3,vol:3,drop:3,lob:3},'Big server':{sf:5,ss:4,sk:3,fc:4,fl:3,bc:2,bl:2,ang:2,vol:3,drop:2,lob:2},'Counterpuncher':{sf:2,ss:3,sk:4,fc:4,fl:3,bc:4,bl:4,ang:3,vol:2,drop:2,lob:4},'Net rusher':{sf:4,ss:4,sk:3,fc:3,fl:3,bc:3,bl:2,ang:3,vol:5,drop:4,lob:3}};
 const now0=new Date,DAY=now0.getFullYear()*1e4+(now0.getMonth()+1)*100+now0.getDate();
-const st={ratings:{...HOUSE},stars:{},full:0,streak:null,sigT:0,ven:'beach',cove:0,mute:false,music:true,daily:null,taught:false,live:null,coached:false,duel:null,step:0,who:'chip',wins:0,seenU:0,wonDay:0,moved:0,kept:null,elo:null,sure:0,agg:null,anon:0,cb:0};
-const KEEP=['cb','duel','stars','full','streak','sigT','cove','ven','mute','music','daily','taught','live','coached','step','who','wins','seenU','wonDay','moved','kept','elo','sure','agg','anon'];
+const st={ratings:{...HOUSE},stars:{},full:0,streak:null,sigT:0,ven:'beach',cove:0,mute:false,music:true,daily:null,taught:false,live:null,coached:false,duel:null,step:0,who:'chip',wins:0,seenU:0,wonDay:0,moved:0,kept:null,elo:null,sure:0,agg:null,anon:0,cb:0,last:null,dev:null};
+const KEEP=['cb','duel','stars','full','streak','sigT','cove','ven','mute','music','daily','taught','live','coached','step','who','wins','seenU','wonDay','moved','kept','elo','sure','agg','anon','last','dev'];
 const BLANK=JSON.parse(JSON.stringify(st));
 // takes in saved progress, and mends anything an older copy left behind
 function adopt(o,device){for(const k of KEEP)if(k in o&&(device||!['mute','music'].includes(k)))st[k]=o[k];if(!('coached'in o)&&o.taught&&(o.daily||o.live))st.coached=true;Object.assign(st.ratings,o.ratings||{});if(SHOTS.every(([k])=>st.ratings[k]===HOUSE[k]))Object.assign(st.ratings,STYLES['All-rounder']);if(st.live&&!(st.live.games?.length===2&&st.live.pts?.length===2&&st.live.games.every(v=>v<2)))st.live=null;if(!st.daily?.fin)st.daily=null}
@@ -32,7 +32,7 @@ const HUE={green:'purple',red:'black',Green:'Purple',Red:'Black'},hue=t=>st.cb?S
 const paint2=()=>{M.tint(st.cb);TONES[st.cb?1:0].forEach((c,i)=>TONE[i]=c)},recolor=()=>{st.cb=st.cb?0:1;paint2();if(g.k&&g.map&&mapOn())g.mapper=chart(g.k);save()};
 const key4=()=>`<span class="key4">${[[3,'Great shot'],[2,'Safe'],[1,'Risky'],[0,'Usually misses']].map(([i,t])=>`<span><i style="background:rgb(${M.TINT[i]})"></i>${t}</span>`).join('')}</span>`,cbBtn=()=>`<button class="quiet" data-cb="1">${st.cb?'Back to the usual colors':'Colors hard to tell apart?'}<small>${st.cb?'The map is set for color blindness':'Set the map for color blindness'}</small></button>`;
 const buzz=p=>{try{window.Native?Native.buzz(p):navigator.vibrate?.(p)}catch{}};
-const BUILD='2026-12-26h',LINK=/*LINK*/'https://claude.ai/artifact/4eupfkP8733wBUug9ropDo';
+const BUILD='2026-12-27a',LINK=/*LINK*/'https://claude.ai/artifact/4eupfkP8733wBUug9ropDo';
 const starsOf=id=>st.stars[id]|0,total=()=>TOUR.reduce((a,s)=>a+starsOf(s.id),0),need2=k=>BONUS.find(b=>b[1]===k)?.[0]||0;
 const has=k=>k==='chip'||k==='beach'||(k in CREW?starsOf(k)>0:TOUR.some(s=>s.ven===k)?starsOf(TOUR.find(s=>s.ven===k).id)>0:total()>=need2(k));
 const opened=i=>i===0||starsOf(TOUR[i].id)>0||starsOf(TOUR[i-1].id)>0,stop1=()=>TOUR.find((s,i)=>opened(i)&&!starsOf(s.id))||TOUR.reduce((a,b)=>starsOf(b.id)<starsOf(a.id)?b:a);
@@ -44,8 +44,19 @@ const dress=()=>{window.World?.who?.(st.who);window.World?.rival?.(riv())};
 // a win at a tour stop is worth a star, up to three. Each star makes them tougher next time
 function earn(){const m=match;m.unlock=null;if(m.mode!=='set'||!m.stop||m.won<3)return;st.wins++;const was=starsOf(m.riv),T0=total();if(m.lvl>was){st.stars[m.riv]=m.lvl;m.gain=true;if(!was)m.unlock=[0,'who',m.riv];const b=BONUS.find(b=>b[0]>T0&&b[0]<=total());if(b)m.bonus=b[1]}}
 let g={phase:'home'},match=null,T=0,last=0,db=null;
+/* ---------- replays ---------- */
+const Rep=Replay({gl:()=>$('gl'),cv:()=>cv,site:'play.swingtheorytennis.workers.dev',show(){if(Rep.on)call('');side();bug();ui()},progress(n){const e=$('repP');if(e)e.textContent=n+'%'},
+  back(){match?.unlock&&g.phase==='final'?World.who(match.unlock[2]):dress();theme()},
+  video(u){const d=$('sheet');$('sheetIn').innerHTML='<h2>Your video</h2><video class="out" controls playsinline></video><p class="lead">Press and hold the video to save it.</p><button class="go" data-done="1">Done</button>';d.querySelector('video').src=u;if(!d.open)d.showModal?.()}});
+// a dance for whoever won it, their own one when it settled something
+const danceOf=(who,big)=>{const A=World.EMOTES||{},L=Object.keys(A).filter(k=>A[k].win&&!A[k].rare&&(!A[k].by||A[k].by===who)),own=L.filter(k=>A[k].by),P=big&&own.length?own:L,k=P[Math.floor(Math.random()*P.length)]||'disco';return danceAs(k)},danceAs=k=>{const m=World.EMOTES?.[k]||{};return{k,len:clamp(m.len||3,2.6,4.4),tune:m.tune,cues:m.cues||[]}};
+function keep(r){const m=match,y=Folks.me?.name||me(),h=CREW[riv()].name,w=r.won,over=set()&&m.over,f=over?(tie()||m.fin?m.fin:m.games):null,who=w?y:h;
+  Rep.end({won:w,who:st.who,riv:riv(),ven:Art.id,time:Art.time,title:say(over?'Match point':/^\d+-\d+$/.test(g.ttl||'')&&tie()?'Tiebreak, '+g.ttl:g.ttl||'Your point'),names:`${y} vs ${h}`,result:over?`${who} wins ${Math.max(...f)}-${Math.min(...f)}`:set()&&m.game?`Game to ${who}`:`${who} wins the point`,dance:danceOf(w?st.who:riv(),over||m.game),v:w?(['winner','ace'].includes(r.end)?3:0)+(g.log.some(l=>l.sig)?4:0)+g.log.length*.6+(over?2:m.game?1:0):g.log.length*.25})}
+// the two buttons on the court picture. They wait for a new player's introduction to finish
+function repUI(){const ph=g.phase;$('repB').hidden=!(['result','final'].includes(ph)&&Rep.has()&&!Rep.on&&P3())||ph==='final'&&!!match.unlock&&!(g.rv&&T-g.rv.t0>4)}
+function repHTML(){const q=Rep.state(),ph=matchMedia('(pointer:coarse)').matches;return`${q.fail?'<p class="lead">This browser can\'t make a video, but you can watch it as often as you like.</p>':`<button class="go" data-a="clip" ${q.ready?'':'disabled'}>${q.ready?'Save video':'Making your video'}<small id="repP">${q.ready?q.say||(ph?'Keep it or send it to a friend':'Goes to your downloads'):q.pct+'%'}</small></button>`}<div class="two${Rep.two()?' three':''}"><button class="quiet" data-a="replay">Watch again</button>${Rep.two()?`<button class="quiet" data-a="${q.best?'rlast':'rbest'}">${q.best?'Last point':'Best point'}</button>`:''}<button class="quiet" data-a="rdone">Done</button></div>`}
 /* ---------- geometry of the ball and the players ---------- */
-const TOSS=1,LAG=.1,WIN=k=>k.why==='toss'?4.4:feed(k).Tc-LAG;   // seconds you get, and how long the racket takes to come through
+const TOSS=1,LAG=.1,WIN=k=>k.why==='toss'?3.1:feed(k).Tc-LAG;   // seconds you get, and how long the racket takes to come through
 // The ball flies at real speed. If you haven't picked by the time it's close, everything slows down to give you a moment. The tougher the match, the shorter the moment
 const SLOW=()=>lesson()?.2:tips()?[.16,.10,.07][PLAN().help]:match.foe?M.Elo.mid(TUNE.clock.slow,M.Elo.at(match.foe)):TUNE.clock.slow[match.lvl||2],SPEED=()=>{if(g.k.why==='toss')return .9;const r=feed(g.k).Tc-g.t;return lerp(SLOW(),1,sm(TUNE.clock.to,TUNE.clock.from,r))};
 const at=(P,t)=>{const i=clamp(t/.02,0,P.length-1),a=P[Math.floor(i)],b=P[Math.ceil(i)],u=i%1;return{x:lerp(a[1],b[1],u),v:lerp(a[2],b[2],u),y:lerp(a[3],b[3],u)}};
@@ -103,7 +114,7 @@ const COACH=[
 const HELP={help:2,speed:.7,say:'Coach is here. I\'ll show you what\'s open until you win two in a row.'};
 const train=()=>match?.mode==='train',tips=()=>train()||!!match?.help,PLAN=()=>match.help?HELP:Coach.PLAN[match.pt],helped=()=>lesson()||tips();
 function streak(won){const m=match;if(lesson()||train())return;m.run=won?Math.max(0,m.run||0)+1:Math.min(0,m.run||0)-1;m.news=null;if(!m.help&&m.run<=-3){m.help=1;m.run=0;m.news='on'}else if(m.help&&m.run>=2){m.help=0;m.news='off'}}
-const lesson=()=>match?.mode==='lesson',tie=()=>['daily','mine','duel'].includes(match?.mode),set=()=>match?.mode==='set'||tie(),PT=()=>match?.P||(set()?setPoint():lesson()?LESSON:train()?{...M.POINTS[match.pt],title:PLAN().title,stake:PLAN().stake}:M.POINTS[match.pt]),coach=()=>lesson()?COACH[g.log.length]:null;
+const lesson=()=>match?.mode==='lesson',tie=()=>['daily','mine','duel'].includes(match?.mode),set=()=>match?.mode==='set'||tie(),PT=()=>match?.P||(set()?setPoint():lesson()?LESSON:train()?{...M.POINTS[match.pt],...(PLAN().p||{}),title:PLAN().title,stake:PLAN().stake}:M.POINTS[match.pt]),coach=()=>lesson()?COACH[g.log.length]:null;
 /* ---------- match flow ---------- */
 let freshN=0;const SURFS={paris:'clay',beach:'clay',wimb:'grass'};
 // a match: first to two games. Each one starts at love-love, and at 40-40 the next point decides it. At one game each it's a tiebreak to five
@@ -128,9 +139,9 @@ function newMatch(mode,old){
   Snd.wake();if(!P3()){want=old?{mode,old}:mode;if(no3d)broken();else if($('again').hidden)wait('Walking out onto court');return}
   if(!World.loaded(st.who,rv)){wait(Talk.brag(rv).text);World.need([st.who,rv]).then(()=>{wait('');newMatch(mode,old)},()=>wait('The connection dropped. Try again.'));return}
   // lvl is the star you're playing for. foe is how strong that makes him for you, and it holds for the whole match
-  const star=stop?old?.lvl||(away?Math.min(3,starsOf(rv)+1):Math.max(1,starsOf(rv))):0,foe=stop?old?.foe||M.Elo.foe(st.elo.r,star):mode==='daily'?M.Elo.daily(st.elo.r):mode==='duel'?old.foe:0;
+  const star=stop?old?.lvl||(away?Math.min(3,starsOf(rv)+1):Math.max(1,starsOf(rv))):0,foe=stop?old?.foe||M.Elo.foe(st.elo.r,star,st.elo.n|0):mode==='daily'?M.Elo.daily(st.elo.r,st.elo.n|0):mode==='duel'?old.foe:0;
   match={mode,riv:rv,ven:D?homeOf(rv):away?old?.ven||stop.ven:old?.ven||null,foe,lvl:star||(foe?Math.max(1,Math.round(M.Elo.at(foe))):2),elo0:st.elo.r,stop:away,time:D?.time,sig:0,av:[],duel:mode==='duel'?old:null,swapd,seed:D?D.seed:mode==='lesson'?LESSON_SEED:Math.floor(Math.random()*1e6)+1,ratings:['lesson','train','daily','duel'].includes(mode)?{...HOUSE}:mine(),pt:0,done:[],stats:{good:0,n:0}};
-  st.elo=M.Elo.fresh(st.elo);rivalNow();
+  st.elo=M.Elo.fresh(st.elo);rivalNow();Rep.fresh();
   if(D)Object.assign(match,{games:[1,1],pts:[0,0],n:0,first:0,keys:[]});
   if(mode==='set')Object.assign(match,{games:[0,0],pts:[0,0],n:0,first:0,keys:[]},old?.games?{...old,games:[...old.games],pts:[...old.pts]}:{});if(mode==='train'){match.seeds=Coach.seeds(M,match.ratings,match.seed);match.gate=!st.coached}startPoint(mode==='lesson'?2:set()?match.n:match.gate?clamp(st.step|0,0,4):0);resize();
 }
@@ -139,7 +150,7 @@ function rivalNow(){const easy=['lesson','train'].includes(match.mode);match.eas
 function startPoint(i){
   if(!lesson())rivalNow();  dress();{const v=match.ven||st.ven;if(Art.id!==v)Art.set(v);theme()}
   freshN++;Snd.quiet();
-  M.mePlay(st.who);match.pt=i;if(set()){match.showing=null;match.showing=setPoint();if(!(match.pts[0]+match.pts[1]))match.keys=[]}if(match.seeds)match.seed=match.seeds[i];const p=PT();Art.set(null,p.time);g={phase:'intro',fresh:freshN,t:0,log:[],k:M.start(match.seed,set()?p:i,match.ratings)};Phys.surface(SURFS[Art.id]||'hard');moveWait(g.k);
+  M.mePlay(st.who);match.pt=i;if(set()){match.showing=null;match.showing=setPoint();if(!(match.pts[0]+match.pts[1]))match.keys=[]}if(match.seeds)match.seed=match.seeds[i];const p=PT();Art.set(null,p.time);Rep.begin();g={phase:'intro',ttl:p.title,fresh:freshN,t:0,log:[],k:M.start(match.seed,set()?p:train()&&PLAN().p||i,match.ratings,train()?PLAN().force:null)};Phys.surface(SURFS[Art.id]||'hard');moveWait(g.k);
   if(match.news==='on')call('Coach is back','Three in a row got away. Let\'s read him together.');else if(match.news==='off')call('You\'ve got this','Two in a row. Coach takes a seat.');else if(match.gate&&i===0)call('Coach time','Green on his side is a great shot. Red usually misses.');else if(match.swapd&&!match.n){call(`${match.swapd} steps in`,'Nobody plays themselves.');match.swapd=''}else call(p.title,p.stake);
   side();bug();ui();sz='';resize();Snd.hush(false);
   match.big=set()&&/point/i.test(p.title||'');umpScore();if(!match.hi&&!lesson()){match.hi=1;Snd.line(set()&&Math.random()<.5?match.riv:st.who,'go',.85,set()?tb()?2.3:2.2:.3)}
@@ -156,53 +167,58 @@ function labBall(c,k){
 function openBall(k){
   g.cordT=0;  g.ask=0;  g.k=k;g.phase=k.why==='toss'?'aim':'in';g.t=0;g.trail=[];g.swung=null;g.hopped=false;g.pp=0;if(!(k.why==='toss'&&k.no===1&&g.mv))moveIn(k);g.sig=false;g.ring=g.res=g.pick=g.aim=g.best=g.goal=g.ex=g.fin=null;g.tossT=null;g.cstep=0;g.frozen=false;g.tip=g.word=null;g.waiting=false;g.opts=M.options(k);
   if(k.why!=='toss'){if(!lesson()&&Math.random()<(k.why==='serve'?.6:.28))Snd.line(match.riv,'g',.34);Snd.hit(k.why==='serve'?1.15:k.why==='his'||k.lobbed?.75:.95);if(!lesson())call(k.smash?'Short lob, smash it':k.lobbed?'Lob, get back':'',null,true)}
-  if(!lesson())g.tap=g.pow=null;g.pos=g.fate=g.dest=null;g.need=g.asked=false;g.armed=false;g.solver=M.search(k);phaseIn(k);ui();
+  if(!lesson())g.tap=g.pow=null;g.pos=g.fate=g.dest=null;g.need=g.asked=false;g.nag=0;g.raw=null;g.skip=[0,0,0];g.solver=M.search(k);phaseIn(k);ui();
 }
 /* ---------- defend, rally, attack: the glow under your feet, and the map on his side ---------- */
 const PHASE={def:['Defend','#4db4ff'],neu:['Neutral','#ffffff'],att:['Attack!','#ffc21a']},mapOn=()=>!lesson()&&(tips()||TUNE.map.show==='always'||TUNE.map.show!=='never'&&(tie()||(match?.lvl||2)<2));
 // the map steps back once you're winning: two points in hand and it starts to fade, five and it's a hint. Lose a few and it's back
 const mapSee=won=>{st.sure=clamp((st.sure||0)+(won?1:-1),0,6)},mapA=()=>tips()?1:lerp(TUNE.map.strong,st.cb?.62:TUNE.map.faint,sm(1,5,st.sure||0));
-function phaseIn(k){const was=g.ph;g.ph=k.why==='toss'?'neu':k.ph;g.phT=was===g.ph&&was!=='att'?g.phT:T;g.phNew=was!==g.ph||g.ph==='att';g.map=null;g.fan=null;if(k.why!=='toss'&&mapOn())g.mapper=chart(k)}
+function phaseIn(k){const was=g.ph;g.ph=k.why==='toss'?'neu':k.ph;g.phT=was===g.ph&&was!=='att'?g.phT:T;g.phNew=was!==g.ph||g.ph==='att';g.map=null;g.fan=null;if(mapOn())g.mapper=chart(k)}
 // how good every spot on his side is, with the best spin for it. M.shade picks the color
 const GX=22,GY=26,X0=-4.115,X1=4.115,Y0=.05,Y1=11.885,CX=11,CY=13,cx=i=>-3.95+7.9*i/(CX-1),cy=j=>1.2+10.4*j/(CY-1);
 function*chart(k){
-  const D=new Float32Array(GX*GY*2),sp=['top','slice','flat'],W=new Float32Array(CX*CY),yes=n=>D[n*2+1]>0;let lo=9,hi=-9,best=0;
+  const sv=k.why==='toss',sd=k.court==='deuce'?-1:1,inside=(x,y)=>sv?x*sd>0&&x*sd<4.115&&y<6.4:Math.abs(x)<4.115&&y<11.885,near=(x,y)=>!sv||x*sd>-.9&&y<7.4;
+  const D=new Float32Array(GX*GY*2),sp=['top','slice','flat'],W=new Float32Array(CX*CY),Q=[],yes=n=>D[n*2+1]>0;let lo=9,hi=-9,best=0;
   // how good each spot is, on a coarse grid. A shot can't win more often than it goes in, so most spins are ruled out cheaply
-  for(let j=0;j<CY;j++)for(let i=0;i<CX;i++){let b=0;for(const p of sp){if(M.odds(k,cx(i),cy(j),p)<=b)continue;b=Math.max(b,M.aim(k,cx(i),cy(j),p).win)}W[j*CX+i]=b;if(b>best)best=b;yield 0}
+  for(let j=0;j<CY;j++)for(let i=0;i<CX;i++){const x=cx(i),y=cy(j);if(!near(x,y))continue;let b=0,f=0,q='',pin=0;for(const p of sp){if(!sv&&M.odds(k,x,y,p)<=b)continue;const o=M.aim(k,x,y,p);if(p==='flat')f=o.win;if(o.win>b){b=o.win;q=p;pin=o.pin}}W[j*CX+i]=b;if(b>best)best=b;if(inside(x,y))Q.push({x,y,w:b,sp:f>=b-.02?'flat':q,pin});yield 0}
   // how often it goes in, on a fine one
-  for(let j=0;j<GY;j++){const y=Y0+(Y1-Y0)*(j+.5)/GY;for(let i=0;i<GX;i++){const x=X0+(X1-X0)*(i+.5)/GX,q=(j*GX+i)*2;if(Math.abs(x)>=4.115||y>=11.885)continue;let mx=0;for(const p of sp)mx=Math.max(mx,M.odds(k,x,y,p));D[q]=mx;D[q+1]=1;
-    if(mx>=TUNE.map.okay&&y>4.2){const a=Math.atan2(x-k.you[0],y+k.you[1]);if(a<lo)lo=a;if(a>hi)hi=a}}yield 0}
-  const E=D.slice(),bar=M.barOf(k,best),share=[0,0,0,0];let ins=0;
+  for(let j=0;j<GY;j++){const y=Y0+(Y1-Y0)*(j+.5)/GY;for(let i=0;i<GX;i++){const x=X0+(X1-X0)*(i+.5)/GX,q=(j*GX+i)*2;if(!inside(x,y))continue;let mx=0;for(const p of sp)mx=Math.max(mx,sv?M.aim(k,x,y,p).pin:M.odds(k,x,y,p));D[q]=mx;D[q+1]=1;
+    if(!sv&&mx>=TUNE.map.okay&&y>4.2){const a=Math.atan2(x-k.you[0],y+k.you[1]);if(a<lo)lo=a;if(a>hi)hi=a}}yield 0}
+  const E=D.slice(),bar=M.barOf(k,best),share=[0,0,0,0],marks=[];let ins=0;
+  // the best green spot for a flick up, a flick down and a tap. Where there's no green, the best safe one
+  {const L=Q.map(q=>({...q,g:M.shade(q.pin,q.w,bar).grade})),top=Math.max(0,...L.map(q=>q.g)),C=L.filter(q=>q.g===top&&top>1&&q.w>best-.14).sort((a,b)=>b.w-a.w);for(const q of C)if(marks.length<3&&!marks.some(m=>m.sp===q.sp||Math.hypot(m.x-q.x,(m.y-q.y)*.7)<(sv?1.3:1.9)))marks.push(q)}
   for(let j=0;j<GY;j++)for(let i=0;i<GX;i++){const n=j*GX+i;if(!yes(n))continue;let a=0,w=0;for(let v=-1;v<2;v++)for(let u=-1;u<2;u++){const x=i+u,y=j+v,z=y*GX+x;if(x<0||y<0||x>=GX||y>=GY||!yes(z))continue;const q=(u?1:2)*(v?1:2);a+=E[z*2]*q;w+=q}D[n*2]=a/w}
   yield 0;
   // painted at three times the detail, so the edges are smooth
   const w=GX*3,h=GY*3,C=new Uint8ClampedArray(w*h*4),mid=(F,nx,ny,u,v,st,ok)=>{u=clamp(u,0,nx-1.001);v=clamp(v,0,ny-1.001);const p=u|0,q=v|0,f=u-p,g=v-q;let a=0,z=0;for(const[i,j,t]of[[p,q,(1-f)*(1-g)],[p+1,q,f*(1-g)],[p,q+1,(1-f)*g],[p+1,q+1,f*g]]){const n=j*nx+i;if(ok&&!ok(n))continue;a+=F[n*st]*t;z+=t}return z?a/z:0};
-  for(let j=0;j<h;j++){const y=Y0+(Y1-Y0)*(j+.5)/h;for(let i=0;i<w;i++){const x=X0+(X1-X0)*(i+.5)/w,n=(j*w+i)*4;
+  for(let j=0;j<h;j++){const y=Y0+(Y1-Y0)*(j+.5)/h;for(let i=0;i<w;i++){const x=X0+(X1-X0)*(i+.5)/w,n=(j*w+i)*4;if(sv&&!inside(x,y))continue;
     
     const s=M.shade(mid(D,GX,GY,(i+.5)/3-.5,(j+.5)/3-.5,2,yes),mid(W,CX,CY,(x+3.95)/7.9*(CX-1),(y-1.2)/10.4*(CY-1),1),bar);C.set([...s.c,212],n);share[s.grade]++;ins++}if(j%8===0)yield 0}
-  return{C,w,h,lo,hi,bar,best,share:share.map(v=>v/ins)};
+  return{C,w,h,lo,hi,bar,best,marks,share:share.map(v=>v/ins)};
 }
 // the same colors for one spot, spin by spin: red, orange, yellow, green
 const TONES=[['#ff5b52','#ffa040','#ffd428','#3df08a'],['#c3bfcc','#f0862e','#ffe14a','#a583ff']],TONE=[...TONES[0]],barNow=()=>g.map?.bar??M.barOf(g.k,g.best?.win??.8),gradeOf=o=>M.shade(o.pin,o.win,barNow()).grade;
 /* ---------- hitting: press his court to aim, then flick or let go as the ball arrives ---------- */
 const live=()=>(g.phase==='in'||g.phase==='aim')&&!g.pick;
 const left=()=>g.k.why==='toss'?(g.tossT==null?null:TOSS-g.tossT):WIN(g.k)-g.t;      // seconds until the sweet spot
-function aimAt(x,y){const k=g.k;x=clamp(x,-4.3,4.3);y=clamp(y,.8,12.2);g.aim={...(g.aim||{}),odds:null,x,y,o:M.aim(k,x,y,y<4.7&&k.why!=='toss'?'slice':k.volley||k.smash?'flat':'top')};return g.aim.o}
+function aimAt(x,y){const k=g.k;x=clamp(x,-4.3,4.3);y=clamp(y,.8,12.2);g.aim={...(g.aim||{}),odds:null,want:null,x,y,o:M.aim(k,x,y,y<4.7&&k.why!=='toss'?'slice':k.volley||k.smash?'flat':'top')};return g.aim.o}
 function target(){const k=g.k,n=g.log.length;return g.goal??=[()=>M.aim(k,-3.5,4.5,'slice'),()=>M.aim(k,2.9,8.6,'top'),()=>M.aim(k,2.7,9.1,'flat')][n]()}
 function press(px,py,id){
   if(g.pick&&g.tap&&g.pick.spin==='flat'&&performance.now()-g.tap.t<TAP2&&g.tap.at&&Math.hypot(px-g.tap.at[0],py-g.tap.at[1])<70)return power();
-  if(!lesson()&&g.pick&&g.phase==='in'&&g.hitIn>.5&&Art.unP(px,py)?.[1]<.9){if(g.sig){g.sig=false;g.armed=true;match.sig=TUNE.star.need}g.pick=g.swung=g.ex=null;g.grade=null}      // changed your mind: there's still time
+  if(!lesson()&&g.pick&&g.phase==='in'&&g.hitIn>.5&&Art.unP(px,py)?.[1]<.9){if(g.sig){g.sig=false;st.sigT--;match.sig=TUNE.star.need}g.pick=g.swung=g.ex=null;g.grade=null}      // changed your mind: there's still time
   if(!live())return;const q=Art.unP(px,py);if(!q)return;const[x,y]=q,c=coach(),step=c&&c.steps[g.cstep];
+  // a serve waits for you, so a tap left over from the screen before, or one nowhere near the box, isn't a serve
+  if(g.k.why==='toss'&&!c){if(g.ask<.45){g.skip[0]++;return}const s=(g.k.court==='deuce'?-1:1)*x;if(y<.9&&(s<-.6||s>4.9||-y>7.2||-y<.2)){g.skip[1]++;g.boxT=T;return nudge('Press inside the glowing box.')}}
   if(c){                                      // practice point: only the coached press counts
     if(!g.frozen){if(!g.aim)nudge('Not yet. Watch him first.');return}
     const o=target();if(!(y<.5&&Math.hypot(x-o.tx,(-y-o.ty)*.7)<2.4))return nudge('Close. Press the glowing spot.');
     g.frozen=false;g.aim={id,held:true,px,py,hist:[[performance.now(),px,py,o.tx,o.ty]]};aimAt(o.tx,o.ty);Snd.tick();ui();return}
   if(y>=.9||y<-17)return;
-  g.aim={id,held:true,px,py,hist:[[performance.now(),px,py,x,-y]]};aimAt(x,-y);g.frozen=false;Snd.tick();ui();
+  g.aim={id,held:true,px,py,hist:[[performance.now(),px,py,x,-y]]};g.raw=[r2(x),r2(-y),0,performance.now(),py];aimAt(x,-y);g.frozen=false;Snd.tick();ui();
 }
 const FLICK={ms:95,px:26,v:.42};
 function drag(px,py,id,ts){
-  const a=g.aim;if(!live()||!a?.held||a.id!==id)return;const now=performance.now();a.hist.push([now,px,py,a.x,a.y]);while(a.hist.length>2&&now-a.hist[0][0]>FLICK.ms)a.hist.shift();
+  const a=g.aim;if(!live()||!a?.held||a.id!==id)return;const now=performance.now();if(g.raw&&Math.abs(g.raw[4]-py)>Math.abs(g.raw[2]))g.raw[2]=Math.round(g.raw[4]-py);a.hist.push([now,px,py,a.x,a.y]);while(a.hist.length>2&&now-a.hist[0][0]>FLICK.ms)a.hist.shift();
   const h=a.hist[0],dy=py-h[2],dt=Math.max(8,now-h[0]);
   if(Math.abs(dy)>=FLICK.px&&Math.abs(dy)/dt>=FLICK.v){aimAt(h[3],h[4]);if(!lesson()){g.aim.px=h[1];g.aim.py=h[2]}swing(dy<0?'top':'slice');if(g.aim)g.aim.hist=[[now,px,py,g.aim.x,g.aim.y]];return}
   if(lesson())return;const q=Art.unP(px,py);if(q&&q[1]<.9&&Math.hypot(px-(a.sx??=px),py-(a.sy??=py))>7){aimAt(q[0],-q[1]);g.aim.px=px;g.aim.py=py}
@@ -212,11 +228,14 @@ function release(id,ts){
   if(a.hist.length>1&&Math.abs(dy)>=13&&performance.now()-l[0]<60){aimAt(h[3],h[4]);if(!lesson()){g.aim.px=h[1];g.aim.py=h[2]}swing(dy<0?'top':'slice')}else{const at0=[l[1],l[2]];swing('flat');if(g.pick)g.tap={t:performance.now(),at:at0}}   // a tap is flat. A second one makes it a power shot
 }
 const TAP2=420;
-function power(){if(g.sig)return;const k=g.k,p=g.pick,o=M.aim(k,p.tx,p.ty,'power');g.tap=null;if(!(g.hitIn>.03))return;g.pick=o;g.swung.big=1;g.pow=T;Snd.go();buzz([10,30,16]);ui()}
+// a ball you can really hit: at the net, a smash, or anything on gold
+const canPow=k=>k.why!=='toss'&&!!(k.volley||k.smash||k.ph==='att'||M.sitter(k)>.45);
+function power(){if(g.sig)return;const k=g.k;if(!canPow(k)){g.tap=null;g.skip[2]++;if(T-(g.noPow||-9)>4){g.noPow=T;g.say=T+1.6;hint(k.why==='toss'?'One tap is enough to serve.':'Save the double tap for gold balls and the net.')}return}const p=g.pick,o=M.aim(k,p.tx,p.ty,'power');g.tap=null;if(!(g.hitIn>.03))return;g.pick=o;g.swung.big=1;g.pow=T;Snd.go();buzz([10,30,16]);ui()}
 // pick the spot and the spin, and Chip swings when the ball gets there
 function swing(spin){
   if(!live()||!g.aim)return;const k=g.k,c=coach();if(c&&spin!==c.spin&&!(c.spin==='power'&&spin==='flat'))return again({slice:'That one needs a flick down. Try again.',top:'That one needs a flick up. Try again.',power:'No flick this time. Just tap it twice.'}[c.spin]);
-  let o=c?target():M.aim(k,g.aim.x,g.aim.y,spin);g.sig=false;if(g.armed&&!c&&M.ready(k)){g.sp=M.special(k,g.aim.x,g.aim.y);o=g.sp.o;o.name=SIG[st.who].name;g.sig=true;g.armed=false;match.sig=0;st.sigT=1}g.pick=o;g.ex={auto:1,e:0,raw:0,G:1,P:1,dir:1};g.grade='auto';g.frozen=g.waiting=false;
+  let o=c?target():M.aim(k,g.aim.x,g.aim.y,spin);if(!c&&train()&&spin==='flat'&&PLAN().help===2&&(g.nag|0)<3&&k.why!=='toss'&&!k.volley&&!k.smash){const ls=lessonSpin(),q=ls||spinFor(k,g.aim.x,g.aim.y);if(ls||(q==='top'||q==='slice')&&M.aim(k,g.aim.x,g.aim.y,q).win>o.win+.03){g.nag=(g.nag|0)+1;g.aim=null;g.frozen=!!g.tip;ui();return nudge(`That was a tap. Press again and flick ${q==='top'?'up':'down'}.`)}}
+  g.sig=false;if(!c&&starGo(k)){g.sp=M.special(k,g.aim.x,g.aim.y);o=g.sp.o;o.name=SIG[st.who].name;g.sig=true;match.sig=0;st.sigT=(st.sigT|0)+1}if(g.raw)g.raw[5]=Math.round(performance.now()-g.raw[3]);g.pick=o;g.ex={auto:1,e:0,raw:0,G:1,P:1,dir:1};g.grade='auto';g.frozen=g.waiting=false;
   const sv=k.why==='toss';if(sv&&g.tossT==null)g.tossT=0;const n=sv?g.tossT:g.t,tc=(sv?TOSS:WIN(k))+LAG;g.hitIn=tc-n;g.swung={n,tc,auto:1,id:strokeOf(k,spin)};if(g.aim.px!=null)g.ring=[g.aim.px,g.aim.py];touch(k,tc);g.aim=null;buzz(10);ui();
 }
 // where the strings will meet the ball, so the swing lands on it
@@ -226,15 +245,17 @@ function touch(k,tc){
 function again(t){const c=coach();g.aim=null;g.tossT=null;g.t=c.at*WIN(g.k);g.frozen=true;g.hopped=true;g.ep=(g.ep||0)+1;ui();nudge(t)}
 const quick=id=>{const o=live()&&!lesson()&&g.opts.find(o=>o.id===id);if(o){g.aim={id:-1,held:false,hist:[]};aimAt(o.tx,o.ty);g.frozen=false;Snd.tick();ui()}};
 function nudge(t){const e=$('hint');hint(t);g.say=T+1.3;e.classList.remove('shake');void e.offsetWidth;e.classList.add('shake')}
-const sigOn=()=>!!match&&!lesson()&&g.phase==='in';
-function sigArm(){if(!match||(match.sig||0)<TUNE.star.need||!sigOn()||g.pick)return;if(!M.ready(g.k))return nudge(SIG[st.who].not);g.armed=!g.armed;Snd.tick();buzz(12);ui()}
-function sigUI(){const b=$('sig'),on=sigOn();b.hidden=!on;if(!on)return;const v=(match.sig||0)/TUNE.star.need,full=v>=1,go=full&&M.ready(g.k),k=[v,!!g.armed,st.who,go].join();if(b.dataset.k===k)return;b.dataset.k=k;b.style.setProperty('--v',v);b.style.setProperty('--c',SIG[st.who].trail);b.className=(full?'full ':'')+(go?'sgo ':'')+(g.armed?'armed':'');b.setAttribute('aria-pressed',!!g.armed);b.setAttribute('aria-label',full?`${SIG[st.who].name}, ${go?'ready now':SIG[st.who].when}`:`Signature shot, ${Math.round(v*100)} percent`);b.querySelector('span').textContent=full?(g.armed?'Armed':go?SIG[st.who].name:SIG[st.who].when):''}
+const sigOn=()=>!!match&&!lesson()&&!train()&&g.phase==='in',starGo=k=>!!match&&!train()&&(match.sig||0)>=TUNE.star.need&&!match.keep&&M.ready(k);
+// it goes off by itself on the first ball that suits it. Tapping the star saves it for later
+function sigArm(){if(!match||(match.sig||0)<TUNE.star.need||!sigOn()||g.pick)return;match.keep=!match.keep;Snd.tick();buzz(12);ui();nudge(match.keep?'Saved. Tap the star again when you want it.':`Ready. ${SIG[st.who].not}`)}
+function sigUI(){const b=$('sig'),on=sigOn();b.hidden=!on;if(!on)return;const v=(match.sig||0)/TUNE.star.need,full=v>=1,go=full&&M.ready(g.k),kp=full&&!!match.keep,k=[v,kp,st.who,go].join();if(b.dataset.k===k)return;b.dataset.k=k;b.style.setProperty('--v',v);b.style.setProperty('--c',SIG[st.who].trail);b.className=(full?'full ':'')+(go&&!kp?'sgo armed ':'')+(kp?'kept':'');b.setAttribute('aria-pressed',!kp);b.setAttribute('aria-label',full?`${SIG[st.who].name}, ${kp?'saved for later':go?'your next shot':SIG[st.who].when}`:`Signature shot, ${Math.round(v*100)} percent`);b.querySelector('span').textContent=full?(kp?'Saved':go?SIG[st.who].name+'!':SIG[st.who].when):''}
+const sv0=k=>k.why==='toss';
 function strike(){                            // racket meets ball
   const k=g.k;let o=g.pick,late=false;if(!o){late=true;g.aim=null;o=M.LATE(k);g.ex=null;g.grade='late'}
   let best=g.best;if(lesson())best=o;else if(!best){let q;do q=g.solver.next();while(!q.done);best=q.value}if(!late&&o.win>best.win)best=o;
   const a=g.ex?Math.abs(g.ex.e)/g.ex.G:9,choice=late?0:Math.round(60*clamp(1-(best.win-o.win)/.2,0,1)),timing=late||g.ex.auto?0:g.grade==='perfect'?40:g.grade==='good'?Math.round(lerp(38,28,a)):Math.round(22*clamp(1-(a-1)/1.2,0,1));
-  const auto=!!g.ex?.auto,res=lesson()?M.scripted(k,o,g.log.length):g.sig&&!late?{...g.sp.res}:M.play(k,o,late?undefined:g.ex);if(!lesson()&&!late&&!g.sig){const b=match.sig||0;match.sig=Math.min(TUNE.star.need,b+(choice>=56?1:choice>=40?.5:0));if(b<TUNE.star.need&&match.sig>=TUNE.star.need){g.rdy=T;Snd.ready()}}g.log.push({k,opts:g.opts,o,best,late,grade:g.grade,e:g.ex?.raw,choice,timing,pts:auto?Math.round(choice/.6):choice+timing,res,ask:g.ask,sig:!!g.sig,map:g.map?.share});
-  g.big=g.grade==='perfect'||auto&&choice>=56;if(auto)g.word=g.sig?null:choice>=56?['Great spot','#d9ff5a']:choice>=40?['Good spot','#7dffb0']:o.pin<.8?['Risky','#ffb13d']:choice>=22?['Safe','#ffffff']:['Easy for him','#ffc08a'];g.word&&=[say(g.word[0]),g.word[1]];if(late)g.word=null;if(tips())g.fb=Coach.after(g.log.at(-1));g.res=res;g.o=o;g.hitAt=T;
+  const auto=!!g.ex?.auto,res=lesson()?M.scripted(k,o,g.log.length):g.sig&&!late?{...g.sp.res}:M.play(k,o,late?undefined:g.ex);if(!lesson()&&!late&&!g.sig){const b=match.sig||0;match.sig=Math.min(TUNE.star.need,b+(choice>=56?1:choice>=40?.5:0));if(b<TUNE.star.need&&match.sig>=TUNE.star.need){g.rdy=T;Snd.ready()}}g.log.push({k,opts:g.opts,o,best,late,grade:g.grade,e:g.ex?.raw,choice,timing,pts:auto?Math.round(choice/.6):choice+timing,res,ask:g.ask,sig:!!g.sig,map:g.map?.share,raw:g.raw,skip:[...g.skip,g.nag|0]});
+  g.big=g.grade==='perfect'||auto&&choice>=56;if(auto)g.word=g.sig?null:choice>=56?['Great spot','#d9ff5a']:choice>=40?['Good spot','#7dffb0']:o.pin<.8?['Risky','#ffb13d']:choice>=22?['Safe','#ffffff']:['Easy for him','#ffc08a'];g.word&&=[say(g.word[0]),g.word[1]];if(auto&&!g.sig&&!late&&!lesson()&&!sv0(k)&&o.spin==='flat'&&choice<40&&!k.volley&&!k.smash){const q=spinFor(k,o.tx,o.ty);if((q==='top'||q==='slice')&&M.aim(k,o.tx,o.ty,q).win>o.win+.07)g.word=[q==='top'?'Flick up there':'Flick down there','#ffd9a0']}if(late)g.word=null;if(tips())g.fb=Coach.after(g.log.at(-1));g.res=res;g.o=o;g.hitAt=T;
   g.cp=k.why==='toss'?tossBall(g.tossT??TOSS+LAG):feed(k).at(warp(g.t,WIN(k),feed(k).Tc));const sv=k.why==='toss';launch(sv?(g.pp||1)*k.T:warp(g.t,WIN(k),feed(k).Tc));
 }
 /* ---------- the flight of your shot, and what happens if it ends the point ---------- */
@@ -287,6 +308,7 @@ function moveIn(k){
 }
 // during your shot: you recover, he split-steps, chases, and swings if he can get there
 function moveOut(tau){
+  const CH=g.chase,TS=g.ts,chased=t=>at(CH,Math.max(0,t)*TS);      // his run belongs to this ball, so a replay later still finds it
   const k=g.k,o=g.o,r=g.res,f=g.fin,sv=k.why==='toss',old=g.mvIn=f?.opphit&&g.mvIn||g.mv,id=old.you.id,sid=g.swung?.id||id,Y0=old.you.hitAt,land=sv?(k.sv?.26:.50):o.kind==='approach'||k.volley?.12:.30,R=r.fault||f?.net!=null&&!f.opphit&&Y0[1]<8?Y0:g.dest||r.me||ready(),T=g.Tc,far=Math.hypot(R[0]-Y0[0],R[1]-Y0[1]),t1=r.fault?f.T+.7:g.dest||r.me?Math.max(land+.3,T):Math.min(T-.1,land+.5+far/3.4),stay=r.end==='frame';
   let yt=t=>{const y=Y0[1]+go('you',id,Math.min(t,.5)),u=stay?0:ease(clamp((t-land)/Math.max(.4,t1-land),0,1));return[lerp(Y0[0],R[0],u),lerp(y,R[1],u)]};
   if(f?.opphit&&g.yp)yt=g.yp;g.yp=yt;
@@ -313,7 +335,7 @@ function choose(p){
 // what he does with your ball, now that you're standing wherever you ended up
 function fate(pos){const R=lesson()?M.scripted(g.k,g.o,g.log.length-1,pos):g.sig?M.gift(g.k,g.o,g.res,pos):M.play(g.k,g.o,g.ex||undefined,pos);if(R.next){R.next.p0=g.C;feed(R.next)}return R}
 function settle(){
-  const q=g.yp?.(g.Tc),pos={...(g.pos||M.drift(g.k,g.o,g.res)),...(q?{me:[...q]}:{})},R=fate(pos),l=g.log.at(-1);l.res=R;l.pos=g.pos?.id||null;
+  const q=g.yp?.(g.Tc),pos={...(g.pos||M.drift(g.k,g.o,g.res)),...(q?{me:[...q]}:{})},R=fate(pos),l=g.log.at(-1);l.res=R;l.pos=g.pos?.id||null;l.moved=!!g.pos;
   if(R.next){g.hopped=false;openBall(R.next);return}
   g.res=R;Snd.hush(true);g.evT=g.keyT=null;g.phase='fin';g.fin=finale();g.beat=0;g.cam=0;g.evi=Math.max(0,g.fin.ev.findIndex(e=>e[0]>=g.t-.03));g.ep=(g.ep||0)+1;moveOut(0);ui();
 }
@@ -378,7 +400,7 @@ function emoteFor(who,win,open=true,still,quick){
 const emLen=(k,most)=>k==='smash'||World.EMOTES?.[k]?.by||k==='worm'?World.EMOTES[k].len:Math.min(most,World.EMOTES?.[k]?.len||2.4);
 // the words for whichever player is dancing right now
 const emo=(k,et,win,o)=>k in OLD?{...o,mo:null,pose:k,brow:win?(k==='flex'?.3:0):k==='tantrum'?1:-.9,eyes:win?1.05:k==='tantrum'?.8:1.25}:{...o,mo:null,pose:win?'joy':'slump',emote:k,et};
-function emStart(e){e.on=true;if(!lesson()&&(e.t0===0||e.len>0)&&Math.random()<.85){const w=e.who==='you'?g.won:!g.won;Snd.line(e.who==='you'?st.who:riv(),w&&Math.random()<.16?'h':w?'w':'l',.9,e.t0?.15:.75)}const m=World.EMOTES?.[e.k];if(m?.tune)Snd.tune(m.tune,e.len+.3);e.i=0}
+function emStart(e){e.on=true;if((e.who==='you')===!!g.won&&World.EMOTES?.[e.k]?.win)Rep.dance(danceAs(e.k));if(!lesson()&&(e.t0===0||e.len>0)&&Math.random()<.85){const w=e.who==='you'?g.won:!g.won;Snd.line(e.who==='you'?st.who:riv(),w&&Math.random()<.16?'h':w?'w':'l',.9,e.t0?.15:.75)}const m=World.EMOTES?.[e.k];if(m?.tune)Snd.tune(m.tune,e.len+.3);e.i=0}
 function emCues(e,t){const q=World.EMOTES?.[e.k]?.cues;while(q&&e.i<q.length&&t>=q[e.i][0])Snd.cue(q[e.i++][1]);if(e.k==='smash'&&t>2.45&&!e.said){e.said=true;Snd.ump('abuse');call('Racket abuse!',`Warning, ${CREW[e.who==='opp'?riv():st.who].sir}`)}}
 // new players get a dance after every point. As the rating climbs they fade out, until only a finished game earns one
 // Ordinary misses get one half as often, and a short one
@@ -389,19 +411,27 @@ function after(){
   const r=g.res;g.phase='after';g.t=0;g.won=r.won;Snd.hush(false);r.won?Snd.cheer(match.pt===4?1.4:1):Snd.groan();
   g.goal=null;if(lesson()){call('Game, set, match!','You win it');Snd.cheer(1.5)}else call(r.won?'Your point':'His point',{winner:'Clean winner',ace:'Ace'}[r.end]||r.call.replace('!',''));g.bits=r.won&&!calm?Array.from({length:lesson()?90:44},(_,i)=>[Math.random(),-Math.random()*.4,.25+Math.random()*.5,Math.random()*7,i%4]):null;
   const avg=Math.round(g.log.reduce((a,b)=>a+b.pts,0)/g.log.length);g.avg=avg;for(const l of g.log){match.stats.n++;if(!l.late&&l.best.win-l.o.win<.06)match.stats.good++}g.key=lesson()?null:Coach.key(g.log,r.won);
-  mapSee(r.won);if(!L0())jot(r);if(set()){st.elo=M.Elo.point(st.elo,match.foe||match.lvl,r.won,match.ease);save()}streak(r.won);if(set()){match.av.push(avg);setScore(r.won);const m=match,cost=k=>k.good?0:k.l.late?.4:k.l.best.win-k.l.o.win;m.keys.push(g.key);if(m.game)g.key=r.won?m.keys.findLast?.(k=>k.good)||m.keys.at(-1):m.keys.reduce((a,b)=>cost(b)>cost(a)?b:a);call(m.over?(tie()?(r.won?'Tiebreak to you!':'Tiebreak to {R}'):r.won?'Game, set, match!':'Match to {R}'):m.game?(r.won?'Your game':'His game'):r.won?'Your point':'His point',m.game?(tie()?m.fin:m.games).join('-'):{winner:'Clean winner',ace:'Ace'}[r.end]||r.call.replace('!',''))}
-  else match.done[match.pt]={won:r.won,avg,call:r.call,key:g.key};bug();if(!lesson())umpPoint(r);
+  mapSee(r.won);if(!L0()){jot(r);match.rec.fps=Math.round(1000/(msA||16.7));Folks.log(match.rec)}if(set()){st.elo=M.Elo.point(st.elo,match.foe||match.lvl,r.won,match.ease);save()}streak(r.won);if(set()){match.av.push(avg);setScore(r.won);const m=match,cost=k=>k.good?0:k.l.late?.4:k.l.best.win-k.l.o.win;m.keys.push(g.key);if(m.game)g.key=r.won?m.keys.findLast?.(k=>k.good)||m.keys.at(-1):m.keys.reduce((a,b)=>cost(b)>cost(a)?b:a);call(m.over?(tie()?(r.won?'Tiebreak to you!':'Tiebreak to {R}'):r.won?'Game, set, match!':'Match to {R}'):m.game?(r.won?'Your game':'His game'):r.won?'Your point':'His point',m.game?(tie()?m.fin:m.games).join('-'):{winner:'Clean winner',ace:'Ace'}[r.end]||r.call.replace('!',''))}
+  else match.done[match.pt]={won:r.won,avg,call:r.call,key:g.key};bug();if(!lesson()){umpPoint(r);keep(r)}
   // inside a game only one of them gets a moment, so the match keeps moving
   if(set()&&!match.game){if(Math.random()>=party())return plain();const w=Math.random()<.62?r.won:!r.won,who=w?'you':'opp',small=!g.fin?.big,k=emoteFor(who,who==='you'?r.won:!r.won,true,false,small),e={who,k,t0:0,len:small?1.6:emLen(k,2.3)};g.em=who==='opp'?{opp:e,you:{who:'you',k:r.won?'strut':'tantrum',t0:e.len,len:0,skip:1}}:{opp:null,you:e};g.said=['',''];ui();return}
   const L=lesson();if(!L&&!(set()&&match.game)&&Math.random()>=party())return plain();
   const a=L?null:emoteFor('opp',!r.won),b=L&&!calm&&World.EMOTES?'guitar':emoteFor('you',r.won),la=a?emLen(a,2.3):.55;
   g.em={opp:a&&{who:'opp',k:a,t0:0,len:la},you:{who:'you',k:b,t0:la,len:emLen(b,L?3.7:3)}};g.said=[$('call').firstChild?.textContent||'',$('call').querySelector('small')?.textContent];ui();
 }
+// where somebody was when they stopped, and what they were playing on. It's how we find the spots where people give up
+const device=()=>{const u=navigator.userAgent,v=r=>(r.exec(u)?.[1]||'').replace(/_/g,'.'),app=window.Native?'app':/Instagram|FBA[NV]|Snapchat|TikTok|musical_ly|Line\//.test(u)?'inside another app':/CriOS|Chrome/.test(u)?'Chrome':/FxiOS|Firefox/.test(u)?'Firefox':/Edg/.test(u)?'Edge':/Safari/.test(u)?'Safari':'other';
+  return{on:/iPhone/.test(u)?'iPhone '+v(/OS (\d+(?:_\d+)?)/):/iPad/.test(u)?'iPad '+v(/OS (\d+(?:_\d+)?)/):/Android/.test(u)?'Android '+v(/Android (\d+)/):/Mac/.test(u)?'Mac':/Windows/.test(u)?'Windows':'other',app,w:innerWidth,h:innerHeight,load:ready3}};
+let ready3=null,msA=0;
+const place=()=>g.phase==='home'?$('sheet').open?'home, '+(open||'window'):'home':`${{lesson:'first lesson',train:'coached points',set:'tour match',daily:'daily tiebreak',duel:'friend challenge'}[match?.mode]||'game'}, ${g.phase==='final'?'finished':'point '+((set()?match.n:match?.pt|0)+1)}`;
+function gone(how){const r=match?.rec;if(r&&!r.over)r.left={how,point:r.pts.length+1,during:g.phase,sec:Math.round((Date.now()-r.at)/1000)}}
+function leaving(){if(LAB||!Folks.me)return;gone('closed');if(match?.rec&&!match.rec.over)Folks.log(match.rec);st.last=[Date.now(),place()];st.dev=device();save();Folks.flush?.()}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)leaving();else if(match?.rec?.left&&!match.rec.over)delete match.rec.left});
 // what gets written down about every point, for tuning the game later. The columns are named in cols
-const COLS='situation,his ball,trouble,spin,x,y,chance to win,best chance,best x,best y,best spin,seconds to pick,too late',L0=()=>lesson()||LAB,r2=v=>Number.isFinite(v)?Math.round(v*100)/100:null,r3=v=>Number.isFinite(v)?Math.round(v*1000)/1000:null;
-function jot(r){const m=match,at=Date.now();m.rec??={id:`${Folks.me?.id||'guest'}-${at.toString(36)}`,who:Folks.me?.id||'guest',name:Folks.me?.name||'Guest',at,build:BUILD,mode:m.mode,as:st.who,riv:m.riv,lvl:m.lvl,court:Art.id,phone:narrow(),r0:Math.round(st.elo.r),...(m.foe?{foe:m.foe}:{}),...(m.mode==='daily'?{day:m.seed}:{}),cols:COLS,pts:[]};
+const COLS='situation,his ball,trouble,spin,x,y,chance to win,best chance,best x,best y,best spin,seconds to pick,too late,pressed x,pressed y,finger up or down,finger time,steered,ignored taps',L0=()=>lesson()||LAB,r2=v=>Number.isFinite(v)?Math.round(v*100)/100:null,r3=v=>Number.isFinite(v)?Math.round(v*1000)/1000:null;
+function jot(r){const m=match,at=Date.now();m.rec??={id:`${Folks.me?.id||'guest'}-${at.toString(36)}`,who:Folks.me?.id||'guest',name:Folks.me?.name||'Guest',at,build:BUILD,mode:m.mode,as:st.who,riv:m.riv,lvl:m.lvl,court:Art.id,phone:narrow(),dev:device(),r0:Math.round(st.elo.r),...(m.foe?{foe:m.foe}:{}),...(m.mode==='daily'?{day:m.seed}:{}),cols:COLS,pts:[]};
   const s=g.log.map(l=>({ph:l.k.why==='toss'?'serve':l.k.smash||l.k.volley?'net':l.k.ph,gap:Math.max(0,l.best.win-l.o.win),good:!l.late&&l.best.win-l.o.win<.06,late:!!l.late,sp:l.o.spin,t:r2(l.ask)}));
-  m.rec.pts.push({won:r.won?1:0,end:r.end,serve:PT().role==='serve'?1:0,score:set()?[...m.games,...m.pts]:[m.pt],help:r2(m.ease),shots:g.log.map((l,i)=>[s[i].ph,l.k.his||l.k.why,r2(l.k.d),l.late?'late':l.sig?'star':l.o.spin,r2(l.o.tx),r2(l.o.ty),r3(l.o.win),r3(l.best.win),r2(l.best.tx),r2(l.best.ty),l.best.spin,s[i].t,l.late?1:0])});
+  m.rec.pts.push({won:r.won?1:0,end:r.end,serve:PT().role==='serve'?1:0,score:set()?[...m.games,...m.pts]:[m.pt],help:r2(m.ease),shots:g.log.map((l,i)=>[s[i].ph,l.k.his||l.k.why,r2(l.k.d),l.late?'late':l.sig?'star':l.o.spin,r2(l.o.tx),r2(l.o.ty),r3(l.o.win),r3(l.best.win),r2(l.best.tx),r2(l.best.ty),l.best.spin,s[i].t,l.late?1:0,...(l.raw?[l.raw[0],l.raw[1],l.raw[2],l.raw[5]??null]:[null,null,null,null]),l.moved?1:0,l.skip?.some(Boolean)?l.skip.join('/'):0])});
   const lvl=train()?0:m.lvl;st.agg=Folks.tally(st.agg,{point:{won:r.won,end:r.end,s},lvl})}
 function jotEnd(){const m=match,c=m?.rec;if(!c||c.over)return;c.over=1;c.r1=Math.round(st.elo.r);c.score=m.fin||m.games||null;if(m.av?.length)c.shot=Math.round(m.av.reduce((x,y)=>x+y,0)/m.av.length);if(set()){c.won=m.games[0]>m.games[1]?1:0;st.agg=Folks.tally(st.agg,{match:{won:!!c.won,r:st.elo.r},lvl:m.lvl,riv:m.riv})}save();Folks.log(c)}
 function result(){Snd.quiet();if(lesson()){st.taught=true;save();if(!st.coached)return newMatch('train')}if(train()&&match.gate){st.step=match.pt+1;save()}if(set()&&match.over)return finishMatch();if(set()&&!match.game)return startPoint(match.n);if(match?.rec)Folks.log(match.rec);g.phase='result';call('');side();bug();ui()}
@@ -411,12 +441,12 @@ function finishMatch(){
   if(match.mode==='daily'&&st.daily?.day!==DAY){const y=new Date(now0);y.setDate(y.getDate()-1);const Y=y.getFullYear()*1e4+(y.getMonth()+1)*100+y.getDate();st.streak={day:DAY,n:st.streak?.day===Y?st.streak.n+1:1};match.day1=1;st.daily={day:DAY,score:match.score,won:match.won,fin:match.fin,riv:match.riv,lvl:match.lvl,foe:match.foe};match.first1=true}
   save();if(match.day1){rankMe();if(bell())ring()}if(set())brag();if(match.won>2)Snd.cheer(1.5);call('');side();ui();bug();
 }
-function home(){if(g.phase==='home')return;if(match?.rec)Folks.log(match.rec);Snd.quiet();Snd.hush(false);g={phase:'home'};match=null;if(guest){st.who=guest;guest=null}M.rival();dress();Art.set(st.ven,HOMETIME);theme();call('');side();bug();ui();hint('')}
+function home(){if(g.phase==='home')return;Rep.stop();gone('home');if(match?.rec)Folks.log(match.rec);Snd.quiet();Snd.hush(false);g={phase:'home'};match=null;if(guest){st.who=guest;guest=null}M.rival();dress();Art.set(st.ven,HOMETIME);theme();call('');side();bug();ui();hint('')}
 Phys.scale(Phys.TALL);
 const HOMETIME='day',SHOOTT=3.6,ORDER=[0,5,2,3,4];
 /* ---------- clockwork ---------- */
 const onSide=matchMedia('(orientation:landscape) and (max-height:480px) and (pointer:coarse)');
-function frame(n){requestAnimationFrame(frame);if(onSide.matches&&!LAB){last=n;return}const raw=n-last,dt=Math.min(.05,raw/1000||0);last=n;DT=dt;T+=dt;if(!P3())return;if(raw)World.pace(raw);step(dt);Snd.level(ph0());try{paint();bad=0;if(poster>0&&!--poster)$('poster').classList.add('off')}catch(e){if(!bad++)console.error(e);if(bad===40)broken()}}
+function frame(n){requestAnimationFrame(frame);if(onSide.matches&&!LAB){last=n;return}const raw=n-last,dt=Math.min(.05,raw/1000||0);last=n;DT=dt;T+=dt;if(!P3())return;if(Rep.on){try{Rep.tick(dt,T);bad=0}catch(e){console.error(e);if(++bad>3){bad=0;Rep.stop()}}return}if(raw){World.pace(raw);if(raw<400&&['in','out','fin'].includes(g.phase))msA=msA?lerp(msA,raw,.02):raw}step(dt);Snd.level(ph0());try{paint();bad=0;if(poster>0&&!--poster)$('poster').classList.add('off')}catch(e){if(!bad++)console.error(e);if(bad===40)broken()}}
 const ph0=()=>{const p=g.phase;return['home','final','result'].includes(p)?'menu':p==='fin'&&g.slow>.3?'tense':set()&&match.big?'big':'play'};
 // what the umpire says
 const NM=()=>[ 'n_'+st.who,'n_'+match.riv ];
@@ -461,7 +491,7 @@ function step(dt){
 // the ball clips the tape: the net shakes, everything slows, and nobody breathes
 const cordSlow=(c,t)=>calm?1:1-.72*sm(c-.10,c,t)*(1-sm(c+.22,c+.6,t));
 function clipped(x){g.cordT=T;g.cordX=x;Snd.cord();Snd.ump('cord');if(g.phase!=='fin')call('Net cord!','',true)}
-const DUSTY={paris:1,beach:1},puffAt=b=>{if(b)World.poof(b.x??b[0],b.y??b[1],DUSTY[Art.id]?14:7,DUSTY[Art.id]?1.2:.8)};
+const DUSTY={paris:1,beach:1},puffAt=b=>{if(!b)return;const q=[b.x??b[0],b.y??b[1],DUSTY[Art.id]?14:7,DUSTY[Art.id]?1.2:.8];World.poof(...q);Rep.poof(q)};
 function hopIn(){if(g.phase!=='in'||g.hopped)return;const f=feed(g.k),b=f.B[0];if(b&&b.t<f.Tc&&warp(g.t,WIN(g.k),f.Tc)>=b.t){g.hopped=true;Snd.bounce();puffAt(b)}}
 const sm=(a,b,v)=>{const t=clamp((v-a)/(b-a),0,1);return t*t*(3-2*t)};
 /* ---------- painting ---------- */
@@ -472,9 +502,9 @@ let DT=.016;
 function scene(o={}){
   if(g.sig&&g.res&&['out','fin'].includes(g.phase)){const t=g.t;o.sig=sigShow(t,g.fin?.opphit??(g.fin?g.fin.key+.25:g.Tc));if(t<.22&&!calm)o.shake=.13}
   if(match&&o.you&&!o.view&&['in','out','aim'].includes(g.phase)&&!lesson()){const a=g.phase==='in'?Math.min(1,(T-(g.phT||0))/.25+(g.phNew?0:1)):g.phase==='out'?clamp(1-g.t/.45,0,1):0;if(a>0&&g.ph)o.glow={x:o.you.x,y:o.you.y,c:PHASE[g.ph][1],a:a*(g.ph==='neu'?.55:1),p:g.ph==='att'?1:0}}
-  if(g.map&&g.k&&(g.phase==='in'||g.phase==='out'&&g.t<.25)){const m=g.map,a=clamp((T-g.mapT)/.18,0,1)*(g.phase==='out'?1-g.t/.25:g.pick?.55:1)*mapA();o.map={C:m.C,w:m.w,h:m.h,x0:X0,x1:X1,y0:Y0,y1:Y1,a,key:m};if(m.hi>m.lo)o.fan={x:g.k.you[0],y:g.k.you[1],lo:m.lo,hi:m.hi,a:a*(g.pick?.4:1)}}
+  if(g.map&&g.k&&(g.phase==='in'||g.phase==='aim'&&leant()||g.phase==='out'&&g.t<.25)){const m=g.map,a=clamp((T-g.mapT)/.18,0,1)*(g.phase==='out'?1-g.t/.25:g.pick?.55:1)*mapA();o.map={C:m.C,w:m.w,h:m.h,x0:X0,x1:X1,y0:Y0,y1:Y1,a,key:m};if(m.hi>m.lo)o.fan={x:g.k.you[0],y:g.k.you[1],lo:m.lo,hi:m.hi,a:a*(g.pick?.4:1)}}
   if(g.cordT&&T-g.cordT<1.1){o.ripple=Math.exp(-(T-g.cordT)*4.5)*.8;o.ripX=g.cordX}
-  Art.clear();o.ghosts=null;o.cut??=g.phase==='result'?'key'+match?.pt:g.phase==='home'||g.phase==='final'?'home':'pt'+match?.pt+(g.fresh||0);World.draw(o,T,DT);if(o.under)o.under();if(o.over)o.over();if(o.hud)o.hud();
+  if(match&&!LAB)Rep.see(o,g,DT);Art.clear();o.ghosts=null;o.cut??=g.phase==='result'?'key'+match?.pt:g.phase==='home'||g.phase==='final'?'home':'pt'+match?.pt+(g.fresh||0);World.draw(o,T,DT);if(o.under)o.under();if(o.over)o.over();if(o.hud)o.hud();
 }
 function runner(k,t){const e=at(k.path,t),run=k.move==='net'?1:clamp(Math.abs(e.v)/3.6,0,1);return{e,o:{x:e.x,y:-e.y,run,dir:Math.abs(e.v)>.3?Math.sign(e.v):0,ph:t*(9+Math.abs(e.v)*1.6)}}}
 // everything the court needs to draw one player right now. st is [stroke, seconds from contact]
@@ -484,33 +514,38 @@ const going=(k,t)=>{const e=at(k.path,t),b=at(k.path,Math.max(0,t-.12));return{x
 // how far along his path he is right now. His body, the arrows and the coach all read this one clock
 const seen=k=>(k.why==='toss'?g.pp||0:clamp(warp(g.t,WIN(k),feed(k).Tc)/feed(k).Tc,0,1))*k.T;
 // no arrow until he's really committed to the way he'll end up going
+const leant=()=>{if(g.seen!==g.k&&seen(g.k)>=.55*g.k.T){g.seen=g.k;g.mapT=T}return g.seen===g.k},mapShown=()=>!!g.map&&!lesson()&&(g.phase==='in'||g.phase==='aim'&&leant());
+// the flick each good spot wants, pinned to the map until your finger's down
+function flickMarks(){if(!mapShown()||g.pick||g.aim)return;const a=clamp((T-g.mapT)/.25,0,1)*Math.max(.62,mapA());if(tips()&&PLAN().help===2&&g.tip)return;for(const m of g.map.marks)Art.badge(m.x,-m.y,m.sp==='power'?'flat':m.sp,a,calm?0:T)}
 const sure=(k,t)=>{const v=at(k.path,t).v,z=k.path.at(-1)[2],m=k.why==='toss'?.22:.35;if(Math.abs(v)<=m||Math.abs(z)<=m||Math.sign(v)!==Math.sign(z))return false;if(k.why==='toss')return true;
   const n=warp(g.t,WIN(k),feed(k).Tc),b=g.mv.opp.at;return(b(n)[0]-b(Math.max(0,n-.09))[0])*z>.012};   // and his body has to be going that way too
 function cheat(k,t){const m=going(k,t);if(sure(k,t))Art.chev(m.x,m.y+.15,Math.sign(m.vx),0,T);else if(k.why==='toss'&&Math.abs(m.vy)>.5)Art.chev(m.x,m.y+(m.vy>0?.5:-.4),0,Math.sign(m.vy),T)}
 function dribbled(w,A){const d=Phys.dribble(T,w==='you'?1.42:1.62),q=World.out(w,[.24,0,.50]);return{ball:[A[0]+q[0],A[1]+q[1],d.z],bz:World.up(w,d.z)+.10}}
-const mark=(o,hot,on=true)=>Art.reticle(o.tx,-o.ty,Math.max(.42,(o.land?.sx||.4)*.8),Math.max(.5,(o.land?.sy||.5)*.8),mapOn()&&g.k.why!=='toss'&&!g.sig?TONE[!g.pick&&g.aim?.odds?Math.max(...g.aim.odds):gradeOf(o)]:hot?'#4dff9a':'#e6f034',0,on);
+const mark=(o,hot,on=true)=>Art.reticle(o.tx,-o.ty,Math.max(.42,(o.land?.sx||.4)*.8),Math.max(.5,(o.land?.sy||.5)*.8),mapOn()&&(g.k.why!=='toss'||mapShown())&&!g.sig?TONE[!g.pick&&g.aim?.odds?Math.max(...g.aim.odds):gradeOf(o)]:hot?'#4dff9a':'#e6f034',0,on);
 // the coach speaks once Lobbo has shown what he's doing. The ones who fake first need a moment longer
 const speak=()=>PLAN().help===0?.72:g.k.why==='toss'?.62:['burst','lean','leanline'].includes(g.k.move)?.6:.5;
 const told=()=>{const k=g.k,t=seen(k),z=Math.abs(k.path.at(-1)[2]);return t>=speak()*k.T&&(z<.35||sure(k,t))||g.waiting};
+const lessonSpin=()=>train()&&PLAN().help===2&&!g.log.length&&g.k.why!=='toss'&&PLAN().spin||null;
 function advise(){const k=g.k;if(!g.best){let q;do q=g.solver.next();while(!q.done);g.best=q.value}
-  g.tip=Coach.tip(k,g.best);if(train()&&match.pt===0&&!g.log.length&&k.why!=='toss')g.tip={...g.tip,text:'Green is a great shot. Yellow is safe. Orange is risky, and red usually misses. Press the arrow.'};if(PLAN().help===2)g.frozen=true;ui()}
+  const ls=lessonSpin();if(ls){let b=null;for(const x of[-3,-2.3,-1.4,0,1.4,2.3,3])for(const y of[8.6,9.4,10.1]){const o=M.aim(k,x,y,ls);if(!b||o.win>b.win)b=o}g.best=b}
+  g.tip=Coach.tip(k,g.best);if(train()&&match.pt===0&&!g.log.length&&k.why!=='toss')g.tip={...g.tip,text:'Green is great, yellow is safe, red usually misses. Press the arrow, then flick up.'};if(PLAN().help===2)g.frozen=true;ui()}
 function aimUnder(){
   const k=g.k,w=k.court==='deuce'?-1:1,sv=k.why==='toss',c=coach();
   if(tips()&&g.tip&&!g.aim&&!g.pick&&PLAN().help===1){const b=g.best,q=.2+.1*Math.sin(T*5),x0=clamp(b.tx-1.5,-4.1,4.1),x1=clamp(b.tx+1.5,-4.1,4.1),y0=clamp(b.ty-1.9,.6,11.8),y1=clamp(b.ty+1.9,.6,11.8);Art.area([[x0,-y0,0],[x1,-y0,0],[x1,-y1,0],[x0,-y1,0]],'#e6f034',q)}
-  else if(!g.pick&&!c&&!g.aim){const a=sv?.16+.07*Math.sin(T*5):Math.max(0,.2-g.t*.22);if(a>0)sv?Art.area([[0,-6.4,0],[w*4.115,-6.4,0],[w*4.115,0,0],[0,0,0]],'#f4ff8a',a):Art.area([[-4.115,-11.885,0],[4.115,-11.885,0],[4.115,0,0],[-4.115,0,0]],'#f4ff8a',a)}
+  else if(!g.pick&&!c&&!g.aim){const a=sv?g.boxT&&T-g.boxT<.9?.62:mapShown()?0:.34+.12*Math.sin(T*5):Math.max(0,.2-g.t*.22);if(sv&&g.tossT==null)Art.frame4([[0,-6.4,0],[w*4.115,-6.4,0],[w*4.115,-.15,0],[0,-.15,0]],g.boxT&&T-g.boxT<.9?1:.72+.28*Math.sin(T*5));if(a>0)sv?Art.area([[0,-6.4,0],[w*4.115,-6.4,0],[w*4.115,0,0],[0,0,0]],'#f4ff8a',a):Art.area([[-4.115,-11.885,0],[4.115,-11.885,0],[4.115,0,0],[-4.115,0,0]],'#f4ff8a',a)}
   if(g.pick)return mark(g.pick,true);if(g.aim?.o)mark(g.aim.o)
 }
 function aimOver(){
-  const k=g.k,c=coach();cheat(k,seen(k));if(g.pick)return;
+  const k=g.k,c=coach();cheat(k,seen(k));if(g.pick)return;flickMarks();
   if(c&&g.frozen){const s=c.steps[g.cstep],e=runner(k,Math.min(1,g.t/WIN(k))*k.T).e;
     const o=target();Art.beacon(o.tx,-o.ty,T);return}
   if(tips()&&g.tip&&!g.aim&&PLAN().help){const sv=k.why==='toss',e=runner(k,seen(k)).e,v=k.path.at(-1)[2];
-    if(PLAN().help===2)Art.beacon(g.best.tx,-g.best.ty,T)}
+    if(PLAN().help===2){const q=lessonSpin()||spinFor(k,g.best.tx,g.best.ty);Art.beacon(g.best.tx,-g.best.ty,T,q==='power'?'flat':q)}}
 
 }
 const bar3=()=>{if(g.aim||g.pick)meter()};
 // what each flick does, drawn around your finger
-function meter(){const a=g.aim;if(!a?.o)return;g.ring=a.px!=null?[a.px,a.py]:Art.P(a.x,-a.y).slice(0,2);Art.flicks(...g.ring,g.k.why==='toss'?['Kick','Slice']:[a.o.kind==='lob'?'Lob':'Topspin',a.y<4.7?'Drop':'Slice'],coach()?.spin,T,coach()?coach().spin==='power'?'Tap twice':null:M.sitter(g.k)>.45?'Tap twice: power':'Tap: flat',mapOn()&&!lesson()&&g.k.why!=='toss'?(a.odds??=['top','slice','flat'].map(p=>gradeOf(M.aim(g.k,a.x,a.y,p)))).map(v=>TONE[v]):null)}
+function meter(){const a=g.aim;if(!a?.o)return;g.ring=a.px!=null?[a.px,a.py]:Art.P(a.x,-a.y).slice(0,2);Art.flicks(...g.ring,g.k.why==='toss'?['Kick','Slice']:[a.o.kind==='lob'?'Lob':'Topspin',a.y<4.7?'Drop':'Slice'],coach()?.spin,T,coach()?coach().spin==='power'?'Tap twice':null:canPow(g.k)?'Tap twice: power':'Tap: flat',mapOn()&&!lesson()?(a.odds??=['top','slice','flat'].map(p=>gradeOf(M.aim(g.k,a.x,a.y,p)))).map(v=>TONE[v]):null,coach()||g.k.why==='toss'?null:a.want??=lessonSpin()||spinFor(g.k,a.x,a.y))}
 function graded(){if(g.pow!=null&&T-g.pow<.8){const o=g.o||g.pick;Art.pop('Power!','#ff7a4d',(T-g.pow)*1.1,g.ring)}const t=T-(g.hitAt||-9);if(t>1||!g.word)return;const[w,c]=g.word;if(t<.32&&g.cp)Art.burst(g.cp[0],g.cp[1],g.cp[2]+.13,t/.32,c,g.big);Art.pop(w,c,t,g.ring)}
 function paint(){
   const ph=g.phase,k=g.k;$('clock').style.transform='scaleX(0)';
@@ -561,7 +596,7 @@ function paint(){
         const Ch=g.t<eb.t0?{...Yo,mo:null,face:turn(g.t),pose:w?'roar':'slump'}:emo(eb.k,g.t-eb.t0,w,{...Yo,face:turn(g.t)});
         scene({view:'cheer',star:first?'opp':'you',vt,opp:Lo,you:Ch,ball:null,off,still:calm,cheer:w?1:.4});return bits()}
     if(b&&b[2]>.02)push(b);
-    scene({opp:O,you:Yo,ball:b,spin:f?.opphit&&t>f.opphit?210:t>g.hopT?240:g.fly?.top,trail:ph==='fault'||(f&&t>f.key+.12&&!f.quick)?[]:g.trail,off,zoom,fin,shake:!calm&&g.big&&T-g.hitAt<.14?.09:!calm&&f&&f.quick&&t<.05?.05:0,mark:mk,ripple:f?.net!=null&&t>f.key?Math.exp(-(t-f.key)*4):0,ripX:f?.net||0,
+    scene({opp:O,you:Yo,ball:b,spin:f?.opphit&&t>f.opphit?210:t>g.hopT?240:g.fly?.top,trail:ph==='fault'||(f&&t>f.key+.12&&!f.quick)?[]:g.trail,off,zoom,fin,shake:!calm&&g.big&&T-g.hitAt<.14?.09:!calm&&f&&f.quick&&t<.05?.05:0,mark:mk,stamp:ph==='fin'&&!r.fault&&g.evT&&t>=f.key-.001&&g.keyT?[f.tag,(T-g.keyT-.1)/.2,f.good?'#e6f034':'#ff6a45',f.who?.15:.22]:null,ripple:f?.net!=null&&t>f.key?Math.exp(-(t-f.key)*4):0,ripX:f?.net||0,
       under(){if(ph==='out'&&u<.8)mark(o,true)},over(){if(ph==='out')steerUI()},hud(){graded();if(ph==='fin'&&!r.fault&&g.evT&&t>=f.key-.001)Cine.stamp(Art.c,...Art.size(),f.tag,(T-g.keyT-.1)/.2,f.good?'#e6f034':'#ff6a45',f.who?.15:.22);if(ph==='fin'&&t>=f.key)g.keyT??=T}});
   }
 }
@@ -581,7 +616,7 @@ function benchPaint(){
 }
 // somebody new walks out, or somewhere new opens
 function revealPaint(){
-  const[,k,id]=match.unlock,e=g.rv??=(()=>{const A=World.EMOTES||{},m=k==='who'?Object.keys(A).find(q=>A[q].by===id&&A[q].win)||'disco':'disco';if(A[m]?.tune)Snd.tune(A[m].tune,6);g.bits=calm?null:Array.from({length:80},(_,i)=>[Math.random(),-Math.random()*.4,.18+Math.random()*.3,Math.random()*7,i%4]);call(k==='who'?'New player!':'New court!',k==='who'?CREW[id].full:Art.V[id].name);return{m,t0:T}})(),t=T-e.t0;if(t>4&&$('call').textContent)call('');
+  const[,k,id]=match.unlock,e=g.rv??=(()=>{const A=World.EMOTES||{},m=k==='who'?Object.keys(A).find(q=>A[q].by===id&&A[q].win)||'disco':'disco';if(A[m]?.tune)Snd.tune(A[m].tune,6);g.bits=calm?null:Array.from({length:80},(_,i)=>[Math.random(),-Math.random()*.4,.18+Math.random()*.3,Math.random()*7,i%4]);call(k==='who'?'New player!':'New court!',k==='who'?CREW[id].full:Art.V[id].name);return{m,t0:T}})(),t=T-e.t0;if(t>4&&$('call').textContent){call('');repUI()}
   const Z0=10-Math.max(0,(World.cast.you.c.tall||1)-1)*7;k==='who'?scene({view:'home',cheer:1,still:calm,fz:Z0,you:{x:0,y:Z0,face:0,mo:null,pose:'joy',emote:e.m,et:calm?1:t%((World.EMOTES?.[e.m]?.len||4)+.5),mvk:.35},opp:null,ball:null,cut:'rv'}):scene({view:'home',shoot:2,st:g.st=(g.st??1)+DT,cheer:1,still:calm,ball:null,cut:'rv'});
   if(g.bits){const c=Art.c,[W,H]=Art.size(),cs=[Art.v.trim,'#fff',Art.v.you.a,'#ff8f7a'];g.bits.forEach(q=>{const y=((q[1]+t*q[2])%1.2)*H*1.1;c.save();c.translate(q[0]*W+Math.sin(t*3+q[3])*9,y);c.rotate(q[3]+t*4);c.fillStyle=cs[q[4]];c.fillRect(-4,-2.5,8,5);c.restore()})}
 }
@@ -595,12 +630,12 @@ const GRID=['L2','X','R2','L1','M','R1'];
 function ui(){sigUI();
   const ph=g.phase,on=['intro','toss','in','aim','out','fin','fault','after'].includes(ph),c=coach(),k=g.k;$('row').hidden=!on;document.body.classList.toggle('live',on);document.body.classList.toggle('lesson',on&&helped());if(!on)return;
   const n=lesson()?Math.min(2,g.log.length-(live()||ph==='intro'?0:1)):0;$('tag').hidden=!helped();if(train())$('tag').innerHTML=`<b>${match.pt+1} of 5</b> Coach`;else if(match.help)$('tag').innerHTML=`<b>${match.run||0} of 2 wins</b> Coach`;if(lesson())$('tag').innerHTML=`<b>${Math.max(0,n)+1} of 3</b> ${COACH[Math.max(0,n)].tag}`;
-  if(ph==='intro')return hint(lesson()?'You\'re {Y}, one point from beating {R}. I\'ll talk you through it.':tips()?match.gate&&!g.log.length&&match.pt===0?'Nice finish. Now five real points together, then today\'s tiebreak opens.':PLAN().say:PT().role==='serve'?'You serve this one.':'You return this one.');
+  if(ph==='intro')return hint(lesson()?'You\'re {Y}, one point from beating {R}. I\'ll talk you through it.':tips()?match.gate&&!g.log.length&&match.pt===0?'Nice finish. Now five real points together, then your first match.':PLAN().say:PT().role==='serve'?'You serve this one.':'You return this one.');
   if(ph==='toss')return hint(tips()?'Here comes his serve. Watch where he goes right after he hits it.':'Here comes his serve. Watch where he goes.');
   if(live()){
     if(c)return hint(g.frozen?c.steps[g.cstep][1]:g.aim?c.go:c.watch);
-    if(!g.aim&&k.why!=='toss'&&match.sig>=TUNE.star.need&&!st.sigT&&!g.frozen)return hint(g.armed?`${SIG[st.who].name} is armed. Press a spot and hit it.`:M.ready(k)?`Now! Tap the star for ${SIG[st.who].name}, then hit.`:`Your star is full. ${SIG[st.who].not}`);
-    if(tips()){if(g.aim){const q=spinFor(k,g.aim.x,g.aim.y);return hint(Coach.how(k,q,g.aim.y))}return hint(g.tip?g.tip.text:g.waiting?WAITS:g.log.length&&g.fb?g.fb:k.why==='toss'?(k.no===2?'Second serve. Watch his lean again.':'Watch which way he leans.'):'Watch which way he goes.')}
+    if(!g.aim&&k.why!=='toss'&&(st.sigT|0)<3&&!g.frozen&&!train()&&match.sig>=TUNE.star.need&&!match.keep)return hint(M.ready(k)?`Star shot! Pick a spot and ${SIG[st.who].name} does the rest.`:`Your star is full. ${SIG[st.who].not}`);
+    if(tips()){if(g.aim){const q=lessonSpin()||spinFor(k,g.aim.x,g.aim.y);return hint(Coach.how(k,q,g.aim.y))}return hint(g.tip?g.tip.text:g.waiting?WAITS:g.log.length&&g.fb?g.fb:k.why==='toss'?(k.no===2?'Second serve. Watch his lean again.':'Watch which way he leans.'):'Watch which way he goes.')}
     if(g.aim)return hint(g.aim.y<4.7&&k.why!=='toss'?'Flick down for a drop shot, up for a short angle, or tap for flat.':k.why==='toss'?'Tap for flat, flick up to kick it, or down to slice it.':k.smash?'Tap twice to smash it.':k.volley?'Tap to punch it. Tap twice for power.':'Tap for flat, flick up for topspin, or down for slice.');if(g.map&&!g.waiting&&k.ph==='def'&&g.map.share[3]<.01)return hint('No green from here. Play it safe in the yellow and get back.');return hint(g.waiting?k.why==='toss'?WAITS:'Quick! Press a spot, then tap or flick.':k.why==='toss'?(k.no===1?'Which way is he leaning? Press the other side, then tap or flick.':'Second serve. Watch his lean, press a spot, then tap or flick.'):k.smash?'Short lob! Tap the open side twice to smash it.':k.volley?'You\'re at the net. Punch it to the open side.':{def:'You\'re defending. Slice it back deep to buy time.',att:'You\'re attacking. Go for a corner or an angle, then swipe up.',neu:'Rally. Topspin deep, and wait for a shorter ball.'}[k.ph])}
   if(mustGo()&&g.asked)return hint('He\'s stretched, so go get him. Swipe up to run {Y} to the net.');
   if(tips()&&PLAN().help&&ph==='out'&&g.res?.he&&!g.pos)return hint(Coach.move(g.k,g.res.he));
@@ -611,11 +646,11 @@ function ui(){sigUI();
 }
 const WAITS='Take your time. Press a spot, then tap or flick.';
 // the best spin for the spot under your finger
-const spinFor=(k,x,y)=>{const A=['top','slice','flat','power'],q=A.map(p=>[p,M.aim(k,x,y,p).win]);q.sort((a,b)=>b[1]-a[1]);const t=q.find(v=>v[0]==='top');return k.smash?'power':k.volley||q[0][1]-t[1]>.015?q[0][0]:'top'};
+const spinFor=(k,x,y)=>{const A=['top','slice','flat',...(canPow(k)?['power']:[])],q=A.map(p=>[p,M.aim(k,x,y,p).win]);q.sort((a,b)=>b[1]-a[1]);const t=q.find(v=>v[0]==='top');return k.smash?'power':k.volley||q[0][1]-t[1]>.015?q[0][0]:k.why!=='toss'||q[0][0]==='top'?'top':q[0][0]};
 const hint=t=>{t=say(t);if($('hint').textContent!==t)$('hint').textContent=t};
 function call(a,b,small){a=say(a);b=say(b);const e=$('call');e.className='';e.style.fontSize=small?'clamp(26px,6.8vw,42px)':'';e.style.bottom=small?'24%':g.phase==='after'||g.phase==='final'?'7%':'';e.textContent=a||'';if(b){const s=document.createElement('small');s.textContent=b;e.append(s)}if(a&&!calm){void e.offsetWidth;e.className='in'}}
 function bug(){
-  const on=!!match&&g.phase!=='final'&&!(g.phase==='result'&&(lesson()||set()&&!g.tape));$('bug').hidden=!on;$('pips').hidden=!match;if(!match)return;const p=PT(),s=p.role==='serve';
+  const on=!!match&&!Rep.on&&g.phase!=='final'&&!(g.phase==='result'&&(lesson()||set()&&!g.tape));$('bug').hidden=!on;$('pips').hidden=!match;if(!match)return;const p=PT(),s=p.role==='serve';
   $('bug').innerHTML=[[me(),p.you,s],[CREW[riv()].name,p.opp,!s]].map(([n,[a,b],v])=>`<span><i class="${v?'':'off'}"></i>${n}</span>${tie()?'<span class="g"></span>':`<span class="g">${a}</span>`}<span class="p">${b}</span>`).join('');
   $('pips').hidden=lesson()||set();$('pips').innerHTML=M.POINTS.map((_,i)=>{const d=match.done[i];return`<i class="${d?(d.won?'w':'l'):''} ${i===match.pt&&!d?'now':''}"></i>`}).join('');
 }
@@ -639,7 +674,7 @@ const big=(a,t,s)=>`<button class="go" data-a="${a}">${t}${s?`<small>${s}</small
 const eq=R=>SHOTS.every(([k])=>R[k]===st.ratings[k]),styleName=()=>Object.keys(STYLES).find(s=>eq(STYLES[s]))||'Your own';
 function side(){
   if(LAB){document.body.dataset.ph='play';return}
-  const el=$('side'),ph=g.phase;document.body.dataset.ph=ph==='home'?'home':ph==='result'||ph==='final'?'panel':'play';$('home').hidden=ph==='home';chipName();
+  const el=$('side'),ph=g.phase;repUI();if(Rep.on){el.innerHTML=repHTML();el.hidden=false;el.scrollTop=0;sz='';return resize()}document.body.dataset.ph=ph==='home'?'home':ph==='result'||ph==='final'?'panel':'play';$('home').hidden=ph==='home';chipName();
   if(ph==='result')el.innerHTML=say(resultHTML());else if(ph==='final')el.innerHTML=say(finalHTML());else if(ph==='home')el.innerHTML=say(homeHTML());
   else{el.hidden=narrow();const p=PT();el.innerHTML=say(`<p class="sub">${where()}</p><h2>${p.title}</h2><p>${p.stake}</p><div class="how">${steps3()}</div>`);return}
   el.hidden=false;el.scrollTop=0;sz='';resize();
@@ -648,6 +683,8 @@ const where=()=>lesson()?'Practice point':train()?`Coached point ${match.pt+1} o
 const PAD='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2" fill="currentColor"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
 const LOCKS=`<div class="two">${['Today\'s tiebreak','World tour'].map(t=>`<button class="quiet lock" data-a="train" aria-label="${t}, opens after your coached points"><span>${PAD}${t}</span><small>After coaching</small></button>`).join('')}</div>`;
 const STAR='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2.600 2.900 6.100 6.700.900-4.900 4.600 1.200 6.700L12 17.700 6.100 20.900l1.200-6.700L2.400 9.600l6.700-.900z"/></svg>',starRow=(n,c='')=>`<span class="stars ${c}" role="img" aria-label="${n} of 3 stars">${[1,2,3].map(i=>`<i class="${i<=n?'on':''}">${STAR}</i>`).join('')}</span>`;
+// nobody's first match should be a hard one: it's Lobbo, and he's half asleep
+const debut=()=>st.coached&&!((st.agg?.m?.[0]|0)+(st.agg?.m?.[1]|0))&&!total(),firstGo=()=>`<button class="go" data-play="lobbo">Your first match<small>Lobbo, taking it easy. First to 2 games.</small></button>`;
 const today=()=>st.daily?.day===DAY?st.daily:null,fresh=()=>st.streak&&(st.streak.day===DAY||(()=>{const y=new Date(now0);y.setDate(y.getDate()-1);return st.streak.day===y.getFullYear()*1e4+(y.getMonth()+1)*100+y.getDate()})())?st.streak.n:0;
 const sc=f=>`${f[0]}-${f[1]}`;
 // the four stops, and the courts that stars open
@@ -756,11 +793,11 @@ function duelHTML(c){const d=c&&Duel.read(c);return d?`<h2>You've been challenge
 function homeHTML(){
   const d=today(),L=st.live;
   if(!st.taught)return`${narrow()?'<p class="lead">Aim where it\'s green, get back into position, and attack when you get a short ball.</p>':`<h2>How to play</h2><div class="how" style="margin-bottom:10px">${steps3()}</div>`}${big('learn','Learn to play','One guided point, then five with a coach.')}${LOCKS}`;
-  if(!st.coached)return`<p class="lead">Finish your ${st.step?'coached points':'five coached points'} to open up today's tiebreak.</p>${big('train',st.step?'Keep going with your coach':'Start with your coach',`Point ${(st.step|0)+1} of 5`)}${LOCKS}${st.step?'':qt('learn','Do the first point again')}`;
+  if(!st.coached)return`<p class="lead">Finish your ${st.step?'coached points':'five coached points'}, then play your first match.</p>${big('train',st.step?'Keep going with your coach':'Start with your coach',`Point ${(st.step|0)+1} of 5`)}${LOCKS}${st.step?'':qt('learn','Do the first point again')}`;
   const o=ofDay(DAY),c=CREW[o.riv],n=fresh(),w=d&&d.fin[0]>d.fin[1],nx=stop1();
   const tour=L?`<button class="${d?'go':'quiet'}" data-a="resume">Resume match<small>${CREW[L.riv||'lobbo'].name}, ${L.games[0]===L.games[1]?'level at':L.games[0]>L.games[1]?'you\'re up':'you\'re down'} ${L.games.join('-')}</small></button>`:`<button class="${d?'go':'quiet'}" data-open="tour">World tour<small>${total()?`${total()} of 12 stars. Next: ${CREW[nx.id].name}`:'Four rivals, four home courts'}</small></button>`;
   const day=d?`<button class="quiet" data-a="share">Challenge a friend<small>You ${w?'won':'lost'} today ${w?sc(d.fin):`${d.fin[1]}-${d.fin[0]}`}, score ${d.score}</small></button>`:big('daily','Today\'s tiebreak',`First to 5 against ${c.name}${n>1?`. ${n} days in a row`:''}`);
-  return`${d?tour+day:day+tour}<div class="two">${L?`<button class="quiet" data-open="tour">World tour<small>${total()} of 12 stars</small></button>`:qt('train','Practice','5 points with a coach')}<button class="quiet" data-open="duel">Friend's code<small>Beat their score</small></button></div>
+  return`${debut()&&!L?firstGo()+day.replace('class="go"','class="quiet"'):d?tour+day:day+tour}<div class="two">${L?`<button class="quiet" data-open="tour">World tour<small>${total()} of 12 stars</small></button>`:qt('train','Practice','5 points with a coach')}<button class="quiet" data-open="duel">Friend's code<small>Beat their score</small></button></div>
   <div class="links"><button data-open="court">Court: ${Art.V[st.ven].short}</button><button data-open="who">Player: ${me()}</button></div>`;
 }
 // one shot from the point: the best thing you did, or the one worth changing
@@ -770,7 +807,7 @@ const talkHTML=q=>!q?'':q.tip?`<div class="tk"><p><b>${esc(q.by)}</b>${esc(q.tex
 // the situation that cost you most today: that's what the advice should be about
 const weak=()=>{const f=form(st.agg);return f?{serve:'toss'}[f[1][0]]||f[1][0]:'neu'};
 const talk=()=>{const l=g.key?.l,k=l?.k;return g.say2??=Talk.next({ph:k?k.why==='toss'?'toss':k.volley||k.smash?'net':k.ph:'neu',won:set()?match.won!==false&&match.won!==0:g.won,big:set()&&tb(),me:st.who,riv:riv()})};
-const stat=l=>club(M.Elo.foe(st.elo.r,l)).at,club=v=>M.Elo.club(+v||1000),rated=()=>`Level ${club(st.elo.r).at}`,pctTo=c=>c.next?`${Math.round(c.part*100)}% of the way to level ${c.next}`:'The top. Nobody\'s better';
+const stat=l=>club(M.Elo.foe(st.elo.r,l,st.elo.n|0)).at,club=v=>M.Elo.club(+v||1000),rated=()=>`Level ${club(st.elo.r).at}`,pctTo=c=>c.next?`${Math.round(c.part*100)}% of the way to level ${c.next}`:'The top. Nobody\'s better';
 // did this match move you to a new level?
 const moved=()=>{const a=+club(match?.elo0??st.elo.r).at,b=+club(st.elo.r).at;return b>a?`Up to level ${b.toFixed(1)}!`:b<a?`Down to level ${b.toFixed(1)}`:''},ratedBy=()=>moved()||`${rated()}. ${pctTo(club(st.elo.r))}`;
 function resultHTML(){
@@ -781,9 +818,9 @@ function resultHTML(){
 const BLURB={beach:'Sand, surf and sunburn. The owner says the tan is on purpose.',roof:'Sixty floors up, and somebody\'s grilling.',cliff:'White walls, blue sea, and a pool you can\'t afford.',neon:'It\'s always midnight up here. The noodles are excellent.'};
 function finalHTML(){
   const m=match,L=m.stats,q=L.n?L.good/L.n:0,line=`You picked a great shot ${L.good} of ${L.n} times.`,w=set()&&m.games[0]>m.games[1];
-  if(train())return`<h2>${q>=.6?'You\'re ready':q>=.4?'You\'re getting it':'Good start'}</h2><p class="lead">${m.opened?'Today\'s tiebreak is open now. ':''}You won ${m.won} of ${m.done.filter(Boolean).length}. ${q>=.6?line:'Keep watching which way he goes before you press.'}</p>${st.duel?`<button class="go" data-open="duel" data-arg="${esc(st.duel)}">Play your friend<small>The challenge they sent you</small></button>`:today()?`<button class="go" data-open="tour">World tour</button>`:big('daily','Today\'s tiebreak',`First to 5 against ${CREW[ofDay(DAY).riv].name}`)}<div class="two">${qt('train','Practice again')}${qt('home','Home')}</div>`;
-  // one tap, on the second match and then every fourth
-  const played=(st.agg?.m||[0,0]).reduce((a,b)=>a+b,0),feel=m.rec&&!m.rec.feel&&Folks.site&&played%4===2?`<div class="feel" role="group" aria-label="How was that?"><b>How was that?</b>${['Too easy','Just right','Too hard'].map((t,i)=>`<button data-feel="${i+1}">${t}</button>`).join('')}</div>`:'';
+  if(train())return`<h2>${q>=.6?'You\'re ready':q>=.4?'You\'re getting it':'Good start'}</h2><p class="lead">${debut()?'Time for a real match. ':m.opened?'Today\'s tiebreak is open now. ':''}You won ${m.won} of ${m.done.filter(Boolean).length}. ${q>=.6?line:'Keep watching which way he goes before you press.'}</p>${st.duel?`<button class="go" data-open="duel" data-arg="${esc(st.duel)}">Play your friend<small>The challenge they sent you</small></button>`:debut()?firstGo():today()?`<button class="go" data-open="tour">World tour</button>`:big('daily','Today\'s tiebreak',`First to 5 against ${CREW[ofDay(DAY).riv].name}`)}<div class="two">${qt('train','Practice again')}${qt('home','Home')}</div>`;
+  // one tap, on the first match and then every fourth
+  const played=(st.agg?.m||[0,0]).reduce((a,b)=>a+b,0),feel=m.rec&&!m.rec.feel&&Folks.site&&played%4===1?`<div class="feel" role="group" aria-label="How was that?"><b>How was that?</b>${['Too easy','Just right','Too hard'].map((t,i)=>`<button data-feel="${i+1}">${t}</button>`).join('')}</div>`:'';
   const score=(a,b)=>`<div class="pts"><span class="big">${m.score}</span><p><strong>${a}</strong>${b}</p></div>`,ab=f=>w?sc(f):sc([...f].reverse()),ln=ab(tie()?m.fin:m.games),deep=!tie()&&m.fin?`, ${ab(m.fin)} in the tiebreak`:'';
   if(m.mode==='duel'){const d=m.duel,me1={fin:m.fin,score:m.score},c=Duel.cmp(me1,d),f=d.fin[0]>d.fin[1]?`won ${sc(d.fin)}`:`lost ${d.fin[1]}-${d.fin[0]}`;
     return`<h2>${c>0?'You beat your friend':c<0?'Your friend takes it':'Dead level'}</h2><table class="vs"><tr><th></th><th>You</th><th>Friend</th></tr><tr><td>Tiebreak</td><td>${sc(m.fin)}</td><td>${sc(d.fin)}</td></tr><tr><td>Shot score</td><td>${m.score}</td><td>${d.score}</td></tr></table>${big('share',c>0?'Rub it in':'Send yours back')}<div class="two">${qt('again','Try again')}${qt('home','Home')}</div>`}
@@ -796,7 +833,7 @@ function finalHTML(){
 /* ---------- the little window: how to play, courts, styles ---------- */
 const IC={star:'<path d="m22 6 4.800 10 11 1.500-8 7.600 2 10.900-9.800-5.300-9.800 5.300 2-10.900-8-7.600 11-1.500z" stroke="var(--bold)"/>',read:'<path d="M20 9a5 5 0 1 0-10 0 5 5 0 0 0 10 0ZM8 34c0-9 2-15 7-15s7 6 7 15"/><path d="M27 21h11m-5-5 5 5-5 5" stroke="var(--bold)"/>',press:'<ellipse cx="22" cy="31" rx="15" ry="6" stroke="var(--bold)"/><path d="M19 28V11a3 3 0 0 1 6 0v9l7 2c2 .6 3 2 2.600 4L33 33"/>',flick:'<path d="M14 24V8m-6 6 6-6 6 6" stroke="var(--bold)"/><path d="M31 16v16m-6-6 6 6 6-6"/>',net:'<path d="M5 34h34M5 24h34M5 24v12m34-12v12M13 24v10m9-10v10m9-10v10"/><path d="M22 18V5m-5 5 5-5 5 5" stroke="var(--bold)"/>'};
 const li=(i,t,s)=>`<div class="st"><svg viewBox="0 0 44 44" width="44" height="44" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[i]}</svg><p><b>${t}</b>${s}</p></div>`;
-const steps3=()=>[li('read','Watch the glow','Blue under your feet means defend. White is a rally. Gold means attack.'),li('press','Aim as soon as he hits','The colors on his side show how good each spot is.'+key4()),li('flick','Tap or flick','Up for topspin: high, then it dips and kicks. Tap for flat: low and fast. Down for slice: slow and low. Tap twice for power.'),li('net',`${me()} runs for you`,'Swipe to steer: up to the net, down to back up, or sideways to guess.'),...(st.coached?[li('star','Fill the star',`Five great shots charge ${SIG[st.who].name}. Use it ${SIG[st.who].how[0].toLowerCase()+SIG[st.who].how.slice(1)}.`)]:[])].join('');
+const steps3=()=>[li('read','Watch the glow','Blue under your feet means defend. White is a rally. Gold means attack.'),li('press','Aim as soon as he hits','The colors on his side show how good each spot is.'+key4()),li('flick','Tap or flick','Up for topspin: high, then it dips and kicks. Tap for flat: low and fast. Down for slice: slow and low. The arrows on the map show which one. On gold, tap twice for power.'),li('net',`${me()} runs for you`,'Swipe to steer: up to the net, down to back up, or sideways to guess.'),...(st.coached?[li('star','Fill the star',`Five great shots charge ${SIG[st.who].name}. It goes off by itself ${SIG[st.who].auto}.`)]:[])].join('');
 // the two shots each player hits best, and the one to avoid
 const PLURAL={sf:'flat serves',ss:'slice serves',sk:'kick serves',fc:'crosscourt forehands',fl:'forehands down the line',bc:'crosscourt backhands',bl:'backhands down the line',ang:'short angles',vol:'volleys',drop:'drop shots',lob:'lobs'};
 const best=r=>{const L=Object.keys(PLURAL).map((k,i)=>[r[k]-i*.01,k]).sort((a,b)=>b[0]-a[0]),w=L.at(-1);return Math.round(L[0][0])<=Math.round(w[0])?'':`<small>Great ${PLURAL[L[0][1]]} and ${PLURAL[L[1][1]]}.${w[0]<3?` Shaky ${PLURAL[w[1]]}.`:''}</small>`};
@@ -806,7 +843,7 @@ let arg='';function sheet(k,a){open=k||open;if(k)arg=a||'';const d=$('sheet'),b=
   :open==='court'?`<h2>Pick a court</h2><div class="ven three">${Object.entries(Art.V).map(([k,v])=>`<button data-v="${k}" ${has(k)?'':'disabled'} aria-pressed="${st.ven===k}"><img src="img/${k}.jpg" alt="" width="300" height="200" decoding="async"><span>${v.short}</span><small>${has(k)?v.place:need2(k)?PAD+need2(k)+' stars':PAD+'Beat '+CREW[TOUR.find(s=>s.ven===k).id].name}</small></button>`).join('')}</div><p class="note">Your home court. Tour matches are played at your rival's place.</p>`
   :open==='name'?nameHTML():open==='me'?meHTML():open==='all'?allHTML():open==='board'?boardHTML():open==='note'?noteHTML():open==='erase'?eraseHTML():open==='remind'?remindHTML():open==='tips'?tipsHTML(+arg||0):open==='tour'?tourHTML():open==='stop'?stopHTML(arg):open==='duel'?duelHTML(arg)
   :open==='who'?`<h2>Pick a player</h2>${(c=>`<div class="now"><img src="img/p-${st.who}.png" alt="" width="150" height="170"><div><strong>${c.full}</strong><p>${c.line}</p>${best(c.r||st.ratings)}</div></div>`)(CREW[st.who])}${st.who==='chip'?`<button class="quiet" data-open="style">Change strengths: ${styleName()}</button>`:''}
-  <p class="sigl"><b style="--c:${SIG[st.who].trail}">${SIG[st.who].name}</b> ${SIG[st.who].how}. Pick five great shots to charge it.</p><div class="path four faces">${ROSTER.map(k=>{const c=CREW[k],o=has(k);return`<button data-w="${k}" class="pw ${o?'':'off'}" ${o?'':'disabled'} aria-pressed="${st.who===k}" aria-label="${o?c.full:c.name+', locked'}"><img src="img/p-${k}.png" alt="" width="222" height="252" decoding="async"><span>${o?c.name:PAD+'Beat '+(NAMES[k])}</span></button>`}).join('')}</div><button class="go" data-done="1">Play as ${me()}</button>`
+  <p class="sigl"><b style="--c:${SIG[st.who].trail}">${SIG[st.who].name}</b> Pick five great shots to charge it. It goes off by itself ${SIG[st.who].auto}.</p><div class="path four faces">${ROSTER.map(k=>{const c=CREW[k],o=has(k);return`<button data-w="${k}" class="pw ${o?'':'off'}" ${o?'':'disabled'} aria-pressed="${st.who===k}" aria-label="${o?c.full:c.name+', locked'}"><img src="img/p-${k}.png" alt="" width="222" height="252" decoding="async"><span>${o?c.name:PAD+'Beat '+(NAMES[k])}</span></button>`}).join('')}</div><button class="go" data-done="1">Play as ${me()}</button>`
   :`<h2>Your style</h2><p class="lead">What Chip is good at in your matches.</p><div class="sty">${Object.keys(STYLES).map(s=>`<button data-s="${s}" aria-pressed="${eq(STYLES[s])}">${s}<small>${{'All-rounder':'No weak spots','Big server':'Huge serve, shaky backhand','Counterpuncher':'Steady from the back, great lobs','Net rusher':'Volleys and drop shots'}[s]}</small></button>`).join('')}</div><details ${tune?'open':''}><summary>Change single shots</summary>${SHOTS.map(([k,n])=>`<div class="rate"><b>${n}</b><span>${[1,2,3,4,5].map(i=>`<button data-r="${k}" data-n="${i}" class="${i<=st.ratings[k]?'f':''}" aria-label="${n}, ${i} of 5" aria-pressed="${st.ratings[k]===i}"></button>`).join('')}</span></div>`).join('')}</details>`);
   if(!d.open)d.showModal?.()??d.setAttribute('open','');d.scrollTop=0}
 let tune=false;
@@ -820,6 +857,7 @@ function tapePaint(){
 }
 /* ---------- clicks ---------- */
 const act=a=>{shut();
+  if(['replay','clip','rbest','rlast'].includes(a))return a==='clip'?Rep.save():Rep.play(a==='rbest'?'best':a==='rlast'?'last':Rep.on?'same':'last');if(a==='rdone')return Rep.stop();Rep.stop();
   if(a==='learn')newMatch('lesson');else if(['daily','train'].includes(a))newMatch(a);else if(a==='again')newMatch('duel',match.duel);else if(a==='resume')newMatch('set',st.live);
   else if(a==='next')set()?startPoint(match.n):match.pt<4?startPoint(match.pt+1):finishMatch();
   else if(a==='take'){guest=null;st.who=match.unlock[2];save();dress();home();sheet('tour')}
@@ -850,6 +888,7 @@ $('sheet').addEventListener('click',e=>{const b=e.target.closest('button'),d=b?.
   else if(d.cb){recolor();sheet()}
   else if(d.r){st.ratings[d.r]=+d.n;tune=true;save();sheet();$('sheet').querySelector(`[data-r=${d.r}][data-n="${d.n}"]`).focus({preventScroll:true});if(g.phase==='home')side()}
   else if(d.a)act(d.a)});
+$('repB').addEventListener('click',e=>{const b=e.target.closest('button');if(b){Snd.wake();act(b.dataset.a)}});
 $('whoami').onclick=()=>{Snd.wake();said='';crowd=null;found=null;isNew=false;typed='';sheet(Folks.me?'me':'name');if(!Folks.me)$('nm').focus()};
 $('ranks').onclick=()=>{Snd.wake();ladder={};Folks.flush();sheet('board','day')};
 $('home').onclick=()=>{Snd.wake();home()};$('help').onclick=()=>sheet('how');
@@ -864,7 +903,7 @@ function load3(){
   $('again').hidden=true;const add=()=>new Promise((ok,no)=>{if(window.World)return ok();const s=document.createElement('script');s.src='world.js'+(tries++?'?'+tries:'');s.onload=ok;s.onerror=()=>no(Error('court download failed'));document.head.append(s)});
   add().then(()=>document.fonts?.load('400 40px "Passion One"').catch(()=>{})).then(()=>{dress();return World.start(Art,$('gl'),$('stage').clientWidth,cv.clientHeight,st.ven,HOMETIME)}).then(()=>{
     $('gl').addEventListener('webglcontextlost',e=>{e.preventDefault();lost=setTimeout(broken,2500)});$('gl').addEventListener('webglcontextrestored',()=>{clearTimeout(lost);$('again').hidden=true;wait('');$('poster').classList.add('off');World.revive()});
-    Art.use3(World);sz='';resize();wait('');Snd.open();if(want){const m=want;want=null;m.mode?newMatch(m.mode,m.old):newMatch(m)}}).catch(e=>{console.error(e);broken()})}
+    ready3=Math.round(performance.now()/100)/10;Art.use3(World);sz='';resize();wait('');Snd.open();if(want){const m=want;want=null;m.mode?newMatch(m.mode,m.old):newMatch(m)}}).catch(e=>{console.error(e);broken()})}
 let lost;
 $('again').onclick=()=>{if(P3())return location.reload();if(tries>1&&window.World)return location.reload();wait('Walking out onto court');load3()};
 function venue(v){st.ven=v;save();Art.set(v);theme()}
@@ -890,6 +929,6 @@ function boot(){
   const m={learn:'lesson',daily:'daily',train:'train'}[window.early];if(m&&!st.coached)newMatch(m);else wait('');
   {const c=location.hash.slice(1);if(Duel.read(c)&&st.coached)sheet('duel',c);else if(Duel.read(c)){st.duel=c;save()}}
 }
-window.__roo={party,become,mapSee,mapA,talk,chart,labBall,call,hint,wait,resize,nudge,muteUI,save,feed,open:openBall,phase,get mv(){return g.mv},tick(d){DT=d;T+=d;step(d)},P3,get g(){return g},get match(){return match},st,press,drag,release,swing,quick,target,aimAt,emoteFor,swDown,swUp,swMove,hisOwn,CREW,TOUR,Duel,ofDay,has,sigArm,mapOn,headed,sheet,left,ui,newMatch,step,paint,startPoint,venue,home,result,choose,moving,power,side,setPoint,setScore,finishMatch};
+window.__roo={Rep,party,become,mapSee,mapA,talk,chart,labBall,call,hint,wait,resize,nudge,muteUI,save,feed,open:openBall,phase,get mv(){return g.mv},tick(d){DT=d;T+=d;step(d)},P3,get g(){return g},get match(){return match},st,press,drag,release,swing,quick,target,aimAt,emoteFor,swDown,swUp,swMove,hisOwn,CREW,TOUR,Duel,ofDay,has,sigArm,mapOn,headed,sheet,left,ui,newMatch,step,paint,startPoint,venue,home,result,choose,moving,power,side,setPoint,setScore,finishMatch};
 boot();
 }

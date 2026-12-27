@@ -29,8 +29,8 @@ if(API!==null){const N={site:true,me:get('roosMe',null),state:'wait',owner:false
   async function join(id){const p=P[id],r=await call('POST','join',{name:p.name,save:p.save,at:p.at},{key:null}),n=P[id];if(!n)return;delete P[id];P[r.id]={...n,name:r.name,no:r.no,token:r.token};if(N.me?.id===id)N.me={id:r.id,name:r.name,no:r.no};for(const m of Q)if(m.who===id)own(m,r.id,r.name);put('roosQ',Q);keep();N.changed()}
   const own=(m,id,name)=>{m.id=id+'-'+m.id.split('-').pop();m.who=id;m.name=name};
   // sends whatever is waiting: a new name, then progress, then matches. One round at a time, and it tries again later if the connection drops
-  async function send(){if(busy){again=true;return}const id=N.me?.id;if(!id)return;busy=true;try{if(!P[id].token)await join(id);const p=P[N.me?.id];if(p&&p.sent!==p.at){const at=p.at;await call('PUT','me',{save:p.save,at});p.sent=at;keep()}
-      for(const m of[...Q]){const q=P[m.who];if(!q?.token){if(!q&&m.who!=='guest')Q=Q.filter(z=>z!==m);continue}const v=m.v,r=await call('PUT','match/'+m.id,m,{key:q.token});if(r.elo)far=r.elo;const z=Q.find(z=>z.id===m.id);if(z&&z.v===v){if(z.over)Q=Q.filter(y=>y!==z);else z.done=v}put('roosQ',Q)}
+  async function send(){if(busy){again=true;return}const id=N.me?.id;if(!id)return;busy=true;try{if(!P[id].token)await join(id);const p=P[N.me?.id];if(p&&p.sent!==p.at){const at=p.at;await call('PUT','me',{save:p.save,at},{keep:document.hidden});p.sent=at;keep()}
+      for(const m of[...Q]){const q=P[m.who];if(!q?.token){if(!q&&m.who!=='guest')Q=Q.filter(z=>z!==m);continue}const v=m.v,r=await call('PUT','match/'+m.id,m,{key:q.token,keep:document.hidden&&(m.pts?.length|0)<60});if(r.elo)far=r.elo;const z=Q.find(z=>z.id===m.id);if(z&&z.v===v){if(z.over)Q=Q.filter(y=>y!==z);else z.done=v}put('roosQ',Q)}
       // everything is in, so the server's level is the real one
       if(far&&!Q.some(z=>z.who===N.me?.id&&z.done!==z.v))N.level(far);far=null}
     catch(e){if(e?.status===401&&N.me){delete P[N.me.id];N.me=null;keep();N.changed()}else if(e?.status>=400&&e.status<500&&e.status!==429&&Q.length){Q.shift();put('roosQ',Q)}else soonSend(20000+Math.random()*20000)}
@@ -38,7 +38,7 @@ if(API!==null){const N={site:true,me:get('roosMe',null),state:'wait',owner:false
   const soonSend=ms=>{clearTimeout(t0);t0=setTimeout(send,ms)};
   N.keep=save=>{const id=N.me?.id;if(!id)return;P[id]={...P[id],name:N.me.name,save,at:Date.now()};keep();soonSend(1800)};
   // somebody playing without a name keeps their matches on the phone. They're only sent if they add a name later
-  N.log=m=>{const id=N.me?.id||'guest',q=JSON.parse(JSON.stringify(m));own(q,id,N.me?.name||'Guest');q.v=(q.pts?.length||0)+(q.over?.5:0)+(q.feel?.25:0);const i=Q.findIndex(z=>z.id===q.id);if(i<0)Q.push(q);else if(Q[i].v!==q.v)Q[i]=q;Q=Q.filter(z=>z.done!==z.v||z.id===q.id).slice(-40);put('roosQ',Q);soonSend(300)};
+  N.log=m=>{const id=N.me?.id||'guest',q=JSON.parse(JSON.stringify(m));own(q,id,N.me?.name||'Guest');q.v=(q.pts?.length||0)+(q.over?.5:0)+(q.feel?.25:0)+(q.left?.125:0);const i=Q.findIndex(z=>z.id===q.id);if(i<0)Q.push(q);else if(Q[i].v!==q.v)Q[i]=q;Q=Q.filter(z=>z.done!==z.v||z.id===q.id).slice(-40);put('roosQ',Q);soonSend(300)};
   N.flush=()=>{clearTimeout(t0);send()};
   N.on=name=>Object.entries(P).filter(([id,p])=>slug(p.name)===slug(name)).map(([id,p])=>({...p,id})).sort((a,b)=>(b.at||0)-(a.at||0));
   N.find=async name=>N.on(name)[0]||null;
