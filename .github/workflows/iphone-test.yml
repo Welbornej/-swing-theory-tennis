@@ -79,10 +79,10 @@ jobs:
           node-version: 20
       - run: |
           mkdir -p out t && cd t && cp ../tools/ios-test/{old,why}.mjs ../tools/ios-test/probe.js . && npm init -y > /dev/null
-          if [ "${{ github.ref_name }}" = iphone-test-why ]; then sudo apt-get install -y gdb > /dev/null 2>&1; L=1.31.2:ios164; S=why.mjs; else L="1.31.2:ios164 1.38.1:ios170 1.43.1:ios174"; S=old.mjs; fi
+          if [ "${{ github.ref_name }}" = iphone-test-why ]; then (sudo apt-get update; sudo apt-get install -y gdb) > /dev/null 2>&1 || true; L=1.31.2:ios164; S=why.mjs; else L="1.31.2:ios164 1.38.1:ios170 1.43.1:ios174"; S=old.mjs; fi
           for v in $L; do npm i -s playwright@${v%%:*} && npx playwright install --with-deps webkit > ../out/install.txt 2>&1; timeout 900 node $S ../public ../out ${v##*:} || echo "${v} did not finish" >> ../out/old.txt; done
       - if: always()
         run: |
-          tail -c 1500 out/install.txt > out/install-end.txt; rm -f out/install.txt
+          mkdir -p out; tail -c 1500 out/install.txt > out/install-end.txt || true; rm -f out/install.txt
           git config user.name Claude; git config user.email noreply@anthropic.com
           bash tools/ios-test/keep.sh ${{ github.ref_name == 'iphone-test-why' && 'why' || 'older' }} "Results for ${GITHUB_SHA}"
