@@ -34,10 +34,10 @@ function drillBall(){
 // one shot, judged the moment you hit it. The colors come back so you can see where the better spot was
 function judge(){
   const m=match,l=g.log.at(-1);g.jn=g.log.length;const serve2=l.k.why==='toss'&&l.k.no===2;if(serve2)return;
-  const G3=l.late?0:gradeOf(l.o),p=l.late?0:clamp(l.pts,[0,30,60,90][G3],[29,59,89,100][G3]);l.dp=p;(g.ps??=[]).push(p);const t=Drills.tier(p),need=m.d.len||1;g.word=l.late?null:Drills.WORD[t];g.big=t===3;g.shown=true;
+  const G3=l.late?0:gradeOf(l.o),p=l.late?0:clamp(l.pts,[0,20,45,90][G3],[19,44,89,100][G3]);l.dp=p;(g.ps??=[]).push(p);const t=Drills.tier(p),need=m.d.len||1;g.word=l.late?null:t===2&&p<Drills.OK?['Too safe','#ffe9a8']:Drills.WORD[t];g.big=t===3;g.shown=true;
   g.over_=g.log.length>=need||!!g.res.fault||!!g.res.end&&!g.res.he;if(!g.over_)return;
-  const a=Math.round(g.ps.reduce((x,y)=>x+y,0)/g.ps.length),T3=Drills.tier(a);m.res.push(a);m.used.push(m.now);m.last=l;{m.why=T3===3?Coach.because(l.k,l.best):Coach.key([l],false).text}m.combo=T3===3?m.combo+1:0;m.top=Math.max(m.top,m.combo);if(m.endless&&T3<2)m.lives--;
-  const x=[3,5,8,10,15,20].includes(m.combo);if(x){Snd.cheer(.7+m.combo*.04);call(m.combo+' in a row!','',true)}else if(l.late)call('Too slow!','Look, press, flick.',true);else if(m.endless&&T3<2)call(m.lives>0?`${m.lives} ${m.lives===1?'life':'lives'} left`:'Last one!','',true);
+  const a=Math.round(g.ps.reduce((x,y)=>x+y,0)/g.ps.length),T3=Drills.tier(a);m.res.push(a);m.used.push(m.now);m.last=l;{m.why=T3===3?Coach.because(l.k,l.best):Coach.key([l],false).text}m.combo=T3===3?m.combo+1:0;m.top=Math.max(m.top,m.combo);if(m.endless&&a<Drills.OK)m.lives--;
+  const x=[3,5,8,10,15,20].includes(m.combo);if(x){Snd.cheer(.7+m.combo*.04);call(m.combo+' in a row!','',true)}else if(l.late)call('Too slow!','Look, press, flick.',true);else if(m.endless&&a<Drills.OK)call(m.lives>0?`${m.lives} ${m.lives===1?'life':'lives'} left`:'Last one!','',true);
   if(T3===3){Snd.sweet();buzz([8,24,12])}else if(T3<2)buzz(30);
   g.due=T+(m.one?2.6:T3===3?1.15:T3===2?1.45:1.95);bug();ui()}
 // runs before the usual step. True means nothing else should move this frame
@@ -46,9 +46,9 @@ function drillStep(){
   if(T>=g.due){const m=match;if(m.endless?m.lives<=0:m.res.length>=(m.one?1:Drills.N))drillEnd();else drillBall();return true}
   return g.phase==='out'?g.t>=g.Tc-.04:g.phase==='fin'?g.t>=g.fin.T-.04:true}
 function drillEnd(){
-  if(match.one){const m=match;m.pass=m.res[0]>=60;m.won=m.pass?5:0;g={phase:'final'};call('');side();ui();bug();if(location.hash.startsWith('#pick'))history.replaceState(null,'',location.pathname+location.search);return pickDone()}
+  if(match.one){const m=match;m.pass=m.res[0]>=Drills.OK;m.won=m.pass?5:0;g={phase:'final'};call('');side();ui();bug();if(location.hash.startsWith('#pick'))history.replaceState(null,'',location.pathname+location.search);return pickDone()}
   const m=match,a=m.res,D=bump('dr',m.d.id);m.score=m.endless?a.length-3:Math.round(a.reduce((x,y)=>x+y,0)/Math.max(1,a.length));m.was=D.b|0;D.n=(D.n|0)+1;
-  m.pass=m.endless?m.score>m.was:m.score>=Drills.PASS[m.lvl-1];m.gain=!m.endless&&m.pass&&(D.s|0)<m.lvl;if(m.gain)D.s=m.lvl;m.best=m.score>m.was;D.b=Math.max(D.b|0,m.score);m.won=m.pass?5:0;
+  m.pass=m.endless?m.score>m.was:m.score>=Drills.need(m.d,m.lvl);m.gain=!m.endless&&m.pass&&(D.s|0)<m.lvl;if(m.gain)D.s=m.lvl;m.best=m.score>m.was;D.b=Math.max(D.b|0,m.score);m.won=m.pass?5:0;
   Folks.log({id:`${Folks.me?.id||'guest'}-${Date.now().toString(36)}`,who:Folks.me?.id||'guest',name:Folks.me?.name||'Guest',at:Date.now(),build:BUILD,mode:'drill',drill:m.d.id,lvl:m.endless?0:m.lvl,score:m.score,res:a.slice(0,200),as:st.who,dev:device(),over:1,pts:[]});
   save();g={phase:'final'};call('');if(m.pass)Snd.cheer(1.4);side();ui();bug()}
 const chips=(a,c='')=>`<div class="sq ${c}" role="img" aria-label="${a.map(p=>Drills.WORD[Drills.tier(p)][0]).join(', ')}">${a.slice(0,60).map(p=>`<i style="background:rgb(${M.TINT[Drills.tier(p)]})"></i>`).join('')}</div>`;
@@ -58,12 +58,12 @@ const drillGo=(id,l,t,s)=>`<button class="go" data-drill="${id}" data-lvl="${l}"
 function drillHTML(){
   if(match.one)return pickHTML();
   const m=match,c=CREW[m.by].name;if(m.endless)return`<p class="sub">Last ball standing</p><h2>${m.best?'New best!':m.score>9?'Good run':'Out already?'}</h2><div class="pts"><span class="big">${m.score}</span><p><strong>${m.score===1?'ball':'balls'} survived</strong>${m.best?m.was?`Your old best was ${m.was}.`:'That\'s the one to beat.':`Your best is ${m.was}.`}</p></div>${chips(m.res)}<button class="go" data-drill="last">Go again<small>Every kind of ball. They speed up.</small></button><div class="two"><button class="quiet" data-tell="drill">Challenge a friend</button><button class="quiet" data-open="drills" data-arg="last">Practice courts</button></div>`;
-  const l=m.lvl,s=st.dr[m.d.id].s|0,need=Drills.PASS[l-1],after=Drills.LIST[(Drills.LIST.indexOf(m.d)+1)%Drills.LIST.length];
+  const l=m.lvl,s=st.dr[m.d.id].s|0,need=Drills.need(m.d,l),after=Drills.LIST[(Drills.LIST.indexOf(m.d)+1)%Drills.LIST.length];
   return`<p class="sub">${c}'s class. ${m.d.name}</p><h2>${m.gain?l===3?'You\'ve mastered it':`Star ${l} is yours`:m.pass?'Still got it':m.score>=need-8?'So close':'Not yet'}</h2>
   <div class="pts"><span class="big">${m.score}</span><p><strong>${m.pass?`You needed ${need}`:`${need} gets you star ${l}`}</strong>${starRow(s)}${m.best&&m.was?`Your best yet.`:m.top>2?`${m.top} great ones in a row.`:''}</p></div>${chips(m.res)}
   <div class="key good"><b>${c} says</b><p>${say2(m.d.keep,m.riv)}</p></div>
   ${m.pass&&l<3?drillGo(m.d.id,l+1,`Go for star ${l+1}`,WHAT[l+1]):m.pass?drillGo(after.id,Math.min(3,(st.dr?.[after.id]?.s|0)+1),`Next: ${after.name}`,`With ${CREW[after.by].name}`):drillGo(m.d.id,l,'Try again',`10 balls. ${WHAT[l]}`)}
-  <div class="two three"><button class="quiet" data-tell="drill">Share</button><button class="quiet" data-tell="pick">${Math.min(...m.res)<60?'Send the one I missed':'Send one ball'}</button><button class="quiet" data-open="drills">All drills</button></div>`}
+  <div class="two three"><button class="quiet" data-tell="drill">Share</button><button class="quiet" data-tell="pick">${Math.min(...m.res)<Drills.OK?'Send the one I missed':'Send one ball'}</button><button class="quiet" data-open="drills">All drills</button></div>`}
 // what this ball, or this match, says you should work on
 const weakOf=a=>{const f=form(a);return f?f[1][0]:null},fixFor=ph=>Drills.get(Drills.FIX[ph]||'open');
 function weakMatch(){const S={};for(const p of match?.rec?.pts||[])for(const s of p.shots){const k=s[0],q=S[k]??=[0,0];q[0]++;q[1]+=s[12]?.25:Math.max(0,(s[7]||0)-(s[6]||0))}const L=Object.entries(S).filter(([k,v])=>v[0]>=2&&Drills.FIX[k]).map(([k,v])=>[k,v[1]/v[0]]).sort((a,b)=>b[1]-a[1]);return L[0]&&L[0][1]>.05?L[0][0]:null}
@@ -137,7 +137,7 @@ const worst=()=>{const m=match,i=m.res.indexOf(Math.min(...m.res));return m.used
 const NO_DOT='<i class="off"></i>';
 function drillBug(){
   const m=match,on=g.phase!=='final'&&!Rep.on&&!m.one,a=m.res,s=a.length?Math.round(a.reduce((x,y)=>x+y,0)/a.length):0;$('bug').hidden=!on;$('pips').hidden=!on;if(!on)return;
-  $('bug').innerHTML=m.endless?`<span>${NO_DOT}Survived</span><span class="p">${a.length-(3-m.lives)}</span>${st.dr?.last?.b?`<span class="g">Best ${st.dr.last.b}</span>`:''}`:`<span>${NO_DOT}Score</span><span class="p">${s}</span><span class="g">Need ${Drills.PASS[m.lvl-1]}</span>`;
+  $('bug').innerHTML=m.endless?`<span>${NO_DOT}Survived</span><span class="p">${a.length-(3-m.lives)}</span>${st.dr?.last?.b?`<span class="g">Best ${st.dr.last.b}</span>`:''}`:`<span>${NO_DOT}Score</span><span class="p">${s}</span><span class="g">Need ${Drills.need(m.d,m.lvl)}</span>`;
   $('pips').innerHTML=m.endless?[1,2,3].map(i=>`<i class="${i<=m.lives?'w':'l'}"></i>`).join(''):Array.from({length:Drills.N},(_,i)=>i<a.length?`<i style="background:rgb(${M.TINT[Drills.tier(a[i])]})"></i>`:`<i class="${i===a.length?'now':''}"></i>`).join('');$('pips').className=m.endless?'':'ten'}
 // yours, and where the best one was
 function drillMarks(){

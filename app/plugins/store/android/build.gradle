@@ -16,6 +16,7 @@ android {
 repositories { google(); mavenCentral() }
 dependencies {
     implementation project(':capacitor-android')
+    implementation "androidx.appcompat:appcompat:${project.hasProperty('androidxAppCompatVersion') ? rootProject.ext.androidxAppCompatVersion : '1.8.0'}"
     implementation "com.android.billingclient:billing:$billingVersion"
     implementation "com.google.android.play:review:$reviewVersion"
 }
