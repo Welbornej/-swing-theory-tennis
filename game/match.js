@@ -223,7 +223,8 @@ function answer(k,o,out,a,pos,x={}){
   if(b.kind==='lob'){                         // over your head, or not quite
     if(r()<.30+.55*q-(pos.id==='in'?.18:0)+(pos.id==='back'?.32:0))return{...out,next:base('smash',clamp(me[0]*.4+(r()-.5)*2,-2.4,2.4),4.8+1.3*r(),.05+.14*r(),type,hy,1.55,{smash:true,hx,from:me})};
     return{...out,next:base('lobbed',b.x,12.4,clamp(.62-.2*q+(pos.id==='back'?-.2:0)+TUF.d,.2,.85),type,hy,1.9,{lobbed:true,hx,from:me,h:1.35})}}
-  const from=[hx,-hy,net?1.1:low?.75:1.15],P=cord?Ph.cord(from,[b.x,b.y],{up:cord.up,v:b.v}):b.kind==='high'?Ph.shot(from,[b.x,b.y],{el:.95,top:140,T:5}):b.kind==='drop'?Ph.shot(from,[b.x,b.y],{el:.5,top:-200,clr:.2,T:4}):Ph.shot(from,[b.x,b.y],{v:b.v,top:b.t,clr:b.clr,T:4}),me3={...LEGS,a:LEGS.a*TUNE.you.v/6.1,v:TUNE.you.v*(MINE==='lobbo'?1.06:1),...(cord?{reach:LEGS.reach+.9,react:.1}:{})};
+  const real=Ph.scale(1),from=[hx,-hy,net?1.1:low?.75:1.15],P=cord?Ph.cord(from,[b.x,b.y],{up:cord.up,v:b.v}):b.kind==='high'?Ph.shot(from,[b.x,b.y],{el:.95,top:140,T:5}):b.kind==='drop'?Ph.shot(from,[b.x,b.y],{el:.5,top:-200,clr:.2,T:4}):Ph.shot(from,[b.x,b.y],{v:b.v,top:b.t,clr:b.clr,T:4}),me3={...LEGS,a:LEGS.a*TUNE.you.v/6.1,v:TUNE.you.v*(MINE==='lobbo'?1.06:1),...(cord?{reach:LEGS.reach+.9,react:.1}:{})};
+  Ph.scale(real);
   const vol=up&&b.kind!=='drop'&&b.kind!=='float'&&!cord,M1=meetAt(P,me,me3,vol,b.y),sk=M1.slack;
   if(sk<-.05||!M1.at){const mm=Math.min(WIDE-Math.abs(b.x),HALF-b.y);return{...out,...end(up&&!cord?'passed':'hisWinner',mm,WIDE-Math.abs(b.x)<HALF-b.y?'side':'base'),...(cord?{call:'His net cord'}:{}),last:{Z:[b.x,b.y],v:b.v||16,top:b.t,late:-sk,cord:out.hisCord}}}
   const c=M1.at,ux=clamp(c.p[0],-6.4,6.4),uy=clamp(c.p[1],cord?1.7:vol?2.4:3.2,16),slk=c.slack,kick=b.t>200&&b.y>8.4;

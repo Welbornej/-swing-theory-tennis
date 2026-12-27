@@ -148,7 +148,9 @@ if(typeof module!=='undefined')module.exports={TUNE,TUNE0};
 const Phys=(()=>{
 const R=.033,KA=1.21*Math.PI*R*R/(2*.0577),CD=.53,G=9.81,DT=1/120,AL=.55,EX=.15,clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),lerp=(a,b,t)=>a+(b-a)*t;
 const SURF={hard:{e:.75,mu:.62},clay:{e:.82,mu:.8},grass:{e:.68,mu:.47}};
-const netH=x=>.95+.13*Math.pow(Math.min(1,Math.abs(x)/6.05),1.6);
+// The players are drawn half again as big as real people, so the net you see is too, and every ball you see goes over that one.
+// The match engine works out who gets to what with a real one, so its numbers don't change with the picture. scale() switches between them
+const TALL=1.5;let nk=1;const scale=k=>{const o=nk;nk=k;return o},netH=x=>nk*(.95+.13*Math.pow(Math.min(1,Math.abs(x)/6.05),1.6));
 let sf=SURF.hard;const surface=k=>{sf=SURF[k]||SURF.hard};
 // spin: top (+ is topspin, - is backspin) and side (+ curves toward +x for a ball going away from you), both in rad/s
 function acc(vx,vy,vz,top,side,o){
@@ -214,26 +216,26 @@ function shot(p,q,o={}){
 function nudge(P,T,d){P.fix={T,d};for(const b of P.B){const f=Math.min(1,b.t/T);b.x+=d[0]*f;b.y+=d[1]*f}}
 // bounce once and arrive at c=[x,y,z] about T seconds later. This is every ball that comes to be hit.
 function meet(p,c,o={}){
-  const g=geo(p,c),top=o.top||0,stop={net:g.net},need=g.net!=null?netH(g.xn)+(o.clr??.25):0,T=o.T||1.7,cosT=[],back=o.back||[2,6.2];let best=null;
+  const g=geo(p,c),top=o.top||0,stop={net:g.net},need=g.net!=null?netH(g.xn)+(o.clr??.25):0,floor=g.net!=null?netH(g.xn)+.04:0,T=o.T||1.7,cosT=[],back=o.back||[2,6.2];let best=null;
   const f=(v,e)=>{const r=lob2(p[2],v,e,top,g.D,stop);return r&&r.b===1?r:null},lo=o.el?.[0]??-.2,hi=o.el?.[1]??.9,vs=o.v||[12,34],N=o.n||12;
   for(let i=0;i<N;i++){const v=lerp(vs[0],vs[1],i/(N-1));let pe=null,pr=null;
-    for(let e=lo;e<=hi;e+=.03){const r=f(v,e);if(r&&pr&&(r.z-c[2])*(pr.z-c[2])<=0){const E=bis(q=>(f(v,q)?.z??0)-c[2],pe,e,14),R1=f(v,E);if(R1){const b=g.D-R1.lb,cost=Math.pow((R1.t-T)/.22,2)+(R1.nc!=null&&R1.nc<need?40+90*(need-R1.nc):0)+Math.pow(Math.max(0,back[0]-b,b-back[1])/.6,2)+Math.pow(R1.vz/5.5,2)*(R1.vz>0?1:1.15);if(!best||cost<best.cost)best={cost,v,el:E,b}}}pe=e;pr=r}}
+    for(let e=lo;e<=hi;e+=.03){const r=f(v,e);if(r&&pr&&(r.z-c[2])*(pr.z-c[2])<=0){const E=bis(q=>(f(v,q)?.z??0)-c[2],pe,e,14),R1=f(v,E);if(R1){const b=g.D-R1.lb,cost=Math.pow((R1.t-T)/.22,2)+(R1.nc!=null&&R1.nc<need?40+90*(need-R1.nc)+(R1.nc<floor?900:0):0)+Math.pow(Math.max(0,back[0]-b,b-back[1])/.6,2)+Math.pow(R1.vz/5.5,2)*(R1.vz>0?1:1.15);if(!best||cost<best.cost)best={cost,v,el:E,b,under:R1.nc!=null&&R1.nc<floor}}}pe=e;pr=r}}
   if(!best)return null;
-  const P=sim(p,dirv(g.az,best.el,best.v),top,0,{T:o.keep??3.2}),t=P.when(c[1])??T,q=P.at(t);P.Tc=t;P.v0=best.v;P.el=best.el;P.cost=best.cost;P.miss=[c[0]-q[0],c[1]-q[1],c[2]-q[2]];nudge(P,t,P.miss);return P;
+  const P=sim(p,dirv(g.az,best.el,best.v),top,0,{T:o.keep??3.2}),t=P.when(c[1])??T,q=P.at(t);P.Tc=t;P.v0=best.v;P.el=best.el;P.cost=best.cost;P.under=best.under;P.miss=[c[0]-q[0],c[1]-q[1],c[2]-q[2]];nudge(P,t,P.miss);return P;
 }
 // his serve: over the net, down inside the box, and up to your strings. Tries spins and speeds until the bounce is clearly in
 const BOX=[3.3,5.75];
 function serveIn(p,c){
   let best=null;for(const T of[1.2,1.42])for(const top of sf.e>.8?[40,-60,130,220,-160,320,420]:sf.e<.7?[300,400,200,480,100,560]:[130,220,40,310,-60,400]){
-    const f=meet(p,c,{T,top,v:[17,40],el:[-.28,.34],back:[c[1]-5.55,c[1]-3.6],n:14});if(!f||!f.B[0])continue;
+    const f=meet(p,c,{T,top,clr:.13,v:[17,40],el:[-.28,.34],back:[c[1]-5.55,c[1]-3.6],n:14});if(!f||!f.B[0])continue;
     const y=f.B[0].y,pen=Math.max(0,BOX[0]-y,y-BOX[1]),co=pen*40+(f.cost>25?60:f.cost*.2)+Math.abs(f.Tc-1.25);if(!best||co<best.co)best={co,f,top};if(!pen&&f.cost<2.5&&Math.abs(f.Tc-1.25)<.22){f.top=top;return f}}
   if(best)best.f.top=best.top;return best?.f||null;
 }
 // through the air to c without a bounce: volleys, smashes
 function air(p,c,o={}){
-  const g=geo(p,c),top=o.top||0,stop={net:g.net},need=g.net!=null?netH(g.xn)+(o.clr??.25):0,T=o.T||1.1;let best=null;const f=(v,e)=>{const r=lob2(p[2],v,e,top,g.D,stop);return r&&r.b===0?r:null},vs=o.v||[8,30];
-  for(let i=0;i<14;i++){const v=lerp(vs[0],vs[1],i/13);let pe=null,pr=null;for(let e=-.35;e<=1.32;e+=.045){const r=f(v,e);if(r&&pr&&(r.z-c[2])*(pr.z-c[2])<=0){const E=bis(q=>(f(v,q)?.z??-1)-c[2],pe,e,14),R1=f(v,E);if(R1){const cost=Math.pow((R1.t-T)/.15,2)+(R1.nc!=null&&R1.nc<need?40+90*(need-R1.nc):0);if(!best||cost<best.cost)best={cost,v,el:E}}}pe=e;pr=r}}
-  if(!best)return null;const P=sim(p,dirv(g.az,best.el,best.v),top,0,{T:o.keep??3}),t=P.when(c[1])??T,q=P.at(t);P.Tc=t;P.v0=best.v;P.el=best.el;P.cost=best.cost;P.miss=[c[0]-q[0],c[1]-q[1],c[2]-q[2]];nudge(P,t,P.miss);return P;
+  const g=geo(p,c),top=o.top||0,stop={net:g.net},need=g.net!=null?netH(g.xn)+(o.clr??.25):0,floor=g.net!=null?netH(g.xn)+.04:0,T=o.T||1.1;let best=null;const f=(v,e)=>{const r=lob2(p[2],v,e,top,g.D,stop);return r&&r.b===0?r:null},vs=o.v||[8,30];
+  for(let i=0;i<14;i++){const v=lerp(vs[0],vs[1],i/13);let pe=null,pr=null;for(let e=-.35;e<=1.32;e+=.045){const r=f(v,e);if(r&&pr&&(r.z-c[2])*(pr.z-c[2])<=0){const E=bis(q=>(f(v,q)?.z??-1)-c[2],pe,e,14),R1=f(v,E);if(R1){const cost=Math.pow((R1.t-T)/.15,2)+(R1.nc!=null&&R1.nc<need?40+90*(need-R1.nc)+(R1.nc<floor?900:0):0);if(!best||cost<best.cost)best={cost,v,el:E,under:R1.nc!=null&&R1.nc<floor}}}pe=e;pr=r}}
+  if(!best)return null;const P=sim(p,dirv(g.az,best.el,best.v),top,0,{T:o.keep??3}),t=P.when(c[1])??T,q=P.at(t);P.Tc=t;P.v0=best.v;P.el=best.el;P.cost=best.cost;P.under=best.under;P.miss=[c[0]-q[0],c[1]-q[1],c[2]-q[2]];nudge(P,t,P.miss);return P;
 }
 // into the net at x, z high
 function netted(p,x,z,o={}){
@@ -252,7 +254,7 @@ function cord(p,q,o={}){
 const toss=(p,c,T)=>{const vz=(c[2]-p[2]+G*T*T/2)/T;return t=>[lerp(p[0],c[0],t/T),lerp(p[1],c[1],t/T),p[2]+vz*t-G*t*t/2]};
 // bouncing the ball by hand before a serve: pushed down, up off the court, caught. h is hand height, e the bounce
 function dribble(t,h){const g2=2*G*h,e=sf.e,vi=Math.sqrt(g2)/e,v0=Math.sqrt(vi*vi-g2),d=(vi-v0)/G,u=vi*e/G,hold=.2,L=d+u+hold;t=((t%L)+L)%L;if(t<d)return{z:h-v0*t-G*t*t/2,held:0,k:t/d};t-=d;if(t<u)return{z:Math.max(0,vi*e*t-G*t*t/2),held:0,k:1};t-=u;const q=t/hold;return{z:h+.06*Math.sin(q*Math.PI)*(q<.5?1:.2),held:1,k:q}}
-return{sim,shot,cord,meet,serveIn,air,netted,toss,dribble,surface,netH,SURF,get sf(){return sf},G,R,lob2};
+return{sim,shot,cord,meet,serveIn,air,netted,toss,dribble,surface,netH,TALL,scale,SURF,get sf(){return sf},G,R,lob2};
 })();
 if(typeof module!=='undefined')module.exports=Phys;
 
@@ -726,7 +728,8 @@ function answer(k,o,out,a,pos,x={}){
   if(b.kind==='lob'){                         // over your head, or not quite
     if(r()<.30+.55*q-(pos.id==='in'?.18:0)+(pos.id==='back'?.32:0))return{...out,next:base('smash',clamp(me[0]*.4+(r()-.5)*2,-2.4,2.4),4.8+1.3*r(),.05+.14*r(),type,hy,1.55,{smash:true,hx,from:me})};
     return{...out,next:base('lobbed',b.x,12.4,clamp(.62-.2*q+(pos.id==='back'?-.2:0)+TUF.d,.2,.85),type,hy,1.9,{lobbed:true,hx,from:me,h:1.35})}}
-  const from=[hx,-hy,net?1.1:low?.75:1.15],P=cord?Ph.cord(from,[b.x,b.y],{up:cord.up,v:b.v}):b.kind==='high'?Ph.shot(from,[b.x,b.y],{el:.95,top:140,T:5}):b.kind==='drop'?Ph.shot(from,[b.x,b.y],{el:.5,top:-200,clr:.2,T:4}):Ph.shot(from,[b.x,b.y],{v:b.v,top:b.t,clr:b.clr,T:4}),me3={...LEGS,a:LEGS.a*TUNE.you.v/6.1,v:TUNE.you.v*(MINE==='lobbo'?1.06:1),...(cord?{reach:LEGS.reach+.9,react:.1}:{})};
+  const real=Ph.scale(1),from=[hx,-hy,net?1.1:low?.75:1.15],P=cord?Ph.cord(from,[b.x,b.y],{up:cord.up,v:b.v}):b.kind==='high'?Ph.shot(from,[b.x,b.y],{el:.95,top:140,T:5}):b.kind==='drop'?Ph.shot(from,[b.x,b.y],{el:.5,top:-200,clr:.2,T:4}):Ph.shot(from,[b.x,b.y],{v:b.v,top:b.t,clr:b.clr,T:4}),me3={...LEGS,a:LEGS.a*TUNE.you.v/6.1,v:TUNE.you.v*(MINE==='lobbo'?1.06:1),...(cord?{reach:LEGS.reach+.9,react:.1}:{})};
+  Ph.scale(real);
   const vol=up&&b.kind!=='drop'&&b.kind!=='float'&&!cord,M1=meetAt(P,me,me3,vol,b.y),sk=M1.slack;
   if(sk<-.05||!M1.at){const mm=Math.min(WIDE-Math.abs(b.x),HALF-b.y);return{...out,...end(up&&!cord?'passed':'hisWinner',mm,WIDE-Math.abs(b.x)<HALF-b.y?'side':'base'),...(cord?{call:'His net cord'}:{}),last:{Z:[b.x,b.y],v:b.v||16,top:b.t,late:-sk,cord:out.hisCord}}}
   const c=M1.at,ux=clamp(c.p[0],-6.4,6.4),uy=clamp(c.p[1],cord?1.7:vol?2.4:3.2,16),slk=c.slack,kick=b.t>200&&b.y>8.4;
@@ -1342,7 +1345,7 @@ const HUE={green:'purple',red:'black',Green:'Purple',Red:'Black'},hue=t=>st.cb?S
 const paint2=()=>{M.tint(st.cb);TONES[st.cb?1:0].forEach((c,i)=>TONE[i]=c)},recolor=()=>{st.cb=st.cb?0:1;paint2();if(g.k&&g.map&&mapOn())g.mapper=chart(g.k);save()};
 const key4=()=>`<span class="key4">${[[3,'Great shot'],[2,'Safe'],[1,'Risky'],[0,'Usually misses']].map(([i,t])=>`<span><i style="background:rgb(${M.TINT[i]})"></i>${t}</span>`).join('')}</span>`,cbBtn=()=>`<button class="quiet" data-cb="1">${st.cb?'Back to the usual colors':'Colors hard to tell apart?'}<small>${st.cb?'The map is set for color blindness':'Set the map for color blindness'}</small></button>`;
 const buzz=p=>{try{window.Native?Native.buzz(p):navigator.vibrate?.(p)}catch{}};
-const BUILD='2026-12-26e',LINK=location.origin+'/';
+const BUILD='2026-12-26f',LINK=location.origin+'/';
 const starsOf=id=>st.stars[id]|0,total=()=>TOUR.reduce((a,s)=>a+starsOf(s.id),0),need2=k=>BONUS.find(b=>b[1]===k)?.[0]||0;
 const has=k=>k==='chip'||k==='beach'||(k in CREW?starsOf(k)>0:TOUR.some(s=>s.ven===k)?starsOf(TOUR.find(s=>s.ven===k).id)>0:total()>=need2(k));
 const opened=i=>i===0||starsOf(TOUR[i].id)>0||starsOf(TOUR[i-1].id)>0,stop1=()=>TOUR.find((s,i)=>opened(i)&&!starsOf(s.id))||TOUR.reduce((a,b)=>starsOf(b.id)<starsOf(a.id)?b:a);
@@ -1381,6 +1384,8 @@ function feed(k){
   else if(k.lobbed)f=Phys.meet(a,c,{T:2.55,top:120,el:[.5,1.25],v:[13,25],back:[2.4,5.2]});
   else if(k.why==='his')f=Phys.meet(a,c,{T:1.9,top:40,v:[9,22],el:[-.1,1],back:[1.8,4.4],clr:.5});
   else f=Phys.meet(a,c,{T:k.why==='mine'?1.55:1.75,top:210,v:[13,33],back:[2.6,6]});
+  // hit from up close, some of these can only get over the net on a higher, slower arc
+  if(f?.under)f=[1.2,1.6,2].map(q=>k.volley?Phys.air(a,c,{T:(k.quick||1.2)*q,top:20,v:[5,26],clr:.1}):Phys.meet(a,c,{T:(k.quick||1.6)*q,top:40,v:[6,30],el:[-.1,1.35],back:[.5,10],n:22,clr:.1})).find(q=>q&&!q.under)||null;
   f=f||Phys.meet(a,c,{T:1.9,top:60,v:[8,34],el:[-.35,1.25],back:[.6,10],n:22})||ARC(a,c,1.7,2.4);f.m=m;f.p0=a;return k.fly=f;
 }
 const inBall=(k,p)=>{const f=feed(k);return f.at(f.Tc*p)};
@@ -1549,7 +1554,7 @@ function strike(){                            // racket meets ball
 // how each kind of shot leaves the strings: launch speed or angle, spin in rad/s, room over the net
 function leave(o,k,r){
   const w=r.weak?.8:1,sl=o.spin==='slice'||o.kind==='slice',fl=o.spin==='flat'||o.spin==='power'||o.kind==='flat';
-  if(k.why==='toss'){const R=k.court==='deuce'?-1:1;return o.kind==='flat'?{v:o.sp*1.3,top:50,clr:.1}:o.kind==='slice'?{v:o.sp*1.28,top:40,side:-190,clr:.13}:{v:o.sp*1.28,top:275,side:70,clr:.3}}
+  if(k.why==='toss'){const R=k.court==='deuce'?-1:1;return o.kind==='flat'?{v:o.sp*1.3,top:150,clr:.09}:o.kind==='slice'?{v:o.sp*1.28,top:40,side:-190,clr:.13}:{v:o.sp*1.28,top:275,side:70,clr:.3}}
   if(o.kind==='lob')return{el:.92,top:sl?-70:150};
   if(o.kind==='drop')return{el:k.volley||k.smash?.42:.52,top:-210,clr:.18};
   if(k.smash)return{v:o.sp*(r.next?.98:1.2)*w,top:fl?30:sl?-60:140,clr:.05};
@@ -1653,7 +1658,7 @@ function hisToss(f){const x=g.k.from[0],A=[x,-OSVX],so=spot('opp','serve'),c=[x+
 /* ---------- the last ball, traced through to the end ---------- */
 function finale(){
   const k=g.k,o=g.o,r=g.res,a=g.cp,c=r.cine,end=r.end||'fault',R=M.rng(match.seed*37+match.pt*11+g.log.length),you=stand(k),rnd=R(),f={end,ev:[]},cross=(p,q)=>p[0]+(q[0]-p[0])*p[1]/(p[1]-q[1]||1);
-  const intoNet=(p,xn,t0,v,top)=>{const B=Phys.netted(p,xn,.5+.32*rnd,{v,top}),h=B.hit||{t:.8,x:xn};f.key=t0+h.t;f.at=[h.x,Math.sign(p[1])*.2,.9];f.tag='Net!';f.net=h.x;f.ev.push([f.key,'net']);return t=>B.at(t-t0)};
+  const intoNet=(p,xn,t0,v,top)=>{const B=Phys.netted(p,xn,(.5+.32*rnd)*Phys.TALL,{v,top}),h=B.hit||{t:.8,x:xn};f.key=t0+h.t;f.at=[h.x,Math.sign(p[1])*.2,.9*Phys.TALL];f.tag='Net!';f.net=h.x;f.ev.push([f.key,'net']);return t=>B.at(t-t0)};
   const clip=(p,t0,sx,sy)=>{const B=Phys.sim(p,[sx*(3+2.4*rnd),sy*(1.8+2*R()),6.4+R()],-120,0,{T:5,solid:true});f.key=t0+.03;f.ev.push([t0,'frame']);return t=>B.at(Math.max(0,t-t0))};
   const net1=end==='net'||r.fault==='net'||(end==='df'&&c.kind==='net');
   if(end==='frame'){f.ball=clip(a,0,(k.wing==='F'?1:-1),rnd<.5?1:-1);f.at=[lerp(a[0],you[0],.5),lerp(a[1],you[1],.5),1.55];f.who='you';f.tag='Off the frame!';f.quick=true}
@@ -1720,6 +1725,7 @@ function finishMatch(){
   save();if(match.day1){rankMe();if(bell())ring()}if(set())brag();if(match.won>2)Snd.cheer(1.5);call('');side();ui();bug();
 }
 function home(){if(g.phase==='home')return;if(match?.rec)Folks.log(match.rec);Snd.quiet();Snd.hush(false);g={phase:'home'};match=null;if(guest){st.who=guest;guest=null}M.rival();dress();Art.set(st.ven,HOMETIME);theme();call('');side();bug();ui();hint('')}
+Phys.scale(Phys.TALL);
 const HOMETIME='day',SHOOTT=3.6,ORDER=[0,5,2,3,4];
 /* ---------- clockwork ---------- */
 const onSide=matchMedia('(orientation:landscape) and (max-height:480px) and (pointer:coarse)');

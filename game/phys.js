@@ -3,7 +3,9 @@
 const Phys=(()=>{
 const R=.033,KA=1.21*Math.PI*R*R/(2*.0577),CD=.53,G=9.81,DT=1/120,AL=.55,EX=.15,clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),lerp=(a,b,t)=>a+(b-a)*t;
 const SURF={hard:{e:.75,mu:.62},clay:{e:.82,mu:.8},grass:{e:.68,mu:.47}};
-const netH=x=>.95+.13*Math.pow(Math.min(1,Math.abs(x)/6.05),1.6);
+// The players are drawn half again as big as real people, so the net you see is too, and every ball you see goes over that one.
+// The match engine works out who gets to what with a real one, so its numbers don't change with the picture. scale() switches between them
+const TALL=1.5;let nk=1;const scale=k=>{const o=nk;nk=k;return o},netH=x=>nk*(.95+.13*Math.pow(Math.min(1,Math.abs(x)/6.05),1.6));
 let sf=SURF.hard;const surface=k=>{sf=SURF[k]||SURF.hard};
 // spin: top (+ is topspin, - is backspin) and side (+ curves toward +x for a ball going away from you), both in rad/s
 function acc(vx,vy,vz,top,side,o){
@@ -69,26 +71,26 @@ function shot(p,q,o={}){
 function nudge(P,T,d){P.fix={T,d};for(const b of P.B){const f=Math.min(1,b.t/T);b.x+=d[0]*f;b.y+=d[1]*f}}
 // bounce once and arrive at c=[x,y,z] about T seconds later. This is every ball that comes to be hit.
 function meet(p,c,o={}){
-  const g=geo(p,c),top=o.top||0,stop={net:g.net},need=g.net!=null?netH(g.xn)+(o.clr??.25):0,T=o.T||1.7,cosT=[],back=o.back||[2,6.2];let best=null;
+  const g=geo(p,c),top=o.top||0,stop={net:g.net},need=g.net!=null?netH(g.xn)+(o.clr??.25):0,floor=g.net!=null?netH(g.xn)+.04:0,T=o.T||1.7,cosT=[],back=o.back||[2,6.2];let best=null;
   const f=(v,e)=>{const r=lob2(p[2],v,e,top,g.D,stop);return r&&r.b===1?r:null},lo=o.el?.[0]??-.2,hi=o.el?.[1]??.9,vs=o.v||[12,34],N=o.n||12;
   for(let i=0;i<N;i++){const v=lerp(vs[0],vs[1],i/(N-1));let pe=null,pr=null;
-    for(let e=lo;e<=hi;e+=.03){const r=f(v,e);if(r&&pr&&(r.z-c[2])*(pr.z-c[2])<=0){const E=bis(q=>(f(v,q)?.z??0)-c[2],pe,e,14),R1=f(v,E);if(R1){const b=g.D-R1.lb,cost=Math.pow((R1.t-T)/.22,2)+(R1.nc!=null&&R1.nc<need?40+90*(need-R1.nc):0)+Math.pow(Math.max(0,back[0]-b,b-back[1])/.6,2)+Math.pow(R1.vz/5.5,2)*(R1.vz>0?1:1.15);if(!best||cost<best.cost)best={cost,v,el:E,b}}}pe=e;pr=r}}
+    for(let e=lo;e<=hi;e+=.03){const r=f(v,e);if(r&&pr&&(r.z-c[2])*(pr.z-c[2])<=0){const E=bis(q=>(f(v,q)?.z??0)-c[2],pe,e,14),R1=f(v,E);if(R1){const b=g.D-R1.lb,cost=Math.pow((R1.t-T)/.22,2)+(R1.nc!=null&&R1.nc<need?40+90*(need-R1.nc)+(R1.nc<floor?900:0):0)+Math.pow(Math.max(0,back[0]-b,b-back[1])/.6,2)+Math.pow(R1.vz/5.5,2)*(R1.vz>0?1:1.15);if(!best||cost<best.cost)best={cost,v,el:E,b,under:R1.nc!=null&&R1.nc<floor}}}pe=e;pr=r}}
   if(!best)return null;
-  const P=sim(p,dirv(g.az,best.el,best.v),top,0,{T:o.keep??3.2}),t=P.when(c[1])??T,q=P.at(t);P.Tc=t;P.v0=best.v;P.el=best.el;P.cost=best.cost;P.miss=[c[0]-q[0],c[1]-q[1],c[2]-q[2]];nudge(P,t,P.miss);return P;
+  const P=sim(p,dirv(g.az,best.el,best.v),top,0,{T:o.keep??3.2}),t=P.when(c[1])??T,q=P.at(t);P.Tc=t;P.v0=best.v;P.el=best.el;P.cost=best.cost;P.under=best.under;P.miss=[c[0]-q[0],c[1]-q[1],c[2]-q[2]];nudge(P,t,P.miss);return P;
 }
 // his serve: over the net, down inside the box, and up to your strings. Tries spins and speeds until the bounce is clearly in
 const BOX=[3.3,5.75];
 function serveIn(p,c){
   let best=null;for(const T of[1.2,1.42])for(const top of sf.e>.8?[40,-60,130,220,-160,320,420]:sf.e<.7?[300,400,200,480,100,560]:[130,220,40,310,-60,400]){
-    const f=meet(p,c,{T,top,v:[17,40],el:[-.28,.34],back:[c[1]-5.55,c[1]-3.6],n:14});if(!f||!f.B[0])continue;
+    const f=meet(p,c,{T,top,clr:.13,v:[17,40],el:[-.28,.34],back:[c[1]-5.55,c[1]-3.6],n:14});if(!f||!f.B[0])continue;
     const y=f.B[0].y,pen=Math.max(0,BOX[0]-y,y-BOX[1]),co=pen*40+(f.cost>25?60:f.cost*.2)+Math.abs(f.Tc-1.25);if(!best||co<best.co)best={co,f,top};if(!pen&&f.cost<2.5&&Math.abs(f.Tc-1.25)<.22){f.top=top;return f}}
   if(best)best.f.top=best.top;return best?.f||null;
 }
 // through the air to c without a bounce: volleys, smashes
 function air(p,c,o={}){
-  const g=geo(p,c),top=o.top||0,stop={net:g.net},need=g.net!=null?netH(g.xn)+(o.clr??.25):0,T=o.T||1.1;let best=null;const f=(v,e)=>{const r=lob2(p[2],v,e,top,g.D,stop);return r&&r.b===0?r:null},vs=o.v||[8,30];
-  for(let i=0;i<14;i++){const v=lerp(vs[0],vs[1],i/13);let pe=null,pr=null;for(let e=-.35;e<=1.32;e+=.045){const r=f(v,e);if(r&&pr&&(r.z-c[2])*(pr.z-c[2])<=0){const E=bis(q=>(f(v,q)?.z??-1)-c[2],pe,e,14),R1=f(v,E);if(R1){const cost=Math.pow((R1.t-T)/.15,2)+(R1.nc!=null&&R1.nc<need?40+90*(need-R1.nc):0);if(!best||cost<best.cost)best={cost,v,el:E}}}pe=e;pr=r}}
-  if(!best)return null;const P=sim(p,dirv(g.az,best.el,best.v),top,0,{T:o.keep??3}),t=P.when(c[1])??T,q=P.at(t);P.Tc=t;P.v0=best.v;P.el=best.el;P.cost=best.cost;P.miss=[c[0]-q[0],c[1]-q[1],c[2]-q[2]];nudge(P,t,P.miss);return P;
+  const g=geo(p,c),top=o.top||0,stop={net:g.net},need=g.net!=null?netH(g.xn)+(o.clr??.25):0,floor=g.net!=null?netH(g.xn)+.04:0,T=o.T||1.1;let best=null;const f=(v,e)=>{const r=lob2(p[2],v,e,top,g.D,stop);return r&&r.b===0?r:null},vs=o.v||[8,30];
+  for(let i=0;i<14;i++){const v=lerp(vs[0],vs[1],i/13);let pe=null,pr=null;for(let e=-.35;e<=1.32;e+=.045){const r=f(v,e);if(r&&pr&&(r.z-c[2])*(pr.z-c[2])<=0){const E=bis(q=>(f(v,q)?.z??-1)-c[2],pe,e,14),R1=f(v,E);if(R1){const cost=Math.pow((R1.t-T)/.15,2)+(R1.nc!=null&&R1.nc<need?40+90*(need-R1.nc)+(R1.nc<floor?900:0):0);if(!best||cost<best.cost)best={cost,v,el:E,under:R1.nc!=null&&R1.nc<floor}}}pe=e;pr=r}}
+  if(!best)return null;const P=sim(p,dirv(g.az,best.el,best.v),top,0,{T:o.keep??3}),t=P.when(c[1])??T,q=P.at(t);P.Tc=t;P.v0=best.v;P.el=best.el;P.cost=best.cost;P.under=best.under;P.miss=[c[0]-q[0],c[1]-q[1],c[2]-q[2]];nudge(P,t,P.miss);return P;
 }
 // into the net at x, z high
 function netted(p,x,z,o={}){
@@ -107,6 +109,6 @@ function cord(p,q,o={}){
 const toss=(p,c,T)=>{const vz=(c[2]-p[2]+G*T*T/2)/T;return t=>[lerp(p[0],c[0],t/T),lerp(p[1],c[1],t/T),p[2]+vz*t-G*t*t/2]};
 // bouncing the ball by hand before a serve: pushed down, up off the court, caught. h is hand height, e the bounce
 function dribble(t,h){const g2=2*G*h,e=sf.e,vi=Math.sqrt(g2)/e,v0=Math.sqrt(vi*vi-g2),d=(vi-v0)/G,u=vi*e/G,hold=.2,L=d+u+hold;t=((t%L)+L)%L;if(t<d)return{z:h-v0*t-G*t*t/2,held:0,k:t/d};t-=d;if(t<u)return{z:Math.max(0,vi*e*t-G*t*t/2),held:0,k:1};t-=u;const q=t/hold;return{z:h+.06*Math.sin(q*Math.PI)*(q<.5?1:.2),held:1,k:q}}
-return{sim,shot,cord,meet,serveIn,air,netted,toss,dribble,surface,netH,SURF,get sf(){return sf},G,R,lob2};
+return{sim,shot,cord,meet,serveIn,air,netted,toss,dribble,surface,netH,TALL,scale,SURF,get sf(){return sf},G,R,lob2};
 })();
 if(typeof module!=='undefined')module.exports=Phys;

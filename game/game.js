@@ -31,7 +31,7 @@ const HUE={green:'purple',red:'black',Green:'Purple',Red:'Black'},hue=t=>st.cb?S
 const paint2=()=>{M.tint(st.cb);TONES[st.cb?1:0].forEach((c,i)=>TONE[i]=c)},recolor=()=>{st.cb=st.cb?0:1;paint2();if(g.k&&g.map&&mapOn())g.mapper=chart(g.k);save()};
 const key4=()=>`<span class="key4">${[[3,'Great shot'],[2,'Safe'],[1,'Risky'],[0,'Usually misses']].map(([i,t])=>`<span><i style="background:rgb(${M.TINT[i]})"></i>${t}</span>`).join('')}</span>`,cbBtn=()=>`<button class="quiet" data-cb="1">${st.cb?'Back to the usual colors':'Colors hard to tell apart?'}<small>${st.cb?'The map is set for color blindness':'Set the map for color blindness'}</small></button>`;
 const buzz=p=>{try{window.Native?Native.buzz(p):navigator.vibrate?.(p)}catch{}};
-const BUILD='2026-12-26e',LINK=/*LINK*/'https://claude.ai/artifact/4eupfkP8733wBUug9ropDo';
+const BUILD='2026-12-26f',LINK=/*LINK*/'https://claude.ai/artifact/4eupfkP8733wBUug9ropDo';
 const starsOf=id=>st.stars[id]|0,total=()=>TOUR.reduce((a,s)=>a+starsOf(s.id),0),need2=k=>BONUS.find(b=>b[1]===k)?.[0]||0;
 const has=k=>k==='chip'||k==='beach'||(k in CREW?starsOf(k)>0:TOUR.some(s=>s.ven===k)?starsOf(TOUR.find(s=>s.ven===k).id)>0:total()>=need2(k));
 const opened=i=>i===0||starsOf(TOUR[i].id)>0||starsOf(TOUR[i-1].id)>0,stop1=()=>TOUR.find((s,i)=>opened(i)&&!starsOf(s.id))||TOUR.reduce((a,b)=>starsOf(b.id)<starsOf(a.id)?b:a);
@@ -70,6 +70,8 @@ function feed(k){
   else if(k.lobbed)f=Phys.meet(a,c,{T:2.55,top:120,el:[.5,1.25],v:[13,25],back:[2.4,5.2]});
   else if(k.why==='his')f=Phys.meet(a,c,{T:1.9,top:40,v:[9,22],el:[-.1,1],back:[1.8,4.4],clr:.5});
   else f=Phys.meet(a,c,{T:k.why==='mine'?1.55:1.75,top:210,v:[13,33],back:[2.6,6]});
+  // hit from up close, some of these can only get over the net on a higher, slower arc
+  if(f?.under)f=[1.2,1.6,2].map(q=>k.volley?Phys.air(a,c,{T:(k.quick||1.2)*q,top:20,v:[5,26],clr:.1}):Phys.meet(a,c,{T:(k.quick||1.6)*q,top:40,v:[6,30],el:[-.1,1.35],back:[.5,10],n:22,clr:.1})).find(q=>q&&!q.under)||null;
   f=f||Phys.meet(a,c,{T:1.9,top:60,v:[8,34],el:[-.35,1.25],back:[.6,10],n:22})||ARC(a,c,1.7,2.4);f.m=m;f.p0=a;return k.fly=f;
 }
 const inBall=(k,p)=>{const f=feed(k);return f.at(f.Tc*p)};
@@ -238,7 +240,7 @@ function strike(){                            // racket meets ball
 // how each kind of shot leaves the strings: launch speed or angle, spin in rad/s, room over the net
 function leave(o,k,r){
   const w=r.weak?.8:1,sl=o.spin==='slice'||o.kind==='slice',fl=o.spin==='flat'||o.spin==='power'||o.kind==='flat';
-  if(k.why==='toss'){const R=k.court==='deuce'?-1:1;return o.kind==='flat'?{v:o.sp*1.3,top:50,clr:.1}:o.kind==='slice'?{v:o.sp*1.28,top:40,side:-190,clr:.13}:{v:o.sp*1.28,top:275,side:70,clr:.3}}
+  if(k.why==='toss'){const R=k.court==='deuce'?-1:1;return o.kind==='flat'?{v:o.sp*1.3,top:150,clr:.09}:o.kind==='slice'?{v:o.sp*1.28,top:40,side:-190,clr:.13}:{v:o.sp*1.28,top:275,side:70,clr:.3}}
   if(o.kind==='lob')return{el:.92,top:sl?-70:150};
   if(o.kind==='drop')return{el:k.volley||k.smash?.42:.52,top:-210,clr:.18};
   if(k.smash)return{v:o.sp*(r.next?.98:1.2)*w,top:fl?30:sl?-60:140,clr:.05};
@@ -342,7 +344,7 @@ function hisToss(f){const x=g.k.from[0],A=[x,-OSVX],so=spot('opp','serve'),c=[x+
 /* ---------- the last ball, traced through to the end ---------- */
 function finale(){
   const k=g.k,o=g.o,r=g.res,a=g.cp,c=r.cine,end=r.end||'fault',R=M.rng(match.seed*37+match.pt*11+g.log.length),you=stand(k),rnd=R(),f={end,ev:[]},cross=(p,q)=>p[0]+(q[0]-p[0])*p[1]/(p[1]-q[1]||1);
-  const intoNet=(p,xn,t0,v,top)=>{const B=Phys.netted(p,xn,.5+.32*rnd,{v,top}),h=B.hit||{t:.8,x:xn};f.key=t0+h.t;f.at=[h.x,Math.sign(p[1])*.2,.9];f.tag='Net!';f.net=h.x;f.ev.push([f.key,'net']);return t=>B.at(t-t0)};
+  const intoNet=(p,xn,t0,v,top)=>{const B=Phys.netted(p,xn,(.5+.32*rnd)*Phys.TALL,{v,top}),h=B.hit||{t:.8,x:xn};f.key=t0+h.t;f.at=[h.x,Math.sign(p[1])*.2,.9*Phys.TALL];f.tag='Net!';f.net=h.x;f.ev.push([f.key,'net']);return t=>B.at(t-t0)};
   const clip=(p,t0,sx,sy)=>{const B=Phys.sim(p,[sx*(3+2.4*rnd),sy*(1.8+2*R()),6.4+R()],-120,0,{T:5,solid:true});f.key=t0+.03;f.ev.push([t0,'frame']);return t=>B.at(Math.max(0,t-t0))};
   const net1=end==='net'||r.fault==='net'||(end==='df'&&c.kind==='net');
   if(end==='frame'){f.ball=clip(a,0,(k.wing==='F'?1:-1),rnd<.5?1:-1);f.at=[lerp(a[0],you[0],.5),lerp(a[1],you[1],.5),1.55];f.who='you';f.tag='Off the frame!';f.quick=true}
@@ -409,6 +411,7 @@ function finishMatch(){
   save();if(match.day1){rankMe();if(bell())ring()}if(set())brag();if(match.won>2)Snd.cheer(1.5);call('');side();ui();bug();
 }
 function home(){if(g.phase==='home')return;if(match?.rec)Folks.log(match.rec);Snd.quiet();Snd.hush(false);g={phase:'home'};match=null;if(guest){st.who=guest;guest=null}M.rival();dress();Art.set(st.ven,HOMETIME);theme();call('');side();bug();ui();hint('')}
+Phys.scale(Phys.TALL);
 const HOMETIME='day',SHOOTT=3.6,ORDER=[0,5,2,3,4];
 /* ---------- clockwork ---------- */
 const onSide=matchMedia('(orientation:landscape) and (max-height:480px) and (pointer:coarse)');
