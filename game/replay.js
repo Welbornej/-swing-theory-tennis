@@ -29,9 +29,9 @@ function Replay(H){
   const has=()=>!!last,two=()=>!!best&&best!==last;
   /* ---- playing it ---- */
   let n=0;
-  function play(which,want){
+  function play(which,want,silent){
     const clip=which==='best'&&best?best:which==='same'&&on?on.clip:last;if(!clip)return;stopRec(true);Snd.quiet();const was=on?on.was:{ven:Art.id,time:Art.time};
-    on={clip,t:0,i:0,si:0,ci:0,was,k:'rep'+(++n),want:!!want,wait:3,blob:on?.clip===clip?on.blob:null,file:null,say:''};
+    on={clip,t:0,i:0,si:0,ci:0,was,k:'rep'+(++n),want:!!want,silent:!!silent||which==='same'&&!!on?.silent,wait:3,blob:on?.clip===clip?on.blob:null,file:null,say:''};
     World.who(clip.who);World.rival(clip.riv);if(Art.id!==clip.ven)Art.set(clip.ven);Art.set(null,clip.time);H.show();
   }
   function stop(){if(!on)return;stopRec(true);const w=on.was;on=null;Snd.quiet();if(Art.id!==w.ven)Art.set(w.ven);Art.set(null,w.time);H.back();H.show()}
@@ -42,7 +42,7 @@ function Replay(H){
       opp:w?{...O,mo:null,pose:'despair',brow:-.9,eyes:1.25,face:0}:dn({...O,face:0}),you:w?dn({...Y,face:turn}):{...Y,mo:null,face:turn,pose:'slump'}}
   }
   function tick(dt,T){
-    const c=on.clip;if(on.wait>0){on.wait--;dt=0}else if(!on.rec&&!on.blob&&on.t===0&&can())startRec();
+    const c=on.clip;if(on.wait>0){on.wait--;dt=0}else if(!on.rec&&!on.fin&&!on.blob&&!on.fail&&on.t===0&&can())startRec();
     on.t+=dt;const t=on.t;while(on.si<c.S.length&&c.S[on.si][0]<=t){const[,k,a]=c.S[on.si++];k==='poof'?World.poof(...a):Snd[k](...a)}
     let s;if(t<c.len){while(on.i<c.F.length-1&&c.F[on.i+1].t-c.t0<=t)on.i++;const f=c.F[on.i];Art.trailCol=f.c;s={...f.s,you:f.s.you&&{...f.s.you},opp:f.s.opp&&{...f.s.opp},cut:on.k,still:false}}
     else{const u=t-c.len;if(!on.party){on.party=1;Snd.cheer(c.won?1.4:.7);if(c.dance.tune)Snd.tune(c.dance.tune,c.dance.len+CARD);Snd.line(c.won?c.who:c.riv,'w',.9,.3)}while(on.ci<c.dance.cues.length&&u>=c.dance.cues[on.ci][0])Snd.cue(c.dance.cues[on.ci++][1]);s=cheer(c,u)}
@@ -61,15 +61,34 @@ function Replay(H){
   }
   /* ---- saving it ---- */
   const kind=()=>{const M=window.MediaRecorder;if(!M?.isTypeSupported)return M?'':null;return['video/mp4;codecs=avc1.4D401F,mp4a.40.2','video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'].find(t=>M.isTypeSupported(t))??null},can=()=>kind()!=null&&!!HTMLCanvasElement.prototype.captureStream;
-  let ctx=null,film2=null;
+  let ctx=null,film2=null,drawn=0;
+  /* Safari on the iPhone has a trap here. When a recording stops it waits for sound to catch up with the last picture, but the sound has
+     stopped too, so it can wait for ever and never say it's done. So the pictures end first, the sound runs on a moment, and only then does
+     it stop. If it still says nothing, the pieces it handed over along the way are the video. If there are none, once more without sound */
+  const TAIL=500,ASK=350,WAIT=2500;
   function startRec(){
-    try{const gl=H.gl(),e=v=>Math.max(2,Math.round(v/2)*2),k=Math.min(1,1280/Math.max(gl.width,gl.height));film2=document.createElement('canvas');film2.width=e(gl.width*k);film2.height=e(gl.height*k);ctx=film2.getContext('2d',{alpha:false});film2.setAttribute('aria-hidden','true');film2.style.cssText='position:fixed;left:0;top:0;width:2px;height:2px;opacity:.01;pointer-events:none;z-index:-1';document.body.append(film2);film();
-      const st=film2.captureStream(30),au=Snd.tap();au?.getAudioTracks().forEach(q=>st.addTrack(q));const type=kind(),r=new MediaRecorder(st,{...(type?{mimeType:type}:{}),videoBitsPerSecond:7e6,audioBitsPerSecond:128e3}),B=[],me=on;
-      r.ondataavailable=q=>{if(q.data?.size)B.push(q.data)};const cv0=film2;r.onstop=()=>{cv0.remove();st.getVideoTracks().forEach(q=>q.stop());if(r.drop||on!==me)return;const t=(r.mimeType||type||'video/mp4').split(';')[0];me.blob=new Blob(B,{type:t});if(me.blob.size<2e3)me.blob=null,me.fail=1;H.show()};r.onerror=()=>{r.drop=1;me.fail=1;me.rec=null;H.show()};r.start(1000);on.rec=r}
-    catch(q){console.warn('no video',q);on.rec=null;on.fail=1;H.show()}
+    const me=on;
+    try{
+      const gl=H.gl(),e=v=>Math.max(2,Math.round(v/2)*2),k=Math.min(1,1280/Math.max(gl.width,gl.height)),c=document.createElement('canvas');c.width=e(gl.width*k);c.height=e(gl.height*k);
+      ctx=c.getContext('2d',{alpha:false});c.setAttribute('aria-hidden','true');c.style.cssText='position:fixed;left:0;top:0;width:2px;height:2px;opacity:.01;pointer-events:none;z-index:-1';document.body.append(c);film2=c;drawn=0;film();
+      const st=c.captureStream(),au=me.silent?null:Snd.tap(),type=kind(),B=[];au?.getAudioTracks().forEach(q=>st.addTrack(q));       // no rate given: a picture only when one is drawn
+      const r=new MediaRecorder(st,{...(type?{mimeType:type}:{}),videoBitsPerSecond:7e6,audioBitsPerSecond:128e3}),R={r,st,B,done:false,drop:false,timers:[]};
+      R.end=how=>{                                                    // only the first one to get here counts
+        if(R.done)return;R.done=true;R.timers.forEach(clearTimeout);c.remove();st.getVideoTracks().forEach(q=>q.stop());if(R.drop||on!==me)return;me.fin=null;
+        const t=(r.mimeType||type||'video/mp4').split(';')[0],b=new Blob(B,{type:t}),bad=()=>{if(on!==me)return;if(!me.silent&&au){H.note(how+', trying without sound');play('same',me.want,true)}else{me.fail=1;H.note(how+', no video');H.show()}};
+        if(how==='error'||b.size<2e3)return bad();plays(b).then(ok=>{if(on!==me)return;if(!ok)return bad();me.blob=b;H.note(how+(me.silent?', no sound':''));H.show()})};
+      r.ondataavailable=q=>{if(q.data?.size)B.push(q.data)};r.onstop=()=>R.end('ok');r.onerror=()=>R.end('error');r.start(1000);me.rec=R;
+    }catch(q){console.warn('no video',q);film2?.remove();me.rec=null;me.fail=1;H.note('could not start');H.show()}
   }
-  const film=()=>{try{ctx.drawImage(H.gl(),0,0,film2.width,film2.height);ctx.drawImage(H.cv(),0,0,film2.width,film2.height)}catch{}};
-  function stopRec(drop){const r=on?.rec;if(!r)return;on.rec=null;if(drop)r.drop=1;try{r.state!=='inactive'&&r.stop()}catch{}}
+  // 30 pictures a second is plenty, whatever the screen runs at
+  const film=()=>{const n=performance.now();if(n-drawn<30)return;drawn=n;try{ctx.drawImage(H.gl(),0,0,film2.width,film2.height);ctx.drawImage(H.cv(),0,0,film2.width,film2.height)}catch{}};
+  const quit=R=>{try{R.r.state!=='inactive'&&R.r.stop()}catch{R.end('error')}};
+  function stopRec(drop){
+    const me=on,R=me?.rec||me?.fin;if(!R)return;me.rec=null;if(drop){R.drop=true;quit(R);return R.end('dropped')}if(me.fin)return;me.fin=R;
+    const at=(ms,f)=>R.timers.push(setTimeout(f,ms));at(ASK,()=>{try{R.r.state==='recording'&&R.r.requestData()}catch{}});at(TAIL,()=>quit(R));at(TAIL+WAIT,()=>R.end('pieces'))
+  }
+  // does it really open? Better to find out here than in somebody's messages
+  const plays=b=>new Promise(ok=>{const v=document.createElement('video'),u=URL.createObjectURL(b);let t;const f=q=>{clearTimeout(t);v.removeAttribute('src');URL.revokeObjectURL(u);ok(q)};v.muted=true;v.playsInline=true;v.preload='metadata';v.onloadedmetadata=()=>f(true);v.onerror=()=>f(false);t=setTimeout(()=>f(true),2500);v.src=u;v.load?.()});
   const fname=()=>`swing-theory-${on.clip.won?'winner':'point'}.${/webm/.test(on.blob.type)?'webm':'mp4'}`;
   // on a phone the share sheet has Save Video and Messages in it. On a computer it goes to Downloads
   async function save(){
@@ -79,9 +98,9 @@ function Replay(H){
     const u=URL.createObjectURL(on.blob);if(/iPhone|iPad/.test(navigator.userAgent))return H.video(u);const a=document.createElement('a');a.href=u;a.download=f.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),6e4);on.say='Saved to your downloads';H.show();
   }
   // a video can't be made while the page is hidden, so it starts over
-  document.addEventListener('visibilitychange',()=>{if(document.hidden&&on?.rec)stopRec(true);else if(!document.hidden&&on&&!on.blob&&!on.rec&&!on.fail&&on.t>0)play('same',on.want)});
+  document.addEventListener('visibilitychange',()=>{if(document.hidden&&(on?.rec||on?.fin))stopRec(true);else if(!document.hidden&&on&&!on.blob&&!on.rec&&!on.fin&&!on.fail&&on.t>0)play('same',on.want)});
   // the dance they really did, once it starts
   const dance=d=>{if(last&&!on)last.dance=d};
   return{dance,begin,fresh,see,poof,end,has,two,play,stop,save,tick,can,get on(){return on},get last(){return last},get best(){return best},len:()=>on?full(on.clip):0,
-    state:()=>!on?null:{ready:!!on.blob,making:!!on.rec||!on.blob&&!on.fail&&can()&&!on.over,fail:!!on.fail||!can(),pct:Math.min(99,Math.round(100*on.t/full(on.clip))),over:!!on.over,want:on.want,say:on.say,best:on.clip===best}};
+    state:()=>!on?null:{ready:!!on.blob,making:!on.blob&&!on.fail&&can(),fail:!!on.fail||!can(),pct:Math.min(99,Math.round(100*on.t/full(on.clip))),over:!!on.over,want:on.want,say:on.say,best:on.clip===best}};
 }

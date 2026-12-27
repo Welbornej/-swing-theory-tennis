@@ -55,7 +55,7 @@ const CUE={
   boing(){bend([210,330,250,300,270],1.0,.22,'triangle',0,120,13,1)},whistle(){[0,2,4,0,-3].forEach((q,i)=>bend([st(988,q-.4),st(988,q)],.2,.05,'sine',i*.21,7,6))},womp(){[0,-1,-2].forEach((q,i)=>bend([st(233,q),st(233,q-.3)],.3,.13,'sawtooth',i*.34,3,6));bend([st(233,-3),st(233,-3),st(233,-4.5)],.95,.14,'sawtooth',1.02,9,6)}};
 return{wake,VO,
   // everything you hear, as a track for the replay video
-  tap(){if(!a?.createMediaStreamDestination)return null;if(!cap){cap=a.createMediaStreamDestination();master.connect(cap);mGain?.connect(cap);dGain?.connect(cap)}return cap.stream},open(){if(gate)return;gate=true;if(a){startMusic();if(on)setTimeout(voices,1500)}},
+  tap(){if(!a?.createMediaStreamDestination||a.state!=='running')return null;if(!cap){cap=a.createMediaStreamDestination();master.connect(cap);mGain?.connect(cap);dGain?.connect(cap)}return cap.stream},open(){if(gate)return;gate=true;if(a){startMusic();if(on)setTimeout(voices,1500)}},
   // ump('t21','n_chip') says one after the other. Anything that would come out too late is dropped
   ump(...L){this.umpIn(0,...L)},umpIn(w,...L){voices();if(!vBuf||!a||!on)return;let t=Math.max(a.currentTime+w,uFree);if(t-a.currentTime>w+1.6)return;for(const k of L)if(VO[k]){speak(k,.95,t-a.currentTime,pa());t+=VO[k][1]+.05}uFree=t+.1},
   // one of a player's own lines: w won, l lost, g grunt, x special, h laugh, go hello

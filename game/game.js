@@ -32,7 +32,7 @@ const HUE={green:'purple',red:'black',Green:'Purple',Red:'Black'},hue=t=>st.cb?S
 const paint2=()=>{M.tint(st.cb);TONES[st.cb?1:0].forEach((c,i)=>TONE[i]=c)},recolor=()=>{st.cb=st.cb?0:1;paint2();if(g.k&&g.map&&mapOn())g.mapper=chart(g.k);save()};
 const key4=()=>`<span class="key4">${[[3,'Great shot'],[2,'Safe'],[1,'Risky'],[0,'Usually misses']].map(([i,t])=>`<span><i style="background:rgb(${M.TINT[i]})"></i>${t}</span>`).join('')}</span>`,cbBtn=()=>`<button class="quiet" data-cb="1">${st.cb?'Back to the usual colors':'Colors hard to tell apart?'}<small>${st.cb?'The map is set for color blindness':'Set the map for color blindness'}</small></button>`;
 const buzz=p=>{try{window.Native?Native.buzz(p):navigator.vibrate?.(p)}catch{}};
-const BUILD='2026-12-27a',LINK=/*LINK*/'https://claude.ai/artifact/4eupfkP8733wBUug9ropDo';
+const BUILD='2026-12-27b',LINK=/*LINK*/'https://claude.ai/artifact/4eupfkP8733wBUug9ropDo';
 const starsOf=id=>st.stars[id]|0,total=()=>TOUR.reduce((a,s)=>a+starsOf(s.id),0),need2=k=>BONUS.find(b=>b[1]===k)?.[0]||0;
 const has=k=>k==='chip'||k==='beach'||(k in CREW?starsOf(k)>0:TOUR.some(s=>s.ven===k)?starsOf(TOUR.find(s=>s.ven===k).id)>0:total()>=need2(k));
 const opened=i=>i===0||starsOf(TOUR[i].id)>0||starsOf(TOUR[i-1].id)>0,stop1=()=>TOUR.find((s,i)=>opened(i)&&!starsOf(s.id))||TOUR.reduce((a,b)=>starsOf(b.id)<starsOf(a.id)?b:a);
@@ -46,6 +46,7 @@ function earn(){const m=match;m.unlock=null;if(m.mode!=='set'||!m.stop||m.won<3)
 let g={phase:'home'},match=null,T=0,last=0,db=null;
 /* ---------- replays ---------- */
 const Rep=Replay({gl:()=>$('gl'),cv:()=>cv,site:'play.swingtheorytennis.workers.dev',show(){if(Rep.on)call('');side();bug();ui()},progress(n){const e=$('repP');if(e)e.textContent=n+'%'},
+  note(how){vidHow=how;st.dev=device();save()},
   back(){match?.unlock&&g.phase==='final'?World.who(match.unlock[2]):dress();theme()},
   video(u){const d=$('sheet');$('sheetIn').innerHTML='<h2>Your video</h2><video class="out" controls playsinline></video><p class="lead">Press and hold the video to save it.</p><button class="go" data-done="1">Done</button>';d.querySelector('video').src=u;if(!d.open)d.showModal?.()}});
 // a dance for whoever won it, their own one when it settled something
@@ -54,7 +55,7 @@ function keep(r){const m=match,y=Folks.me?.name||me(),h=CREW[riv()].name,w=r.won
   Rep.end({won:w,who:st.who,riv:riv(),ven:Art.id,time:Art.time,title:say(over?'Match point':/^\d+-\d+$/.test(g.ttl||'')&&tie()?'Tiebreak, '+g.ttl:g.ttl||'Your point'),names:`${y} vs ${h}`,result:over?`${who} wins ${Math.max(...f)}-${Math.min(...f)}`:set()&&m.game?`Game to ${who}`:`${who} wins the point`,dance:danceOf(w?st.who:riv(),over||m.game),v:w?(['winner','ace'].includes(r.end)?3:0)+(g.log.some(l=>l.sig)?4:0)+g.log.length*.6+(over?2:m.game?1:0):g.log.length*.25})}
 // the two buttons on the court picture. They wait for a new player's introduction to finish
 function repUI(){const ph=g.phase;$('repB').hidden=!(['result','final'].includes(ph)&&Rep.has()&&!Rep.on&&P3())||ph==='final'&&!!match.unlock&&!(g.rv&&T-g.rv.t0>4)}
-function repHTML(){const q=Rep.state(),ph=matchMedia('(pointer:coarse)').matches;return`${q.fail?'<p class="lead">This browser can\'t make a video, but you can watch it as often as you like.</p>':`<button class="go" data-a="clip" ${q.ready?'':'disabled'}>${q.ready?'Save video':'Making your video'}<small id="repP">${q.ready?q.say||(ph?'Keep it or send it to a friend':'Goes to your downloads'):q.pct+'%'}</small></button>`}<div class="two${Rep.two()?' three':''}"><button class="quiet" data-a="replay">Watch again</button>${Rep.two()?`<button class="quiet" data-a="${q.best?'rlast':'rbest'}">${q.best?'Last point':'Best point'}</button>`:''}<button class="quiet" data-a="rdone">Done</button></div>`}
+function repHTML(){const q=Rep.state(),ph=matchMedia('(pointer:coarse)').matches;return`${q.fail?'<p class="lead">This browser can\'t make a video, but you can watch it as often as you like.</p>':`<button class="go" data-a="clip" ${q.ready?'':'disabled'}>${q.ready?'Save video':'Making your video'}<small id="repP">${q.ready?q.say||(ph?'Keep it or send it to a friend':'Goes to your downloads'):q.over?'Almost ready':q.pct+'%'}</small></button>`}<div class="two${Rep.two()?' three':''}"><button class="quiet" data-a="replay">Watch again</button>${Rep.two()?`<button class="quiet" data-a="${q.best?'rlast':'rbest'}">${q.best?'Last point':'Best point'}</button>`:''}<button class="quiet" data-a="rdone">Done</button></div>`}
 /* ---------- geometry of the ball and the players ---------- */
 const TOSS=1,LAG=.1,WIN=k=>k.why==='toss'?3.1:feed(k).Tc-LAG;   // seconds you get, and how long the racket takes to come through
 // The ball flies at real speed. If you haven't picked by the time it's close, everything slows down to give you a moment. The tougher the match, the shorter the moment
@@ -421,8 +422,8 @@ function after(){
 }
 // where somebody was when they stopped, and what they were playing on. It's how we find the spots where people give up
 const device=()=>{const u=navigator.userAgent,v=r=>(r.exec(u)?.[1]||'').replace(/_/g,'.'),app=window.Native?'app':/Instagram|FBA[NV]|Snapchat|TikTok|musical_ly|Line\//.test(u)?'inside another app':/CriOS|Chrome/.test(u)?'Chrome':/FxiOS|Firefox/.test(u)?'Firefox':/Edg/.test(u)?'Edge':/Safari/.test(u)?'Safari':'other';
-  return{on:/iPhone/.test(u)?'iPhone '+v(/OS (\d+(?:_\d+)?)/):/iPad/.test(u)?'iPad '+v(/OS (\d+(?:_\d+)?)/):/Android/.test(u)?'Android '+v(/Android (\d+)/):/Mac/.test(u)?'Mac':/Windows/.test(u)?'Windows':'other',app,w:innerWidth,h:innerHeight,load:ready3}};
-let ready3=null,msA=0;
+  return{on:/iPhone/.test(u)?'iPhone '+v(/OS (\d+(?:_\d+)?)/):/iPad/.test(u)?'iPad '+v(/OS (\d+(?:_\d+)?)/):/Android/.test(u)?'Android '+v(/Android (\d+)/):/Mac/.test(u)?'Mac':/Windows/.test(u)?'Windows':'other',app,w:innerWidth,h:innerHeight,load:ready3,video:vidHow}};
+let ready3=null,msA=0,vidHow=null;
 const place=()=>g.phase==='home'?$('sheet').open?'home, '+(open||'window'):'home':`${{lesson:'first lesson',train:'coached points',set:'tour match',daily:'daily tiebreak',duel:'friend challenge'}[match?.mode]||'game'}, ${g.phase==='final'?'finished':'point '+((set()?match.n:match?.pt|0)+1)}`;
 function gone(how){const r=match?.rec;if(r&&!r.over)r.left={how,point:r.pts.length+1,during:g.phase,sec:Math.round((Date.now()-r.at)/1000)}}
 function leaving(){if(LAB||!Folks.me)return;gone('closed');if(match?.rec&&!match.rec.over)Folks.log(match.rec);st.last=[Date.now(),place()];st.dev=device();save();Folks.flush?.()}
