@@ -31,7 +31,7 @@ jobs:
         run: |
           mkdir -p out
           X=$(ls -d /Applications/Xcode_2[67]*.app /Applications/Xcode.app 2>/dev/null | sort -V | grep -v beta | tail -1); [ "${{ matrix.runner }}" = "macos-15" ] && X=$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1); sudo xcode-select -s "$X"; xcodebuild -version | tee out/mac.txt
-          U=$(python3 tools/ios-test/pick.py "${{ matrix.ios }}" "${{ matrix.kind }}" 2> >(tee -a out/mac.txt)); echo "UDID=$U" >> $GITHUB_ENV
+          U=$(python3 tools/ios-test/pick.py "${{ matrix.ios }}" "${{ matrix.kind }}"); echo "UDID=$U" >> $GITHUB_ENV
           defaults write com.apple.iphonesimulator ConnectHardwareKeyboard -bool false
           xcrun simctl boot $U || true
           brew list xcodegen >/dev/null 2>&1 || brew install -q xcodegen >/dev/null 2>&1; xcodegen --version | tee -a out/mac.txt
@@ -82,7 +82,7 @@ jobs:
           node-version: 20
       - run: |
           mkdir -p out t && cd t && cp ../tools/ios-test/old.mjs ../tools/ios-test/probe.js . && npm init -y > /dev/null
-          for v in 1.31.2:ios164 1.43.1:ios174; do npm i -s playwright@${v%%:*} && npx playwright install --with-deps webkit > ../out/install.txt 2>&1; node old.mjs ../public ../out ${v##*:} || echo "${v} did not finish" >> ../out/old.txt; done
+          for v in 1.28.1:ios160 1.31.2:ios164 1.38.1:ios170 1.43.1:ios174; do npm i -s playwright@${v%%:*} && npx playwright install --with-deps webkit > ../out/install.txt 2>&1; node old.mjs ../public ../out ${v##*:} || echo "${v} did not finish" >> ../out/old.txt; done
       - if: always()
         run: |
           tail -c 1500 out/install.txt > out/install-end.txt; rm -f out/install.txt

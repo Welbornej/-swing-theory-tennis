@@ -9,4 +9,4 @@ def score(t):
     if kind=='small':return('iPhone SE (3rd' in n,n.startswith('iPhone'))
     m=re.match(r'iPhone (\d+)( Pro)?$',n);return(bool(m),int(m[1]) if m else 0,bool(m and m[2]))
 t=max(types,key=score);u=subprocess.run(['xcrun','simctl','create','Test '+t['name'],t['identifier'],r['identifier']],capture_output=True,text=True).stdout.strip()
-print(u);print(t['name'],'iOS',r['version'],'| runtimes here:',', '.join(q['version'] for q in R),file=sys.stderr)
+open('out/mac.txt','a').write(f"{t['name']} iOS {r['version']} | runtimes here: {', '.join(q['version'] for q in R)}\n");print(u)

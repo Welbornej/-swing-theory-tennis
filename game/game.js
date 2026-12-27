@@ -1,4 +1,5 @@
-{
+// a function, not a bare block: Safari on iOS 16 loses track of names in a block this big, and nothing would start
+(()=>{
 const $=id=>document.getElementById(id),M=Match,clamp=Sim.clamp,cv=$('cv'),HALF=Sim.HALF;
 const lerp=(a,b,t)=>a+(b-a)*t,ease=t=>t*t*(3-2*t),pc=v=>Math.round(v*100)+'%',esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,narrow=()=>innerWidth<960;
@@ -993,4 +994,4 @@ function boot(){
 }
 window.__roo={Rep,party,become,mapSee,mapA,talk,chart,labBall,call,hint,wait,resize,nudge,muteUI,save,feed,open:openBall,phase,get mv(){return g.mv},tick(d){DT=d;T+=d;step(d)},P3,get g(){return g},get match(){return match},st,press,drag,release,swing,quick,target,aimAt,emoteFor,swDown,swUp,swMove,hisOwn,CREW,TOUR,Duel,ofDay,has,sigArm,mapOn,headed,sheet,left,ui,newMatch,step,paint,startPoint,venue,home,result,choose,moving,power,side,setPoint,setScore,finishMatch};
 boot();
-}
+})();

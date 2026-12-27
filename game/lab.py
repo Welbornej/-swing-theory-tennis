@@ -9,7 +9,7 @@ def sub(a,b,n=1):
 sub('/*LAB*/false','/*LAB*/true')
 strip=lambda s:re.sub(r"typeof module!=='undefined'\?require\([^)]*\):",'',re.sub(r'if\(typeof module[^\n]*','',s))
 eng='function LabEngine(){\n'+'\n'.join(strip(rd(f)) for f in['tune.js','phys.js','sim.js','elo.js','match.js'])+'\nreturn{M:Match,S:Sim,P:Phys,TUNE,TUNE0}}\n'
-i=h.index("<script>\n{\nconst $=id=>");h=h[:i]+'<script>\n'+(eng+rd('lab_jobs.js')+rd('lab.js')).replace('</script','<\\/script')+'\n</script>\n'+h[i:]
+i=h.rindex("<script>",0,h.index("const $=id=>document"));h=h[:i]+'<script>\n'+(eng+rd('lab_jobs.js')+rd('lab.js')).replace('</script','<\\/script')+'\n</script>\n'+h[i:]
 h=re.sub(r'<title>.*?</title>','<title>Break Point Lab</title>',h,1);h=re.sub(r'<meta name="claude:search"[^>]*>','<meta name="claude:search" content="Private tuning tool for the tennis game Break Point. Play points, see the numbers behind every shot, change how the game plays, run robot players, and save setups and notes Claude can read.">',h,1)
 h=re.sub(r'<link rel="preload" as="image"[^>]*>\n?','',h,1);h=re.sub(r'<h1 id="title">.*?</h1>','<h1 id="title">Break Point Lab</h1><span id="labwho"></span>',h,1);h=re.sub(r'<img id="poster"[^>]*>','<img id="poster" src="data:," alt="" hidden>',h,1)
 sub('<div id="clock"></div>','<div id="clock"></div><div id="labsay" role="status"></div>')

@@ -5,7 +5,8 @@ let cap=null,a,master,noise,amb,on=true,bus=null,show=null,showEnd=0,mOn=true,mB
 const VO=/*VO*/{};
 // decodes at a lower rate where it can, which keeps phones from running out of memory
 const dec=(b,rate,ch)=>{let c=a;try{c=new(window.OfflineAudioContext||window.webkitOfflineAudioContext)(ch,1,rate)}catch{}return new Promise((y,n)=>{const p=c.decodeAudioData(b,y,n);p?.catch?.(()=>{})})},grab=f=>fetch(f).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()});
-function wake(){try{if(!a){a=new(window.AudioContext||window.webkitAudioContext)();master=a.createGain();master.gain.value=on?.9:0;master.connect(a.destination);noise=a.createBuffer(1,a.sampleRate*2,a.sampleRate);const d=noise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+// a guest in your ears: other people's music keeps playing, and the silent switch works
+function wake(){try{if(!a){if(navigator.audioSession)navigator.audioSession.type='ambient';a=new(window.AudioContext||window.webkitAudioContext)();master=a.createGain();master.gain.value=on?.9:0;master.connect(a.destination);noise=a.createBuffer(1,a.sampleRate*2,a.sampleRate);const d=noise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
   const s=a.createBufferSource();s.buffer=noise;s.loop=true;const f=a.createBiquadFilter();f.type='bandpass';f.frequency.value=520;f.Q.value=.5;amb=a.createGain();amb.gain.value=.018;s.connect(f).connect(amb).connect(master);s.start()}a.resume?.();startMusic();if(on)setTimeout(voices,900)}catch{}}
 // the background tune is one file, fetched once the first tap allows sound. It repeats from inside the file so the join is exact
 const LOOP=32*4*60/124,LV={menu:[.115,16000,0],play:[.058,3000,0],big:[.052,5200,.082],tense:[.02,700,.012],off:[0,2600,0]};
