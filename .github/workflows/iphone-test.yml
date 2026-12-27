@@ -27,7 +27,9 @@ jobs:
           node-version: 24
       - name: Pick the tools and the phone
         run: |
-          mkdir -p out
+          mkdir -p out; sudo mdutil -a -i off > /dev/null 2>&1 || true
+          # a Mac can drop out half way, so what there is so far is saved every two minutes
+          nohup bash -c 'while sleep 120; do bash tools/ios-test/keep.sh ${{ matrix.name }} "So far, for '${GITHUB_SHA}'"; done' > /dev/null 2>&1 & echo $! > keep.pid
           X=$(ls -d /Applications/Xcode_2[67]*.app /Applications/Xcode.app 2>/dev/null | sort -V | grep -v beta | tail -1); [ "${{ matrix.runner }}" = "macos-15" ] && X=$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1); sudo xcode-select -s "$X"; xcodebuild -version | tee out/mac.txt
           U=$(python3 tools/ios-test/pick.py "${{ matrix.ios }}" "${{ matrix.kind }}"); echo "UDID=$U" >> $GITHUB_ENV
           defaults write com.apple.iphonesimulator ConnectHardwareKeyboard -bool false
@@ -42,6 +44,8 @@ jobs:
           p='app/ios/App/App/public/index.html';h=open(p).read();n=h.count('https://play.swingtheorytennis.workers.dev')
           # the test copy talks to a server on this Mac, so it can't add made-up players to the real one
           h=h.replace('"https://play.swingtheorytennis.workers.dev"','"http://127.0.0.1:8799"');h=h.replace('<script src="native.js"></script>','<script src="probe.js"></script><script src="native.js"></script>');assert 'probe.js' in h and '"http://127.0.0.1:8799"' in h,n;open(p,'w').write(h)
+          for q in('privacy.html','help.html'):
+              p='app/ios/App/App/public/'+q;h=open(p).read();assert '</head>' in h;open(p,'w').write(h.replace('</head>','<script src="probe.js"></script></head>'))
           Q
           xcodebuild -project app/ios/App/App.xcodeproj -scheme App -configuration Release -destination "generic/platform=iOS Simulator" -derivedDataPath dd CODE_SIGNING_ALLOWED=NO build > out/build.txt 2>&1 || { grep -E "error:" out/build.txt | head -30 | tee -a out/mac.txt; exit 1; }
           grep -E "warning:|BUILD" out/build.txt | grep -v AppIntents | sort | uniq -c | sort -rn | head -20 | tee -a out/mac.txt; rm out/build.txt
@@ -62,13 +66,7 @@ jobs:
       - name: Hand the results back
         if: always()
         run: |
-          python3 - <<'Q'
-          # pictures at half size, so the whole set stays small
-          import glob,subprocess
-          for f in glob.glob('out/*.png'):subprocess.run(['sips','-Z','1300',f],capture_output=True)
-          Q
-          git config user.name Claude; git config user.email noreply@anthropic.com
-          git checkout -q --orphan iphone-results-${{ matrix.name }}; git rm -rfq --cached . ; git add -f out; git commit -qm "Results for ${GITHUB_SHA}"; git push -qf origin iphone-results-${{ matrix.name }}
+          kill $(cat keep.pid 2>/dev/null) 2>/dev/null; bash tools/ios-test/keep.sh ${{ matrix.name }} "Results for ${GITHUB_SHA}"
   older:
     if: github.ref_name == 'iphone-test' || github.ref_name == 'iphone-test-older'
     # iPhones that never got iOS 26. Apple's simulators don't go back that far, but the engine does

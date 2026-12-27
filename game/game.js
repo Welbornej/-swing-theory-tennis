@@ -49,7 +49,7 @@ let g={phase:'home'},match=null,T=0,last=0,db=null;
 const Rep=Replay({gl:()=>$('gl'),cv:()=>cv,site:'play.swingtheorytennis.workers.dev',show(){if(Rep.on)call('');side();bug();ui()},progress(n){const e=$('repP');if(e)e.textContent=n+'%'},
   note(how){vidHow=how;st.dev=device();save()},
   back(){match?.unlock&&g.phase==='final'?World.who(match.unlock[2]):dress();theme()},
-  video(u){const d=$('sheet');$('sheetIn').innerHTML='<h2>Your video</h2><video class="out" controls playsinline></video><p class="lead">Press and hold the video to save it.</p><button class="go" data-done="1">Done</button>';d.querySelector('video').src=u;if(!d.open)d.showModal?.()}});
+  video(u){const d=$('sheet');$('sheetIn').innerHTML='<h2>Your video</h2><video class="out" controls playsinline></video><p class="lead">Press and hold the video to save it.</p><button class="go" data-done="1">Done</button>';d.querySelector('video').src=u;if(!d.open){d.showModal?.();ring0(d)}}});
 // a dance for whoever won it, their own one when it settled something
 const danceOf=(who,big)=>{const A=World.EMOTES||{},L=Object.keys(A).filter(k=>A[k].win&&!A[k].rare&&(!A[k].by||A[k].by===who)),own=L.filter(k=>A[k].by),P=big&&own.length?own:L,k=P[Math.floor(Math.random()*P.length)]||'disco';return danceAs(k)},danceAs=k=>{const m=World.EMOTES?.[k]||{};return{k,len:clamp(m.len||3,2.6,4.4),tune:m.tune,cues:m.cues||[]}};
 function keep(r){const m=match,y=Folks.me?.name||me(),h=CREW[riv()].name,w=r.won,over=set()&&m.over,f=over?(tie()||m.fin?m.fin:m.games):null,who=w?y:h;
@@ -908,7 +908,9 @@ let arg='';function sheet(k,a){open=k||open;if(k)arg=a||'';const d=$('sheet'),b=
   :open==='who'?`<h2>Pick a player</h2>${(c=>`<div class="now"><img src="img/p-${st.who}.png" alt="" width="150" height="170"><div><strong>${c.full}</strong><p>${c.line}</p>${best(c.r||st.ratings)}</div></div>`)(CREW[st.who])}${st.who==='chip'?`<button class="quiet" data-open="style">Change strengths: ${styleName()}</button>`:''}
   <p class="sigl"><b style="--c:${SIG[st.who].trail}">${SIG[st.who].name}</b> Pick five great shots to charge it. It goes off by itself ${SIG[st.who].auto}.</p><div class="path four faces">${ROSTER.map(k=>{const c=CREW[k],o=has(k);return`<button data-w="${k}" class="pw ${o?'':'off'}" ${o?'':'disabled'} aria-pressed="${st.who===k}" aria-label="${o?c.full:c.name+', locked'}"><img src="img/p-${k}.png" alt="" width="222" height="252" decoding="async"><span>${o?c.name:PAD+'Beat '+(NAMES[k])}</span></button>`}).join('')}</div><button class="go" data-done="1">Play as ${me()}</button>`
   :`<h2>Your style</h2><p class="lead">What Chip is good at in your matches.</p><div class="sty">${Object.keys(STYLES).map(s=>`<button data-s="${s}" aria-pressed="${eq(STYLES[s])}">${s}<small>${{'All-rounder':'No weak spots','Big server':'Huge serve, shaky backhand','Counterpuncher':'Steady from the back, great lobs','Net rusher':'Volleys and drop shots'}[s]}</small></button>`).join('')}</div><details ${tune?'open':''}><summary>Change single shots</summary>${SHOTS.map(([k,n])=>`<div class="rate"><b>${n}</b><span>${[1,2,3,4,5].map(i=>`<button data-r="${k}" data-n="${i}" class="${i<=st.ratings[k]?'f':''}" aria-label="${n}, ${i} of 5" aria-pressed="${st.ratings[k]===i}"></button>`).join('')}</span></div>`).join('')}</details>`);
-  if(!d.open)d.showModal?.()??d.setAttribute('open','');d.scrollTop=0}
+  if(!d.open){d.showModal?.()??d.setAttribute('open','');ring0(d)}d.scrollTop=0}
+// an iPhone would put a bright ring round the X, as if you had picked it. The sheet itself takes the focus instead
+function ring0(d){if(d.contains(document.activeElement)&&/INPUT|TEXTAREA/.test(document.activeElement.tagName))return;d.focus({preventScroll:true})}
 let tune=false;
 const shut=()=>{const d=$('sheet');if(d.open)d.close?.()??d.removeAttribute('open')};
 /* ---------- the court on the result screen shows that one shot ---------- */

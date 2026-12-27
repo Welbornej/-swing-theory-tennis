@@ -35,7 +35,7 @@ class H(http.server.BaseHTTPRequestHandler):
         u=urllib.parse.urlparse(self.path);q=dict(urllib.parse.parse_qsl(u.query));p=u.path
         if p=='/state':return self.go(json.dumps({**S['state'],'age':round(time.time()-S['at'],2)}).encode(),'application/json')
         if p=='/answer':return self.go((S['ans'].pop(0) if S['ans'] else '').encode())
-        if p=='/shot':sim('io',udid,'screenshot',f"{out}/{q['name']}.png");return self.go()
+        if p=='/shot':sim('io',udid,'screenshot',f"{out}/{q['name']}.png");subprocess.run(['sips','-Z','1300',f"{out}/{q['name']}.png"],capture_output=True);return self.go()
         if p=='/sh':
             w=q['what']
             if w in('dark','light'):sim('ui',udid,'appearance',w)
