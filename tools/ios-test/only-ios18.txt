@@ -1,0 +1,5 @@
+test01_NewPlayer
+test08_RoughHands
+test09_DarkAndBigText
+test10_LongRun
+test11_Accessibility

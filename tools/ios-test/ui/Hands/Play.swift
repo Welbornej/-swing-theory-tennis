@@ -6,7 +6,16 @@ final class Play: XCTestCase {
     let board = XCUIApplication(bundleIdentifier: "com.apple.springboard")
     typealias S = [String: Any]
 
-    override func setUp() { continueAfterFailure = true }
+    override func setUp() { continueAfterFailure = true; Play.hurry }
+    // Apple's tester waits for everything on the screen to stop moving before each tap, up to two minutes. A game never stops moving
+    static let hurry: Void = {
+        guard let c: AnyClass = NSClassFromString("XCUIApplicationProcess") else { return }
+        for (n, mine) in [("waitForQuiescenceIncludingAnimationsIdle:", #selector(Play.go1(_:))), ("waitForQuiescenceIncludingAnimationsIdle:isPreEvent:", #selector(Play.go2(_:_:)))] {
+            if let theirs = class_getInstanceMethod(c, NSSelectorFromString(n)), let m = class_getInstanceMethod(Play.self, mine) { method_setImplementation(theirs, method_getImplementation(m)) }
+        }
+    }()
+    @objc func go1(_ a: Bool) {}
+    @objc func go2(_ a: Bool, _ b: Bool) -> Bool { true }
 
     // MARK: talking to the go-between
     @discardableResult func web(_ path: String, _ body: String? = nil, wait: TimeInterval = 70) -> String {
