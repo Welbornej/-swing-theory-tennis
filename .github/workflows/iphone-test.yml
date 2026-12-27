@@ -3,22 +3,20 @@
 name: Try the iPhone app
 on:
   push:
-    branches: [iphone-test]
+    # iphone-test runs everything. iphone-test-ipad (or -new, -ios26, -ios18, -older) runs just that one
+    branches: [iphone-test, 'iphone-test-*']
 permissions:
   contents: write
 concurrency:
-  group: iphone-test
+  group: ${{ github.ref }}
   cancel-in-progress: true
 jobs:
   fingers:
+    if: github.ref_name != 'iphone-test-older'
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - {name: new, runner: xcode-27, ios: new, kind: iphone}
-          - {name: ios26, runner: macos-26, ios: "26", kind: iphone}
-          - {name: ios18, runner: macos-15, ios: "18", kind: small}
-          - {name: ipad, runner: macos-26, ios: "26", kind: ipad}
+        include: ${{ fromJSON(github.ref_name=='iphone-test-new' && '[{"name":"new","runner":"xcode-27","ios":"new","kind":"iphone"}]' || github.ref_name=='iphone-test-ios26' && '[{"name":"ios26","runner":"macos-26","ios":"26","kind":"iphone"}]' || github.ref_name=='iphone-test-ios18' && '[{"name":"ios18","runner":"macos-15","ios":"18","kind":"small"}]' || github.ref_name=='iphone-test-ipad' && '[{"name":"ipad","runner":"macos-26","ios":"26","kind":"ipad"}]' || '[{"name":"new","runner":"xcode-27","ios":"new","kind":"iphone"},{"name":"ios26","runner":"macos-26","ios":"26","kind":"iphone"},{"name":"ios18","runner":"macos-15","ios":"18","kind":"small"},{"name":"ipad","runner":"macos-26","ios":"26","kind":"ipad"}]') }}
     name: ${{ matrix.name }}
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 85
@@ -72,6 +70,7 @@ jobs:
           git config user.name Claude; git config user.email noreply@anthropic.com
           git checkout -q --orphan iphone-results-${{ matrix.name }}; git rm -rfq --cached . ; git add -f out; git commit -qm "Results for ${GITHUB_SHA}"; git push -qf origin iphone-results-${{ matrix.name }}
   older:
+    if: github.ref_name == 'iphone-test' || github.ref_name == 'iphone-test-older'
     # iPhones that never got iOS 26. Apple's simulators don't go back that far, but the engine does
     runs-on: ubuntu-22.04
     timeout-minutes: 30
@@ -82,7 +81,7 @@ jobs:
           node-version: 20
       - run: |
           mkdir -p out t && cd t && cp ../tools/ios-test/old.mjs ../tools/ios-test/probe.js . && npm init -y > /dev/null
-          for v in 1.28.1:ios160 1.31.2:ios164 1.38.1:ios170 1.43.1:ios174; do npm i -s playwright@${v%%:*} && npx playwright install --with-deps webkit > ../out/install.txt 2>&1; node old.mjs ../public ../out ${v##*:} || echo "${v} did not finish" >> ../out/old.txt; done
+          for v in 1.31.2:ios164 1.38.1:ios170 1.43.1:ios174; do npm i -s playwright@${v%%:*} && npx playwright install --with-deps webkit > ../out/install.txt 2>&1; node old.mjs ../public ../out ${v##*:} || echo "${v} did not finish" >> ../out/old.txt; done
       - if: always()
         run: |
           tail -c 1500 out/install.txt > out/install-end.txt; rm -f out/install.txt

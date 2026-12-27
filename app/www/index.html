@@ -2181,7 +2181,7 @@ function nextUp(){
   const m=match,L=st.live;if(L)return{at:'data-a="resume"',t:`Back to ${CREW[L.riv||'lobbo'].name}`,s:liveBy(L)};
   if(debut())return{at:'data-play="lobbo"',t:'Your first match',s:'Lobbo, taking it easy. First to 2 games.'};
   const lost=m?.mode==='set'&&m.stop&&!(m.won>2)?m.riv:null,s0=stop1(),id=lost||(total()===12&&m?.riv===s0.id?TOUR[1]:s0).id,n=starsOf(id),c=CREW[id].name;
-  return{at:`data-play="${id}"`,id,t:lost?`Rematch with ${c}`:`Next: ${c}`,s:n>2?`${Art.V[homeOf(id)].name}, just for fun`:n?`Play for star ${n+1}. ${LEVEL[n+1]}, about a ${stat(n+1)}`:`${Art.V[homeOf(id)].name}. ${has(id)?'Win for his first star':`Win and ${c} joins you`}`}}
+  return{at:`data-play="${id}"`,id,t:lost?`Rematch with ${c}`:`Next: ${c}`,s:n>2?`${Art.V[homeOf(id)].name}, just for fun`:n?`Play for star ${n+1}. ${LEVEL[n+1]}, about a ${stat(n+1)}`:`${Art.V[homeOf(id)].name}. ${has(id)?'Win for the first star':`Win and ${c} joins you`}`}}
 const liveBy=({games:G,pts:P})=>!(G[0]+G[1])?`First game, ${P[0]===P[1]?TENS[P[0]]+'-all':`${TENS[P[0]]}-${TENS[P[1]]}`}`:G[0]===G[1]?`Tiebreak, ${P.join('-')}`:`You're ${G[0]>G[1]?'up':'down'} ${G.join('-')} in games`;
 // after a match the next one starts on its own, unless you touch anything else. It waits for your first serve
 const goNext=(q=nextUp())=>`<button class="go" ${q.at} data-auto="1"><span class="fuse"></span><span>${q.t}</span><small>${q.s}</small></button><p class="note auto">Starts on its own. Tap anywhere to stay here.</p>`;
@@ -2197,7 +2197,7 @@ function suggest(){
   if(debut())return{id:'first',at:'data-play="lobbo"',t:'Your first match',s:'Lobbo, taking it easy. First to 2 games.'};
   if(!st.spun&&(st.spinAsk|0)<3)return{id:'spins',at:'data-a="spins"',t:'See what spin does',s:'New. Three shots, about 30 seconds.'};
   if(!d)return{id:'day',at:'data-a="daily"',t:'Today\'s tiebreak',s:n>1?`Play it to keep your ${n}-day run going`:`First to 5 against ${CREW[ofDay(DAY).riv].name}. New every day.`};
-  return{id:'tour',at:`data-play="${s.id}"`,t:k?`Play ${c}${k<3?` for star ${k+1}`:''}`:`Take on ${c}`,s:k?k<3?`${LEVEL[k+1]}, about a ${stat(k+1)}`:'All 12 stars are yours':has(s.id)?'Win for his first star':`Win and ${c} joins you`}}
+  return{id:'tour',at:`data-play="${s.id}"`,t:k?`Play ${c}${k<3?` for star ${k+1}`:''}`:`Take on ${c}`,s:k?k<3?`${LEVEL[k+1]}, about a ${stat(k+1)}`:'All 12 stars are yours':has(s.id)?'Win for the first star':`Win and ${c} joins you`}}
 const today=()=>st.daily?.day===DAY?st.daily:null,fresh=()=>st.streak&&(st.streak.day===DAY||(()=>{const y=new Date(now0);y.setDate(y.getDate()-1);return st.streak.day===y.getFullYear()*1e4+(y.getMonth()+1)*100+y.getDate()})())?st.streak.n:0;
 const sc=f=>`${f[0]}-${f[1]}`;
 // the four stops, and the courts that stars open
