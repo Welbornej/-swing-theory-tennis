@@ -1,0 +1,31 @@
+# A quick check that the iPhone app still builds, with one picture of it running. The full test with real taps is iphone-test.yml.
+# Runs when the iphone-build branch is pushed. The answer lands in the iphone-results-build branch.
+name: Check the iPhone build
+on:
+  push:
+    branches: [iphone-build]
+permissions:
+  contents: write
+concurrency:
+  group: ${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: macos-26
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - name: Build it
+        run: |
+          mkdir -p out; X=$(ls -d /Applications/Xcode_2[67]*.app /Applications/Xcode.app 2>/dev/null | sort -V | grep -v beta | tail -1); sudo xcode-select -s "$X"; xcodebuild -version | tee out/report.txt
+          (cd app && npm ci && npx cap sync ios) > out/sync.txt 2>&1 || { tail -20 out/sync.txt | tee -a out/report.txt; exit 1; }
+          git diff --stat app/ios | tee -a out/report.txt
+          sed -i '' 's#"https://play.swingtheorytennis.workers.dev"#"https://localhost:9"#' app/ios/App/App/public/index.html
+          xcodebuild -project app/ios/App/App.xcodeproj -scheme App -configuration Release -destination "generic/platform=iOS Simulator" -derivedDataPath dd CODE_SIGNING_ALLOWED=NO build > build.txt 2>&1 || { grep -E "error:" build.txt | sort -u | head -30 | tee -a out/report.txt; exit 1; }
+          grep -E "warning:|BUILD" build.txt | grep -v AppIntents | sort | uniq -c | sort -rn | head -12 | tee -a out/report.txt
+          U=$(python3 tools/ios-test/pick.py 26 iphone); xcrun simctl boot $U || true; xcrun simctl bootstatus $U -b | tail -1; xcrun simctl install $U "$(ls -d dd/Build/Products/Release-iphonesimulator/*.app | head -1)"; xcrun simctl launch $U app.swingtheory.tennis | tee -a out/report.txt; sleep 45; xcrun simctl io $U screenshot out/open.png || true
+      - if: always()
+        run: bash tools/ios-test/keep.sh build "Results for ${GITHUB_SHA}"
