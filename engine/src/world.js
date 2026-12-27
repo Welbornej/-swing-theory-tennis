@@ -10,7 +10,7 @@ import{CHIP,LOBBO,CAST,CROWD,PLAYERS}from'./cast.js';
 import{EMOTE,META,SHOOT}from'./emotes.js';import{META2}from'./emotes2.js';import'./props2.js';Object.assign(META,META2);
 import{FX}from'./fx.js';
 import{BENCH,body,lay,hold,Props,BZ,crown}from'./bench.js';
-import{farSky,skyOf}from'./places.js';import{ALT,FAR}from'./places2.js';
+import{prize,PRIZES}from'./prizes.js';import{farSky,skyOf}from'./places.js';import{ALT,FAR}from'./places2.js';
 const V3=T.Vector3,D=5.485,Q=4.115,L=11.885,X=6.4;
 // height and width of each player next to the others. Chip's the tall one, Lobbo's short and solid
 const TOPS={chip:2.57,ace:2.62,nova:2.44,lobbo:2.41},SIZE={chip:[1.10,1.06],ace:[1.0,1.02],nova:[.925,.955],lobbo:[.915,.99]};
@@ -198,7 +198,7 @@ function makePost(){
   const q=new T.Mesh(new T.PlaneGeometry(2,2),m);q.frustumCulled=false;const s=new T.Scene;s.add(q);m.scene=s;m.cam=new T.OrthographicCamera(-1,1,1,-1,0,1);return m;
 }
 function render(focus,range,amt,vig=.25,bar=0){
-  cam.updateMatrixWorld();const u=post.uniforms;u.near.value=cam.near;u.far.value=cam.far;u.foc.value=focus;u.rng.value=range;u.amt.value=amt;u.vig.value=vig;u.bar.value=bar;ren.setRenderTarget(rt);ren.render(scene,cam);ren.setRenderTarget(null);u.c.value=rt.texture;u.d.value=rt.depthTexture;ren.render(post.scene,post.cam);
+  cam.updateMatrixWorld();if(plainer>2){ren.setRenderTarget(null);ren.render(scene,cam);return}const u=post.uniforms;u.near.value=cam.near;u.far.value=cam.far;u.foc.value=focus;u.rng.value=range;u.amt.value=amt;u.vig.value=vig;u.bar.value=bar;ren.setRenderTarget(rt);ren.render(scene,cam);ren.setRenderTarget(null);u.c.value=rt.texture;u.d.value=rt.depthTexture;ren.render(post.scene,post.cam);
 }
 /* ---------- camera ---------- */
 const PV=new V3;
@@ -212,7 +212,10 @@ function frameCourt(){const r=W/H,tall=r<1.15,k=S((1.15-r)/.55),q=(x,y,z)=>new V
   Object.assign(base,tall?frameOf(q(0,lerp(15,20.5,k),lerp(31,29.5,k)),q(0,0,lerp(15.4,15.6,k)),[q(lerp(5.9,5.35,k),0,12.3),q(5.9,0,-L)],q(0,lerp(4.4,3.4,k),-18)):frameOf(q(0,18,30.5),q(0,0,15.4),[q(8,0,12.5)],q(0,5.4,-20)));
   Object.assign(close0,tall?frameOf(q(0,lerp(9.6,12.4,k),lerp(16.8,16,k)),q(0,0,lerp(5.6,5.8,k)),[q(5.0,0,1.5),q(5.9,0,-L)],q(0,2.4,-15)):frameOf(q(0,10.6,17.5),q(0,0,6),[q(7.4,0,2)],q(0,4.2,-17)));
 }
-let fitKey='';function fit(w,h,again){const key=[w,h,quality].join();if(key===fitKey&&!again)return;fitKey=key;W=w;H=h;const pr=Math.min(quality,devicePixelRatio||1);ren.setPixelRatio(1);ren.setSize(Math.round(w*pr),Math.round(h*pr),false);rt?.dispose();rt=new T.WebGLRenderTarget(Math.round(w*pr),Math.round(h*pr),{type:T.HalfFloatType,samples:4,depthTexture:new T.DepthTexture(Math.round(w*pr),Math.round(h*pr))});post.uniforms.asp.value=w/h;cam.aspect=w/h;frameCourt();if(env)env.sg.visible=w/h>1.05}
+// a few phones can't draw into the smooth, deep kind of picture this starts with, and show black instead. So the first frames get looked at, and it steps down to a plainer kind until there's something to see
+let plainer=0,looked=0;
+function look1(){if(looked>2)return;const x=ren.getContext(),p=new Uint8Array(4),w=ren.domElement.width,h=ren.domElement.height;let s=0;for(const[a,b]of[[.2,.3],[.5,.15],[.8,.3],[.5,.6],[.3,.85],[.7,.9]]){x.readPixels(Math.floor(a*w),Math.floor(b*h),1,1,x.RGBA,x.UNSIGNED_BYTE,p);s+=p[0]+p[1]+p[2]}if(s<24&&plainer<3){plainer++;looked=0;fit(W,H,true)}else looked++}
+let fitKey='';function fit(w,h,again){const key=[w,h,quality].join();if(key===fitKey&&!again)return;fitKey=key;W=w;H=h;const pr=Math.min(quality,devicePixelRatio||1);ren.setPixelRatio(1);ren.setSize(Math.round(w*pr),Math.round(h*pr),false);rt?.dispose();rt=new T.WebGLRenderTarget(Math.round(w*pr),Math.round(h*pr),{type:plainer>1?T.UnsignedByteType:T.HalfFloatType,samples:plainer?0:4,depthTexture:new T.DepthTexture(Math.round(w*pr),Math.round(h*pr))});post.uniforms.asp.value=w/h;cam.aspect=w/h;frameCourt();if(env)env.sg.visible=w/h>1.05}
 function clock0(){return time}
 function set(k,tm){ven=k||ven;time=tm||time;if(W&&ready)build(ven,time)}
 const P=(x,y,z=0)=>{PV.set(x,z,y).project(cam);const p=[W/2+PV.x*W/2,H/2-PV.y*H/2,0],q=new V3(x+1,z,y).project(cam);p[2]=(q.x-PV.x)*W/2;return p};
@@ -312,8 +315,10 @@ function ringOf(L,c,t,k,cs,n,r){const u=t/.55;if(!c||u>=1)return;const e=1-(1-u)
 const sigFx=(q,b)=>{const L=[];SIGFX[q.who]?.(q.P,L,b,q.t,q.c,q.h);return L};
 const show=(on,...l)=>{for(const x of l)x.visible=on};
 function reset(){bi=0;for(const m of hud.blobs)m.visible=false;hud.mark.visible=false;hud.trail.visible=hud.wake.visible=false;for(const m of hud.swish)m.visible=false;hud.spark.visible=false;cast.you.root.visible=cast.opp.root.visible=true;for(const p of cast.all)p.root.visible=true;if(cast.ghosts)for(const p of cast.ghosts)p.root.visible=false;hud.net.visible=true}
+// which trophy is out: a tournament's own one, or the plain gold cup
+const cupOf=k=>{if(!PRIZES.includes(k))return hud.cup;const L=hud.prizes??={};if(!L[k]){L[k]=prize(k,hud.ball.material);L[k].visible=false;scene.add(L[k])}return L[k]};
 function draw(o,T0,dt=.016){
-  if(!ready)return;reset();hud.emfx=[];hud.cup.visible=hud.stand.visible=false;
+  if(!ready)return;reset();hud.emfx=[];hud.cup.visible=hud.stand.visible=false;for(const k in hud.prizes)hud.prizes[k].visible=false;
   const sh=o.shoot!=null?SHOOT[o.shoot%SHOOT.length](o.st||0):null;if(sh){o.you={x:-1.32,y:10.1,face:.10,em:sh.y,shot:o.shoot};o.opp={x:1.40,y:9.35,face:-.10,em:sh.o,shot:o.shoot}}let bs=null;
   if(o.bench){const B=BENCH[o.bench.k],t=o.bench.t%B.len,KO=.86;bs=B.f(t,body(cast.you,SY),body(cast.opp,SO*KO));bs.B=B;const at=(a,x)=>({x:a?a[0]:x,y:BZ+(a?a[1]:0),pose:'bench',shot:'b'+o.bench.k});o.you={...at(bs.yAt,-.95),face:bs.yAt?0:.10,em:bs.y};o.opp={...at(bs.oAt,.95),face:bs.oAt?0:-.10,em:bs.o,k:KO}}else hud.props.begin();
   if(o.view==='home'&&o.opp)o.opp={...o.opp,k:(o.opp.k||1)*.89};      // in pictures together, everybody is drawn to the same scale
@@ -324,7 +329,7 @@ function draw(o,T0,dt=.016){
   if(o.opp)hero(cast.opp,o.opp,T0,false,b,dt);else cast.opp.root.visible=false;
   if(o.you)hero(cast.you,o.you,T0+3,true,b,dt);else cast.you.root.visible=false;
   if(bs)lay(hud.props,bs,cast,bs.none?[]:[['bench',0,0,[0,0,0],0,1],['racket',0,0,[-2.02,.02,.30],[-.42,.1,-.10],1.05],['racket',0,0,[2.04,.02,.30],[-.42,-.1,.10],1.12]]);
-  if(sh){const c=sh.cup,g=hud.cup;g.visible=true;g.rotation.set(0,c.turn||0,c.tilt||0);
+  if(sh){const c=sh.cup,g=cupOf(o.prize);g.visible=true;g.rotation.set(0,c.turn||0,c.tilt||0);
     if(c.floor){hud.stand.visible=true;hud.stand.position.set(c.floor[0],0,c.floor[2]);g.position.set(c.floor[0],.68,c.floor[2]);g.scale.setScalar(1.55);blobAt(c.floor[0],c.floor[2],1.7)}
     else{const p=c.on==='y'?cast.you:cast.opp;p.root.updateMatrixWorld();const w=p.world(new V3(...c.p));g.position.copy(w);g.scale.setScalar(p.root.scale.y*.98)}
     // cameras going off in the stands
@@ -368,7 +373,7 @@ function draw(o,T0,dt=.016){
   // the posed picture has its own camera: from the side the ball is on, just far enough back to fit the hair, the shirt, the racket and the ball
   if(o.rim&&o.opp){const[top,ba,mid]=hud.rim,az=.42*Math.sign(ba.x-top.x||1),X=q=>q.x*Math.cos(az)-q.z*Math.sin(az),e=.34,xs=[X(top)-.62,X(top)+.62,X(ba)-e,X(ba)+e,X(mid)-.1,X(mid)+.1],ys=[top.y+.12,top.y-1.5,ba.y-e,ba.y+e,mid.y-.40],x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys),hs=Math.max(x1-x0,y1-y0)/2*1.04;
     fov=30;const d=hs/(Math.tan(fov/114.592)*Math.min(.8*W/H,.9)),z=(top.z+ba.z)/2,zr=(top.x+ba.x)/2*Math.sin(az)+z*Math.cos(az),cx=(x0+x1)/2;lk.set(cx*Math.cos(az)+zr*Math.sin(az),(y0+y1)/2,-cx*Math.sin(az)+zr*Math.cos(az));pos.set(lk.x+Math.sin(az)*d,lk.y,lk.z+Math.cos(az)*d);hud.net.visible=false;env.sg.visible=true;foc=d;rg=2.2;am=.010;vg=.30;bar=0}
-  aimCam(pos,lk,fov);hud.fxs.begin();for(const q of hud.emfx)hud.fxs.add(...q,cam);hud.fxs.end();dust(dt);render(foc,rg,am,vg,bar);tick++;
+  aimCam(pos,lk,fov);hud.fxs.begin();for(const q of hud.emfx)hud.fxs.add(...q,cam);hud.fxs.end();dust(dt);render(foc,rg,am,vg,bar);look1();tick++;
 }
 const breath=()=>new Promise(r=>setTimeout(r,0));
 const sky0=()=>{const pm=new T.PMREMGenerator(ren);scene.environment=pm.fromScene(new RoomEnvironment,.04).texture;pm.dispose()};
@@ -391,4 +396,4 @@ let slow=0,seen=0,was=null,settled=false;function pace(ms){if(!ready||settled||m
   if(slow>27&&quality>.9){was={ms:slow,q:quality};quality=Math.max(.9,quality*.8);seen=0;fit(W,H)}}
 const headAt=w=>{const p=w==='y'?cast.you:cast.opp,q=p.head.localToWorld(new V3(0,crown(p.c)+.05,0));return P(q.x,q.z,q.y)};
 const SCENES=Object.fromEntries(Object.entries(BENCH).map(([k,b])=>[k,{len:b.len,say:b.say,flash:b.flash}]));
-window.World={who,rival,need,loaded:(...a)=>a.every(has3),headAt,SCENES,EMOTES:META,SHOTS:SHOOT.length,start,revive,fit,set,draw,P,unP,pace,get ready(){return ready},get info(){return{...ren.info.render,mem:ren.info.memory}},ren:()=>ren,get q(){return quality},shot:()=>gl.toDataURL('image/jpeg',.86),SY,SO,spot,palm,go,plan,out,up,still,serveFeet,poof(x,y,n=9,sp=1){puff(x,.08,y,n,A.v.puff||'#ffffff',sp,.07)},get cast(){return cast}};
+window.World={who,rival,need,loaded:(...a)=>a.every(has3),headAt,SCENES,EMOTES:META,SHOTS:SHOOT.length,start,revive,fit,set,draw,P,unP,pace,get ready(){return ready},get info(){return{...ren.info.render,mem:ren.info.memory}},ren:()=>ren,get q(){return quality},get plain(){return plainer},set plain(v){plainer=v;looked=0;fit(W,H,true)},shot:()=>gl.toDataURL('image/jpeg',.86),SY,SO,spot,palm,go,plan,out,up,still,serveFeet,poof(x,y,n=9,sp=1){puff(x,.08,y,n,A.v.puff||'#ffffff',sp,.07)},get cast(){return cast}};

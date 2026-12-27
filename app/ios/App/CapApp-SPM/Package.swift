@@ -18,7 +18,8 @@ let package = Package(
         .package(name: "CapacitorShare", path: "../../../node_modules/@capacitor/share"),
         .package(name: "CapacitorSplashScreen", path: "../../../node_modules/@capacitor/splash-screen"),
         .package(name: "CapacitorStatusBar", path: "../../../node_modules/@capacitor/status-bar"),
-        .package(name: "SwingTheoryGameCenter", path: "../../../plugins/game-center")
+        .package(name: "SwingTheoryGameCenter", path: "../../../plugins/game-center"),
+        .package(name: "SwingTheoryStore", path: "../../../plugins/store")
     ],
     targets: [
         .target(
@@ -31,7 +32,8 @@ let package = Package(
                 .product(name: "CapacitorShare", package: "CapacitorShare"),
                 .product(name: "CapacitorSplashScreen", package: "CapacitorSplashScreen"),
                 .product(name: "CapacitorStatusBar", package: "CapacitorStatusBar"),
-                .product(name: "SwingTheoryGameCenter", package: "SwingTheoryGameCenter")
+                .product(name: "SwingTheoryGameCenter", package: "SwingTheoryGameCenter"),
+                .product(name: "SwingTheoryStore", package: "SwingTheoryStore")
             ]
         )
     ]

@@ -6,7 +6,7 @@ def page(api,link,app):
     h=open(D+'/index.html').read()
     def sub(a,b,n=1):
         nonlocal h;assert a in h,a[:70];h=h.replace(a,b,n)
-    sub('/*API*/null',json.dumps(api));h=re.sub(r"LINK=/\*LINK\*/'[^']*'",'LINK='+link,h,count=1)
+    sub('/*API*/null',json.dumps(api));sub("/*WEB*/'all'",json.dumps(S.get('web','all')));sub("/*IOS*/''",json.dumps(S.get('ios','')));sub("/*ANDROID*/''",json.dumps(S.get('android','')));h=re.sub(r"LINK=/\*LINK\*/'[^']*'",'LINK='+link,h,count=1)
     h=re.sub(r'<title>.*?</title>','<title>'+S['name']+'</title>',h,count=1);d='A free tennis game about picking the smart shot. Read your rival, aim at the green, and win the point.'
     extra=f'<meta name="description" content="{d}"><meta name="theme-color" content="#0f7f93"><link rel="icon" href="icon/icon-32.png" type="image/png"><link rel="apple-touch-icon" href="icon/icon-180.png">'
     if app:extra+='<script src="native.js"></script>'

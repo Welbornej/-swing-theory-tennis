@@ -189,17 +189,19 @@ function playBall(k,o,r,u,g,z1,E,pos,alt){
 /* ---------- his answer. He has the same three phases you do, and the same court ----------
    Where he meets your ball sets his angles. How rushed he is sets what he can do with it. Then the real flight and your real feet decide what you're left with */
 function answer(k,o,out,a,pos,x={}){
-  const r=rng(k.seed*15485863+NO(k.pt)*313+Math.round(k.n*977)+Math.round((out.x||0)*50)),st=state(k),W=WAYS[HISID]||WAYS.lobbo,sv=k.why==='toss',drop=o.kind==='drop',net=st.oy<8&&!sv&&!x.sit&&!x.dig,hx=clamp(out.ix??0,-6,6),hy=clamp(out.iy??12.6,x.dig?1.6:drop?2.2:net?3.4:x.sit?4.5:7.5,14.6);
+  const r=rng(k.seed*15485863+NO(k.pt)*313+Math.round(k.n*977)+Math.round((out.x||0)*50)),st=state(k),W=WAYS[HISID]||WAYS.lobbo,sv=k.why==='toss',drop=o.kind==='drop',lobd=o.kind==='lob'&&st.oy<8&&!sv&&!x.sit&&!x.dig,over=lobd&&!out.weak&&out.y>7.2,net=st.oy<8&&!sv&&!x.sit&&!x.dig&&!over,hx=clamp(out.ix??0,-6,6),hy=clamp(out.iy??12.6,x.dig?1.6:drop?2.2:net?3.4:x.sit?4.5:7.5,14.6);
   pos??=drift(k,o,out);const me=backAt(k,o,out,pos),up=me[1]<9.2;out.me=me;
   // how much trouble he's in, 0 to 1
   const late=1-clamp(a.slack/.80,0,1),wide=clamp((Math.abs(hx)-1.8)/3,0,1),deep=clamp((out.y-8.4)/3,-1,1),short=!drop&&!net&&o.kind!=='angle'?clamp((8.2-out.y)/2.6,0,1):0,top=o.spin==='top',sl=o.spin==='slice',heavy=top&&k.ph==='neu'&&!sv&&!out.weak?clamp((out.y-7.6)/2,0,1):0;
-  let q=(x.ret?.13:.10)+(k.ph==='att'||net?.62:.50)*late*late+.20*wide+.10*Math.max(0,deep)+(top?.07*Math.max(0,deep):0)-.30*short+(o.spin==='flat'||o.spin==='power'?.05:0)+(drop?.18:0);q+=TUNE.spin.push*heavy-(sl&&!out.weak&&!sv&&k.ph==='neu'?TUNE.spin.push*.6:0);if(out.weak)q-=.45;if(x.got)q=Math.max(q,.9);q=x.sit?0:x.dig?Math.max(q,.74):clamp(q,0,1);let cord=x.cord||null;
+  let q=(x.ret?.13:.10)+(k.ph==='att'||net?.62:.50)*late*late+.20*wide+.10*Math.max(0,deep)+(top?.07*Math.max(0,deep):0)-.30*short+(o.spin==='flat'||o.spin==='power'?.05:0)+(drop?.18:0);q+=TUNE.spin.push*heavy-(sl&&!out.weak&&!sv&&k.ph==='neu'?TUNE.spin.push*.6:0);if(over)q+=.12;if(out.weak)q-=.45;if(x.got)q=Math.max(q,.9);q=x.sit?0:x.dig?Math.max(q,.74):clamp(q,0,1);let cord=x.cord||null;
   const low=sl&&!out.weak?1:0,ph=x.sit?'att':q>TUNE.rally.hisDefAt?'def':q<(W.att+TUF.att)*(low?k.ph==='neu'?TUNE.spin.hang:.42:1)*(x.ret?.55:1)*(1-.35*heavy)-(low&&!short?.04:0)&&!drop?'att':'neu';out.he.ph=ph;
   // does he miss? More when he's rushed, more when he's going for it
   const tired=clamp((k.n-TUNE.rally.tiredAt)/22,0,.4),er=(ph==='def'?.055+.30*(q-.56):ph==='att'?.055:.018)*(MISS/.05)*W.err*(ph==='def'?W.def:1)+(up&&ph!=='att'?.05+.07*q:0)*(MISS/.05)**.5+(net?.03+.10*q:0)+tired;
   if(!cord&&r()<er){const e=r()<.42?end('oppNet'):r()<.25?end('oppFrame'):offBy(.5*r(),r()<.55?'base':'side');if(e.end==='oppNet')cord=cordRoll(k,2);if(!cord)return{...out,...e}}
   const cr=hx>0?-1:1,can=Math.abs(hx)>1.5?1:.12,L=[],add=(kind,x,y,v,t,clr,like,risk)=>L.push({kind,x,y,v:v*TUF.pace+(kind==='lob'?0:W.v*.6),t,clr,like,risk}),j=(a,b)=>a+(b-a)*r();
-  if(net){                                    // he's at the net too: volleys
+  if(lobd&&!over){                            // a lob that's too short is his favorite ball
+    for(const s of[-1,1])add('volley',s*j(1.8,3.4),j(7.4,10.2),29,-20,.3,1,.03);
+  }else if(net){                              // he's at the net too: volleys
     if(q>.66||r()<.12)add('float',cr*j(.6,2.4),j(5.6,7.4),13,20,.9,1,0);
     else for(const s of[-1,1]){add('volley',s*j(2.2,3.4),j(8.2,10.4),19,-60,.2,1,.02);add('angle',s*j(2.9,3.7),j(4.6,6),14,-30,.18,.5*W.ang,.05)}
   }else if(up){                               // you're at the net: pass you, or go over you

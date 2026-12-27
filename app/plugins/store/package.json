@@ -1,0 +1,11 @@
+{
+  "name": "swing-theory-store",
+  "version": "1.0.0",
+  "private": true,
+  "description": "The one purchase in the game: what it costs, whether this person has it, buying it, restoring it, and the store's own rating box",
+  "type": "module",
+  "main": "index.js",
+  "files": ["index.js", "ios/Sources", "android/src", "android/build.gradle", "Package.swift"],
+  "capacitor": { "ios": { "src": "ios" }, "android": { "src": "android" } },
+  "peerDependencies": { "@capacitor/core": ">=9.0.0" }
+}

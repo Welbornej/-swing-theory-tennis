@@ -56,6 +56,8 @@ function wall(c,W,H,img,t,q,calm){
   if(t<.10&&!calm){c.fillStyle=`rgba(255,255,255,${1-t/.10})`;c.fillRect(0,0,W,H)}
 }
 const STYLE={gallery,nail,wall},CUES={gallery:[[0,'shutter'],[.62,'click'],[.95,'ding']],nail:[[0,'shutter'],[.28,'bonk'],[1.05,'creak']],wall:[[0,'shutter'],[.42,'tap'],[1.0,'ding']]};
-function framed(c,W,H,img,t,q,calm,col='#e6f034'){c.save();c.textBaseline='alphabetic';STYLE[q.s](c,W,H,img,t,q,calm);c.restore();const at={gallery:.62,nail:.42,wall:.55}[q.s];stamp(c,W,H,'FRAMED!',calm?1:(t-at)/.2,col,q.top??{gallery:.088,nail:.115,wall:.115}[q.s])}
+// once nothing moves any more, one drawing does for the rest
+function framed(c,W,H,img,t,q,calm,col='#e6f034'){if(q.s==='gallery'&&t>1.4&&c.canvas){const a=c.canvas,k=[a.width,a.height,q.top].join();if(q.still?.k===k){c.save();c.setTransform(1,0,0,1,0,0);c.drawImage(q.still,0,0);return c.restore()}q.still=null;all(c,W,H,img,t,q,calm,col);const b=document.createElement('canvas');b.width=a.width;b.height=a.height;b.getContext('2d').drawImage(a,0,0);b.k=k;q.still=b;return}all(c,W,H,img,t,q,calm,col)}
+function all(c,W,H,img,t,q,calm,col){c.save();c.textBaseline='alphabetic';STYLE[q.s](c,W,H,img,t,q,calm);c.restore();const at={gallery:.62,nail:.42,wall:.55}[q.s];stamp(c,W,H,'FRAMED!',calm?1:(t-at)/.2,col,q.top??{gallery:.088,nail:.115,wall:.115}[q.s])}
 return{stamp,framed,LEN,CUES};
 })();
