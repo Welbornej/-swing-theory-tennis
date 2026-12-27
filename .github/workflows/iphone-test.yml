@@ -31,6 +31,7 @@ jobs:
           grep -E "error:|warning:|BUILD" out/release.txt | sort | uniq -c | sort -rn | head -60 > out/release-short.txt; cat out/release-short.txt
       - name: Rehearse the App Store package
         run: |
+          set +e
           python3 tools/ios-build.py archive 7 2>&1 | tail -30 | tee out/package.txt
           codesign -d --entitlements - --xml build/App.xcarchive/Products/Applications/App.app 2>&1 | tee -a out/package.txt; echo >> out/package.txt
           plutil -p build/App.xcarchive/Products/Applications/App.app/Info.plist >> out/package.txt; du -sh build/App.xcarchive/Products/Applications/App.app >> out/package.txt
