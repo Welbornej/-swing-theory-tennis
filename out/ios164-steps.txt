@@ -1,0 +1,41 @@
+18.6 frames 15 |  | home | point - | games  | pts  |  | 
+20.7 frames 31 |  | home | point - | games  | pts  | sheet: open | 
+23.1 frames 49 | lesson | intro | point 2 | games  | pts  |  | You're Chip, one point from beating Lobbo. I'll ta
+25.1 frames 128 | lesson | intro | point 2 | games  | pts  |  | You're Chip, one point from beating Lobbo. I'll ta
+27.2 frames 210 | lesson | aim | point 2 | games  | pts  |  | Not yet. Watch him first.
+29.3 frames 286 | lesson | aim | point 2 | games  | pts  |  | Slice out wide. He has to stretch for it.
+31.9 frames 340 | lesson | out | point 2 | games  | pts  |  | Slice out wide. He has to stretch for it.
+33.9 frames 414 | lesson | in | point 2 | games  | pts  |  | Not yet. Watch him first.
+36.0 frames 492 | lesson | out | point 2 | games  | pts  |  | Now get to the net behind it.
+38.1 frames 566 | lesson | in | point 2 | games  | pts  |  | You're at the net. Which way is he running?
+40.1 frames 632 | lesson | in | point 2 | games  | pts  |  | You're at the net. Which way is he running?
+42.2 frames 678 | lesson | fin | point 2 | games  | pts  |  | Behind him!
+44.2 frames 742 | lesson | fin | point 2 | games  | pts  |  | Behind him!
+46.3 frames 804 | lesson | fin | point 2 | games  | pts  |  | Behind him!
+48.7 frames 860 | lesson | after | point 2 | games  | pts  |  | Tap to skip.
+50.8 frames 894 | lesson | after | point 2 | games  | pts  |  | Tap to skip.
+54.3 frames 916 | lesson | after | point 2 | games  | pts  |  | Tap to skip.
+56.4 frames 960 | spins | intro | point 0 | games  | pts  |  | A flick changes how the ball flies, how it bounces
+58.4 frames 1042 | spins | intro | point 0 | games  | pts  |  | A flick changes how the ball flies, how it bounces
+60.4 frames 1126 | spins | in | point 0 | games  | pts  |  | Three easy balls, one spot. Watch what the spin do
+62.5 frames 1206 | spins | in | point 0 | games  | pts  |  | Three easy balls, one spot. Watch what the spin do
+65.1 frames 1250 | spins | in | point 0 | games  | pts  |  | Three easy balls, one spot. Watch what the spin do
+67.1 frames 1324 | spins | out | point 0 | games  | pts  |  | Up and over the net, with room to spare.
+69.2 frames 1384 | spins | out | point 0 | games  | pts  |  | Up and over the net, with room to spare.
+71.3 frames 1454 | spins | in | point 0 | games  | pts  |  | Not yet. Watch him first.
+73.3 frames 1538 | spins | out | point 0 | games  | pts  |  | Low over the net, and fast.
+75.4 frames 1600 | spins | out | point 0 | games  | pts  |  | Low over the net, and fast.
+77.4 frames 1672 | spins | in | point 0 | games  | pts  |  | Not yet. Watch him first.
+79.5 frames 1702 | spins | in | point 0 | games  | pts  |  | Three easy balls, one spot. Watch what the spin do
+84.8 frames 1734 | spins | out | point 0 | games  | pts  |  | It floats, so you have time to get back.
+86.8 frames 1800 | spins | out | point 0 | games  | pts  |  | It floats, so you have time to get back.
+88.9 frames 1860 | spins | out | point 0 | games  | pts  |  | It floats, so you have time to get back.
+90.9 frames 1938 | train | intro | point 0 | games  | pts  |  | Now five real points together, then your first mat
+92.9 frames 2026 | train | intro | point 0 | games  | pts  |  | Now five real points together, then your first mat
+95.0 frames 2112 | train | in | point 0 | games  | pts  |  | Watch which way he goes.
+102.5 frames 2178 | train | in | point 0 | games  | pts  |  | Topspin down the line, deep.
+104.8 frames 2258 | train | in | point 0 | games  | pts  |  | That was the best shot.
+106.8 frames 2332 | train | fin | point 0 | games  | pts  |  | That was the best shot.
+108.9 frames 2406 | train | fin | point 0 | games  | pts  |  | That was the best shot.
+111.0 frames 2470 | train | fin | point 0 | games  | pts  |  | That was the best shot.
+113.1 frames 2524 | train | after | point 0 | games  | pts  |  | Tap to skip.

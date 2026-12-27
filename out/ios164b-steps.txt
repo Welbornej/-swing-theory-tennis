@@ -1,0 +1,95 @@
+7.0 frames 16 |  | home | point - | games  | pts  |  | 
+9.2 frames 35 |  | home | point - | games  | pts  | sheet: open | 
+11.2 frames 60 | lesson | intro | point 2 | games  | pts  |  | You're Chip, one point from beating Lobbo. I'll ta
+17.4 frames 138 | lesson | intro | point 2 | games  | pts  |  | You're Chip, one point from beating Lobbo. I'll ta
+19.4 frames 216 | lesson | aim | point 2 | games  | pts  |  | Not yet. Watch him first.
+21.5 frames 296 | lesson | aim | point 2 | games  | pts  |  | Slice out wide. He has to stretch for it.
+23.5 frames 370 | lesson | in | point 2 | games  | pts  |  | He got it back, but look how slowly he recovers.
+25.6 frames 444 | lesson | in | point 2 | games  | pts  |  | Slice out wide. He has to stretch for it.
+27.6 frames 524 | lesson | out | point 2 | games  | pts  |  | Now get to the net behind it.
+29.7 frames 594 | lesson | in | point 2 | games  | pts  |  | You're at the net. Which way is he running?
+32.0 frames 658 | lesson | in | point 2 | games  | pts  |  | Now get to the net behind it.
+34.1 frames 728 | lesson | fin | point 2 | games  | pts  |  | Behind him!
+36.1 frames 792 | lesson | fin | point 2 | games  | pts  |  | Behind him!
+38.3 frames 852 | lesson | after | point 2 | games  | pts  |  | Tap to skip.
+40.3 frames 880 | lesson | after | point 2 | games  | pts  |  | Tap to skip.
+44.5 frames 916 | lesson | after | point 2 | games  | pts  |  | Tap to skip.
+46.5 frames 962 | spins | intro | point 0 | games  | pts  |  | A flick changes how the ball flies, how it bounces
+48.6 frames 1044 | spins | intro | point 0 | games  | pts  |  | A flick changes how the ball flies, how it bounces
+50.7 frames 1128 | spins | in | point 0 | games  | pts  |  | Three easy balls, one spot. Watch what the spin do
+52.9 frames 1194 | spins | in | point 0 | games  | pts  |  | Three easy balls, one spot. Watch what the spin do
+55.0 frames 1276 | spins | in | point 0 | games  | pts  |  | Three easy balls, one spot. Watch what the spin do
+57.1 frames 1346 | spins | out | point 0 | games  | pts  |  | Up and over the net, with room to spare.
+59.2 frames 1408 | spins | out | point 0 | games  | pts  |  | Up and over the net, with room to spare.
+61.2 frames 1482 | spins | in | point 0 | games  | pts  |  | Not yet. Watch him first.
+63.3 frames 1548 | spins | out | point 0 | games  | pts  |  | Low over the net, and fast.
+65.4 frames 1590 | spins | out | point 0 | games  | pts  |  | Low over the net, and fast.
+67.4 frames 1652 | spins | in | point 0 | games  | pts  |  | One more.
+69.5 frames 1734 | spins | in | point 0 | games  | pts  |  | Three easy balls, one spot. Watch what the spin do
+71.6 frames 1806 | spins | out | point 0 | games  | pts  |  | It floats, so you have time to get back.
+73.7 frames 1868 | spins | out | point 0 | games  | pts  |  | It floats, so you have time to get back.
+75.8 frames 1890 | spins | out | point 0 | games  | pts  |  | Then it stays low. He has to bend down and lift it
+77.9 frames 1962 | train | intro | point 0 | games  | pts  |  | Now five real points together, then your first mat
+80.0 frames 2052 | train | intro | point 0 | games  | pts  |  | Now five real points together, then your first mat
+82.1 frames 2140 | train | in | point 0 | games  | pts  |  | Watch which way he goes.
+84.2 frames 2206 | train | out | point 0 | games  | pts  |  | He's stretched, so he can't do much. Swipe up and 
+86.2 frames 2280 | train | in | point 0 | games  | pts  |  | Topspin crosscourt, deep.
+88.3 frames 2360 | train | fin | point 0 | games  | pts  |  | That was the best shot.
+97.2 frames 2382 | train | fin | point 0 | games  | pts  |  | That was the best shot.
+99.2 frames 2448 | train | fin | point 0 | games  | pts  |  | That was the best shot.
+101.3 frames 2506 | train | fin | point 0 | games  | pts  |  | That was the best shot.
+103.9 frames 2520 | train | after | point 0 | games  | pts  |  | Tap to skip.
+106.3 frames 2556 | train | after | point 0 | games  | pts  |  | Tap to skip.
+109.0 frames 2568 | train | after | point 0 | games  | pts  |  | Tap to skip.
+112.1 frames 2578 | train | after | point 0 | games  | pts  |  | Tap to skip.
+115.7 frames 2588 | train | after | point 0 | games  | pts  |  | Tap to skip.
+118.4 frames 2596 | train | after | point 0 | games  | pts  |  | Tap to skip.
+121.2 frames 2604 | train | after | point 0 | games  | pts  |  | Tap to skip.
+123.3 frames 2612 | train | after | point 0 | games  | pts  |  | Tap to skip.
+125.4 frames 2680 | train | intro | point 1 | games  | pts  |  | You serve. Watch him lean, then go the other way.
+127.4 frames 2766 | train | intro | point 1 | games  | pts  |  | You serve. Watch him lean, then go the other way.
+129.5 frames 2850 | train | aim | point 1 | games  | pts  |  | Flat wide.
+131.5 frames 2922 | train | fin | point 1 | games  | pts  |  | That was the best shot.
+133.6 frames 2986 | train | fin | point 1 | games  | pts  |  | That was the best shot.
+135.6 frames 3050 | train | after | point 1 | games  | pts  |  | Tap to skip.
+137.8 frames 3090 | train | after | point 1 | games  | pts  |  | Tap to skip.
+145.5 frames 3132 | train | after | point 1 | games  | pts  |  | Tap to skip.
+147.6 frames 3202 | train | intro | point 2 | games  | pts  |  | He's going to pull you wide. When the glow turns b
+149.6 frames 3290 | train | intro | point 2 | games  | pts  |  | He's going to pull you wide. When the glow turns b
+151.7 frames 3376 | train | in | point 2 | games  | pts  |  | Watch which way he goes.
+153.9 frames 3446 | train | out | point 2 | games  | pts  |  | That bought you time. Chip is getting back to the 
+155.9 frames 3530 | train | fin | point 2 | games  | pts  |  | That was the best shot.
+158.1 frames 3612 | train | intro | point 3 | games  | pts  |  | Be patient. When the glow turns gold, hit a corner
+160.2 frames 3694 | train | intro | point 3 | games  | pts  |  | Be patient. When the glow turns gold, hit a corner
+162.2 frames 3782 | train | aim | point 3 | games  | pts  |  | Watch which way he leans.
+164.3 frames 3866 | train | fin | point 3 | games  | pts  |  | That was the best shot.
+166.4 frames 3946 | train | after | point 3 | games  | pts  |  | Tap to skip.
+168.5 frames 4000 | train | after | point 3 | games  | pts  |  | Tap to skip.
+171.0 frames 4020 | train | intro | point 4 | games  | pts  |  | See the star fill up? In a match, great shots do t
+173.1 frames 4106 | train | intro | point 4 | games  | pts  |  | See the star fill up? In a match, great shots do t
+175.1 frames 4194 | train | toss | point 4 | games  | pts  |  | See the star fill up? In a match, great shots do t
+177.2 frames 4276 | train | in | point 4 | games  | pts  |  | Flat crosscourt, deep.
+179.5 frames 4306 | train | out | point 4 | games  | pts  |  | Good. Here comes the one you want.
+181.5 frames 4384 | train | in | point 4 | games  | pts  |  | Riptide.
+183.6 frames 4468 | train | fin | point 4 | games  | pts  |  | Riptide! In a match, fill the star with five great
+185.6 frames 4538 | train | fin | point 4 | games  | pts  |  | Riptide! In a match, fill the star with five great
+196.6 frames 4598 | train | fin | point 4 | games  | pts  |  | Riptide! In a match, fill the star with five great
+198.7 frames 4654 | train | after | point 4 | games  | pts  |  | Tap to skip.
+200.8 frames 4712 | train | after | point 4 | games  | pts  |  | Tap to skip.
+202.9 frames 4772 | train | final | point 4 | games  | pts  |  | Tap to skip.
+205.0 frames 4822 | train | final | point 4 | games  | pts  |  | Tap to skip.
+209.5 frames 4868 | train | final | point 4 | games  | pts  |  | Tap to skip.
+211.6 frames 4922 | train | final | point 4 | games  | pts  |  | Tap to skip.
+213.7 frames 4976 | train | final | point 4 | games  | pts  |  | Tap to skip.
+215.8 frames 5030 | train | final | point 4 | games  | pts  |  | Tap to skip.
+218.0 frames 5084 | train | final | point 4 | games  | pts  |  | Tap to skip.
+220.1 frames 5130 | train | final | point 4 | games  | pts  |  | Tap to skip.
+222.2 frames 5178 | train | final | point 4 | games  | pts  |  | Tap to skip.
+224.3 frames 5204 | set | intro | point 0 | games 0,0 | pts 0,0 |  | You serve this one.
+226.4 frames 5270 | set | aim | point 0 | games 0,0 | pts 0,0 |  | Which way is he leaning? Press the other side, the
+228.5 frames 5334 | set | out | point 0 | games 0,0 | pts 0,0 |  | Slice wide.
+230.6 frames 5390 | set | in | point 0 | games 0,0 | pts 0,0 |  | You're attacking. Go for a corner or an angle, the
+232.7 frames 5454 | set | out | point 0 | games 0,0 | pts 0,0 |  | Topspin down the line, deep.
+234.8 frames 5518 | set | in | point 0 | games 0,0 | pts 0,0 |  | You're attacking. Go for a corner or an angle, the
+247.4 frames 5564 | set | in | point 0 | games 0,0 | pts 0,0 |  | Flat crosscourt, deep.
+249.5 frames 5616 | set | fin | point 0 | games 0,0 | pts 0,0 |  | Flat crosscourt, deep.

@@ -1,0 +1,24 @@
+n (1.20.3-0ubuntu1.3).
+libgstreamer1.0-0 set to manually installed.
+libgtk-3-0 is already the newest version (3.24.33-1ubuntu2.2).
+libharfbuzz-icu0 is already the newest version (2.7.4-1ubuntu3.2).
+libharfbuzz0b is already the newest version (2.7.4-1ubuntu3.2).
+libicu70 is already the newest version (70.1-2ubuntu1.2).
+liblcms2-2 is already the newest version (2.12~rc1-2ubuntu0.1).
+libnotify4 is already the newest version (0.7.9-3ubuntu5.22.04.1).
+libopenjp2-7 is already the newest version (2.4.0-6ubuntu0.6).
+libpango-1.0-0 is already the newest version (1.50.6+ds-2ubuntu1.1).
+libpango-1.0-0 set to manually installed.
+libpng16-16 is already the newest version (1.6.37-3ubuntu0.7).
+libsoup2.4-1 is already the newest version (2.74.2-3ubuntu0.10).
+libwayland-client0 is already the newest version (1.20.0-1ubuntu0.1).
+libwayland-egl1 is already the newest version (1.20.0-1ubuntu0.1).
+libwayland-server0 is already the newest version (1.20.0-1ubuntu0.1).
+libwebpdemux2 is already the newest version (1.2.2-2ubuntu0.22.04.2).
+libx11-6 is already the newest version (2:1.7.5-1ubuntu0.4).
+libxml2 is already the newest version (2.9.13+dfsg-1ubuntu0.14).
+libxslt1.1 is already the newest version (1.1.34-4ubuntu0.22.04.5).
+gstreamer1.0-libav is already the newest version (1.20.3-0ubuntu1).
+gstreamer1.0-plugins-bad is already the newest version (1.20.3-0ubuntu1.1).
+xvfb is already the newest version (2:21.1.4-2ubuntu1.7~22.04.16).
+0 upgraded, 0 newly installed, 0 to remove and 110 not upgraded.
