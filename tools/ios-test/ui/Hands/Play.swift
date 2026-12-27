@@ -33,7 +33,8 @@ final class Play: XCTestCase {
     @discardableResult func js(_ code: String, _ sec: Double = 12) -> String {
         web("/js", code); let t = Date(); while Date().timeIntervalSince(t) < sec { sleepFor(0.2); let a = web("/answer"); if !a.isEmpty { return a } }; return "no answer"
     }
-    @discardableResult func until(_ sec: Double, _ f: (S) -> Bool) -> S? { let t = Date(); while Date().timeIntervalSince(t) < sec { let s = state(); if num(s, "age") < 4, f(s) { return s }; sleepFor(0.12) }; return nil }
+    @discardableResult func until(_ sec: Double, _ f: (S) -> Bool) -> S? { let t = Date(); while Date().timeIntervalSince(t) < sec * Play.calm { let s = state(); if num(s, "age") < 4 * Play.calm, f(s) { return s }; sleepFor(0.12) }; return nil }
+    static let calm = Double(ProcessInfo.processInfo.environment["CALM"] ?? "1") ?? 1    // more patience on a slow Mac
 
     func str(_ s: S, _ k: String) -> String { s[k] as? String ?? "" }
     func num(_ s: S, _ k: String) -> Double { (s[k] as? NSNumber)?.doubleValue ?? 0 }
