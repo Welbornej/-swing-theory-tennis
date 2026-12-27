@@ -33,7 +33,14 @@ final class Play: XCTestCase {
     func brief(_ s: S) -> String { "\(str(s, "mode")):\(str(s, "phase")) pt \(num(s, "pt")) log \(num(s, "log")) frozen \(yes(s, "frozen")) sheet \(yes(s, "sheet")) hint \(str(s, "hint").prefix(60)) errs \(num(s, "errs"))" }
 
     // MARK: fingers
-    func at(_ x: Double, _ y: Double) -> XCUICoordinate { app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: x, dy: y)) }
+    // an iPad shows an iPhone app bigger, in the middle of the screen, so taps have to be moved and stretched the same way
+    static var pad: (Double, Double)? = nil
+    static let big = XCUIScreen.main.screenshot().image.size
+    func at(_ x: Double, _ y: Double) -> XCUICoordinate {
+        guard Play.big.width > 700 else { return app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: x, dy: y)) }
+        if Play.pad == nil { let z = arr(state(), "size"), c = Play.big, k = min(Double(c.width) / z[0], Double(c.height) / z[1]); Play.pad = (k, (Double(c.width) - z[0] * k) / 2); note("  iPad: screen \(c.width) x \(c.height), app \(z), \(k) times bigger") }
+        let (k, ox) = Play.pad!; return board.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: ox + x * k, dy: y * k))
+    }
     func flick(_ x: Double, _ y: Double, _ dy: Double) { at(x, y).press(forDuration: 0.03, thenDragTo: at(x, y + dy), withVelocity: XCUIGestureVelocity(1500), thenHoldForDuration: 0) }
     func hit(_ s: S) { let p = arr(s, "at"); guard p.count > 1 else { return }
         switch str(s, "want") { case "top": flick(p[0], p[1], -110); case "slice": flick(p[0], p[1], 110); case "double": at(p[0], p[1]).doubleTap(); default: at(p[0], p[1]).tap() } }
