@@ -106,7 +106,7 @@ final class Play: XCTestCase {
         check(r != nil, "A whole match with fingers", brief(state())); sleepFor(2); shot("10-match-over"); note("  \(tries - t0) tries, \(landed - l0) landed. Not as meant (\(wrong.count)): \(wrong.prefix(20).joined(separator: "; "))")
         let s = state(); check(num(s, "over") <= 1, "The end screen fits", "\(num(s, "over"))"); check(num(s, "errs") == 0, "No errors in the match", "\(s["errList"] ?? "")"); note("  network \(str(s, "net")) unsent \(num(s, "unsent")) number \(num(s, "no")) fps \(num(s, "fps"))")
     }
-    func test021_Pause() {
+    func test02b_Pause() {
         js("__roo.home();return 1"); js("__roo.newMatch('set',{riv:'nova'});return 1"); until(40) { self.str($0, "phase") == "aim" }; check(tap("Pause"), "Pause can be tapped"); let a = until(10) { self.yes($0, "sheet") }; shot("16-paused"); sleepFor(4); let c = state()
         check(a != nil && num(c, "t") == num(a!, "t") && str(c, "phase") == str(a!, "phase"), "The point waits while paused", "\(num(a ?? [:], "t")) \(num(c, "t")) sound \(str(c, "audio"))"); check(tap("Keep playing"), "Keep playing can be tapped"); check(until(10) { !self.yes($0, "sheet") } != nil, "The point goes on", brief(state())); js("__roo.home();return 1")
     }
