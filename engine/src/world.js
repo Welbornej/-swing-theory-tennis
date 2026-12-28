@@ -17,7 +17,7 @@ const TOPS={chip:2.57,ace:2.62,nova:2.44,lobbo:2.41},SIZE={chip:[1.10,1.06],ace:
 const SY=1.5,SO=1.8,SN=1.34,SK=1.16;            // how big each kind of person is drawn
 let A,gl,ren,cv,scene,cam,W=0,H=0,ven,time,env,cast,ready=false,quality=1.6,rt,post,hud={},tick=0;
 const U={t:{value:0},cheer:{value:0},ball:{value:new V3(0,1,0)},night:{value:0}};
-const base={pos:new V3,look:new V3,fov:30};
+const base={pos:new V3,look:new V3,fov:30},NEAR=.15;
 const LIGHT={
  day:{sun:'#fff0d2',si:2.7,dir:[-9,17,11],sky:'#cfe8ff',gr:'#8f8a86',hi:.95,ex:1.0,env:.3,rim:'#d6ecff',rk:.36},
  late:{sun:'#ffe3b0',si:2.75,dir:[-12,13,9],sky:'#cfe2ff',gr:'#94867c',hi:.85,ex:1.0,env:.28,rim:'#ffe6bd',rk:.42},
@@ -159,6 +159,7 @@ function fixed(){
   // trail, floor marks
   const tg=new T.BufferGeometry;tg.setAttribute('position',new T.BufferAttribute(new Float32Array(24*3),3));tg.setAttribute('color',new T.BufferAttribute(new Float32Array(24*4),4));const ti=[];for(let i=0;i<11;i++)ti.push(i*2,i*2+1,i*2+2,i*2+1,i*2+3,i*2+2);tg.setIndex(ti);hud.trail=new T.Mesh(tg,new T.MeshBasicMaterial({vertexColors:true,transparent:true,depthWrite:false,side:T.DoubleSide,toneMapped:false}));hud.trail.frustumCulled=false;hud.trail.renderOrder=4;scene.add(hud.trail);
   hud.swish=[0,1].map(()=>{const g=new T.BufferGeometry;g.setAttribute('position',new T.BufferAttribute(new Float32Array(SWN*6),3).setUsage(T.DynamicDrawUsage));g.setAttribute('color',new T.BufferAttribute(new Float32Array(SWN*8),4).setUsage(T.DynamicDrawUsage));const I=[];for(let i=0;i<SWN-1;i++)I.push(i*2,i*2+1,i*2+2,i*2+1,i*2+3,i*2+2);g.setIndex(I);const m=new T.Mesh(g,hud.trail.material);m.frustumCulled=false;m.renderOrder=5;m.visible=false;scene.add(m);return m});
+  {const n=SKN,g=new T.BufferGeometry,I=[];g.setAttribute('position',new T.BufferAttribute(new Float32Array(n*9),3).setUsage(T.DynamicDrawUsage));g.setAttribute('color',new T.BufferAttribute(new Float32Array(n*12),4).setUsage(T.DynamicDrawUsage));for(let i=0;i<n-1;i++)for(const k of[0,1]){const a=i*3+k;I.push(a,a+1,a+3,a+1,a+4,a+3)}g.setIndex(I);hud.streak=new T.Mesh(g,hud.trail.material);hud.streak.frustumCulled=false;hud.streak.renderOrder=4;hud.streak.visible=false;scene.add(hud.streak)}
   const wg=tg.clone();hud.wake=new T.Mesh(wg,hud.trail.material);hud.wake.frustumCulled=false;hud.wake.renderOrder=2;scene.add(hud.wake);
   hud.mark=new T.Mesh(put(new T.CircleGeometry(.2,20),0,.014,0,-Math.PI/2,0,0,[1,1,.62]),new T.MeshBasicMaterial({color:'#123',transparent:true,opacity:.5,depthWrite:false}));hud.mark.visible=false;scene.add(hud.mark);
   // painted on the court under everybody: the glow at your feet, the safe map on his side, and the angles you have
@@ -205,12 +206,12 @@ const PV=new V3;
 function aimCam(pos,look,fov){cam.position.copy(pos);cam.fov=fov;cam.up.set(0,1,0);cam.lookAt(look);cam.updateProjectionMatrix();cam.updateMatrixWorld();if(cast)for(const p of[cast.you,cast.opp])if(p.life){const d=cam.position.distanceTo(_lp.setFromMatrixPosition(p.root.matrixWorld)),px=2*p.root.scale.y/(2*Math.tan(fov/114.592)*d)*H*quality;p.life.lod(px>620?0:1)}}
 const _lp=new V3;
 // finds the tightest view from a spot that still shows everything it must: the near edge, both sides and the top
-function frameOf(pos,bot,side,top){let lo=8,hi=75;const look=new V3;for(let i=0;i<28;i++){const f=(lo+hi)/2;let a=-60,b=20;for(let j=0;j<26;j++){const m=(a+b)/2;look.set(0,0,m);aimCam(pos,look,f);PV.copy(bot).project(cam);PV.y>-.995?b=m:a=m}let ok=true;for(const q of side){PV.copy(q).project(cam);if(Math.abs(PV.x)>1)ok=false}PV.copy(top).project(cam);if(ok&&PV.y<=1)hi=f;else lo=f}return{pos,look:look.clone(),fov:hi}}
+function frameOf(pos,bot,side,top,room=0){const roof=1-2*room/H;let lo=8,hi=75;const look=new V3;for(let i=0;i<28;i++){const f=(lo+hi)/2;let a=-60,b=20;for(let j=0;j<26;j++){const m=(a+b)/2;look.set(0,0,m);aimCam(pos,look,f);PV.copy(bot).project(cam);PV.y>-.995?b=m:a=m}let ok=true;for(const q of side){PV.copy(q).project(cam);if(Math.abs(PV.x)>1)ok=false}PV.copy(top).project(cam);if(ok&&PV.y<=roof)hi=f;else lo=f}return{pos,look:look.clone(),fov:hi}}
 // far enough back and up to place a ball anywhere on his side. At the net it comes down and in, with his whole side still in view
 const close0={pos:new V3,look:new V3,fov:30};
 function frameCourt(){const r=W/H,tall=r<1.15,k=S((1.15-r)/.55),q=(x,y,z)=>new V3(x,y,z);
-  Object.assign(base,tall?frameOf(q(0,lerp(15,20.5,k),lerp(31,29.5,k)),q(0,0,lerp(15.4,15.6,k)),[q(lerp(5.9,5.35,k),0,12.3),q(5.9,0,-L)],q(0,lerp(4.4,3.4,k),-18)):frameOf(q(0,18,30.5),q(0,0,15.4),[q(8,0,12.5)],q(0,5.4,-20)));
-  Object.assign(close0,tall?frameOf(q(0,lerp(9.6,12.4,k),lerp(16.8,16,k)),q(0,0,lerp(5.6,5.8,k)),[q(5.0,0,1.5),q(5.9,0,-L)],q(0,2.4,-15)):frameOf(q(0,10.6,17.5),q(0,0,6),[q(7.4,0,2)],q(0,4.2,-17)));
+  Object.assign(base,tall?frameOf(q(0,lerp(15,20.5,k),lerp(31,29.5,k)),q(0,0,lerp(15.4,15.6,k)),[q(lerp(5.9,5.35,k),0,12.3),q(5.9,0,-L)],q(0,3.45,-15.4),k*34):frameOf(q(0,18,30.5),q(0,0,15.4),[q(8,0,12.5)],q(0,5.4,-20)));
+  Object.assign(close0,tall?frameOf(q(0,lerp(9.6,12.4,k),lerp(16.8,16,k)),q(0,0,lerp(5.6,5.8,k)),[q(5.0,0,1.5),q(5.9,0,-L)],q(0,3.2,-14.2),k*30):frameOf(q(0,10.6,17.5),q(0,0,6),[q(7.4,0,2)],q(0,4.2,-17)));
 }
 // a few phones can't draw into the smooth, deep kind of picture this starts with, and show black instead. So the first frames get looked at, and it steps down to a plainer kind until there's something to see
 let plainer=0,looked=0;
@@ -223,6 +224,10 @@ const ray=new T.Raycaster,PL=new T.Plane(new V3(0,1,0),0),unP=(sx,sy)=>{ray.setF
 /* ---------- per frame ---------- */
 const drift=(a,b)=>Math.atan2(Math.sin(a-b),Math.cos(a-b));
 let bi=0;const blobAt=(x,z,s,y=0)=>{const m=hud.blobs[bi++];if(!m)return;const k=s/(1+y*.5);m.visible=true;m.position.set(x,0,z);m.scale.set(k,1,k*.72)};
+// what the ball leaves behind: bright down the middle, nothing at the edges, thinner and fainter the older it is, and quieter up close
+const SKN=30;function streak(L,col){
+  const M=hud.streak,g=M.geometry.attributes,n=L.length,K=C(col),e=new V3,s=new V3,d=new V3,h=new V3(...L[n-1]),far=S((cam.position.distanceTo(h)-5)/16,.42,1),kink=i=>i>0&&i<n-1&&L[i][1]<L[i-1][1]&&L[i][1]<L[i+1][1],at=q=>{const x=S(q,0,n-1.001),i=Math.floor(x),u=x-i,b=L[i],c=L[i+1],a=kink(i)||!i?b:L[i-1],z=kink(i+1)||i+2>=n?c:L[i+2];return[0,1,2].map(k=>.5*(2*b[k]+(c[k]-a[k])*u+(2*a[k]-5*b[k]+4*c[k]-z[k])*u*u+(3*b[k]-a[k]-3*c[k]+z[k])*u*u*u))};
+  M.visible=true;for(let i=0;i<SKN;i++){const u=i/(SKN-1),q=at(u*(n-1)),a=at(u*(n-1)-.35),b=at(u*(n-1)+.35);d.set(b[0]-a[0],b[1]-a[1],b[2]-a[2]);e.copy(cam.position).sub(PV.set(...q));s.crossVectors(d,e).normalize().multiplyScalar(.19*Math.pow(u,.75));const al=Math.pow(u,1.5)*far;for(let k=-1;k<2;k++){const j=i*3+k+1;g.position.setXYZ(j,q[0]+s.x*k,q[1]+s.y*k,q[2]+s.z*k);g.color.setXYZW(j,K.r,K.g,K.b,k?0:al)}}g.position.needsUpdate=g.color.needsUpdate=true}
 function strip(mesh,pts,w,col,al){                // camera-facing ribbon
   const p=mesh.geometry.attributes.position,c=mesh.geometry.attributes.color,n=Math.min(12,pts.length);mesh.visible=n>2;if(n<3)return;const e=new V3,s=new V3,d=new V3,K=C(col);
   for(let i=0;i<12;i++){const q=pts[Math.min(i,n-1)],o=pts[Math.min(i+1,n-1)],r=pts[Math.max(0,Math.min(i,n-1)-1)];d.set(o[0]-r[0],o[1]-r[1],o[2]-r[2]);e.copy(cam.position).sub(PV.set(...q));s.crossVectors(d,e).normalize().multiplyScalar(w*(i/n));p.setXYZ(i*2,q[0]+s.x,q[1]+s.y,q[2]+s.z);p.setXYZ(i*2+1,q[0]-s.x,q[1]-s.y,q[2]-s.z);const a=i<n?al*(i/n)**1.3:0;c.setXYZW(i*2,K.r,K.g,K.b,a);c.setXYZW(i*2+1,K.r,K.g,K.b,a)}p.needsUpdate=c.needsUpdate=true}
@@ -248,7 +253,8 @@ function plan(w,o){const q=actor(w),l=q.p.last,pl=new Plan({...o,face:o.face??q.
 const _bv=new V3;
 function player(p,o,T0,me,b,dt){
   const m=o.mo,q=actor(me?'you':'opp'),xy=m.plan.at(m.tau);p.place(xy[0],0,xy[1],q.s,q.face);p.root.updateMatrixWorld();
-  const tau=m.tau;p.play({...m,t:T0,dt,ball:b,gaze:m.gaze?_bv.set(m.gaze[0],m.gaze[2]+GB,m.gaze[1]):null,touch:m.touch?new V3(m.touch[0],m.touch[2]+GB,m.touch[1]):null,fix:m.fix?[m.fix[0],m.fix[2],m.fix[1]]:null,key:(m.ep||'')+(m.idle||'')+(m.st||[]).map(s=>s.id).join(),melt:(m.st?.[0]?.f>-.2&&m.st[0].f<.1)?.085:.2,fresh:hud.fresh||p.last?.cut,brow:o.brow,eyes:o.eyes});
+  {const s=m.st?.[0],f=s?.f??null;if(f!=null&&p.fWas!=null&&f<p.fWas-.12)p.nth=(p.nth||0)+1;p.fWas=f}        // the same stroke twice in a row is still a new swing
+  const tau=m.tau;p.play({...m,t:T0,dt,ball:b,gaze:m.gaze?_bv.set(m.gaze[0],m.gaze[2]+GB,m.gaze[1]):null,touch:m.touch?new V3(m.touch[0],m.touch[2]+GB,m.touch[1]):null,fix:m.fix?[m.fix[0],m.fix[2],m.fix[1]]:null,key:(m.ep||'')+(m.idle||'')+(m.st||[]).map(s=>s.id).join()+'#'+p.nth,melt:(m.st?.[0]?.f>-.2&&m.st[0].f<.1)?.085:.2,fresh:hud.fresh||p.last?.cut,brow:o.brow,eyes:o.eyes});
   const f=n=>{const u=m.plan.foot(n,tau);return[u.x,u.y,u.yaw]};p.last={feet:{R:f('R'),L:f('L')},x:xy[0],y:xy[1]};
   p.mood(o.mood||(p.act>.5?'grit':Math.hypot(...m.plan.vel(tau))>4?'oh':'set'));blobAt(xy[0],xy[1],1.5*q.s,m.plan.hop&&tau>m.plan.hop[0]&&tau<m.plan.hop[1]?.25:0);o.x=xy[0];o.y=xy[1];
   swish(me?0:1,p,m,q);
@@ -314,7 +320,7 @@ const SIGFX={
 function ringOf(L,c,t,k,cs,n,r){const u=t/.55;if(!c||u>=1)return;const e=1-(1-u)**3;for(let i=0;i<n;i++){const a=i/n*6.2832+hsh(i,9)*.3,d=.25+(1.3+.6*hsh(i,6))*e;L.push([k,c[0]+Math.cos(a)*d,Math.max(.1,c[2]*(1-u*.6)+Math.sin(i*2.4)*.25*e),c[1]+Math.sin(a)*d*.75,r*(1-u)*(.6+.6*hsh(i,4)),cs[i%cs.length],a+t*6])}}
 const sigFx=(q,b)=>{const L=[];SIGFX[q.who]?.(q.P,L,b,q.t,q.c,q.h);return L};
 const show=(on,...l)=>{for(const x of l)x.visible=on};
-function reset(){bi=0;for(const m of hud.blobs)m.visible=false;hud.mark.visible=false;hud.trail.visible=hud.wake.visible=false;for(const m of hud.swish)m.visible=false;hud.spark.visible=false;cast.you.root.visible=cast.opp.root.visible=true;for(const p of cast.all)p.root.visible=true;if(cast.ghosts)for(const p of cast.ghosts)p.root.visible=false;hud.net.visible=true}
+function reset(){bi=0;for(const m of hud.blobs)m.visible=false;hud.mark.visible=false;hud.trail.visible=hud.streak.visible=hud.wake.visible=false;for(const m of hud.swish)m.visible=false;hud.spark.visible=false;cast.you.root.visible=cast.opp.root.visible=true;for(const p of cast.all)p.root.visible=true;if(cast.ghosts)for(const p of cast.ghosts)p.root.visible=false;hud.net.visible=true}
 // which trophy is out: a tournament's own one, or the plain gold cup
 const cupOf=k=>{if(!PRIZES.includes(k))return hud.cup;const L=hud.prizes??={};if(!L[k]){L[k]=prize(k,hud.ball.material);L[k].visible=false;scene.add(L[k])}return L[k]};
 function draw(o,T0,dt=.016){
@@ -339,7 +345,7 @@ function draw(o,T0,dt=.016){
     b=best[0].clone().addScaledVector(best[1],.155*.80);hud.rim=[p.head.localToWorld(new V3(0,crown(p.c)+.05,0)),b.clone(),m,out];const c=best[0].clone().addScaledVector(best[1],.34);hud.emfx.push([[['star',c.x,c.y,c.z-.16,.52,'#fff3a0',.3],['star',c.x,c.y,c.z-.22,.72,'#ff9a2e',.75],...[0,1,2,3,4,5].map(i=>['glow',c.x+Math.cos(i*1.05+.4)*.62,c.y+Math.sin(i*1.05+.4)*.62,c.z-.1,.05,'#fff3a0',0])],0,0,0,1])}
   officials(o,T0,b||look);
   ballAt(b,.155,o.spin,dt,o.ball);if(b)blobAt(b.x,b.z,.62,b.y*.5);
-  if(o.trail&&o.trail.length>2&&b)strip(hud.trail,o.trail.map(q=>[q[0],q[2]+GB,q[1]]),.17,A.trailCol||'#f2ff6a',.8);
+  if(o.trail&&o.trail.length>2&&b)streak(o.trail.map(q=>[q[0],q[2]+GB,q[1]]),A.trailCol||'#f2ff6a');
   if(o.sig)hud.emfx.push([sigFx(o.sig,b),0,0,0,1]);
   // a streak on the court behind him shows which way and how fast he's going
   if(o.opp){const x=o.opp.x,z=o.opp.y+.1;if(!wakeP.length||Math.hypot(x-wakeP.at(-1)[0],z-wakeP.at(-1)[2])>.09){wakeP.push([x,.02,z]);if(wakeP.length>12)wakeP.shift()}else if(wakeP.length>1&&tick%3===0)wakeP.shift();if(o.wake!==false&&((o.opp.run||0)>.12||o.opp.mo&&Math.hypot(...o.opp.mo.plan.vel(o.opp.mo.tau))>1.2))strip(hud.wake,wakeP,.5,'#ffffff',.55)}
@@ -372,8 +378,10 @@ function draw(o,T0,dt=.016){
   if(o.dbg||window.World.dbg){const d=window.World.dbg,q=cast[d.w].last,c=q?[q.x,q.y]:[0,0];pos.set(c[0]+d.p[0],d.p[1],c[1]+d.p[2]);lk.set(c[0]+(d.l?.[0]||0),d.l?.[1]??1.5,c[1]+(d.l?.[2]||0));fov=d.f||30;am=0}
   // the posed picture has its own camera: from the side the ball is on, just far enough back to fit the hair, the shirt, the racket and the ball
   if(o.rim&&o.opp){const[top,ba,mid]=hud.rim,az=.42*Math.sign(ba.x-top.x||1),X=q=>q.x*Math.cos(az)-q.z*Math.sin(az),e=.34,xs=[X(top)-.62,X(top)+.62,X(ba)-e,X(ba)+e,X(mid)-.1,X(mid)+.1],ys=[top.y+.12,top.y-1.5,ba.y-e,ba.y+e,mid.y-.40],x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys),hs=Math.max(x1-x0,y1-y0)/2*1.04;
-    fov=30;const d=hs/(Math.tan(fov/114.592)*Math.min(.8*W/H,.9)),z=(top.z+ba.z)/2,zr=(top.x+ba.x)/2*Math.sin(az)+z*Math.cos(az),cx=(x0+x1)/2;lk.set(cx*Math.cos(az)+zr*Math.sin(az),(y0+y1)/2,-cx*Math.sin(az)+zr*Math.cos(az));pos.set(lk.x+Math.sin(az)*d,lk.y,lk.z+Math.cos(az)*d);hud.net.visible=false;env.sg.visible=true;foc=d;rg=2.2;am=.010;vg=.30;bar=0}
-  aimCam(pos,lk,fov);hud.fxs.begin();for(const q of hud.emfx)hud.fxs.add(...q,cam);hud.fxs.end();dust(dt);render(foc,rg,am,vg,bar);look1();tick++;
+    fov=30;const d=hs/(Math.tan(fov/114.592)*Math.min(.8*W/H,.9)),z=(top.z+ba.z)/2,zr=(top.x+ba.x)/2*Math.sin(az)+z*Math.cos(az),cx=(x0+x1)/2;lk.set(cx*Math.cos(az)+zr*Math.sin(az),(y0+y1)/2,-cx*Math.sin(az)+zr*Math.cos(az));pos.set(lk.x+Math.sin(az)*d,lk.y,lk.z+Math.cos(az)*d);hud.net.visible=false;env.sg.visible=true;foc=d;rg=2.2;am=.010;vg=.30;bar=0;
+    // nobody in the seats gets to stand in front of the lens
+    const dir=lk.clone().sub(pos).normalize(),dep=q=>q.clone().sub(pos).dot(dir);cam.near=S(Math.min(dep(top)-1.1,dep(ba)-.8,dep(mid)-.8,pos.y/Math.tan(fov/114.592)*.96),.1,60)}
+  const nr=cam.near;aimCam(pos,lk,fov);hud.fxs.begin();for(const q of hud.emfx)hud.fxs.add(...q,cam);hud.fxs.end();dust(dt);shade();render(foc,rg,am,vg,bar);if(nr!==NEAR){cam.near=NEAR;cam.updateProjectionMatrix()}look1();tick++;
 }
 const breath=()=>new Promise(r=>setTimeout(r,0));
 const sky0=()=>{const pm=new T.PMREMGenerator(ren);scene.environment=pm.fromScene(new RoomEnvironment,.04).texture;pm.dispose()};
@@ -382,7 +390,7 @@ async function start(art,canvasEl,w,h,k,tm){
   if(ready)return;A=art;gl=canvasEl;const small=Math.min(screen.width,screen.height)<500;quality=small?1.8:1.75;
   if(!ren){ren=new T.WebGLRenderer({canvas:gl,antialias:false,powerPreference:'high-performance'});ren.shadowMap.enabled=true;ren.shadowMap.type=T.PCFShadowMap;ren.outputColorSpace=T.SRGBColorSpace;ren.toneMapping=T.NoToneMapping;ren.autoClear=true;ren.info.autoReset=false}
   HOOK.kitMat=kitMat;await Promise.allSettled([need([whoId]),need([rivId])]);
-  scene=new T.Scene;scene.background=C('#6aa8d8');cam=new T.PerspectiveCamera(30,1,.15,190);env=null;await breath();
+  scene=new T.Scene;scene.background=C('#6aa8d8');cam=new T.PerspectiveCamera(30,1,NEAR,190);env=null;await breath();
   sky0();await breath();mats();fanMat=crowdMat();post=makePost();fixed();await breath();
   fit(w,h);await breath();ven=k;time=tm;build(k,tm);await breath();
   ren.setRenderTarget(rt);try{await Promise.race([ren.compileAsync(scene,cam),new Promise(r=>setTimeout(r,5000))])}finally{ren.setRenderTarget(null)}
@@ -390,10 +398,18 @@ async function start(art,canvasEl,w,h,k,tm){
 }
 // the phone took the graphics away for a moment and gave them back
 function revive(){redraw();sky0();fit(W,H,true);setTimeout(redraw,700)}
-// lower the resolution if the phone can't keep up. If that doesn't help, it wasn't the resolution (Low Power Mode caps every page at 30), so put it back
-let slow=0,seen=0,was=null,settled=false;function pace(ms){if(!ready||settled||ms>400)return;slow=seen++?lerp(slow,ms,.06):ms;if(seen<60)return;
-  if(was){if(slow>was.ms*.88){quality=was.q;settled=true;fit(W,H);return}was=null}
-  if(slow>27&&quality>.9){was={ms:slow,q:quality};quality=Math.max(.9,quality*.8);seen=0;fit(W,H)}}
+// draws less when the phone can't keep up: fewer pixels first, then the shadows every other frame. Low Power Mode caps every page at 30,
+// so a steady 30 that doesn't get faster with fewer pixels is as fast as it goes, and it gets its sharp picture back
+const EASE=[[1,1],[.8,1],[.64,1],[.64,2]],at30=m=>m>31&&m<35.6;let slow=0,seen=0,lv=0,q0=0,from=null,held=0,first=0;
+function ease(n){lv=n;quality=n?Math.max(.85,q0*EASE[n][0]):q0;seen=0;fit(W,H)}
+function pace(ms){if(!ready||ms>400)return;q0||=quality;slow=seen++?lerp(slow,Math.min(ms,90),.05):ms;
+  if(held){if(seen>300&&slow>27&&slow>held*1.28){held=first=0;from=null;seen=0}return}        // it was fine and now it isn't: a warm phone slows down
+  if(seen<70)return;first||=slow;
+  if(from){const f=from;from=null;if(at30(f.ms)&&slow>28){ease(f.lv);held=slow;return}}
+  if(slow<=24){held=slow;return}
+  if(lv<EASE.length-1){from={lv,ms:slow};return ease(Math.min(EASE.length-1,at30(slow)&&lv<2?2:lv+1))}
+  if(slow>first*.94)ease(0);held=slow}                                                       // nothing helped, so it wasn't the picture
+const shade=()=>{const n=EASE[lv][1];ren.shadowMap.autoUpdate=n<2;if(n>1&&(tick%n===0||hud.fresh))ren.shadowMap.needsUpdate=true};
 const headAt=w=>{const p=w==='y'?cast.you:cast.opp,q=p.head.localToWorld(new V3(0,crown(p.c)+.05,0));return P(q.x,q.z,q.y)};
 const SCENES=Object.fromEntries(Object.entries(BENCH).map(([k,b])=>[k,{len:b.len,say:b.say,flash:b.flash}]));
-window.World={who,rival,need,loaded:(...a)=>a.every(has3),headAt,SCENES,EMOTES:META,SHOTS:SHOOT.length,start,revive,fit,set,draw,P,unP,pace,get ready(){return ready},get info(){return{...ren.info.render,mem:ren.info.memory}},ren:()=>ren,get q(){return quality},get plain(){return plainer},set plain(v){plainer=v;looked=0;fit(W,H,true)},shot:()=>gl.toDataURL('image/jpeg',.86),SY,SO,spot,palm,go,plan,out,up,still,serveFeet,poof(x,y,n=9,sp=1){puff(x,.08,y,n,A.v.puff||'#ffffff',sp,.07)},get cast(){return cast}};
+window.World={who,rival,need,loaded:(...a)=>a.every(has3),headAt,SCENES,EMOTES:META,SHOTS:SHOOT.length,start,revive,fit,set,draw,P,unP,pace,get ready(){return ready},get info(){return{...ren.info.render,mem:ren.info.memory}},ren:()=>ren,get q(){return quality},get ease(){return lv},get plain(){return plainer},set plain(v){plainer=v;looked=0;fit(W,H,true)},shot:()=>gl.toDataURL('image/jpeg',.86),SY,SO,spot,palm,go,plan,out,up,still,serveFeet,poof(x,y,n=9,sp=1){puff(x,.08,y,n,A.v.puff||'#ffffff',sp,.07)},get cast(){return cast},get cam(){return cam},get ball(){return hud.ball}};

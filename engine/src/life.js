@@ -119,7 +119,8 @@ export class Life{
       const B0=J['B'+s],qt=qf.clone().multiply(new Q().setFromAxisAngle(v(Math.cos(yr),0,-Math.sin(yr)),-S((F[4]||0)-.05,0,.75)));this.put('to'+s,at(this.M['ft'+s],B0),qt,B0);JO['f'+s]=A}
     // racket: wherever the hand ended up holding it
     if(p.rkN)p.rkN.visible=!o.em?.broke;
-    if(p.rk){if(P.rkf){const q=P.rkf;p.rk.quaternion.copy(bas(v(...q.d),v(...q.n)));p.rk.position.set(...q.p);p.rk.scale.setScalar(1.12)}else if(RK){p.rk.quaternion.setFromRotationMatrix(_m.makeBasis(vec(RK.x),vec(RK.rd),vec(RK.z)));p.rk.position.copy(vec(RK.g));p.rk.scale.setScalar(o.rs||1.12);JO.tip=vec(RK.g).addScaledVector(vec(RK.rd),.56);JO.rd=vec(RK.rd);JO.rn=vec(RK.z)}}
+    if(p.rk){if(P.rkf){const q=P.rkf;p.rk.quaternion.copy(bas(v(...q.d),v(...q.n)));p.rk.position.set(...q.p);p.rk.scale.setScalar(1.12)}else if(RK){const qr=p.rk.quaternion.clone().setFromRotationMatrix(_m.makeBasis(vec(RK.x),vec(RK.rd),vec(RK.z))),z=this.rq;   // the grip can swap sides from one frame to the next. The racket turns there instead of blinking there
+      if(z&&!fr&&ct<.3){const a=z.angleTo(qr),lim=p.act>.5?.9:.5;if(a>lim)qr.copy(z.clone().rotateTowards(qr,Math.max(lim*.6,a*.34)))}this.rq=qr.clone();p.rk.quaternion.copy(qr);p.rk.position.copy(vec(RK.g));p.rk.scale.setScalar(o.rs||1.12);JO.tip=vec(RK.g).addScaledVector(vec(RK.rd),.56);JO.rd=vec(RK.rd);JO.rn=vec(RK.z)}}
     JO.R=R.clone();JO.L=L.clone();
     // face
     if(this.D.look.toon){this.toonFace(p,o,OUT,qH,at);return}

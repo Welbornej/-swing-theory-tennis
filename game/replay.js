@@ -35,7 +35,8 @@ function Replay(H){
     World.who(clip.who);World.rival(clip.riv);if(Art.id!==clip.ven)Art.set(clip.ven);Art.set(null,clip.time);H.show();
   }
   function stop(){if(!on)return;stopRec(true);const w=on.was;on=null;Snd.quiet();if(Art.id!==w.ven)Art.set(w.ven);Art.set(null,w.time);H.back();H.show()}
-  const L=c=>c.dance.len+CARD,full=c=>c.len+L(c);
+  // a framed picture is its own celebration: it just stays up while the card comes in
+  const D=c=>c.pic?.7:c.dance.len,L=c=>D(c)+CARD,full=c=>c.len+L(c);
   function cheer(c,t){                                              // whoever won it, all the way through this time
     const O=c.end.opp,Y=c.end.you,u=Math.min(1,Math.max(0,t/.5)),turn=Math.PI+(.12-Math.PI)*(u*u*(3-2*u)),w=c.won,dn=(o,who)=>({...o,mo:null,pose:'joy',emote:c.dance.k,et:t});
     return{view:'cheer',star:w?'you':'opp',vt:t,ball:null,off:{joy:w},cheer:w?1:.5,cut:on.k,
@@ -45,8 +46,8 @@ function Replay(H){
     const c=on.clip;if(on.wait>0){on.wait--;dt=0}else if(!on.rec&&!on.fin&&!on.blob&&!on.fail&&on.t===0&&can())startRec();
     on.t+=dt;const t=on.t;while(on.si<c.S.length&&c.S[on.si][0]<=t){const[,k,a]=c.S[on.si++];k==='poof'?World.poof(...a):Snd[k](...a)}
     let s;if(t<c.len){while(on.i<c.F.length-1&&c.F[on.i+1].t-c.t0<=t)on.i++;const f=c.F[on.i];Art.trailCol=f.c;s={...f.s,you:f.s.you&&{...f.s.you},opp:f.s.opp&&{...f.s.opp},cut:on.k,still:false}}
-    else{const u=t-c.len;if(!on.party){on.party=1;Snd.cheer(c.won?1.4:.7);if(c.dance.tune)Snd.tune(c.dance.tune,c.dance.len+CARD);Snd.line(c.won?c.who:c.riv,'w',.9,.3)}while(on.ci<c.dance.cues.length&&u>=c.dance.cues[on.ci][0])Snd.cue(c.dance.cues[on.ci++][1]);s=cheer(c,u)}
-    Snd.level('play');Art.clear();World.draw(s,T,dt||.016);paper(c,t,s);
+    else{const u=t-c.len;if(!on.party){on.party=1;Snd.cheer(c.won?1.4:.7);if(c.dance.tune&&!c.pic)Snd.tune(c.dance.tune,c.dance.len+CARD);Snd.line(c.won?c.who:c.riv,'w',.9,.3)}while(!c.pic&&on.ci<c.dance.cues.length&&u>=c.dance.cues[on.ci][0])Snd.cue(c.dance.cues[on.ci++][1]);s=c.pic?{...c.end,framed:[(c.end.framed?.[0]??2.7)+u,c.pic,c.end.framed?.[2]||'#e6f034']}:cheer(c,u)}
+    Snd.level('play');Art.clear();if(!s.framed)World.draw(s,T,dt||.016);paper(c,t,s);
     if(on.rec)film();if(on.rec&&t>=full(c))stopRec();if(!on.over&&t>=full(c)){on.over=1;H.show()}else if(on.rec&&(on.shown||0)+.5<t){on.shown=t;H.progress(Math.min(99,Math.round(100*t/full(c))))}
   }
   // the writing on top: who's playing, what the point was worth, and a card at the end
@@ -58,7 +59,7 @@ function Replay(H){
     if(s.stamp){const f=Math.min(Hh*.2,W*.2);Cine.stamp(x,W,Hh,...s.stamp.slice(0,3),Math.max(s.stamp[3]??.27,(56*k*z+f*.48)/Hh))}
     const u=t-c.len;if(c.won&&u>0){const cs=[Art.v.trim,'#fff',Art.v.you.a,'#ff8f7a'];for(let i=0;i<54;i++){const r=Math.abs(Math.sin(i*12.9)*43758.5)%1,q=Math.abs(Math.sin(i*78.2)*24634.6)%1,y=(-.35*q+u*(.24+.22*r))*Hh*1.2;x.save();x.translate(r*W+Math.sin(u*3+i)*9,y);x.rotate(i+u*4);x.fillStyle=cs[i%4];x.fillRect(-4,-2.5,8,5);x.restore()}}
     const m=12*k*z;word(c.title,m,m+20*k*z,24,'#e6f034');word(c.names,m,m+44*k*z,18,'#ffffff','left',5);
-    const e=Math.max(0,Math.min(1,(u-c.dance.len+.35)/.35));if(e>0){x.globalAlpha=e;const y=Hh-24*k*z;x.fillStyle='rgba(13,24,54,.62)';x.fillRect(0,Hh-96*k*z,W,96*k*z);word(c.result,W/2,y-34*k*z,30,'#ffffff','center',0.01);word(H.site,W/2,y,17,'#e6f034','center',0.01)}
+    const e=Math.max(0,Math.min(1,(u-D(c)+.35)/.35));if(e>0){x.globalAlpha=e;const y=Hh-24*k*z;x.fillStyle='rgba(13,24,54,.62)';x.fillRect(0,Hh-96*k*z,W,96*k*z);word(c.result,W/2,y-34*k*z,30,'#ffffff','center',0.01);word(H.site,W/2,y,17,'#e6f034','center',0.01)}
     else word('Swing Theory Tennis',W-m,Hh-m,17,'#ffffff','right',5);x.restore()
   }
   /* ---- saving it ---- */

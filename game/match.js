@@ -193,10 +193,11 @@ function answer(k,o,out,a,pos,x={}){
   pos??=drift(k,o,out);const me=backAt(k,o,out,pos),up=me[1]<9.2;out.me=me;
   // how much trouble he's in, 0 to 1
   const late=1-clamp(a.slack/.80,0,1),wide=clamp((Math.abs(hx)-1.8)/3,0,1),deep=clamp((out.y-8.4)/3,-1,1),short=!drop&&!net&&o.kind!=='angle'?clamp((8.2-out.y)/2.6,0,1):0,top=o.spin==='top',sl=o.spin==='slice',heavy=top&&k.ph==='neu'&&!sv&&!out.weak?clamp((out.y-7.6)/2,0,1):0;
-  let q=(x.ret?.13:.10)+(k.ph==='att'||net?.62:.50)*late*late+.20*wide+.10*Math.max(0,deep)+(top?.07*Math.max(0,deep):0)-.30*short+(o.spin==='flat'||o.spin==='power'?.05:0)+(drop?.18:0);q+=TUNE.spin.push*heavy-(sl&&!out.weak&&!sv&&k.ph==='neu'?TUNE.spin.push*.6:0);if(over)q+=.12;if(out.weak)q-=.45;if(x.got)q=Math.max(q,.9);q=x.sit?0:x.dig?Math.max(q,.74):clamp(q,0,1);let cord=x.cord||null;
-  const low=sl&&!out.weak?1:0,ph=x.sit?'att':q>TUNE.rally.hisDefAt?'def':q<(W.att+TUF.att)*(low?k.ph==='neu'?TUNE.spin.hang:.42:1)*(x.ret?.55:1)*(1-.35*heavy)-(low&&!short?.04:0)&&!drop?'att':'neu';out.he.ph=ph;
+  let q=(x.ret?.13:.10)+(k.ph==='att'||net?.62:.50)*late*late+.20*wide+.10*Math.max(0,deep)+(top?.07*Math.max(0,deep):0)-.30*short+(o.spin==='flat'||o.spin==='power'?.05:0)+(drop?.18:0);q+=TUNE.spin.push*heavy-(sl&&!out.weak&&!sv&&k.ph==='neu'?TUNE.spin.push*.6:0);if(over)q+=.12;q+=TUNE.rally.press*(k.dr||0);if(out.weak)q-=.45;if(x.got)q=Math.max(q,.9);q=x.sit?0:x.dig?Math.max(q,.74):clamp(q,0,1);let cord=x.cord||null;
+  // a deep ball while you're defending takes his angles away and buys you the time to get back. A short one doesn't
+  const low=sl&&!out.weak?1:0,dk=k.ph==='def'&&!drop&&!net&&!sv&&!out.weak?clamp((out.y-8.1)/2,0,1)*(low?1:.7)*TUNE.rally.reset:0,ph=x.sit?'att':q>TUNE.rally.hisDefAt?'def':q<(W.att+TUF.att)*(low?k.ph==='neu'?TUNE.spin.hang:.42:1)*(x.ret?.55:1)*(1-.35*heavy)*(1-.6*dk)-(low&&!short?.04:0)&&!drop?'att':'neu';out.he.ph=ph;
   // does he miss? More when he's rushed, more when he's going for it
-  const tired=clamp((k.n-TUNE.rally.tiredAt)/22,0,.4),er=(ph==='def'?.055+.30*(q-.56):ph==='att'?.055:.018)*(MISS/.05)*W.err*(ph==='def'?W.def:1)+(up&&ph!=='att'?.05+.07*q:0)*(MISS/.05)**.5+(net?.03+.10*q:0)+tired;
+  const tired=clamp((k.n-TUNE.rally.tiredAt)/22,0,.4)+TUNE.rally.rash*Math.min(4,k.dr||0),er=(ph==='def'?.055+.30*(q-.56):ph==='att'?.055:.018)*(MISS/.05)*W.err*(ph==='def'?W.def:1)+(up&&ph!=='att'?.05+.07*q:0)*(MISS/.05)**.5+(net?.03+.10*q:0)+tired;
   if(!cord&&r()<er){const e=r()<.42?end('oppNet'):r()<.25?end('oppFrame'):offBy(.5*r(),r()<.55?'base':'side');if(e.end==='oppNet')cord=cordRoll(k,2);if(!cord)return{...out,...e}}
   const cr=hx>0?-1:1,can=Math.abs(hx)>1.5?1:.12,L=[],add=(kind,x,y,v,t,clr,like,risk)=>L.push({kind,x,y,v:v*TUF.pace+(kind==='lob'?0:W.v*.6),t,clr,like,risk}),j=(a,b)=>a+(b-a)*r();
   if(lobd&&!over){                            // a lob that's too short is his favorite ball
@@ -211,8 +212,8 @@ function answer(k,o,out,a,pos,x={}){
     if(r()<fl)add('short',cr*j(-.4,2.6),j(5.2,7.4),17,low||r()<.5?-90:90,.8,1,0);
     else{add('loop',cr*j(1,2.8),j(8.6,10.6),21,260,1.2,1,0);add('loop',j(-1.4,1.4),j(8.8,10.8),21,240,1.3,1,0);add('slice',cr*j(.6,2.6),j(8,10.4),19,-170,.5,W.slice*2.2,0);if(HISID==='lobbo')add('high',j(-1.6,1.6),j(9.4,11),0,120,0,.7,0)}
   }else if(ph==='neu'){
-    add('cross',cr*j(1.9,3.1),j(8.8,10.8),24.5,230,.55,1.25,.01);add('mid',j(-1.2,1.2),j(9.2,10.9),24,225,.6,.7,0);add('line',-cr*j(2.2,3.1),j(8.8,10.6),25,205,.4,.55*W.line,.03);
-    add('slice',cr*j(.4,2.6),j(8.4,10.4),19.5,-170,.35,W.slice,.005);add('angle',cr*j(3.0,3.7),j(5.6,7),20,290,.4,.30*W.ang*can,.05);if(TUF.sit>0&&r()<TUF.sit*(heavy?1+(TUNE.spin.heavy-1)*heavy:low?TUNE.spin.float:1)){L.length=0;add('short',cr*j(-.4,2.4),j(5.4,7.2),17,r()<.5?-90:90,.8,1,0)}
+    add('cross',cr*j(1.9,3.1),j(8.8,10.8),24.5,230,.55,1.25,.01);add('mid',j(-1.2,1.2),j(9.2,10.9),24,225,.6,.7+1.6*dk,0);add('line',-cr*j(2.2,3.1),j(8.8,10.6),25,205,.4,.55*W.line*(1-.85*dk),.03+.04*dk);
+    add('slice',cr*j(.4,2.6),j(8.4,10.4),19.5,-170,.35,W.slice,.005);add('angle',cr*j(3.0,3.7),j(5.6,7),20,290,.4,.30*W.ang*can*(1-.96*dk),.05+.05*dk);if(TUF.sit>0&&r()<TUF.sit*(heavy?1+(TUNE.spin.heavy-1)*heavy:low?TUNE.spin.float:1)){L.length=0;add('short',cr*j(-.4,2.4),j(5.4,7.2),17,r()<.5?-90:90,.8,1,0)}
   }else{
     const v=(low?TUNE.rally.atkPace-5.2:TUNE.rally.atkPace)+(short||out.weak?1.2:0);add('line',-cr*j(2.7,3.6),j(8.8,11),v,150,.2,1.1*W.line,.05);add('cross',cr*j(2.6,3.6),j(8.6,10.8),v,175,.22,1.1,.04);add('angle',cr*j(3.2,3.8),j(4.9,6.4),20,300,.35,.7*W.ang*(can+short),.05);
     if(me[1]>13.2&&hy<11.5)add('drop',j(-2.6,2.6),j(1.9,2.8),0,-200,.2,.35,.05);
@@ -257,7 +258,7 @@ function playServe(k,o,u,g,z1,E,pos,alt){
 // builder for the next ball
 const mk=(k,o,out,n)=>(why,ux,uy,d,type,y0,T,x={})=>{
   const volley=!!x.volley,smash=!!x.smash,hx=x.hx,air=volley||smash,wing=smash?'F':volley?(ux>0?'F':'B'):ux>-.3||(d<.3&&ux>-1.7)?'F':'B',cd=ux<-.9?1:ux>.9?-1:(hx>0?1:-1);
-  return fix({...blank,n:n??k.n+1,pt:k.pt,seed:k.seed,ratings:k.ratings,why,volley,smash,lobbed:!!x.lobbed,quick:x.quick||0,from:[hx,y0],land:x.Z||[ux*.85,air?uy:Math.max(1.2,uy-(why==='his'?2.1:x.lobbed?1.6:2.6))],top:x.top,his:x.his,v:x.v,cz:x.cz,cord:x.cord||null,h:x.h??(volley?1.1:1),T,move:type,path:path(type,hx,y0,T,cd,x.bias??-.3),you:[ux,uy],youFrom:x.from,wing,d:clamp(d+(smash||x.lobbed?0:TUF.d),0,.9)});
+  return fix({...blank,dr:k.ph==='def'?(k.dr||0)+1:0,n:n??k.n+1,pt:k.pt,seed:k.seed,ratings:k.ratings,why,volley,smash,lobbed:!!x.lobbed,quick:x.quick||0,from:[hx,y0],land:x.Z||[ux*.85,air?uy:Math.max(1.2,uy-(why==='his'?2.1:x.lobbed?1.6:2.6))],top:x.top,his:x.his,v:x.v,cz:x.cz,cord:x.cord||null,h:x.h??(volley?1.1:1),T,move:type,path:path(type,hx,y0,T,cd,x.bias??-.3),you:[ux,uy],youFrom:x.from,wing,d:clamp(d+(smash||x.lobbed?0:TUF.d),0,.9)});
 };
 /* ---------- one special shot each, and only from the place that player is at home ----------
    Chip: coming in or at the net. Lobbo: defending. Nova: pulled wide. Ace: an attacking ball from the back */

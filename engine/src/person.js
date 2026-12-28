@@ -204,7 +204,9 @@ export class Person{
   // a player during a point. o: plan (footwork), tau (time on it), st [{id,f}] strokes near now, ball, fix (last touch so the strings meet the ball)
   play(o){
     const pl=o.plan,tau=o.tau,t=o.t||0,r=this.root,yaw=r.rotation.y,cy=Math.cos(-yaw),sy=Math.sin(-yaw),sc=r.scale,rot=(x,y,z)=>[x*cy+z*sy,y,-x*sy+z*cy],loc=(x,y,h)=>{const q=rot(x-r.position.x,h,y-r.position.z);return[q[0]/sc.x,q[1]/sc.y,q[2]/sc.z]};
-    const V=pl.vel(tau),a=pl.acc(tau),vl=rot(V[0]/sc.x,0,V[1]/sc.x),al=rot(a[0]/sc.x,0,a[1]/sc.x),sp=Math.hypot(vl[0],vl[2]),run=sm(1.0,2.6,sp),ly=pl.turn(tau),FR=pl.foot('R',tau),FL=pl.foot('L',tau),fr=loc(FR.x,FR.y,FR.h),fl=loc(FL.x,FL.y,FL.h);
+    const V=pl.vel(tau),a=pl.acc(tau);{                 // a body has weight: it can't change how hard it leans from one frame to the next
+      const q=this.sway??={v:null,a:[0,0],py:0,tau:0},d=Math.min(.05,Math.abs(tau-q.tau)||0);if(o.fresh||!q.v||q.pl!==pl&&Math.hypot(q.v[0]-V[0],q.v[1]-V[1])>6){q.v=[...V];q.a=[...a];q.py=0}else{const kv=1-Math.exp(-(q.pl===pl?d:o.dt||.016)/.045),ka=1-Math.exp(-(q.pl===pl?d:o.dt||.016)/.085);for(let i=0;i<2;i++){q.v[i]+=(V[i]-q.v[i])*kv;q.a[i]+=(a[i]-q.a[i])*ka;V[i]=q.v[i];a[i]=q.a[i]}}q.d=q.pl===pl?d:o.dt||.016;q.pl=pl;q.tau=tau}
+    const vl=rot(V[0]/sc.x,0,V[1]/sc.x),al=rot(a[0]/sc.x,0,a[1]/sc.x),sp=Math.hypot(vl[0],vl[2]),run=sm(1.0,2.6,sp),ly=pl.turn(tau),FR=pl.foot('R',tau),FL=pl.foot('L',tau),fr=loc(FR.x,FR.y,FR.h),fl=loc(FL.x,FL.y,FL.h);
     // waiting, or on the move
     const c=Math.cos(ly),s=Math.sin(ly),g=S(((fr[0]-fl[0])*s+(fr[2]-fl[2])*c)/.55,-1,1)*run,bob=(1-run)*(1-S(sp)),W=(x,y,z,k=.85)=>{const cc=Math.cos(ly*k),ss=Math.sin(ly*k);return[x*cc+z*ss,y,-x*ss+z*cc]},mid=[(fr[0]+fl[0])/2,(fr[2]+fl[2])/2];
     let P={abs:1,direct:1,px:lerp(mid[0]*.35,0,run)+Math.sin(t*2.3)*.022*bob,pz:lerp(mid[1]*.35,0,run)+.02,py:.885+.012*Math.abs(Math.sin(t*4.4))*bob-.01*run,hyaw:ly,tw:ly*.62-g*.16,lean:.19+.10*run+S(al[2]*.022,-.12,.12),roll:S(-al[0]*.028,-.17,.17),two:1-S(run*1.8),grip:.24,open:0,
@@ -213,7 +215,8 @@ export class Person{
     // the split step: a small hop as the other player hits, landing with the knees soft
     if(pl.hop){const[a0,a1]=pl.hop,u=(tau-a0)/(a1-a0);if(u>0&&u<1){const h=4*u*(1-u);P.py+=.085*h-.01}if(tau>a1)P.py-=.085*Math.sin(Math.PI*S((tau-a1)/.26))*(1-S((tau-a1)/.26)*.4);if(u>-.5&&u<=0)P.py-=.045*Math.sin(Math.PI*(u+.5)*2*.5)}
     // leaning one way before the ball is hit: weight over, shoulders tipped, racket already going there
-    if(o.leanX){const k=o.leanX*(1-S((run-.4)*1.5)),u=Math.abs(k),sd=Math.sign(k);P.px+=.17*k;P.roll-=.36*k;P.tw+=.42*k;P.hyaw+=.22*k;P.py-=.05*u;P.R=P.R.map((x,i)=>x+[.24*k,-.02*u,.02*u][i]);P.L=P.L.map((x,i)=>x+[.24*k,-.02*u,.02*u][i]);P.rd=P.rd.map((x,i)=>lerp(x,[sd*.85,.45,.3][i],u*.75))}
+    {const q=this.sway,lx=(o.leanX||0)*(1-S((run-.4)*1.5));q.lx=o.fresh||q.lx==null?lx:q.lx+(lx-q.lx)*(1-Math.exp(-(o.dt||.016)/.09));if(Math.abs(q.lx)<.002)q.lx=0}const lx=this.sway.lx;
+    if(lx){const k=lx,u=Math.abs(k),sd=Math.sign(k);P.px+=.17*k;P.roll-=.36*k;P.tw+=.42*k;P.hyaw+=.22*k;P.py-=.05*u;P.R=P.R.map((x,i)=>x+[.24*k,-.02*u,.02*u][i]);P.L=P.L.map((x,i)=>x+[.24*k,-.02*u,.02*u][i]);P.rd=P.rd.map((x,i)=>lerp(x,[sd*.85,.45,.3][i],u*.75))}
     if(this.life){const q=P.rd;P.rn=[q[2],-.15,-q[0]];P.gb=2.6;P.ct=0;P.L0=P.L}
     let act=0,hold=null;
     for(const q of o.st||[]){
@@ -228,12 +231,13 @@ export class Person{
     if(this.life)for(const q of o.st||[])if((q.id==='serve'||q.id==='smash')&&Math.abs(q.f)<.3)P.py-=.105*Math.exp(-Math.pow(q.f/(q.f<0?.075:.10),2));   // longer arms reach the same ball from a little lower
     // hips can only be as high as the planted legs allow. Heels come up before a leg over-stretches
     const hipAt=sd=>{const cc=Math.cos(P.hyaw),ss=Math.sin(P.hyaw);return[P.px+sd*.095*cc,P.py-.05,P.pz-sd*.095*ss]},LM=.925;
-    for(const[F,L,sd]of[[FR,fr,-1],[FL,fl,1]])if(F.w>0){const h=hipAt(sd),d=Math.hypot(h[0]-L[0],h[2]-L[2]),top=.085+.10+Math.sqrt(Math.max(.05,LM*LM-d*d))+.05;P.py=Math.min(P.py,Math.max(.68,lerp(P.py,top,F.w*(1-.7*S((d-.62)/.4)))))}
+    const py0=P.py;for(const[F,L,sd]of[[FR,fr,-1],[FL,fl,1]])if(F.w>0){const h=hipAt(sd),d=Math.hypot(h[0]-L[0],h[2]-L[2]),top=.085+.10+Math.sqrt(Math.max(.05,LM*LM-d*d))+.05;P.py=Math.min(P.py,Math.max(.68,lerp(P.py,top,F.w*(1-.7*S((d-.62)/.4)))))}
+    {const q=this.sway,dn=py0-P.py;q.py=o.fresh?dn:q.py+(dn-q.py)*(1-Math.exp(-q.d/.04));P.py=py0-q.py}
     const ank=(F,L,sd)=>{const h=hipAt(sd),y=F.yaw-yaw;let p=F.pitch,A;for(let i=0;i<12;i++){const f=.13*(1-Math.cos(p)),up=.085*Math.cos(p)+.13*Math.sin(Math.max(0,p));A=[L[0]+Math.sin(y)*f,L[1]+up,L[2]+Math.cos(y)*f];if(F.w<.5||p>.85||Math.hypot(h[0]-A[0],h[1]-A[1],h[2]-A[2])<LM)break;p+=.08}return[...A,Math.atan2(Math.sin(y),Math.cos(y)),p]};
     P.fA=ank(FR,fr,-1);P.fB=ank(FL,fl,1);
     // eyes on the ball. The head keeps still on the contact point through the hit
     const tg=hold||o.gaze||o.ball;if(tg){const q=rot(tg.x-r.position.x,tg.y,tg.z-r.position.z),hx=P.px+Math.sin(P.tw)*.05,d=[q[0]/sc.x-hx,q[1]/sc.y-(P.py+.98),q[2]/sc.z-P.pz];let[x,y,z]=d;const c1=Math.cos(-P.tw),s1=Math.sin(-P.tw);[x,z]=[x*c1+z*s1,-x*s1+z*c1];const c2=Math.cos(-P.lean),s2=Math.sin(-P.lean);[y,z]=[y*c2-z*s2,y*s2+z*c2];
-      const ty=Math.atan2(x,Math.max(z,-.4)),tp=-Math.atan2(y,Math.hypot(x,z)),k=o.fresh?1:1-Math.exp(-(o.dt||.016)/.045),e=this.eye??={y:0,p:0};e.y+=(S(ty,-1.42,1.42)-e.y)*k;e.p+=(S(tp,-.95,.75)-e.p)*k;P.hy=e.y;P.hp=e.p;o.gazeX=S(ty-e.y,-.4,.4)}
+      const ty=Math.atan2(x,Math.max(z,-.4)),tp=-Math.atan2(y,Math.hypot(x,z)),e=this.eye??={y:0,p:0,vy:0,vp:0},gy=S(ty,-1.42,1.42),gp=S(tp,-.95,.75);if(o.fresh){e.y=gy;e.p=gp;e.vy=e.vp=0}else{const W=26,n=3,h=Math.min(.05,o.dt||.016)/n;for(let i=0;i<n;i++){e.vy+=((gy-e.y)*W*W-2*W*e.vy)*h;e.y+=e.vy*h;e.vp+=((gp-e.p)*W*W-2*W*e.vp)*h;e.p+=e.vp*h}}P.hy=e.y;P.hp=e.p;o.gazeX=S(ty-e.y,-.4,.4)}
     this.act=act;this.apply(P,o);
   }
   apply(P,o){

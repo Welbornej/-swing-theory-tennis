@@ -156,7 +156,10 @@ export class Plan{
       for(const r of q){const w=rotY([r[1]*s,0,r[3]*s],o.face);out.push([st.t+r[0],A[0]+w[0],A[1]+w[2],o.face+r[4],r[2]*s])}return out};
     const put=(f,a,b,t0,t1,h,k)=>this.F[f].push({a,b,t0,t1,h,k});
     let from=t0;const cur={R:{p:init.R,free:t0},L:{p:init.L,free:t0}};
-    if(o.prev)for(const f of['R','L']){const q=key(o.prev,f);let last=cur[f].p;const away=t=>{const p=this.at(t);let c=q[0];for(const r of q)if(r[0]<=t)c=r;return Math.hypot(c[1]-p[0],c[2]-p[1])>.60*s};for(let i=0;i<q.length-1;i++){const a=q[i],b=q[i+1];if(b[0]<=t0)continue;if(a[0]>.14&&(away(a[0])||away(b[0])&&b[0]-a[0]>.2))break;put(f,a.slice(1,4),b.slice(1,4),a[0],b[0],[a[4],b[4]],1);cur[f].free=Math.max(cur[f].free,b[0]);last=b.slice(1,4)}cur[f].p=last}
+    if(o.prev)for(const f of['R','L']){const q=key(o.prev,f);let last=cur[f].p;const away=t=>{const p=this.at(t);let c=q[0];for(const r of q)if(r[0]<=t)c=r;return Math.hypot(c[1]-p[0],c[2]-p[1])>.60*s};for(let i=0;i<q.length-1;i++){const a=q[i],b=q[i+1];if(b[0]<=t0)continue;if(a[0]>.14&&(away(a[0])||away(b[0])&&b[0]-a[0]>.2))break;
+        // he's already off after the next ball: the foot comes up as soon as the body has left it behind
+        if(b[0]>.12&&away(b[0])){let tc=Math.max(a[0],.10);while(tc<b[0]&&!away(tc))tc+=.01;if(tc<b[0]-.02){const u=S((tc-a[0])/(b[0]-a[0])),e=u*u*(3-2*u),m=[1,2,3].map(j=>lerp(a[j],b[j],e)),h=lerp(a[4],b[4],e);if(tc>a[0]+.02)put(f,a.slice(1,4),m,a[0],tc,[a[4],h],1);cur[f].free=Math.max(cur[f].free,tc);last=m;break}}
+        put(f,a.slice(1,4),b.slice(1,4),a[0],b[0],[a[4],b[4]],1);cur[f].free=Math.max(cur[f].free,b[0]);last=b.slice(1,4)}cur[f].p=last}
     const plant={};if(o.hit)for(const f of['R','L']){const q=key(o.hit,f);plant[f]={q,t:q[0][0],p:q[0].slice(1,4)}}
     let sp0=o.split,done={},last=null;const stop=o.hit?Math.max(plant.R.t,plant.L.t):o.T+.8;
     for(let t=t0;t<stop+.005;t+=.01){

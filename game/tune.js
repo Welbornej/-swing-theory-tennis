@@ -12,7 +12,7 @@ const TUNE={
      ang, line, lob, slice, net: how much he likes each of those. v: extra pace */
   ways:{lobbo:{att:.13,err:.72,def:.6,ang:.7,line:.6,lob:1.9,slice:.45,net:.12,v:-1},nova:{att:.34,err:.67,def:.85,ang:2,line:1,lob:.4,slice:.12,net:.25,v:0},ace:{att:.38,err:1.42,def:1.25,ang:.6,line:1.9,lob:.3,slice:.05,net:.2,v:1.6},chip:{att:.36,err:.80,def:1,ang:.9,line:1,lob:.7,slice:.35,net:.85,v:0}},
   // the rally: where each phase begins, and what running does to your next ball
-  rally:{defAt:.58,attAt:.24,runBase:.90,runK:.80,hisDefAt:.56,shortK:1.15,neuWin:.08,atkPace:33.2,passPace:28.5,comeIn:9.3,tiredAt:10},
+  rally:{defAt:.58,attAt:.24,runBase:.90,runK:.80,hisDefAt:.56,shortK:1.15,neuWin:.08,atkPace:33.2,passPace:28.5,comeIn:9.3,tiredAt:10,press:.05,rash:.01,reset:1},
   // your legs
   you:{v:6.1,back:5.3},
   // how wild each spin is in each phase. Lower is safer
