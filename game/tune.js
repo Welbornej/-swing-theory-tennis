@@ -40,6 +40,8 @@ const TUNE={
   cord:{often:.10,up:.5},
   // the rival's misses off the rim get their picture taken
   framed:true,
+  // specials get their own camera at court level. Phones set to less motion never do
+  starcam:true,
   // the star: great shots to fill it, and how often each special ends the point
   star:{need:5,chip:.72,lobbo:.16,nova:.46,ace:.66}};
 const TUNE0=JSON.parse(JSON.stringify(TUNE));

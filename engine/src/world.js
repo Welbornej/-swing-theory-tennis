@@ -87,7 +87,7 @@ function crowd(list,k,parent){
 function build(k,tm){
   tm=A.V[k].fix||tm;
   if(env&&env.k===k&&env.tm===tm)return;if(env){scene.remove(env.g);for(const m of env.mats||[]){m.map?.dispose();m.emissiveMap?.dispose();m.dispose()}env.g.traverse(o=>{if(o.isMesh&&!o.userData.keep){o.geometry.dispose();if(o.material.map&&o.userData.own){o.material.map.dispose();o.material.dispose()}}})}
-  const v=A.V[k],g=new T.Group,sg=new T.Group,N=k==='ny'||tm==='night'||tm==='dusk',Lt=LIGHT[k==='ny'&&tm!=='dusk'?'night':tm];const oldK=env?.k;env={g,k,tm,sg};g.add(sg);sg.visible=W/H>1.05;scene.add(g);
+  const v=A.V[k];scene.background=C(v.sky?.[tm]?.[0]||'#6aa8d8');const g=new T.Group,sg=new T.Group,N=k==='ny'||tm==='night'||tm==='dusk',Lt=LIGHT[k==='ny'&&tm!=='dusk'?'night':tm];const oldK=env?.k;env={g,k,tm,sg};g.add(sg);sg.visible=W/H>1.05;scene.add(g);
   const add=(ge,m,c=true,r=true)=>{const x=mesh(ge,m,g,c,r);x.userData.own=1;return x};
   // light
   const sun=hud.sun,hm=hud.hemi;sun.color.set(Lt.sun);sun.intensity=Lt.si;sun.position.set(...Lt.dir).multiplyScalar(2.2);sun.position.z+=-2;sun.target.position.set(0,0,-2);hm.color.set(Lt.sky);hm.groundColor.set(mixc(Lt.gr,v.court,.35));hm.intensity=Lt.hi;scene.environmentIntensity=Lt.env;RIM.value.set(Lt.rim).multiplyScalar(Lt.rk);post.uniforms.ex.value=Lt.ex;U.night.value=N?1:0;
@@ -95,6 +95,8 @@ function build(k,tm){
   if(!ALT[k])add(put(new T.PlaneGeometry(260,260),0,-.03,-20,-Math.PI/2),std({color:mixc(v.sur,'#0b1230',.25)}),false);
   if(ALT[k]){                                  // no stadium here, just the place itself
     env.moves=ALT[k]({asp:()=>W/H,g,v,k,N,dk:tm==='night'?2:tm==='dusk'?1:0,add,crowd,std,mat:MAT.shoe,own(m){env.mats=[...(env.mats||[]),m]}});const Q=skyOf(k),sk=canvas(1680,Math.round(4*Q.h),(c,w,h)=>{farSky(c,w,h,v,k,tm);FAR[k]?.(c,w,h,v,y=>h-(y-Q.y0)/Q.h*h,tm)});add(put(new T.PlaneGeometry(Q.w,Q.h),0,Q.y0+Q.h/2,Q.z),new T.MeshBasicMaterial({map:sk,toneMapped:false}),false,false);
+    // the painted sky carries on all the way round, for cameras that turn away from the far end
+    {const r=Math.hypot(Q.w/2,Q.z)+6,n=Math.max(2,2*Math.round(Math.PI*r/Q.w)),k2=(2*Math.PI*r/n)/Q.w,cy=new T.CylinderGeometry(r,r,Q.h*k2,64,1,true),uv=cy.attributes.uv;for(let i=0;i<uv.count;i++)uv.setX(i,uv.getX(i)*n+.5);env.sky=add(put(cy,0,Q.y0*k2+Q.h*k2/2,0),new T.MeshBasicMaterial({map:sk,toneMapped:false,side:T.BackSide}),false,false);sk.wrapS=T.MirroredRepeatWrapping;sk.needsUpdate=true}
     if(oldK!==k)people(v,k);return}
   // back wall with the name on it
   const hgt=2.5,wt=canvas(2048,128,(c,w,h)=>{c.fillStyle=v.wall;c.fillRect(0,0,w,h);const gr=c.createLinearGradient(0,0,0,h);gr.addColorStop(0,'rgba(255,255,255,.1)');gr.addColorStop(1,'rgba(0,0,20,.25)');c.fillStyle=gr;c.fillRect(0,0,w,h);c.fillStyle=v.trim;c.fillRect(0,0,w,9);c.font='400 82px "Passion One","Arial Black",sans-serif';c.textAlign='center';c.fillStyle='#fff';for(const f of[.17,.5,.83])c.fillText(v.words,w*f,h*.74);for(const f of[.335,.665])A.motif(c,w*f,h*.55,30,v)});
@@ -296,28 +298,42 @@ function officials(o,T0,b){
 }
 // one showpiece per player. P is where the ball has been: [x, y, z, seconds ago, number]
 const hsh=(i,k)=>Math.abs(Math.sin(i*12.9898+k*78.233)*43758.5453)%1;
+const _mr=new V3,_mu=new V3,_mf=new V3;
 const SIGFX={
-  chip(P,L,b,t,c){        // a wave runs up the court under the ball
-    for(const[x,y,z,a,i]of P){const u=a/.7,h=Math.sin(Math.min(1,u)*3.1416);for(const s of[-1,1]){const w=s*(.14+.75*u+.2*hsh(i,s+2));L.push(['ball',x+w,.10+.95*h*(.6+.5*hsh(i,s+5)),y+.2*hsh(i,3),.21*(1-u)+.05,i%3?'#2fd0ee':'#f4feff',0])}if(i%2)L.push(['drop',x+(hsh(i,7)-.5)*.9,.3+1.7*h,y,.24*(1-u),'#8feaff',(hsh(i,8)-.5)*1.4])}
-    if(b)for(let i=0;i<5;i++)L.push(['glow',b.x+Math.cos(t*16+i*1.257)*.30,b.y+Math.sin(t*16+i*1.257)*.30,b.z,.075,'#9ff4ff',0]);ringOf(L,c,t,'ball',['#ffffff','#37d3ee'],18,.24)},
+  chip(P,L,b,t,c){        // a wave runs up the court under the ball. The water itself is waveMesh, this is the spray
+    for(const[x,y,z,a,i]of P){const u=a/.7,h=1.02*Math.pow(Math.sin(Math.min(1,u*1.02)*3.1416),.75);for(const s of[-1,1]){const w=s*(.30+1.45*u+.6*Math.min(1.2,h)+.12*hsh(i,s+2));if((i+s)%2)L.push(['ball',x+w,.05+h*(.92+.18*hsh(i,s+5)),y+.3*(hsh(i,3)-.5),(.05+.07*hsh(i,s+6))*(1-u*.6),'#ffffff',0]);if(i%3===0)L.push(['ball',x+w*1.25,.1+h*1.15+.6*u*(hsh(i,s+7)),y+.5*(hsh(i,9)-.5),.045*(1-u*.5),'#c9f6ff',0])}}
+    if(b)for(let i=0;i<5;i++)L.push(['glow',b.x+Math.cos(t*16+i*1.257)*.30,b.y+Math.sin(t*16+i*1.257)*.30,b.z,.045,'#c9f6ff',0]);const u=t/.5;if(c&&u<1)for(let i=0;i<34;i++){const a=i*2.399,e=1-(1-u)**3,d=.2+(1.0+1.1*hsh(i,6))*e;L.push([i%3?'ball':'drop',c[0]+Math.cos(a)*d,Math.max(.08,c[2]+Math.sin(a)*d*.7+.5*e-1.5*u*u),c[1]+(hsh(i,5)-.5)*1.2*e,(.03+.07*hsh(i,4))*(1-u),i%3?'#ffffff':'#4fdcf2',0])}},
   lobbo(P,L,b,t,c){       // the ball is the moon now
     for(const[x,y,z,a,i]of P){const u=a/.7;L.push(['star',x+(hsh(i,1)-.5)*.75*u*2,z+(hsh(i,2)-.5)*.7-.5*u*u,y,.24*(1-u)*(.55+.7*hsh(i,4)),i%3?'#ffd23f':'#fff8d8',t*5+i])}
-    if(b){L.push(['glow',b.x,b.y,b.z,.46,'#fff2b8',0]);for(const[q,w,r]of[[-.17,.16,.10],[.19,.05,.13],[-.03,-.2,.085],[.10,.27,.06]])L.push(['ball',b.x+q,b.y+w,b.z+.40,r,'#e6c971',0]);for(let i=0;i<4;i++)L.push(['star',b.x+Math.cos(t*2.6+i*1.571)*.85,b.y+Math.sin(t*2.6+i*1.571)*.85,b.z,.13,'#fff8d8',t*4])}ringOf(L,c,t,'star',['#ffd23f','#fff8d8'],14,.30)},
+    if(b){const m=S(.22+t*5),R=_mr.setFromMatrixColumn(cam.matrixWorld,0),U=_mu.setFromMatrixColumn(cam.matrixWorld,1),F=_mf.setFromMatrixColumn(cam.matrixWorld,2);if(m>.3)L.push(['glow',b.x,b.y,b.z,.46*m,'#fff2b8',0,1]);if(m>.3)for(const[q,w,r]of[[-.17,.16,.10],[.19,.05,.13],[-.03,-.2,.085],[.10,.27,.06]]){const f=.40;L.push(['ball',b.x+(R.x*q+U.x*w+F.x*f)*m,b.y+(R.y*q+U.y*w+F.y*f)*m,b.z+(R.z*q+U.z*w+F.z*f)*m,r*m,'#e6c971',0,1])}for(let i=0;i<4;i++)L.push(['star',b.x+Math.cos(t*2.6+i*1.571)*.85,b.y+Math.sin(t*2.6+i*1.571)*.85,b.z,.13,'#fff8d8',t*4])}ringOf(L,c,t,'star',['#ffd23f','#fff8d8'],14,.30)},
   nova(P,L,b,t,c){        // the band comes back on
-    for(const[x,y,z,a,i]of P){const u=a/.7,q=['#ff5fb4','#36e4ff','#ffe14a','#ffffff'][i%4];if(i%4===1)L.push(['note',x+(hsh(i,1)-.5)*.8,z+.25+1.0*u,y,.30*(1-u*u),q,Math.sin(t*8+i)*.4]);else L.push(['chip',x+(hsh(i,2)-.5)*1.5*u,z+.5*u-1.5*u*u,y+(hsh(i,3)-.5)*.6,.10*(1-u*.7),q,t*9+i])}
+    for(const[x,y,z,a,i]of P){const u=a/.7,q=['#ff5fb4','#36e4ff','#ffe14a','#ffffff'][i%4];if(i%4===1)L.push(['note',x+(hsh(i,1)-.5)*.8,z+.25+1.0*u,y,.30*(1-u*u),['#ff5fb4','#36e4ff','#ffe14a'][(i>>2)%3],Math.sin(t*8+i)*.4]);else L.push(['chip',x+(hsh(i,2)-.5)*1.5*u,z+.5*u-1.5*u*u,y+(hsh(i,3)-.5)*.6,.10*(1-u*.7),q,t*9+i])}
     if(b)for(let i=0;i<6;i++)L.push(['glow',b.x+Math.cos(t*13+i*1.047)*.34,b.y+Math.sin(t*13+i*1.047)*.34,b.z,.07,i%2?'#ff5fb4':'#36e4ff',0]);ringOf(L,c,t,'chip',['#ff5fb4','#36e4ff','#ffe14a'],18,.13)},
   ace(P,L,b,t,c,h=9){     // a launch: a big flame that burns down on the way. The bounce puts it out, and only thin smoke follows the ball from there, so you can see it land
     const lit=1-S((t-h)/.13);
     for(const[x,y,z,a,i]of P){const born=t-a,o=hsh(i,1)-.5,o2=hsh(i,2)-.5;
       if(born>h){const u=a/.6;if(i%3||u>=1||a<.03)continue;L.push(['smoke',x+o*.16*u,z+.03+.22*u,y+o2*.16*u,(.07+.20*u)*(1-u*u*.5),'#f2f4fa',0]);continue}
-      const p=S(born/h),k=1.6-1.1*p,u=a/(.62-.26*p);if(a<.010)continue;
-      if(u<.40){const r=(.33*S(u*14+.25)-.62*u*u)*k*lit;L.push(['glow',x+o*.55*u*k,z+o2*.55*u*k,y,r*(.8+.4*hsh(i,6)),u<.10?'#fffbe0':u<.20?'#ffe066':i%3?'#ff9a2e':'#ff5f28',0])}
+      const p=S(born/h),k=1.6-1.1*p,u=a/(.62-.26*p);if(a<.024)continue;
+      if(u<.40){const r=(.33*S(u*14+.25)-.62*u*u)*k*lit;L.push(['glow',x+o*.55*u*k,z+o2*.55*u*k,y,r*(.8+.4*hsh(i,6)),u<.045?'#fff3b0':u<.12?'#ffd23f':u<.26?(i%3?'#ffa52e':'#ff8424'):i%3?'#ff7a28':'#f2481f',0])}
       else if(u<1&&lit>.02&&i%2){const r=(.12+.46*u)*(1-u*u)*k;L.push(['ball',x+o*.7*u,z+.25*u,y+o2*.6*u,r*lit,u<.50?'#ff8a3a':u<.60?'#ffd9b8':'#f2f3f8',0])}
       if(lit<1&&i%3===0){const v=a/.7;L.push(['smoke',x+o*.7*v,z+.10+.30*v,y+o2*.6*v,(.12+.26*v)*(1-v*v)*(1-lit),'#f2f4fa',0])}}
-    if(t<.46){const u=t/.46;for(let i=0;i<20;i++){const a=i*2.399,r=.10+1.0*u*hsh(i,3);L.push(['glow',c[0]+Math.cos(a)*r,Math.max(.12,c[2]+Math.sin(a)*r*.7),c[1]+.15+1.0*u*hsh(i,5),(.44-.44*u)*(.6+.7*hsh(i,4)),i%3?'#ffb52e':'#fff3b0',0])}}
-    ringOf(L,c,t,'ball',['#ffffff','#e4e7f2'],22,.42)}};
+    if(t<.46){const u=t/.46;for(let i=0;i<20;i++){const a=i*2.399,r=.10+1.0*u*hsh(i,3);L.push(['glow',c[0]+Math.cos(a)*r,Math.max(.12,c[2]+Math.sin(a)*r*.7),c[1]+.15+1.0*u*hsh(i,5),(.44-.44*u)*(.6+.7*hsh(i,4))*S(.28+t*8),i%3?'#ffb52e':'#fff3b0',0])}}
+    ringOf(L,c,t,'ball',['#ffffff','#e4e7f2'],22,.42*S(.25+t*8))}};
 // everything bursts outward from where the racket met it
 function ringOf(L,c,t,k,cs,n,r){const u=t/.55;if(!c||u>=1)return;const e=1-(1-u)**3;for(let i=0;i<n;i++){const a=i/n*6.2832+hsh(i,9)*.3,d=.25+(1.3+.6*hsh(i,6))*e;L.push([k,c[0]+Math.cos(a)*d,Math.max(.1,c[2]*(1-u*.6)+Math.sin(i*2.4)*.25*e),c[1]+Math.sin(a)*d*.75,r*(1-u)*(.6+.6*hsh(i,4)),cs[i%cs.length],a+t*6])}}
+// Riptide up close: two walls of water that part behind the ball and curl over
+const WN=30,WM=8;
+function waveMesh(q){
+  const on=q?.who==='chip'&&q.P.length>2;if(hud.wave&&!on){hud.wave.visible=false;return}
+  if(!hud.wave){const g=new T.BufferGeometry,n=2*WN*WM;g.setAttribute('position',new T.BufferAttribute(new Float32Array(n*3),3));g.setAttribute('color',new T.BufferAttribute(new Float32Array(n*3),3));const I=[];for(let s=0;s<2;s++)for(let i=0;i<WN-1;i++)for(let j=0;j<WM-1;j++){const a=s*WN*WM+i*WM+j;I.push(a,a+1,a+WM,a+1,a+WM+1,a+WM)}g.setIndex(I);hud.wave=new T.Mesh(g,new T.MeshStandardMaterial({vertexColors:true,roughness:.22,metalness:0,side:T.DoubleSide,transparent:true,opacity:.93}));hud.wave.frustumCulled=false;hud.wave.castShadow=true;scene.add(hud.wave);if(!on){hud.wave.visible=false;return}}
+  const g=hud.wave.geometry,P=g.attributes.position,K=g.attributes.color,L=q.P,m=L.length,col=new T.Color,A0=C('#0a78c8'),A1=C('#22c3ea'),A2=C('#ffffff'),pr=[[.0,0],[.02,.30],[.04,.58],[.12,.82],[.27,.97],[.44,1.0],[.58,.90],[.64,.74]];
+  for(let s=0;s<2;s++)for(let i=0;i<WN;i++){const f=i/(WN-1)*(m-1),k=Math.min(m-2,Math.floor(f)),w=f-k,p=L[k],r=L[k+1],x=lerp(p[0],r[0],w),z=lerp(p[1],r[1],w),a=lerp(p[3],r[3],w),dx=p[0]-r[0],dz=p[1]-r[1],n=Math.hypot(dx,dz)||1,nx=-dz/n,nz=dx/n,sg=s?1:-1,u=S(a/.7),h=1.02*Math.pow(Math.sin(Math.min(1,u*1.02)*Math.PI),.75)*(1+.12*Math.sin(f*1.9+q.t*14+s*2)),o0=.30+1.45*u,sk=.5+.5*Math.sin(f*7.3+s*3);
+    for(let j=0;j<WM;j++){const[a0,b0]=pr[j],e=sg*(o0+a0*(.7+.9*u)*Math.min(1.2,h)),v=(s*WN+i)*WM+j;P.setXYZ(v,x+nx*e,.02+h*b0,z+nz*e);const t=j/(WM-1),foam=S((t-.52)/.16)*(.75+.25*Math.sin(f*5+j));col.copy(A0).lerp(A1,S(t*1.7+.22*sk)).lerp(A2,Math.max(foam,j>1&&sk>.8?.55*(sk-.8)*5:0));K.setXYZ(v,col.r,col.g,col.b)}}
+  P.needsUpdate=K.needsUpdate=true;g.computeVertexNormals();const fade=1-S((q.t-q.h+.02)/.26);hud.wave.material.opacity=.93*fade;hud.wave.castShadow=fade>.5;hud.wave.visible=fade>.02}
+// a soft light round the ball in the player's own color
+const HALO={chip:'#35e0ee',lobbo:'#ffd23f',nova:'#ff5fb4',ace:'#ff9a3c'};
+function haloAt(q,b){if(!hud.halo){const t=canvas(128,128,(c,w)=>{const r=c.createRadialGradient(w/2,w/2,0,w/2,w/2,w/2);r.addColorStop(0,'rgba(255,255,255,.85)');r.addColorStop(.25,'rgba(255,255,255,.36)');r.addColorStop(.5,'rgba(255,255,255,.11)');r.addColorStop(.75,'rgba(255,255,255,.025)');r.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=r;c.fillRect(0,0,w,w)});hud.halo=new T.Sprite(new T.SpriteMaterial({map:t,blending:T.AdditiveBlending,depthWrite:false,transparent:true,toneMapped:false}));scene.add(hud.halo)}
+  hud.halo.visible=!!(q&&b);if(!hud.halo.visible)return;hud.halo.material.color.set(HALO[q.who]);hud.halo.position.copy(b);hud.halo.material.opacity=(q.who==='lobbo'?.55:1)*S(.3+q.t*6);hud.halo.scale.setScalar((q.who==='lobbo'?2.9:2.1)*(1+.08*Math.sin(q.t*40)))}
 const sigFx=(q,b)=>{const L=[];SIGFX[q.who]?.(q.P,L,b,q.t,q.c,q.h);return L};
 const show=(on,...l)=>{for(const x of l)x.visible=on};
 function reset(){bi=0;for(const m of hud.blobs)m.visible=false;hud.mark.visible=false;hud.trail.visible=hud.streak.visible=hud.wake.visible=false;for(const m of hud.swish)m.visible=false;hud.spark.visible=false;cast.you.root.visible=cast.opp.root.visible=true;for(const p of cast.all)p.root.visible=true;if(cast.ghosts)for(const p of cast.ghosts)p.root.visible=false;hud.net.visible=true}
@@ -346,7 +362,7 @@ function draw(o,T0,dt=.016){
   officials(o,T0,b||look);
   ballAt(b,.155,o.spin,dt,o.ball);if(b)blobAt(b.x,b.z,.62,b.y*.5);
   if(o.trail&&o.trail.length>2&&b)streak(o.trail.map(q=>[q[0],q[2]+GB,q[1]]),A.trailCol||'#f2ff6a');
-  if(o.sig)hud.emfx.push([sigFx(o.sig,b),0,0,0,1]);
+  if(o.sig){const e=[sigFx(o.sig,b),0,0,0,1];e.sig=1;hud.emfx.push(e)}
   // a streak on the court behind him shows which way and how fast he's going
   if(o.opp){const x=o.opp.x,z=o.opp.y+.1;if(!wakeP.length||Math.hypot(x-wakeP.at(-1)[0],z-wakeP.at(-1)[2])>.09){wakeP.push([x,.02,z]);if(wakeP.length>12)wakeP.shift()}else if(wakeP.length>1&&tick%3===0)wakeP.shift();if(o.wake!==false&&((o.opp.run||0)>.12||o.opp.mo&&Math.hypot(...o.opp.mo.plan.vel(o.opp.mo.tau))>1.2))strip(hud.wake,wakeP,.5,'#ffffff',.55)}
   {const q=o.glow,m=hud.glow;m.visible=!!q;if(q){const z=2.35*(q.p?1+.07*Math.sin(T0*9):1);m.position.x=q.x;m.position.z=q.y-.05;m.scale.set(z,1,z*.92);m.material.color.set(q.c);m.material.opacity=q.a*.95}}
@@ -360,7 +376,7 @@ function draw(o,T0,dt=.016){
   netShape((o.ripple||0)*.2,o.ripX||0,T0);
   // camera
   {const n=o.you&&!o.fin?S((8.6-o.you.y)/4.6):hud.nt||0,e=n*n*(3-2*n);hud.nt=hud.fresh||hud.nt==null?e:lerp(hud.nt,e,1-Math.exp(-dt*2.4))}
-  const nt=hud.nt,pos=base.pos.clone().lerp(close0.pos,nt),lk=base.look.clone().lerp(close0.look,nt);let side3=false,fov=lerp(base.fov,close0.fov,nt),foc=pos.length(),rg=24,am=.0045,vg=.24,bar=0;
+  const nt=hud.nt,pos=base.pos.clone().lerp(close0.pos,nt),lk=base.look.clone().lerp(close0.look,nt);let roll=0,side3=false,fov=lerp(base.fov,close0.fov,nt),foc=pos.length(),rg=24,am=.0045,vg=.24,bar=0;
   if(o.view==='home'){const a=o.still?0:Math.sin(T0*.22);const f=W/H,far=f>1.15?16.9:f>.8?17.7:18.9;pos.set(a*1.0,1.25,far);lk.set(0,f>1.15?1.92:f>.8?1.98:2.15,8);fov=f>1.15?28:f>.8?29.5:31;if(sh){const up=o.logo?1:0;fov=(f>1.15?29:f>.9?33:f>.75?36:39)+up*3;lk.y=(f>1.15?1.98+up*.62:2.12+up*.44);if(!up){const top=id=>(TOPS[id]||2.5)*SIZE[id][0],h=S(Math.max(1.5*top(whoId),1.53*top(rivId))-3.55,0,.9);fov+=h*10;lk.y+=h*.40}if(!up&&sh.cup.on==='y'){lk.y+=.42;fov+=3.5}}foc=pos.z-(o.fz??10.9);rg=1.7;am=.011;vg=.34}
   else if(bs){const f=W/H,top=bs.B.top||(bs.none||bs.yAt&&!bs.oAt?3.55:3.25),hh=(top+.12)/2,hw=bs.wide?2.75:2.32,d=9.4,a=o.still?0:Math.sin(T0*.25)*.35;pos.set(a,1.75,BZ+d);lk.set(0,hh-.12,BZ);fov=2*Math.atan(Math.max(hh,hw/f)/d)*57.2958;foc=d;rg=2.3;am=.0085;vg=.30}
   else if(o.view==='cheer'){const e=1-Math.pow(1-S(o.vt/.9),3),y0=o.star==='opp'?o.opp:o.you,sp=o.star==='opp'?cast.opp:cast.you,y={x:y0.x+(sp.em&&!sp.em.tip&&sp.em.mv?(sp.root.position.x-y0.x)*.7:0),y:y0.y},big=(o.star==='opp'?1.14:1.05)*Math.max(1,.35+.65*((o.star==='opp'?cast.opp:cast.you).c.tall||1)),nar=W/H<.9,a=lerp(-.45,.1,e)+Math.sin(o.vt*.7)*.06,d=lerp(nar?13:11,nar?7.7:6.6,e)*big;pos.set(y.x+Math.sin(a)*d,lerp(3.6,1.7,e),y.y+Math.cos(a)*d);lk.set(y.x*.96,lerp(1.8,nar?1.95:2.2,e)*big,y.y);fov=nar?38:33;foc=pos.distanceTo(new V3(y.x,1.6,y.y));rg=1.6;am=.012*e+.003;vg=.36}
@@ -369,7 +385,7 @@ function draw(o,T0,dt=.016){
   else if(o.zoom?.at){const z=o.zoom,q=new V3(z.at[0],z.at[2]||.4,z.at[1]),k=1-1/z.k;lk.lerp(q,Math.min(1,k*1.9));pos.lerp(q,k*.86);pos.y=Math.max(3.2,lerp(pos.y,q.y+pos.distanceTo(q)*.34,k));foc=pos.distanceTo(q);rg=lerp(24,5,S(k*2));am=lerp(.0045,.009,S(k*2))}
   else{const f=o.you&&o.follow!==false?S(o.you.x,-5.5,5.5)*.20:0;hud.fx=lerp(hud.fx||0,f,.06);pos.x+=hud.fx*1.7;lk.x+=hud.fx*.55;foc=pos.distanceTo(new V3(0,0,-2))}
   // a camera set by hand, for showing how the ball flies. w is how far it has swung round to it
-  if(o.cam?.w>0){const c=o.cam,w=S(c.w),e=w*w*(3-2*w),l=new V3(...c.l);pos.lerp(new V3(...c.p),e);pos.y+=Math.sin(e*Math.PI)*.8;lk.lerp(l,e);fov=lerp(fov,c.f,e);foc=lerp(foc,pos.distanceTo(l),e);rg=lerp(rg,c.rg||9,e);if(e>.25)side3=true}
+  if(o.cam?.w>0){const c=o.cam,w=S(c.w),e=w*w*(3-2*w),l=new V3(...c.l);pos.lerp(new V3(...c.p),e);pos.y+=Math.sin(e*Math.PI)*.8;lk.lerp(l,e);fov=lerp(fov,c.f,e);foc=lerp(foc,pos.distanceTo(l),e);rg=lerp(rg,c.rg||9,e);if(c.am!=null)am=lerp(am,c.am,e);if(c.bar!=null)bar=lerp(bar,c.bar,e);if(c.vg!=null)vg=lerp(vg,c.vg,e);roll=(c.r||0)*e;if(e>.25)side3=true}
   if(o.view==='cheer'){if(hud.star!==o.star||!hud.from){hud.star=o.star;hud.from=hud.last}if(hud.from&&o.vt<.8){const q=S(o.vt/.8),e=q*q*(3-2*q),f=hud.from;pos.lerpVectors(f.pos,pos.clone(),e);pos.y+=Math.sin(e*Math.PI)*S(f.pos.distanceTo(pos)/10)*2.4;lk.lerpVectors(f.lk,lk.clone(),e);fov=lerp(f.fov,fov,e);foc=pos.distanceTo(lk)}}else{hud.from=null;hud.star=null}
   hud.last={pos:pos.clone(),lk:lk.clone(),fov};env.sg.visible=W/H>1.05||side3||(o.view==='cheer'&&o.vt<.5&&hud.side3);if(o.view!=='cheer')hud.side3=side3;
   if(o.view==='cheer'&&o.star==='opp'&&pos.z>-1&&o.vt<8)hud.net.visible=false;      // nothing between you and Lobbo's big moment
@@ -381,7 +397,7 @@ function draw(o,T0,dt=.016){
     fov=30;const d=hs/(Math.tan(fov/114.592)*Math.min(.8*W/H,.9)),z=(top.z+ba.z)/2,zr=(top.x+ba.x)/2*Math.sin(az)+z*Math.cos(az),cx=(x0+x1)/2;lk.set(cx*Math.cos(az)+zr*Math.sin(az),(y0+y1)/2,-cx*Math.sin(az)+zr*Math.cos(az));pos.set(lk.x+Math.sin(az)*d,lk.y,lk.z+Math.cos(az)*d);hud.net.visible=false;env.sg.visible=true;foc=d;rg=2.2;am=.010;vg=.30;bar=0;
     // nobody in the seats gets to stand in front of the lens
     const dir=lk.clone().sub(pos).normalize(),dep=q=>q.clone().sub(pos).dot(dir);cam.near=S(Math.min(dep(top)-1.1,dep(ba)-.8,dep(mid)-.8,pos.y/Math.tan(fov/114.592)*.96),.1,60)}
-  const nr=cam.near;aimCam(pos,lk,fov);hud.fxs.begin();for(const q of hud.emfx)hud.fxs.add(...q,cam);hud.fxs.end();dust(dt);shade();render(foc,rg,am,vg,bar);if(nr!==NEAR){cam.near=NEAR;cam.updateProjectionMatrix()}look1();tick++;
+  const nr=cam.near;aimCam(pos,lk,fov);if(roll){cam.rotateZ(roll);cam.updateMatrixWorld()}hud.fxs.begin();for(const q of hud.emfx){if(q.sig&&o.cam?.w>.3)for(const e of q[0]){if(e[7])continue;const d=Math.hypot(e[1]-cam.position.x,e[2]-cam.position.y,e[3]-cam.position.z);e[4]*=S((d-.8)/4.6,.08,1)}hud.fxs.add(...q,cam)}waveMesh(o.sig);haloAt(o.sig,b);hud.fxs.end();dust(dt);shade();render(foc,rg,am,vg,bar);if(nr!==NEAR){cam.near=NEAR;cam.updateProjectionMatrix()}look1();tick++;
 }
 const breath=()=>new Promise(r=>setTimeout(r,0));
 const sky0=()=>{const pm=new T.PMREMGenerator(ren);scene.environment=pm.fromScene(new RoomEnvironment,.04).texture;pm.dispose()};
@@ -390,10 +406,10 @@ async function start(art,canvasEl,w,h,k,tm){
   if(ready)return;A=art;gl=canvasEl;const small=Math.min(screen.width,screen.height)<500;quality=small?1.8:1.75;
   if(!ren){ren=new T.WebGLRenderer({canvas:gl,antialias:false,powerPreference:'high-performance'});ren.shadowMap.enabled=true;ren.shadowMap.type=T.PCFShadowMap;ren.outputColorSpace=T.SRGBColorSpace;ren.toneMapping=T.NoToneMapping;ren.autoClear=true;ren.info.autoReset=false}
   HOOK.kitMat=kitMat;await Promise.allSettled([need([whoId]),need([rivId])]);
-  scene=new T.Scene;scene.background=C('#6aa8d8');cam=new T.PerspectiveCamera(30,1,NEAR,190);env=null;await breath();
+  scene=new T.Scene;scene.background=C('#6aa8d8');cam=new T.PerspectiveCamera(30,1,NEAR,430);env=null;await breath();
   sky0();await breath();mats();fanMat=crowdMat();post=makePost();fixed();await breath();
   fit(w,h);await breath();ven=k;time=tm;build(k,tm);await breath();
-  ren.setRenderTarget(rt);try{await Promise.race([ren.compileAsync(scene,cam),new Promise(r=>setTimeout(r,5000))])}finally{ren.setRenderTarget(null)}
+  waveMesh(null);haloAt(null,null);ren.setRenderTarget(rt);try{await Promise.race([ren.compileAsync(scene,cam),new Promise(r=>setTimeout(r,5000))])}finally{ren.setRenderTarget(null)}
   ready=true;{const L=['chip','lobbo','nova','ace'];(async()=>{await new Promise(r=>setTimeout(r,2500));for(const id of L)await need([id]).catch(()=>{})})()}
 }
 // the phone took the graphics away for a moment and gave them back
