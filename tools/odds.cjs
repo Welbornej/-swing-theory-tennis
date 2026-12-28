@@ -1,0 +1,12 @@
+// checks the percentages people see after a point: takes real balls, plays several choices out many times, and compares what was said with what happened.
+// usage: node tools/odds.cjs [balls] [times each] [seed] [player size, 1 is full]. If it's off by more than a few points after a change to how the game plays, refit TUNE.odds
+const G=__dirname+'/../game/',{TUNE}=require(G+'tune.js');global.TUNE=TUNE;const M=require(G+'match.js'),P=require(G+'phys.js');
+const[,,N=120,T=100,SEED=1,BIG=1]=process.argv.map(Number),EX={auto:1,e:0,raw:0,G:1,P:1,dir:1},R={sf:3,ss:3,sk:3,fc:3,fl:3,bc:3,bl:3,ang:3,vol:3,drop:3,lob:3},X=[-3.3,-2.1,-.6,.6,2.1,3.3],Y=[5,8.4,10],NOISE={900:.2,1200:.1,1500:.05};
+const gs=r=>Math.sqrt(-2*Math.log(r()||1e-9))*Math.cos(6.2832*r()),cand=k=>{if(k.why==='toss')return M.options(k);const L=[];for(const x of X)for(const y of Y)for(const s of['top','slice','flat'])L.push(M.aim(k,x,y,s));for(const x of[-2.6,0,2.6])L.push(M.aim(k,x,2,'slice'));if(M.sitter(k)>.45)for(const x of[-3,3])L.push(M.aim(k,x,7.5,'power'));return L};
+const choose=(k,r,z)=>{let b=null,v=-9;for(const o of cand(k)){const q=o.win+z*gs(r);if(q>v)v=q,b=o}return b},out=(k,r,z)=>{for(let c=0;c<40;c++){const x=M.play(k,choose(k,r,z),EX);if(x.end)return x.won;k=x.next}return false};
+const S={};M.size(BIG);for(let j=0;j<N;j++){const foe=[900,1200,1500][j%3],riv=['lobbo','nova','ace','chip'][j%4];M.mePlay(riv==='chip'?'nova':'chip');M.rival(riv,1,0,foe);P.surface('hard');const r=M.rng(j*7919+SEED*99991+17);let k=M.start(j*1237+SEED*500009+3,{role:j%2?'serve':'return',court:j%4<2?'ad':'deuce',n:j%7},R);
+  for(let c=j%5;c>0&&k;c--){const x=M.play(k,choose(k,r,.1),EX);k=x.end?null:x.next}if(!k)continue;
+  const L=cand(k),ph=k.why==='toss'?'serve':k.smash||k.volley?'net':k.ph;L.sort((a,b)=>b.win-a.win);
+  for(const o of[L[0],L[Math.floor(r()*L.length)]]){let w=0;for(let i=0;i<T;i++){const q={...k,fly:null,seed:90001+i*13+SEED},z=M.play(q,k.why==='toss'?o:M.aim(q,o.tx,o.ty,o.spin),EX);w+=(z.end?z.won:out(z.next,M.rng(i*77+SEED),NOISE[foe]))?1:0}
+    for(const n of[ph,'rival '+foe,o===L[0]?'best choice':'any choice','all']){const s=S[n]??={n:0,said:0,won:0,off:0},p=M.real(k,o,foe);s.n++;s.said+=p;s.won+=w/T;s.off+=Math.abs(p-w/T)}}}
+for(const[n,s]of Object.entries(S).sort())console.log(n.padEnd(12),String(s.n).padStart(4),'shots  said',(s.said/s.n*100).toFixed(1)+'%','  won',(s.won/s.n*100).toFixed(1)+'%','  typical miss',(s.off/s.n*100).toFixed(1));

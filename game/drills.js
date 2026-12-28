@@ -2,11 +2,11 @@
    Each of the four coaches the thing they're best at. Every ball is a real one: it came up in a rally the engine played, and the answer was checked by playing it out hundreds of times (tools/drills.cjs).
    Three stars each. One: with the colors on. Two: colors off until you've hit. Three: colors off, tougher partner, less time */
 const Drills=(()=>{
-const mid=k=>k.why!=='toss'&&k.why!=='serve'&&!k.volley&&!k.smash&&!k.lobbed,at=k=>k.path[k.path.length-1];
+const mid=k=>k.why!=='toss'&&k.why!=='serve'&&!k.volley&&!k.smash&&!k.lobbed&&k.his!=='drop',at=k=>k.path[k.path.length-1];
 const LIST=[
-  {id:'volley',by:'chip',name:'Put it away',line:'You\'re at the net. End it.',ph:'net',keep:'At the net, hit to the side he just left. Tap twice when the ball sits up.',want:k=>(k.volley&&k.d<.62||k.smash)},
+  {id:'volley',by:'chip',name:'Put it away',line:'You\'re at the net. End it.',ph:'net',keep:'At the net, hit to the side he just left. Tap twice when the ball sits up.',want:(k,b)=>(k.volley&&k.d<.62||k.smash)&&b.kind!=='drop'},
   {id:'pass',hard:1,by:'chip',name:'Pass or lob',line:'He\'s at the net. Go by him, or over him.',ph:'neu',keep:'When he crowds the net, go low at the open side or lob over his head.',want:k=>mid(k)&&at(k)[3]<8},
-  {id:'short',by:'chip',name:'Short ball',line:'It landed short. Step in and take it.',ph:'att',keep:'A short ball is your chance. Hit a corner or an angle, then come in.',want:k=>mid(k)&&k.ph==='att'&&k.you[1]<11.2},
+  {id:'short',by:'chip',name:'Short ball',line:'It landed short. Step in and take it.',ph:'att',keep:'A short ball is your chance. Hit a corner or an angle, then come in.',want:(k,b)=>mid(k)&&k.ph==='att'&&k.you[1]<11.2&&b.kind!=='drop'},
   {id:'def',hard:1,by:'lobbo',name:'Buy some time',line:'Stretched wide? Float it back deep.',ph:'def',keep:'In trouble, slice it deep. It floats, and you get back to the middle.',want:k=>mid(k)&&k.ph==='def'},
   {id:'calm',hard:1,by:'lobbo',name:'Stay patient',line:'Nothing is open, so don\'t force it.',ph:'neu',keep:'When he\'s set, go deep and wait. The chance comes later.',want:(k,b)=>mid(k)&&k.ph==='neu'&&Math.abs(at(k)[2])<.35&&Math.abs(at(k)[1])<1.4&&at(k)[3]>10&&b.ty>7.4},
   {id:'lob',by:'lobbo',name:'Moonball',line:'He sent it to the moon. Wait for it.',ph:'def',keep:'After a lob, just get it back deep. You don\'t need a winner.',want:k=>!!k.lobbed},

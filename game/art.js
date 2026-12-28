@@ -93,7 +93,7 @@ function reticle(x,y,rx,ry,col,pw=0,on){
   const p=P(x,y);circ(c,p[0],p[1],5.5,'#10264a');circ(c,p[0],p[1],3.6,'#fff');
 }
 // the service box you're aiming at, outlined so it shows on sand too
-function frame4(pts,al){c.save();c.globalAlpha=al;c.lineJoin='round';for(const[w,k]of[[8,'#10264a'],[4,'#e6f034']]){c.lineWidth=w;c.strokeStyle=k;c.beginPath();pts.forEach((q,i)=>{const p=P(...q);i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1])});c.closePath();c.stroke()}c.restore()}
+function frame4(pts,al,col='#e6f034'){c.save();c.globalAlpha=al;c.lineJoin='round';for(const[w,k]of[[8,'#10264a'],[4,col]]){c.lineWidth=w;c.strokeStyle=k;c.beginPath();pts.forEach((q,i)=>{const p=P(...q);i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1])});c.closePath();c.stroke()}c.restore()}
 function area(pts,col,al=1){c.globalAlpha=al;quad(c,pts,col);c.globalAlpha=1}
 function beacon(x,y,t,sp){                  // the glowing spot in the practice point
   for(let i=0;i<3;i++){const k=(t*.8+i/3)%1,p=P(x,y),r=(.35+1.5*k)*p[2];c.globalAlpha=1-k;c.lineWidth=4;c.strokeStyle='#e6f034';c.beginPath();c.ellipse(p[0],p[1],r,r*.5,0,0,7);c.stroke()}c.globalAlpha=1;

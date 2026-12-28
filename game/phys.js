@@ -5,7 +5,7 @@ const R=.033,KA=1.21*Math.PI*R*R/(2*.0577),CD=.53,G=9.81,DT=1/120,AL=.55,EX=.15,
 const SURF={hard:{e:.75,mu:.62},clay:{e:.82,mu:.8},grass:{e:.68,mu:.47}};
 // The players are drawn half again as big as real people, so the net you see is too, and every ball you see goes over that one.
 // The match engine works out who gets to what with a real one, so its numbers don't change with the picture. scale() switches between them
-const TALL=1.5;let nk=1;const scale=k=>{const o=nk;nk=k;return o},netH=x=>nk*(.95+.13*Math.pow(Math.min(1,Math.abs(x)/6.05),1.6));
+let TALL=1.5,nk=1;const size=k=>{TALL=1.5*k;nk=TALL},scale=k=>{const o=nk;nk=k;return o},netH=x=>nk*(.95+.13*Math.pow(Math.min(1,Math.abs(x)/6.05),1.6));
 let sf=SURF.hard;const surface=k=>{sf=SURF[k]||SURF.hard};
 // spin: top (+ is topspin, - is backspin) and side (+ curves toward +x for a ball going away from you), both in rad/s
 function acc(vx,vy,vz,top,side,o){
@@ -109,6 +109,6 @@ function cord(p,q,o={}){
 const toss=(p,c,T)=>{const vz=(c[2]-p[2]+G*T*T/2)/T;return t=>[lerp(p[0],c[0],t/T),lerp(p[1],c[1],t/T),p[2]+vz*t-G*t*t/2]};
 // bouncing the ball by hand before a serve: pushed down, up off the court, caught. h is hand height, e the bounce
 function dribble(t,h){const g2=2*G*h,e=sf.e,vi=Math.sqrt(g2)/e,v0=Math.sqrt(vi*vi-g2),d=(vi-v0)/G,u=vi*e/G,hold=.2,L=d+u+hold;t=((t%L)+L)%L;if(t<d)return{z:h-v0*t-G*t*t/2,held:0,k:t/d};t-=d;if(t<u)return{z:Math.max(0,vi*e*t-G*t*t/2),held:0,k:1};t-=u;const q=t/hold;return{z:h+.06*Math.sin(q*Math.PI)*(q<.5?1:.2),held:1,k:q}}
-return{sim,shot,cord,meet,serveIn,air,netted,toss,dribble,surface,netH,TALL,scale,SURF,get sf(){return sf},G,R,lob2};
+return{sim,shot,cord,meet,serveIn,air,netted,toss,dribble,surface,netH,size,get TALL(){return TALL},scale,SURF,get sf(){return sf},G,R,lob2};
 })();
 if(typeof module!=='undefined')module.exports=Phys;

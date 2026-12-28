@@ -18,6 +18,7 @@ function tip(k,b){
     return{s,text:`${k.no===2?'Second serve. ':''}${why}${away||k.move==='deep'&&b.to==='wide'?', so serve ':'. Serve '}${at}. ${{top:'Flick up to kick it.',slice:'Flick down to slice it.',power:'Tap twice to hit it hard.'}[b.spin]||'Tap to hit it flat.'}`}}
   const behind=s&&av>.35&&s===-Math.sign(v),ahead=s&&av>.35&&s===Math.sign(v);
   if(k.smash)return{s,text:av>1.5&&behind?`Short lob! He's running ${d}, so tap twice and smash it behind him.`:`Short lob! Tap twice to smash it ${to}${s?', away from him':''}.`};
+  if(b.kind==='drop'&&k.his==='drop')return{s,text:'He dropped it and stayed back. Drop it right back: press up by the net and flick down.'};
   if(b.kind==='drop')return{s,text:`He's way back. Press the front of his court ${s?`on the ${LR(s)} `:''}and flick down for a drop shot.`};
   if(k.volley)return{s,text:!s?'You\'re at the net. Punch it deep down the middle.':behind&&av>1.5?`He's running ${d} and can't stop. Volley behind him, ${to}.`:`You're at the net. The open side is ${to.replace('to the','on the')}.`};
   if(k.lobbed)return{s,text:`He lobbed you. Get back and hit it deep ${to}. You don't need a winner here.`};
@@ -60,7 +61,7 @@ function because(k,b){
   const[,ox,v,oy]=lastOf(k),s=side(b),av=Math.abs(v),d=LR(v),S=s?LR(s):'';
   if(k.why==='toss')return{wide:'He leaned out wide, so the middle was open.',T:'He leaned to the middle, so out wide was open.',deep:'He backed up, so out wide was open.',step:'He crept in, so it had to go away from his swing.'}[k.move]||'He didn\'t lean, so a safe spot was the right play.';
   if(k.smash)return'It was a short lob, so the play was to put it away from him.';
-  if(b.kind==='drop')return'He was way back, so the front of the court was open.';
+  if(b.kind==='drop')return k.his==='drop'?'He dropped it and stayed back, so dropping it right back was the play.':oy>=TUNE.deep.at-.4?'He was pushed deep, so the front of the court was open.':'You were close to the net and he wasn\'t, so a drop shot was the play.';
   if(oy<8)return b.kind==='lob'?'He was at the net, so over his head was open.':b.kind==='feet'?'He was at the net, so low at his feet was the play.':s?`He was at the net, and the ${S} side was open.`:'He was at the net, so hard at his body was the play.';
   if(k.ph==='def')return b.spin==='slice'?'You were stretched, so a deep slice was the play. It buys time to get back.':'You were stretched, so deep and safe was the play.';
   if(k.ph==='att'&&k.you[1]<11.3&&s)return`It was a short ball, so it was time to attack the ${S} side.`;

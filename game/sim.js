@@ -2,8 +2,8 @@
 const Sim=(()=>{
 const HALF=11.885,WIDE=4.115;
 // Movement and pressure numbers, tuned on the serve table (see tune.js)
-const M={react:.2,amax:7,vmax:6,reach:1.69,k:.09,a0:-.01,aid:1};
-const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),sig=z=>1/(1+Math.exp(-z));
+const M={react:.2,amax:7,vmax:6,reach:1.69,netr:1.45,tight:1,open:0,his:null,tilt:0,tough:0,wary:0,k:.09,a0:-.01,aid:1};
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),sig=z=>1/(1+Math.exp(-z)),lgt=p=>Math.log(p/(1-p));
 const cdf=z=>{const t=1/(1+.2316419*Math.abs(z)),d=.3989423*Math.exp(-z*z/2);const p=d*t*(.3193815+t*(-.3565638+t*(1.781478+t*(-1.821256+t*1.330274))));return z>0?1-p:p};
 // Time for a player at x moving at v to get a racket on a ball at target
 function arrive(x,v,target,m=M){
@@ -70,12 +70,14 @@ function shape(s,x,y,spin='top',net=false){
   const where=side===0?(dir<0?'left':'right'):dir===side?(wing==='F'&&side<0?'inside-in':'down the line'):(wing==='F'&&side<0?'inside-out':'crosscourt'),near=Math.abs(x-s.ox)<1.6;
   if(s.oy<8&&!air&&near&&y>6&&!fl)set({kind:'lob',name:(sl?'Slice lob':'Topspin lob')+lr,sp:sl?10.6:11.8,net:.02,sx:sl?.98:1.08,line:false,rate:r.lob});
   else if(s.oy<8&&!air&&near)set({kind:'feet',name:'Low at his feet',sp:mix(sl?14.5:16.5,20,pw),net:sl?.07:.09+.03*pw,sx:sl?.9:.95+.2*pw});
-  else if(sl&&y<4.7)set({kind:'drop',name:(air?'Drop volley':'Drop shot')+lr,sp:air?8.5:10.5,net:(air?.09:.1*(s.by/9)**2)+.06*u(1.9,1,y),sx:air?1.25:.8+.05*Math.max(0,s.by-9),line:false,rate:air?Math.round((r.drop+r.vol)/2):r.drop,ty:Math.min(y,3.4)});
+  else if(sl&&y<4.7)set({kind:'drop',name:(air?'Drop volley':'Drop shot')+lr,sp:air?8.5:10.5,net:(air?TUNE.drop.air:TUNE.drop.net*(s.by/9)**2.2)+.06*u(1.9,1,y),sx:TUNE.drop.wild*(air?1.25:.8+.05*Math.max(0,s.by-9)),line:false,rate:air?Math.round((r.drop+r.vol)/2):r.drop,ty:Math.min(y,3.4)});
   else if(z==='smash'){const w=y<7&&ax>1.8;set({kind:w?'angle':'safe',name:(fl?'Smash':sl?'Slice smash':'Kick smash')+(lr||' down the middle'),sp:mix(24,28,far)*(fl?1:sl?.74:.86),net:mix(.05,.03,far)*(fl?1:.8),sx:mix(1.1,1,far)*(fl?1:sl?.92:1.05),rate:r.vol})}
   else if(z==='net'){const w=y<7&&ax>1.8;set({kind:w?'angle':'safe',name:(fl?'Punch volley':sl?'Slice volley':'Swing volley')+(lr||' down the middle')+(y>8.4&&dir?', deep':w?', short':''),sp:mix(13,18,far)*(fl?1.12:sl?1:1.06),net:mix(.045,.02,far)*(fl?1.35:sl?1:1.9),sx:mix(1.05,.95,far)*(fl?1.13:sl?1:1.3),rate:r.vol})}
   else{
-    const angle=y<7.2&&ax>2.1&&!fl,b=z==='back',base=mix(b?14.6:15,b?19.5:18.6,far)-(dir?0:1);
+    const angle=y<7.2&&ax>2.1&&!fl,b=z==='back',base=mix(b?14.6:15,b?19.5:18.6,far)*(angle&&!sl?1+(TUNE.angle.pace-1)*clamp((7.2-y)/1.2,0,1):1)-(dir?0:1);
     set({kind:angle?'angle':fl?'attack':'safe',sp:(base+pw*(b?4.5:3.6)*(.45+.55*far))*(sl?.83:1),net:mix(angle?.075:fl?.24:.06,b?.04:.035,far)*(b&&angle?1.25:1)*(sl?.85:1)+.055*pw,sx:((angle?1.08:1)+.36*pw)*(sl?.93:1),wk:angle?1.05:sl?.92:mix(1,.85,pw),rate:angle&&!line?r.ang:dir===0?Math.max(g,3):g});
+    // a low ball right up by the net has to be lifted, so it goes over softer
+    if(!fl&&s.by<7&&(s.h??1)<.75)o.sp*=1-.28*clamp((7-s.by)/3.5,0,1);
     const deep=y>8.2?', deep':y>6.6?'':', short';
     o.name=angle?W+' angle'+(side===0?lr:' '+where):W+(dir===0?(y>8.2?' deep middle':' down the middle'):side===0?' to the '+where+deep:' '+where+deep);
     if(net&&b&&s.d<.36&&y>7&&!angle)set({kind:'approach',sp:Math.max(o.sp,sl?16.5:19.5),net:Math.max(o.net,.04),wk:1.05,name:W+' approach '+(dir===0?'down the middle':side===0?'to the '+where:where)});
@@ -102,7 +104,7 @@ const phase=s=>s.ph||'neu';
 const mixd=(a,b,d)=>a+(b-a)*clamp((d-.56)/.22,0,1);
 // height over the tape on the way to o.tx, o.ty, in metres
 function room(s,o){
-  const D=Math.hypot(o.tx-s.bx,o.ty+s.by),T=D/o.sp,f=s.by/(s.by+o.ty),g=PULL[o.spin]||PULL.top;
+  const D=Math.hypot(o.tx-s.bx,o.ty+s.by),T=D/o.sp,f=s.by/(s.by+o.ty),g=o.kind==='angle'&&o.spin==='top'?TUNE.angle.pull:PULL[o.spin]||PULL.top;
   return(s.h??1)*(1-f)+.4*g*T*T*f*(1-f)-tape(s.bx+(o.tx-s.bx)*f);
 }
 function land(s,o){                          // spread of landing spots
@@ -113,7 +115,7 @@ function land(s,o){                          // spread of landing spots
   const st=s.sty,ph=phase(s),sp=o.spin,ang=o.kind==='angle';
   let k=TUNE.aim.spread*M.aid*(ph==='def'&&sp!=='slice'?mixd(PH.neu[sp]*1.08,PH.def[sp],s.d):PH[ph][sp])*SK2[o.rate-1]*(1+.42*s.d)*clamp((s.by+o.ty)/22,.78,1.1)*(o.line?ph==='att'?1+(TUNE.aim.line-1)*.12/.28:TUNE.aim.line:1);
   // a short angle is hard to make from the middle of the court. Pulled wide, going back across, it opens right up
-  const tight=clamp((8-o.ty)/3.6,0,1)*clamp((Math.abs(o.tx)-1)/2,0,1),open=o.tx*s.bx<0?clamp((Math.abs(s.bx)-1)/2.4,0,1):0;if(sp!=='slice')k*=1+(ph==='att'?.5:1)*TUNE.aim.tight*tight*(1-.85*open);else k*=1+.5*tight*(1-.7*open);
+  const tight=clamp((8-o.ty)/3.6,0,1)*clamp((Math.abs(o.tx)-1)/2,0,1),open=o.tx*s.bx<0?clamp((Math.abs(s.bx)-1)/2.4,0,1):0;if(sp!=='slice')k*=1+(ph==='att'?.5:1)*TUNE.aim.tight*M.tight*tight*(1-.85*open);else k*=1+.5*tight*(1-.7*open);
   if(sp==='power')k*=1.2-.4*(o.adv||0);
   if(st==='lobbo'&&ph==='def')k*=.82;if(st==='lobbo'&&sp==='slice')k*=.9;if(st==='nova'&&(ang||Math.abs(o.tx)>2.4&&o.ty<8))k*=.80;if(st==='ace'&&(sp==='flat'||sp==='power'))k*=.80;if(st==='chip'&&s.by<10.4)k*=.86;
   const c=room(s,o),low=clamp((.75-(s.h??1))/.4,0,1);
@@ -124,7 +126,8 @@ const pinOf=(o,l)=>(cdf((WIDE-o.tx)/l.sx)-cdf((-WIDE-o.tx)/l.sx))*(cdf((HALF-o.t
 function odds(s,x,y,spin,net){const o=shape(s,x,y,spin,net);return pinOf(o,land(s,o))}
 // Chance a ball that goes in still comes out weak: short, slow or floating. Mostly how much trouble you were in.
 const WK={approach:1.05,safe:1,attack:.85,angle:1.05,drop:1.35,lob:1.3,feet:1};
-const weakChance=(s,o)=>clamp((s.assist?TUNE.aim.weak:1)*(o.spin==='slice'?.62:o.spin==='flat'?1.12:1)*(.03+.62*s.d**1.8)*SKILL[o.rate-1]*(o.wk??WK[o.kind]??1)*(o.dir===0&&o.kind==='safe'?.85:1)*(o.line?1.12:1),.02,.7);
+// a drop shot can come out too high and sit there. More off a hard ball, and from further back
+const weakChance=(s,o)=>o.kind==='drop'?clamp(TUNE.drop.pop*SKILL[o.rate-1]*(1+2.2*s.d)*(s.volley||s.smash?1.2:.6+.045*s.by),.02,.6):clamp((s.assist?TUNE.aim.weak:1)*(o.spin==='slice'?.62:o.spin==='flat'?1.12:1)*(.03+.62*s.d**1.8)*SKILL[o.rate-1]*(o.wk??WK[o.kind]??1)*(o.dir===0&&o.kind==='safe'?.85:1)*(o.line?1.12:1),.02,.7);
 const WEAKY=6.3;                             // where a weak ball lands
 function value(s,o){
   const l=land(s,o);
@@ -137,31 +140,40 @@ function value(s,o){
   w=w||1;const bad=after(s,o,o.tx*.8,Math.min(WEAKY,o.ty),true);
   o.good=W/w;o.slack=sl/w;o.un=un/w;o.ow=ow/w;
   o.ifIn=(1-o.weak)*o.good+o.weak*bad.win;o.win=o.pin*o.ifIn;
-  // a drop shot off a short ball leaves you at the net to be passed, so it's worth less than it looks
-  if(o.kind==='drop'&&s.ph==='att'&&zone(s)!=='net'&&zone(s)!=='smash'){o.win*=.85;o.ifIn*=.85}
+  // every other shot's rating runs high. A drop shot's is worked out from who gets where, so it's the true chance (p). Turned into the same scale, so the map can compare them
+  if(o.kind==='drop'){const C=TUNE.odds,z=zone(s),n=z==='net'||z==='smash'?'net':phase(s);o.p=clamp(o.win,.02,.98);o.win=Math.min(.995,sig((lgt(o.p)-C[n]-M.tilt-(TUNE.drop.bias[s.re?'re':n]||0))/C.k))}
   return o;
 }
+/* A drop shot is a race. It bounces twice about 1.2 seconds after you hit it, plus a bit for every metre you are from the net, so up close he gets much less time.
+   And he has to run all the way in from wherever he is. d is how far he has to go, slack how many seconds he has to spare. Fitted to the real flight in phys.js */
+const RUN={react:.2,a:8.5,v:6.1,reach:1.8};
+function dropAt(s,x,y,rate=3,weak=false){
+  const air=s.volley||s.smash,t=(air?1.2:1.24)+.076*s.by+.03*(y-2.2)+(3-rate)*.03+(weak?.35:0),y2=y+Math.max(.35,-.12+.145*s.by)+(weak?.8:0),x2=x+(x-s.bx)*(y2-y)/(s.by+y),L=M.his||RUN,d=Math.hypot(x2-s.ox,s.oy-y2)-L.reach,D=L.v*L.v/(2*L.a),run=d<=0?0:d<D?Math.sqrt(2*d/L.a):L.v/L.a+(d-D)/L.v;
+  return{t,d:Math.max(0,d),x:x2,y:y2,slack:t-L.react-run+.05*clamp(-(s.vy||0),-3,5)+M.wary};      // running in already, he's got a head start. Backing up, he hasn't
+}
+// how far behind the baseline your ball pushes him, or how far in a short one pulls him, in metres
+const PUSH={top:1,flat:.65,power:.85,slice:.25};
+const push=(o,y,oy,weak)=>oy<9.5||o.kind==='drop'||o.kind==='angle'||o.kind==='lob'||o.kind==='feet'?0:!weak&&y>8.4?TUNE.deep.push*(PUSH[o.spin]??.6)*clamp((y-8.4)/2.6,0,1):y<7.6||weak?-TUNE.deep.pull*clamp((7.8-(weak?Math.min(y,6.3):y))/2.4,0,1):0;
 // Your chance once the ball is in, landing at x,y. un: he can't play it. ow: he gets there but his reply is weak.
 function after(s,o,x,y,weak){
   const z=zone(s),sp=o.sp*PACE[o.rate-1]*(1-.16*s.d)*(s.wing==='B'&&z!=='net'&&z!=='smash'?.96:1)*(weak?.74:1);
   const at=dep=>s.bx+(x-s.bx)*(s.by+dep)/(s.by+y),bhOf=xi=>(xi-s.ox)*s.oBH>0?1:0;
   let slack,un,ow,V,ix,iy=s.oy;
   if(o.kind==='drop'){
-    const need=Math.max(0,s.oy-(y+1.9)),run=need<2.6?Math.sqrt(2*need/7):.86+(need-2.6)/6;
-    const T=Math.hypot(x-s.bx,y+s.by)/sp+(z==='back'?.66:.93)+(weak?.3:0);slack=T-(M.react+run)-Math.abs(x-s.ox)*.03;un=unreached(slack);
-    ow=clamp(.55*Math.exp(-Math.max(0,slack)/.25),.05,.55);V=ow*.8+(1-ow)*(weak?.3:.38);if(z==='net'||z==='smash')V=ow*.9+(1-ow)*(weak?.46:.6);ix=x;iy=y+1.9;
+    const q=dropAt(s,x,y,o.rate,weak);slack=q.slack;ix=q.x;iy=q.y;un=sig(-slack/.06);
+    const c=clamp(slack/.8,0,1),W=TUNE.drop.worth;ow=.6*(1-c);V=sig(lgt(W[0]+(W[1]-W[0])*c**W[2])+M.tough)-(weak?.1:0);
   }else if(o.kind==='lob'){
     const over=weak?.15:sig((y-6.6)/.9),tight=clamp((7.2-s.oy)/2.8,0,1);slack=.5-.4*over*tight;un=over*(.06+.2*tight);
     ow=over*(.18+.2*tight);V=over*(.52+.1*tight)+(1-over)*.2;ix=x;iy=11.2;
   }else if(s.oy<8){                          // he is at the net
     ix=clamp(at(s.oy),-6,6);const T=Math.hypot(ix-s.bx,s.by+s.oy)/(sp*1.05);
-    slack=T-arrive(s.ox,s.ov,ix,{...M,reach:1.45});un=unreached(slack);
+    slack=T-arrive(s.ox,s.ov,ix,{...M,reach:M.netr});un=unreached(slack);
     if(o.kind==='feet'){un*=.15;ow=weak?.12:.42;V=ow*.84+(1-ow)*.5}
     else{ow=clamp(.08+.5*Math.exp(-Math.max(0,slack)/.18),0,.6);if(o.dir===0){un*=.4;ow*=.6}V=ow*.86+(1-ow)*.46}
     if(weak){un*=.6;ow*=.3;V=.26}
   }else{
     if(o.kind==='angle'){                    // he can cut the angle off by running forward, so give him his best line
-      slack=-9;for(let dep=y+1.4;dep<=s.oy;dep+=.8){const xi=at(dep),dx=xi-s.ox,h=Math.hypot(dx,(s.oy-dep)*.9),T=Math.hypot(xi-s.bx,s.by+dep)/sp+.06;const q=T-arrive(s.ox,s.ov,s.ox+Math.sign(dx||1)*h);if(q>slack){slack=q;ix=xi;iy=dep}}
+      slack=-9;for(let dep=Math.min(y+1.4,s.oy);dep<=s.oy;dep+=.8){const xi=at(dep),dx=xi-s.ox,h=Math.hypot(dx,(s.oy-dep)*.9),T=Math.hypot(xi-s.bx,s.by+dep)/sp+.06;const q=T-arrive(s.ox,s.ov,s.ox+Math.sign(dx||1)*h);if(q>slack){slack=q;ix=xi;iy=dep}}
     }else{const dep=weak?Math.max(y+2,8.6):s.oy;ix=at(dep);iy=dep;slack=Math.hypot(ix-s.bx,s.by+dep)/sp-arrive(s.ox,s.ov,ix)}
     un=unreached(slack);const c=clamp(slack/.75,0,1),bh=bhOf(ix),deep=clamp((y-8.5)/3.4,-1,1);
     ow=clamp(.05+.55*Math.exp(-Math.max(0,slack)/.28)+(bh?.05*s.weakBH:-.02)+(o.kind==='angle'?.06:.05*deep),.03,.7);
@@ -171,11 +183,13 @@ function after(s,o,x,y,weak){
     else if(z==='mid')V=ow*.93+(1-ow)*(.80-.1*c-(o.kind==='angle'?.04:0)+(o.dir===0?-.04:0));
     else V=ow*.95+(1-ow)*((z==='smash'?.84:.83)-.09*c+(o.dir===0?-.04:0));
     if(z==='back'&&o.kind==='angle')V-=.035;
+    if(o.kind==='angle'&&M.open&&!weak)V+=M.open*clamp((Math.abs(ix)-1.8)/3,0,1);   // pulled right off the court, and there's more of it to leave open
     if(o.spin==='slice'&&z!=='net'&&z!=='smash'){V+=o.kind==='approach'?.045:s.ph==='def'?mixd(TUNE.spin.def[0],TUNE.spin.def[1],s.d):TUNE.spin.neu[1];ow+=bh?.03:.01}else if(o.spin==='top'&&z!=='net'){V+=.02*Math.max(0,deep)+(s.ph==='neu'?TUNE.spin.neu[0]*clamp((y-7.6)/2,0,1):0);if(bh)ow+=.015}else if(s.ph==='def'&&(o.spin==='flat'||o.spin==='power'))V-=.07;   // no time to get back
     if(s.ph==='att'&&z!=='net'&&z!=='smash'&&(o.spin==='flat'||o.spin==='power'))V+=.03;
     const sit=o.kind==='angle'?0:.85*clamp((8.4-y)/2.7,0,1)*(1-.6*clamp((Math.abs(x)-2)/1.4,0,1));if(sit&&!weak&&z!=='smash'){const lo=z==='back'?.48:z==='mid'?.53:.62;ow*=1-.6*sit;V+=(lo-V)*sit}
     if(weak){ow*=.35;un*=.8;V=z==='back'?.48:z==='mid'?.53:.61}
   }
+  const pu=push(o,y,s.oy,weak);if(pu){iy=clamp(iy+pu,y+2.4,15.6);ix=clamp(at(iy),-7,7)}
   return{slack,un,ow,win:un+(1-un)*V,ix,iy};
 }
 // Your serve. s: {court:'deuce'|'ad',no:1|2,ox,ov,oy (returner),sv (you follow it in),ratings}
@@ -211,6 +225,6 @@ function afterServe(s,o,x,y){
   if(s.sv)vb+=o.kind==='flat'?.03:s.oy>13.9?.05:s.oy<12.2?-.07:-.01;
   return{slack,un,ow,win:un+(1-un)*(ow*.90+(1-ow)*vb),ix,iy:s.oy};
 }
-return{HALF,WIDE,WEAKY,M,clamp,sig,cdf,arrive,options,serveOptions,aim,shape,odds,room,phase,aimServe,after,afterServe,land,zone,sitter,SKILL,PACE};
+return{HALF,WIDE,WEAKY,M,clamp,sig,cdf,arrive,options,serveOptions,aim,shape,odds,room,phase,aimServe,after,afterServe,dropAt,land,zone,sitter,SKILL,PACE};
 })();
 if(typeof module!=='undefined')module.exports=Sim;
