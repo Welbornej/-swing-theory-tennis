@@ -83,6 +83,10 @@ aside h2,dialog h2{font-size:clamp(28px,8vw,36px)}aside>*+*,dialog #sheetIn>*+*{
 .lock{color:var(--mute);padding:8px 6px}.lock span{display:flex;gap:6px;align-items:center;white-space:nowrap;font-size:clamp(14px,4.4vw,20px)}[data-ph=home] .two .quiet{padding-top:6px;padding-bottom:6px}
 .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 aside>.note,dialog .note{margin-top:6px}.note{font-size:14px;line-height:1.4;color:var(--mute)}.note a{color:inherit}
+.ask{text-wrap:balance}.sty.ans{gap:8px}.sty.ans button{min-height:52px;padding:8px 14px;align-content:center;font:600 17px/1.25 Figtree,sans-serif;text-transform:none}.sty.ans button[aria-pressed=true],.lvls button[aria-pressed=true]{box-shadow:inset 0 0 0 3px var(--hot)}
+.lvls{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.lvls button{min-height:52px;padding:4px;background:var(--soft);color:var(--ink);font-size:24px;display:grid;place-content:center;justify-items:center;gap:1px}.lvls small{font:600 12px/1 Figtree,sans-serif;color:var(--mute)}
+.lvl{background:var(--soft);border-radius:14px;padding:12px 14px;min-height:156px}.lvl strong{font:400 23px/1.1 "Passion One","Arial Narrow",sans-serif}.lvl p{font-size:16px;line-height:1.38;margin-top:4px}.lvl .vs1{color:var(--mute);font-weight:600;font-size:15px;margin-top:7px}
+.links.l4{gap:8px}.links.l4 button{padding:5px 0;font-size:clamp(14.5px,4.5vw,18px);line-height:1.05;min-width:0;overflow:hidden;white-space:nowrap}.links.l4{display:grid;grid-template-columns:.8fr 1.2fr 1fr .9fr}.links.l4 small{display:block;font:600 12px/1.2 Figtree,sans-serif;color:var(--mute)}
 .links{display:flex;gap:10px}.links button{flex:1;min-height:44px;background:none;border:2px solid var(--line);color:var(--ink);font-size:17px;padding:4px 8px}
 .next{width:100%;min-height:38px;padding:7px 10px;position:relative;overflow:hidden;background:var(--soft);color:var(--ink);font:600 14px/1.3 Figtree,sans-serif;border-radius:10px}.next i{position:absolute;inset:0;background:var(--ball);opacity:.55;transform-origin:left;transform:scaleX(var(--p))}.next span{position:relative;display:flex;justify-content:space-between;gap:10px}.next b{font-weight:700}
 .ring{display:grid;grid-template-columns:112px minmax(0,1fr);gap:16px;align-items:center}.ring svg{display:block;width:112px;height:112px}.ring circle{fill:none;stroke:var(--soft);stroke-width:13}.ring .on{stroke:var(--hot);stroke-linecap:round;transform:rotate(-90deg);transform-origin:50% 50%}.ring text{font:400 27px "Passion One",sans-serif;text-anchor:middle;fill:var(--ink)}.ring strong{font:400 25px/1.1 "Passion One",sans-serif}.ring p{font-size:15px;line-height:1.4;color:var(--mute);margin-top:4px}
@@ -180,8 +184,9 @@ const TUNE={
   // star: how strong a rival is for his first, second and third star, for somebody at 2.5 and then at 4.5. He grows with you in between
   // below: the share of points where help starts, soon: how fast it comes, help: the most he eases off, per level
   // step: how much stronger the next tour rival is for each match in a row you've won 2-0, up to three. Lose one and it starts over
+  // pick: the rating behind each level you can choose, 2.0 to 5.0. near: how strong a rival is for his first, second and third star next to the level you chose. settle: for this many points after choosing, your level moves twice as fast
   // rookie: how much easier rivals are for somebody's very first point, how many points until that's gone, and the level where it doesn't apply
-  elo:{foe:[560,900,1200,1500],star:[[900,1150],[1010,1360],[1130,1500]],cap:[1300,1430,1745,2600],steps:[940,1080,1200,1320,1440,1550,1650,1750,1850,1950],k:26,memory:.12,below:.5,soon:.18,help:[0,.80,.42,.30],step:120,rookie:[320,90,1080]},
+  elo:{foe:[560,900,1200,1500],star:[[900,1150],[1010,1360],[1130,1500]],cap:[1300,1430,1745,2600],steps:[940,1080,1200,1320,1440,1550,1650,1750,1850,1950],k:26,memory:.12,below:.5,soon:.18,help:[0,.80,.42,.30],step:120,rookie:[320,90,1080],pick:[880,1000,1130,1250,1370,1490,1590],near:[-110,-20,90],settle:30},
   // net cords: how many balls that hit the tape crawl over, and how many of those sit up instead of dying
   cord:{often:.10,up:.5},
   // the rival's misses off the rim get their picture taken
@@ -568,15 +573,22 @@ const T=typeof module!=='undefined'?require('./tune.js'):{TUNE},C=T.TUNE.elo,cla
 // where a rating sits between the four levels: 900 is 1, 1050 is one and a half
 const at=foe=>{foe=clamp(R(foe),C.foe[0],C.foe[3]);let i=0;while(i<2&&foe>=C.foe[i+1])i++;return i+(foe-C.foe[i])/(C.foe[i+1]-C.foe[i])},mid=(L,v)=>{const i=Math.min(2,Math.floor(v));return lerp(L[i],L[i+1],v-i)};
 const E={at,mid,start:()=>({r:1000,f:.5,n:0}),odds:(e,foe,ease=0)=>1/(1+10**((lerp(R(foe),C.foe[0],ease)-e.r)/1000)),
-  point(e,foe,won,ease=0){const x=E.odds(e,foe,ease),up=e.r+C.k*((won?1:0)-x);return{r:clamp(won?Math.max(e.r,Math.min(up,mid(C.cap,at(foe)))):up,500,2600),f:e.f+((won?1:0)-e.f)*C.memory,n:e.n+1}},
+  // quick: you've only just chosen your level, so it moves twice as fast until it fits
+  point(e,foe,won,ease=0,quick=false){const x=E.odds(e,foe,ease),up=e.r+C.k*(quick?2:1)*((won?1:0)-x);return{r:clamp(won?Math.max(e.r,Math.min(up,mid(C.cap,at(foe)))):up,500,2600),f:e.f+((won?1:0)-e.f)*C.memory,n:e.n+1}},
   // a new match starts closer to even
   fresh:e=>({...e,f:.5+(e.f-.5)*.6}),
   ease:(e,foe)=>clamp((C.below-e.f)/C.soon,0,1)*mid(C.help,at(foe)),
   // real beginners make about twice the mistakes the first version was tuned for, so everybody starts against somebody much easier. n is how many points they've played
   rookie:(r,n)=>n==null?0:C.rookie[0]*clamp(1-n/C.rookie[1],0,1)*clamp((C.rookie[2]-r)/80,0,1),
+  /* a level somebody chose, in the quiz or in the settings: {r, at: when, n: how many points they'd played, how}. low is on when it was a step down.
+     Only the ratings in C.pick can be chosen, 2.0 to 5.0. Anything higher has to be earned */
+  chosen:l=>l&&typeof l==='object'&&C.pick.includes(l.r)&&l.at>0?{r:l.r,at:Math.round(l.at),n:Math.max(0,Math.round(+l.n||0)),how:l.how==='quiz'?'quiz':'pick',...(l.low?{low:1}:{})}:null,
+  settling:(l,n)=>!!l&&(n|0)-l.n<C.settle,
   // rivals grow with you. For somebody new, the next star is a small step up. For a strong player it's a big one
   // up is how many tour matches in a row you've won 2-0. Each one makes the next rival tougher
-  foe(r,star,n,up=0){const q=C.star[clamp(star,1,3)-1];return Math.round(Math.min(C.foe[3],clamp(lerp(q[0],q[1],(r-1000)/550)-E.rookie(r,n),C.foe[0],q[1])+C.step*clamp(up|0,0,3)))},
+  // l: a level somebody chose. Rivals start next to it, so a 4.0 doesn't have to win through the easy ones first. If you turn out weaker they come down with you.
+  // Until the level fits, nobody starts above you, whichever star it's for
+  foe(r,star,n,up=0,l=null){const own=l?.r||0,s=clamp(star,1,3)-1,q=C.star[s],a=clamp(lerp(q[0],q[1],(r-1000)/550)-E.rookie(r,n),C.foe[0],q[1]),b=own>1000?Math.min(own,r)+C.near[s]:0,v=Math.max(a,b);return Math.round(Math.min(C.foe[3],(E.settling(l,n)?Math.min(v,r+C.near[1]):v)+C.step*clamp(up|0,0,3)))},
   // the daily rival plays a touch under your level, in steps small enough to fit in a friend's code
   daily:(r,n)=>760+30*Math.round((clamp(clamp(r-90,880,1500)-E.rookie(r,n),580,1500)-760)/30),
   // what people see: club tennis levels, 2.0 for somebody new up to 7.0. Beating easy rivals only gets you so far (cap above)
@@ -1003,7 +1015,9 @@ const API="https://play.swingtheorytennis.workers.dev";
 // two copies of one player: the newer one wins, but nobody ever loses a star, a rating or a finished lesson
 function merge(a,b){if(!a)return b;if(!b)return a;const[n,o]=(a.at||0)>=(b.at||0)?[a,b]:[b,a],s=cp(n.save||{}),z=o.save||{};
   s.stars={...(s.stars||{})};for(const k in z.stars||{})s.stars[k]=Math.max(s.stars[k]|0,z.stars[k]|0);
-  for(const k of['taught','coached','spun','full'])s[k]=s[k]||z[k]||s[k];s.wins=Math.max(s.wins|0,z.wins|0);if((z.elo?.n|0)>(s.elo?.n|0))s.elo=z.elo;
+  for(const k of['taught','coached','spun','full'])s[k]=s[k]||z[k]||s[k];s.wins=Math.max(s.wins|0,z.wins|0);
+  // whoever chose their level last has the right one. With the same choice, more points played wins
+  const la=s.lv?.at||0,lb=z.lv?.at||0;if(lb>la){s.lv=z.lv;if(z.elo)s.elo=z.elo}else if(lb===la&&(z.elo?.n|0)>(s.elo?.n|0))s.elo=z.elo;
   const c=q=>(q?.p?.[0]|0)+(q?.p?.[1]|0);if(c(z.agg)>c(s.agg))s.agg=z.agg;return{name:n.name||o.name,save:s,at:Math.max(a.at||0,b.at||0)}}
 const ok=d=>d&&typeof d==='object'&&d.save&&typeof d.save==='object'?{name:clean(d.name),save:d.save,at:+d.at||0}:null;
 /* running totals, kept with the player. ph: shots, score given up, great shots, for each situation */
@@ -1049,7 +1063,7 @@ if(API!==null){const N={site:true,me:get('roosMe',null),state:'wait',owner:false
   N.note=(text,reply)=>call('POST','note',{text,reply});
   // on the way in: bring over anything newer from another phone. Browsers clear old saves, so a cookie can bring a name back too
   N.sync=async()=>{try{if(!N.me){if(API)return;const r=await call('GET','me',null,{key:null});if(!r.id||N.me)return;P[r.id]={name:r.name,no:r.no,token:r.token,save:r.save,at:r.at,sent:r.at};N.me={id:r.id,name:r.name,no:r.no};keep();N.changed();N.apply(r.save);return}
-      const id=N.me.id;if(P[id].token){const r=await call('GET','me'),p=P[id];if(N.me?.id!==id||!p)return;const w=merge({name:p.name,save:p.save,at:p.at},{name:r.name,save:r.save,at:r.at});if(r.elo&&!Q.some(m=>m.who===id&&m.done!==m.v))w.save.elo=r.elo;if(JSON.stringify(w.save)!==JSON.stringify(p.save)){P[id]={...p,save:w.save,at:Date.now()};keep();N.apply(w.save)}}send()}catch(e){if(e?.status===401){delete P[N.me?.id];N.me=null;keep();N.changed()}else soonSend(30000)}};
+      const id=N.me.id;if(P[id].token){const r=await call('GET','me'),p=P[id];if(N.me?.id!==id||!p)return;const w=merge({name:p.name,save:p.save,at:p.at},{name:r.name,save:r.save,at:r.at});if(r.elo&&!Q.some(m=>m.who===id&&m.done!==m.v)&&(w.save.lv?.at||0)<=(r.save?.lv?.at||0))w.save.elo=r.elo;if(JSON.stringify(w.save)!==JSON.stringify(p.save)){P[id]={...p,save:w.save,at:Date.now()};keep();N.apply(w.save)}}send()}catch(e){if(e?.status===401){delete P[N.me?.id];N.me=null;keep();N.changed()}else soonSend(30000)}};
   if(typeof window!=='undefined'){addEventListener('online',()=>send());document.addEventListener('visibilitychange',()=>{if(document.hidden)N.flush()})}
   return Object.assign(N,{clean,slug,merge,tally})}
 
@@ -1804,8 +1818,8 @@ const SHOTS=[['sf','Flat serve'],['ss','Slice serve'],['sk','Kick serve'],['fc',
 const HOUSE={sf:3,ss:4,sk:2,fc:4,fl:3,bc:3,bl:3,ang:3,vol:3,drop:2,lob:3};   // everyone plays the daily with these
 const STYLES={'All-rounder':{sf:3,ss:3,sk:3,fc:3,fl:3,bc:3,bl:3,ang:3,vol:3,drop:3,lob:3},'Big server':{sf:5,ss:4,sk:3,fc:4,fl:3,bc:2,bl:2,ang:2,vol:3,drop:2,lob:2},'Counterpuncher':{sf:2,ss:3,sk:4,fc:4,fl:3,bc:4,bl:4,ang:3,vol:2,drop:2,lob:4},'Net rusher':{sf:4,ss:4,sk:3,fc:3,fl:3,bc:3,bl:2,ang:3,vol:5,drop:4,lob:3}};
 const now0=new Date,DAY=now0.getFullYear()*1e4+(now0.getMonth()+1)*100+now0.getDate();
-const st={ratings:{...HOUSE},stars:{},full:0,streak:null,sigT:0,ven:'beach',cove:0,mute:false,music:true,daily:null,taught:false,live:null,coached:false,duel:null,step:0,who:'chip',wins:0,seenU:0,wonDay:0,moved:0,hot:0,thin:0,thinN:0,spun:0,spinAsk:0,kept:null,elo:null,sure:0,agg:null,anon:0,cb:0,last:null,dev:null,dr:{},esc:{},tro:{},cup:null,wk:null,days:0,ask:null,fnew:0,rated:0,lockN:0};
-const KEEP=['cb','duel','stars','full','streak','sigT','cove','ven','mute','music','daily','taught','live','coached','step','who','wins','seenU','wonDay','moved','hot','thin','thinN','spun','spinAsk','kept','elo','sure','agg','anon','last','dev','dr','esc','tro','cup','wk','days','ask','fnew','rated','lockN'];
+const st={ratings:{...HOUSE},stars:{},full:0,streak:null,sigT:0,ven:'beach',cove:0,mute:false,music:true,daily:null,taught:false,live:null,coached:false,duel:null,step:0,who:'chip',wins:0,seenU:0,wonDay:0,moved:0,hot:0,thin:0,thinN:0,spun:0,spinAsk:0,kept:null,elo:null,sure:0,agg:null,anon:0,cb:0,last:null,dev:null,dr:{},esc:{},tro:{},cup:null,wk:null,days:0,ask:null,fnew:0,rated:0,lockN:0,lv:null,lvS:0};
+const KEEP=['cb','duel','stars','full','streak','sigT','cove','ven','mute','music','daily','taught','live','coached','step','who','wins','seenU','wonDay','moved','hot','thin','thinN','spun','spinAsk','kept','elo','sure','agg','anon','last','dev','dr','esc','tro','cup','wk','days','ask','fnew','rated','lockN','lv','lvS'];
 const BLANK=JSON.parse(JSON.stringify(st));
 // takes in saved progress, and mends anything an older copy left behind
 function adopt(o,device){for(const k of KEEP)if(k in o&&(device||!['mute','music'].includes(k)))st[k]=o[k];if(!('coached'in o)&&o.taught&&(o.daily||o.live))st.coached=true;Object.assign(st.ratings,o.ratings||{});if(SHOTS.every(([k])=>st.ratings[k]===HOUSE[k]))Object.assign(st.ratings,STYLES['All-rounder']);if(st.live&&!(st.live.games?.length===2&&st.live.pts?.length===2&&st.live.games.every(v=>v<2)))st.live=null;if(!st.daily?.fin)st.daily=null;if(st.taught&&(st.spun||st.step))st.coached=true}
@@ -1813,7 +1827,7 @@ try{adopt(JSON.parse(Box.get('roos')||'{}'),true)}catch{}
 let guest=null;      // who you'd picked, while somebody else stands in
 // some browsers inside other apps won't store anything on the phone. The server still has to hear about it
 const save=()=>{const o={ratings:st.ratings};for(const k of KEEP)o[k]=st[k];if(guest)o.who=guest;Box.set('roos',JSON.stringify(o));try{if(!LAB)Folks.keep(o)}catch{}};
-const mend=()=>{if(!(st.elo?.r>0))st.elo=M.Elo.start();if(!st.stars||typeof st.stars!=='object')st.stars={};if(!CREW[st.who])st.who='chip';if(!st.cove){st.cove=1;st.ven='beach';st.who='chip'}if(!Art.V[st.ven])st.ven='beach'};
+const mend=()=>{if(!(st.elo?.r>0))st.elo=M.Elo.start();st.lv=M.Elo.chosen(st.lv);if(!st.stars||typeof st.stars!=='object')st.stars={};if(!CREW[st.who])st.who='chip';if(!st.cove){st.cove=1;st.ven='beach';st.who='chip'}if(!Art.V[st.ven])st.ven='beach'};
 if(!(st.elo?.r>0))st.elo=M.Elo.start();
 if(!st.cove){st.cove=1;st.ven='beach';st.who='chip'}
 if(!Art.V[st.ven])st.ven='beach';
@@ -1829,7 +1843,7 @@ const HUE={green:'purple',red:'black',Green:'Purple',Red:'Black'},hue=t=>st.cb?S
 const paint2=()=>{M.tint(st.cb);TONES[st.cb?1:0].forEach((c,i)=>TONE[i]=c)},recolor=()=>{st.cb=st.cb?0:1;paint2();if(g.k&&g.map&&mapOn())g.mapper=chart(g.k);save()};
 const key4=()=>`<span class="key4">${[[3,'Great shot'],[2,'Safe'],[1,'Risky'],[0,'Usually misses']].map(([i,t])=>`<span><i style="background:rgb(${M.TINT[i]})"></i>${t}</span>`).join('')}</span>`,cbBtn=()=>`<button class="quiet" data-cb="1">${st.cb?'Back to the usual colors':'Colors hard to tell apart?'}<small>${st.cb?'The map is set for color blindness':'Set the map for color blindness'}</small></button>`;
 const buzz=p=>{try{window.Native?Native.buzz(p):navigator.vibrate?.(p)}catch{}};
-const BUILD='2026-12-28f',LINK="https://play.swingtheorytennis.workers.dev/";
+const BUILD='2026-12-28g',LINK="https://play.swingtheorytennis.workers.dev/";
 const starsOf=id=>st.stars[id]|0,total=()=>TOUR.reduce((a,s)=>a+starsOf(s.id),0),need2=k=>BONUS.find(b=>b[1]===k)?.[0]||0;
 const has=k=>k==='chip'||k==='beach'||(k in CREW?starsOf(k)>0:TOUR.some(s=>s.ven===k)?starsOf(TOUR.find(s=>s.ven===k).id)>0:total()>=need2(k));
 const opened=i=>i===0||starsOf(TOUR[i].id)>0||starsOf(TOUR[i-1].id)>0,stop1=()=>TOUR.find((s,i)=>opened(i)&&!starsOf(s.id))||TOUR.reduce((a,b)=>starsOf(b.id)<starsOf(a.id)?b:a);
@@ -1959,7 +1973,7 @@ function newMatch(mode,old){
   Snd.wake();if(!P3()){want=old?{mode,old}:mode;if(no3d)broken();else if($('again').hidden)wait('Walking out onto court');return}
   if(!World.loaded(st.who,rv)){wait(Talk.brag(rv).text);World.need([st.who,rv]).then(()=>{wait('');newMatch(mode,old)},()=>wait('The connection dropped. Try again.'));return}
   // lvl is the star you're playing for. foe is how strong that makes him for you, and it holds for the whole match
-  const star=stop?old?.lvl||(away?Math.min(3,starsOf(rv)+1):Math.max(1,starsOf(rv))):0,up=stop?old?.foe?old.up|0:st.hot|0:0,foe=X?X.foe||0:stop?old?.foe||M.Elo.foe(st.elo.r,star,st.elo.n|0,up):mode==='daily'?M.Elo.daily(st.elo.r,st.elo.n|0):mode==='duel'?old.foe:0;
+  const star=stop?old?.lvl||(away?Math.min(3,starsOf(rv)+1):Math.max(1,starsOf(rv))):0,up=stop?old?.foe?old.up|0:st.hot|0:0,foe=X?X.foe||0:stop?old?.foe||M.Elo.foe(st.elo.r,star,st.elo.n|0,up,st.lv):mode==='daily'?M.Elo.daily(st.elo.r,st.elo.n|0):mode==='duel'?old.foe:0;
   match={mode,up,riv:rv,ven:X?X.ven:D?homeOf(rv):away?old?.ven||stop.ven:old?.ven||null,foe,lvl:X?.lvl||star||(foe?Math.max(1,Math.round(M.Elo.at(foe))):2),elo0:st.elo.r,stop:away,time:D?.time,sig:0,av:[],duel:mode==='duel'?old:null,swapd,seed:D?D.seed:mode==='lesson'?LESSON_SEED:Math.floor(Math.random()*1e6)+1,ratings:['lesson','spins','train','daily','duel','drill','clutch'].includes(mode)||mode==='cup'&&st.cup.id==='week'?{...HOUSE}:mine(),pt:0,done:[],stats:{good:0,n:0},...(X?.m||{})};if(mode==='cup'&&st.cup.id==='week'&&!X.m.n)match.seed=st.cup.seed+st.cup.rd*101;
   if(stop&&!old?.games&&debut())match.c1=match.help=1;
   st.elo=M.Elo.fresh(st.elo);rivalNow();Rep.fresh();
@@ -2281,7 +2295,7 @@ function after(){
   g.goal=null;if(lesson()){call('Game, set, match!','You win it');Snd.cheer(1.5)}else call(r.won?'Your point':'His point',{winner:'Clean winner',ace:'Ace'}[r.end]||r.call.replace('!',''));g.bits=r.won&&!calm?Array.from({length:lesson()?90:44},(_,i)=>[Math.random(),-Math.random()*.4,.25+Math.random()*.5,Math.random()*7,i%4]):null;
   const avg=Math.round(g.log.reduce((a,b)=>a+b.pts,0)/g.log.length);g.avg=avg;for(const l of g.log){match.stats.n++;if(!l.late&&l.best.win-l.o.win<.06)match.stats.good++}g.key=lesson()?null:starKey()||Coach.key(g.log,r.won);oddsUp(g.key);
   {const d=match.dp??=[0,0,0],mine=g.log.filter(l=>l.o.kind==='drop'&&!l.late).length,his=g.log.filter(l=>l.res.tried||l.res.his==='drop'&&l.o.kind!=='drop').length;d[0]+=his;d[1]=his?0:d[1]+1;d[2]=d[2]*TUNE.drop.fade+mine}      // [his drop shots so far, points since the last one, how many of yours he still remembers]
-  mapSee(r.won);if(!L0()){jot(r);match.rec.fps=Math.round(1000/(msA||16.7));if(World.ease)match.rec.ease=World.ease;Folks.log(match.rec)}if(set()&&!esc_()){st.elo=M.Elo.point(st.elo,match.foe||match.lvl,r.won,match.ease);save()}streak(r.won);if(set()){match.av.push(avg);setScore(r.won);const m=match,cost=k=>k.good?0:k.l.late?.4:k.l.best.win-k.l.o.win;m.keys.push(g.key);if(m.game)g.key=r.won?m.keys.findLast?.(k=>k.good)||m.keys.at(-1):m.keys.reduce((a,b)=>cost(b)>cost(a)?b:a);call(m.over?(tie()?(r.won?'Tiebreak to you!':'Tiebreak to {R}'):r.won?m.one?'You held!':'Game, set, match!':m.one?'He breaks':'Match to {R}'):m.game?(r.won?'Your game':'His game'):r.won?'Your point':'His point',m.game?(tie()?m.fin:m.games).join('-'):{winner:'Clean winner',ace:'Ace'}[r.end]||r.call.replace('!',''))}
+  mapSee(r.won);if(!L0()){jot(r);match.rec.fps=Math.round(1000/(msA||16.7));if(World.ease)match.rec.ease=World.ease;Folks.log(match.rec)}if(set()&&!esc_()){if(!(st.lv&&match.rec&&match.rec.at<st.lv.at))st.elo=M.Elo.point(st.elo,match.foe||match.lvl,r.won,match.ease,settling());save()}/* a match from before you chose a new level doesn't move the new one */streak(r.won);if(set()){match.av.push(avg);setScore(r.won);const m=match,cost=k=>k.good?0:k.l.late?.4:k.l.best.win-k.l.o.win;m.keys.push(g.key);if(m.game)g.key=r.won?m.keys.findLast?.(k=>k.good)||m.keys.at(-1):m.keys.reduce((a,b)=>cost(b)>cost(a)?b:a);call(m.over?(tie()?(r.won?'Tiebreak to you!':'Tiebreak to {R}'):r.won?m.one?'You held!':'Game, set, match!':m.one?'He breaks':'Match to {R}'):m.game?(r.won?'Your game':'His game'):r.won?'Your point':'His point',m.game?(tie()?m.fin:m.games).join('-'):{winner:'Clean winner',ace:'Ace'}[r.end]||r.call.replace('!',''))}
   else match.done[match.pt]={won:r.won,avg,call:r.call,key:g.key};bug();if(!lesson()){umpPoint(r);keep(r)}
   // a framed picture is the whole celebration. No dance and no look back at the court: the wall slides away and the next thing is there
   if(g.fin?.pic){wall=still();veil(true);g.em={opp:null,you:{who:'you',k:'strut',t0:0,len:0,skip:1}};return result()}
@@ -2616,12 +2630,13 @@ const debut=()=>st.coached&&!((st.agg?.m?.[0]|0)+(st.agg?.m?.[1]|0))&&!total();
 function nextUp(){
   if(freeSite())return today()?{at:'data-open="offer" data-arg="career"',t:ASK[askKind()]()[0],s:'In the app'}:{at:'data-a="daily"',t:'Today\'s tiebreak',s:`First to 5 against ${CREW[ofDay(DAY).riv].name}`};
   const m=match,L=st.live;if(L)return{at:'data-a="resume"',t:`Back to ${CREW[L.riv||'lobbo'].name}`,s:liveBy(L)};
+  if(unplaced())return{at:'data-open="quiz"',t:'Find your level',s:'Six quick questions, then a match.'};
   if(debut())return{at:'data-play="lobbo"',t:'Your first match',s:'Lobbo, with your coach for the first game.'};
   const lost=m?.mode==='set'&&m.stop&&!(m.won>2)?m.riv:null,s0=stop1(),id=lost||(total()===12&&m?.riv===s0.id?TOUR[1]:s0).id,n=starsOf(id),c=CREW[id].name,hard=m?.mode==='set'&&m.stop&&m.won>2&&!m.fin&&n<3?'Tougher after that 2-0. ':'';
   return{at:`data-play="${id}"`,id,t:lost?`Rematch with ${c}`:`Next: ${c}`,s:n>2?`${Art.V[homeOf(id)].name}, just for fun`:n?`${hard||`Play for star ${n+1}. `}${LEVEL[n+1]}, about a ${stat(n+1)}`:`${hard||Art.V[homeOf(id)].name+'. '}${has(id)?'Win for star 1':`Win and ${c} joins you`}`}}
 const liveBy=({games:G,pts:P})=>!(G[0]+G[1])?`First game, ${P[0]===P[1]?TENS[P[0]]+'-all':`${TENS[P[0]]}-${TENS[P[1]]}`}`:G[0]===G[1]?`Tiebreak, ${P.join('-')}`:`You're ${G[0]>G[1]?'up':'down'} ${G.join('-')} in games`;
 // after a match the next one starts on its own, unless you touch anything else. It waits for your first serve
-const goNext=(q=nextUp())=>gated('set',{riv:q.id})&&q.id?`<button class="go" data-open="offer" data-arg="career">${q.t}<small>${Art.V[homeOf(q.id)].name}. Part of the full game</small></button>`:/data-open/.test(q.at)?appCard():`${founderNow()?founderCard():''}<button class="go" ${q.at} data-auto="1"><span class="fuse"></span><span>${q.t}</span><small>${q.s}</small></button><p class="note auto">Starts on its own. Tap anywhere to stay here.</p>`;
+const goNext=(q=nextUp())=>/"quiz"/.test(q.at)?pick(q):gated('set',{riv:q.id})&&q.id?`<button class="go" data-open="offer" data-arg="career">${q.t}<small>${Art.V[homeOf(q.id)].name}. Part of the full game</small></button>`:/data-open/.test(q.at)?appCard():`${founderNow()?founderCard():''}<button class="go" ${q.at} data-auto="1"><span class="fuse"></span><span>${q.t}</span><small>${q.s}</small></button><p class="note auto">Starts on its own. Tap anywhere to stay here.</p>`;
 // between games it's a shorter wait, and the button counts down
 const NEXT=9;
 function autoOn(sec){const b=$('side').querySelector('[data-auto]');if(!b)return;g.auto=g.auto0=sec;b.classList.add('run');b.style.setProperty('--p',0)}
@@ -2633,8 +2648,9 @@ function suggest(){
   const d=today(),L=st.live,n=fresh(),s=stop1(),c=CREW[s.id].name,k=starsOf(s.id);
   if(st.duel)return{id:'code',at:`data-open="duel" data-arg="${esc(st.duel)}"`,t:'Play your friend',s:'They sent you a challenge'};
   if(L)return{id:'live',at:'data-a="resume"',t:`Finish your match with ${CREW[L.riv||'lobbo'].name}`,s:liveBy(L)};
-  if(freeSite()){if(!st.spun&&(st.spinAsk|0)<3&&d)return{id:'spins',at:'data-a="spins"',t:'See what spin does',s:'Three shots, about 30 seconds.'};return d?{id:'app',at:'data-open="offer" data-arg="career"',t:ASK[askKind()]()[0],s:early_()?`In the app. Free for good if you get it by ${Gate.untilSay}`:'In the app'}:{id:'day',at:'data-a="daily"',t:'Today\'s tiebreak',s:n>1?`Play it to keep your ${n}-day run going`:`First to 5 against ${CREW[ofDay(DAY).riv].name}. New every day.`}}
+  if(freeSite()){if(unplaced())return{id:'quiz',at:'data-open="quiz"',t:'Find your level',s:'Six quick questions, then today\'s tiebreak.'};if(!st.spun&&(st.spinAsk|0)<3&&d)return{id:'spins',at:'data-a="spins"',t:'See what spin does',s:'Three shots, about 30 seconds.'};return d?{id:'app',at:'data-open="offer" data-arg="career"',t:ASK[askKind()]()[0],s:early_()?`In the app. Free for good if you get it by ${Gate.untilSay}`:'In the app'}:{id:'day',at:'data-a="daily"',t:'Today\'s tiebreak',s:n>1?`Play it to keep your ${n}-day run going`:`First to 5 against ${CREW[ofDay(DAY).riv].name}. New every day.`}}
   if(cupNow()?.live||cupNow()?.rd)return(c=>({id:'cup',at:'data-cup="go"',t:`${Cups.ROUND[c.rd]}: ${CREW[cupDraw(c).foes[c.rd]].name}`,s:`${cupDef(c).name}${c.live?', '+liveCup(c):''}`}))(cupNow());
+  if(unplaced())return{id:'quiz',at:'data-open="quiz"',t:'Find your level',s:'Six quick questions, then a match.'};
   if(debut())return{id:'first',at:'data-play="lobbo"',t:'Your first match',s:'Lobbo, with your coach for the first game.'};
   if(!st.spun&&(st.spinAsk|0)<3)return{id:'spins',at:'data-a="spins"',t:'See what spin does',s:'New. Three shots, about 30 seconds.'};
   if(!d)return{id:'day',at:'data-a="daily"',t:'Today\'s tiebreak',s:n>1?`Play it to keep your ${n}-day run going`:`First to 5 against ${CREW[ofDay(DAY).riv].name}. New every day.`};
@@ -2669,7 +2685,7 @@ function nameHTML(){if(Folks.site)return nameNet();
   if(found){const s=found.save,e=Math.round(s.elo?.r||1000),n=Object.values(s.stars||{}).reduce((a,b)=>a+(b|0),0);return`<h2>Welcome back, ${esc(found.name)}</h2><p class="lead">Level ${club(e).at}${n?`, ${n} star${n>1?'s':''}`:''}${found.at?`. Last played ${day(found.at)}`:''}.</p><button class="go" data-n="yes">That's me</button><button class="quiet" data-n="no">I'm a different ${esc(found.name)}</button>`}
   const H=Folks.here();return`<h2>Your first name?</h2><p class="lead">Your progress and level are saved under it. Come back any time and type it again.</p><form class="code" id="nameF"><label for="nm"><span>First name</span></label><input id="nm" autocomplete="given-name" autocapitalize="words" spellcheck="false" maxlength="16" enterkeyhint="go" value="${esc(typed)}"><p class="note" id="nmMsg" role="status">${esc(said)}</p><button class="go" type="submit">Let's play</button></form>${H.length?`<div class="${H.length>1?'two':''}">${H.slice(0,2).map(n=>`<button class="quiet" data-n="as" data-arg="${esc(n)}">I'm ${esc(n)}</button>`).join('')}</div>`:''}<div class="two"><button class="quiet" data-n="skip">Skip</button><button class="quiet" data-n="code">Use a code</button></div><p class="note">Joshua looks at how everyone plays to make the game better.</p>`}
 function meHTML(){if(Folks.site)return meNet();const a=st.agg||{},f=form(a),m=a.m||[0,0],p=ratio(a.p),on=Folks.state==='on'||Folks.db;
-  return`<h2>Hi, ${esc(Folks.me.name)}</h2><div class="three"><p><b>${club(st.elo.r).at}</b>Level</p><p><b>${m[0]}-${m[1]}</b>Matches</p><p><b>${p==null?'None yet':p+'%'}</b>Points won</p></div>${f?`<p class="lead"><strong>Best:</strong> ${WK[f[0][0]]}, ${Math.round(f[0][1]*100)}% great shots.<br><strong>Work on:</strong> ${WK[f[1][0]]}, ${Math.round(f[1][1]*100)}%.</p><button class="quiet" data-open="tips" data-arg="${TIPI[f[1][0]]}">Tips for that</button>`:'<p class="lead">Play a few points and this page will show what you do best and what to work on.</p>'}
+  return`<h2>Hi, ${esc(Folks.me.name)}</h2><div class="three"><p><b>${club(st.elo.r).at}</b>Level</p><p><b>${m[0]}-${m[1]}</b>Matches</p><p><b>${p==null?'None yet':p+'%'}</b>Points won</p></div>${f?`<p class="lead"><strong>Best:</strong> ${WK[f[0][0]]}, ${Math.round(f[0][1]*100)}% great shots.<br><strong>Work on:</strong> ${WK[f[1][0]]}, ${Math.round(f[1][1]*100)}%.</p><button class="quiet" data-open="tips" data-arg="${TIPI[f[1][0]]}">Tips for that</button>`:'<p class="lead">Play a few points and this page will show what you do best and what to work on.</p>'}${lvRow()}
   ${on?'':`<button class="go" data-n="send">Send Joshua my stats<small>Also your save code for another phone</small></button>`}${Folks.owner?'<button class="go" data-open="all">Everyone\'s stats</button>':''}<div class="two"><button class="quiet" data-n="switch">Switch player</button><button class="quiet" data-done="1">Done</button></div>`}
 function allHTML(){if(!crowd){Folks.all().then(L=>{crowd=L;if(open==='all')sheet('all')},()=>{crowd=[];if(open==='all')sheet('all')})}
   const L=(crowd||[]).slice().sort((a,b)=>(b.save.elo?.r||0)-(a.save.elo?.r||0));
@@ -2685,7 +2701,7 @@ function nameNet(){
   const H=Folks.here();return`<h2>Your first name?</h2><p class="lead">Your progress and level are saved under it.</p><form class="code" id="nameF"><label for="nm"><span>First name</span></label><input id="nm" autocomplete="given-name" autocapitalize="words" spellcheck="false" maxlength="16" enterkeyhint="go" value="${esc(typed)}"><p class="note" id="nmMsg" role="status">${esc(said)}</p><button class="go" type="submit">Let's play</button></form>${H.length?`<div class="${H.length>1?'two':''}">${H.map(n=>`<button class="quiet" data-n="as" data-arg="${esc(n)}">I'm ${esc(n)}</button>`).join('')}</div>`:''}<button class="quiet" data-n="skip">Play without a name</button>${SAVES}`}
 function meNet(){const a=st.agg||{},f=form(a),m=a.m||[0,0],p=ratio(a.p),F=Folks.me;
   return`<h2>Hi, ${esc(F.name)}</h2><div class="three"><p><b>${club(st.elo.r).at}</b>Level</p><p><b>${m[0]}-${m[1]}</b>Matches</p><p><b>${p==null?'None yet':p+'%'}</b>Points won</p></div>${f?`<p class="lead"><strong>Best:</strong> ${WK[f[0][0]]}, ${Math.round(f[0][1]*100)}% great shots.<br><strong>Work on:</strong> ${WK[f[1][0]]}, ${Math.round(f[1][1]*100)}%.</p>`:''}
-  <div class="way"><i style="width:${Math.round(club(st.elo.r).part*100)}%"></i></div><p class="note">${pctTo(club(st.elo.r))}. Levels go from 2.0 to 7.0, like club tennis, but only count in this game.</p>
+  <div class="way"><i style="width:${Math.round(club(st.elo.r).part*100)}%"></i></div><p class="note">${pctTo(club(st.elo.r))}. Levels go from 2.0 to 7.0, like club tennis, but only count in this game.</p>${lvRow()}
   <p class="lead">${F.no?`Your player number is <strong>${F.no}</strong>. On another phone, type ${esc(F.name)} and that number, or open your link.`:'Your player number shows up here once you\'re online.'}</p>
   ${F.no?'<button class="quiet" data-n="mine">Text me my link<small>Opens your game on any phone</small></button>':''}  ${phoneRow()}<button class="go" data-done="1">Done</button><div class="two three"><button class="quiet" data-tell="me">Share my level</button><button class="quiet" data-n="switch">Switch player</button><button class="quiet" data-open="note">Send feedback</button></div><p class="note"><a href="privacy.html">Privacy</a> <a href="help.html" style="margin-left:14px">Help</a> <button class="txt" data-open="erase">Delete my data</button></p>`}
 // two boards: today's tiebreak, where everybody starts level each morning, and everybody's level. If you're further down, your own line goes at the bottom
@@ -2706,7 +2722,7 @@ async function ring(ask){if(!window.Native?.remind)return false;const t=bell(),L
 const remindHTML=()=>`<h2>Daily reminder</h2><p class="lead">One a day, only when you haven't played today's tiebreak.</p><form class="code" id="bellF"><label for="bl"><span>What time?</span></label><input id="bl" type="time" required value="${bell()||'18:00'}"><p class="note" id="blMsg" role="status">${esc(said)}</p><button class="go" type="submit">${bell()?'Change the time':'Turn it on'}</button></form>${bell()?'<button class="quiet" data-n="bell0">Turn it off</button>':'<button class="quiet" data-done="1">Not now</button>'}`;
 const phoneRow=()=>window.Native?.remind?`<div class="two"><button class="quiet" data-open="remind">Daily reminder<small>${bell()?clockOf(bell()):'Off'}</small></button>${Native.boards?'<button class="quiet" data-n="gc">Game Center<small>Friends and awards</small></button>':'<button class="quiet" data-open="how">How to play<small>Aim, flick, and the glow</small></button>'}</div>`:'';
 // what Game Center hears about after a match
-function brag(){if(!window.Native?.games)return;const l=+club(st.elo.r).at,m=match;Native.games({level:l,shot:m.day1?m.score:null,ids:[m.won>2&&'first.win',...TOUR.map(s=>starsOf(s.id)>0&&'beat.'+s.id),total()===12&&'all.stars',...[3,4,5].map(n=>l>=n&&'level.'+n),fresh()>=7&&'week',m.mode==='daily'&&m.fin?.[0]===5&&!m.fin[1]&&'shutout'].filter(Boolean)})}
+function brag(){if(!window.Native?.games)return;const l=settling()?0:+club(st.elo.r).at,m=match;Native.games({level:l,shot:m.day1?m.score:null,ids:[m.won>2&&'first.win',...TOUR.map(s=>starsOf(s.id)>0&&'beat.'+s.id),total()===12&&'all.stars',...[3,4,5].map(n=>l>=n&&'level.'+n),fresh()>=7&&'week',m.mode==='daily'&&m.fin?.[0]===5&&!m.fin[1]&&'shutout'].filter(Boolean)})}
 const eraseHTML=()=>`<h2>Delete everything?</h2><p class="lead">This removes ${esc(Folks.me.name)}'s name, level, stars and every saved shot, here and on our server. You can't undo it.</p><p class="note" id="erMsg" role="status"></p><button class="go" data-open="me">Keep my data</button><button class="quiet" data-n="erase">Delete it all</button>`;
 const noteHTML=()=>`<h2>Send feedback</h2><form class="code" id="noteF"><label for="nt"><span>What's fun? What's broken?</span></label><textarea class="out" id="nt" rows="4" maxlength="4000"></textarea><label for="rp"><span>Want an answer? Add your email or phone</span></label><input id="rp" autocomplete="email" autocapitalize="off" maxlength="120" placeholder="Optional"><p class="note" id="ntMsg" role="status"></p><button class="go" type="submit">Send it</button></form>`;
 // switches the whole game over to a player's saved progress
@@ -2761,7 +2777,7 @@ function homeHTML(){
   // one suggestion, and everything else underneath it
   const q=suggest(),w=d&&d.fin[0]>d.fin[1],more=(freeSite()?[['day',d?qt('share','Challenge a friend',`You ${w?`won today ${sc(d.fin)}`:`lost today ${d.fin[1]}-${d.fin[0]}`}`):qt('daily','Today\'s tiebreak','')],['train',qt('train','Coached points','Five, start to finish')],['spins',qt('spins','Three spins','What each flick does')]]:[['day',d?qt('share','Challenge a friend',`You ${w?`won today ${sc(d.fin)}`:`lost today ${d.fin[1]}-${d.fin[0]}`}`):qt('daily','Today\'s tiebreak',`First to 5 against ${CREW[ofDay(DAY).riv].name}`)],['map',`<button class="quiet" data-open="tour">World tour<small>${total()?`${total()} of 12 stars`:'Four rivals'}</small></button>`],['cup',`<button class="quiet" data-open="cups">Tournaments<small>${trophies()?`${trophies()} ${trophies()===1?'trophy':'trophies'}`:wk().on?'Weekend Cup is on':'Five trophies'}</small></button>`],['drill',`<button class="quiet" data-open="drills">Practice<small>${(w=>w?'Fix your '+WK[w]:'Drills and escapes')(weakOf(st.agg))}</small></button>`]]).filter(x=>x[0]!==q.id).slice(0,4);
   return`${pick(q)}${forgets()}<div class="two ${more.length===3?'three':''}">${more.map(x=>x[1]).join('')}</div>
-  <div class="links"><button data-open="court">Court: ${Art.V[st.ven].short}</button><button data-open="who">Player: ${me()}</button><button data-open="duel">Friend's code</button></div>`;
+  <div class="links l4">${[['level','Level',lvAt(st.elo.r)],['court','Court',Art.V[st.ven].short],['who','Player',me()],['duel','Friend','Code']].map(([o,a,b])=>`<button data-open="${o}"><small>${a}</small>${b}</button>`).join('')}</div>`;
 }
 // one shot from the point: the best thing you did, or the one worth changing
 // how often a shot like that wins the point, and how often the best one would have
@@ -2777,7 +2793,7 @@ const talkHTML=q=>!q?'':q.tip?`<div class="tk"><p><b>${esc(q.by)}</b>${esc(q.tex
 // the situation that cost you most today: that's what the advice should be about
 const weak=()=>{const f=form(st.agg);return f?{serve:'toss'}[f[1][0]]||f[1][0]:'neu'};
 const talk=()=>{const l=g.key?.l,k=l?.k;return g.say2??=Talk.next({ph:k?k.why==='toss'?'toss':k.volley||k.smash?'net':k.ph:'neu',won:set()?match.won!==false&&match.won!==0:g.won,big:set()&&tb(),me:st.who,riv:riv()})};
-const stat=l=>club(M.Elo.foe(st.elo.r,l,st.elo.n|0,st.hot|0)).at,club=v=>M.Elo.club(+v||1000),rated=()=>`Level ${club(st.elo.r).at}`,pctTo=c=>c.next?`${Math.round(c.part*100)}% of the way to level ${c.next}`:'The top. Nobody\'s better';
+const stat=l=>club(M.Elo.foe(st.elo.r,l,st.elo.n|0,st.hot|0,st.lv)).at,club=v=>M.Elo.club(+v||1000),rated=()=>`Level ${club(st.elo.r).at}`,pctTo=c=>c.next?`${Math.round(c.part*100)}% of the way to level ${c.next}`:'The top. Nobody\'s better';
 // did this match move you to a new level?
 const moved=()=>{const a=+club(match?.elo0??st.elo.r).at,b=+club(st.elo.r).at;return b>a?`Up to level ${b.toFixed(1)}!${M.sizeOf(st.elo.r)<M.sizeOf(match?.elo0??st.elo.r)-.015?' More open court from here.':''}`:b<a?`Down to level ${b.toFixed(1)}`:''},ratedBy=()=>moved()||`${rated()}. ${pctTo(club(st.elo.r))}`;
 function resultHTML(){
@@ -2813,7 +2829,7 @@ let open=null;
 let arg='';function sheet(k,a){open=k||open;if(k)arg=a||'';const d=$('sheet'),b=$('sheetIn');
   b.innerHTML=say(open==='how'?`<h2>How to play</h2><div class="how">${steps3()}</div><div class="two three">${qt('learn','First point')}${qt('spins','Three spins')}<button class="quiet" data-open="tips">Tennis tips</button></div>${cbBtn()}${narrow()?'':'<p class="note">Use the mouse the same way. Or press 1 to 6 to aim, the up and down arrows to flick, and the space bar to tap.</p>'}<p class="note odds">Odds are estimates from a simulation. Movement is tuned on serve results from <a href="https://doi.org/10.30827/ijrss.33238" target="_blank" rel="noopener">Wong and Shimada, 2023</a>.</p>`
   :open==='court'?`<h2>Pick a court</h2><div class="ven three">${Object.entries(Art.V).map(([k,v])=>`<button data-v="${k}" ${has(k)?'':'disabled'} aria-pressed="${st.ven===k}"><img src="img/${k}.jpg" alt="" width="300" height="200" decoding="async"><span>${v.short}</span><small>${has(k)?v.place:need2(k)?PAD+need2(k)+' stars':PAD+'Beat '+CREW[TOUR.find(s=>s.ven===k).id].name}</small></button>`).join('')}</div><p class="note">Your home court. Tour matches are played at your rival's place.</p>`
-  :open==='name'?nameHTML():open==='swap'?swapHTML():open==='me'?meHTML():open==='all'?allHTML():open==='board'?boardHTML():open==='note'?noteHTML():open==='erase'?eraseHTML():open==='pause'?pauseHTML():open==='remind'?remindHTML():open==='tips'?tipsHTML(+arg||0):open==='tour'?tourHTML():open==='stop'?stopHTML(arg):open==='offer'?offerHTML(arg):open==='thanks'?thanksHTML():open==='drills'?drillsHTML():open==='cups'?cupsHTML():open==='cup'?cupHTML(arg):open==='duel'?duelHTML(arg)
+  :open==='name'?nameHTML():open==='swap'?swapHTML():open==='me'?meHTML():open==='all'?allHTML():open==='board'?boardHTML():open==='note'?noteHTML():open==='erase'?eraseHTML():open==='pause'?pauseHTML():open==='remind'?remindHTML():open==='tips'?tipsHTML(+arg||0):open==='tour'?tourHTML():open==='stop'?stopHTML(arg):open==='offer'?offerHTML(arg):open==='thanks'?thanksHTML():open==='drills'?drillsHTML():open==='cups'?cupsHTML():open==='cup'?cupHTML(arg):open==='duel'?duelHTML(arg):open==='quiz'?quizHTML():open==='level'?levelHTML()
   :open==='who'?`<h2>Pick a player</h2>${(c=>`<div class="now"><img src="img/p-${st.who}.png" alt="" width="150" height="170"><div><strong>${c.full}</strong><p>${c.line}</p>${best(c.r||st.ratings)}</div></div>`)(CREW[st.who])}${st.who==='chip'?`<button class="quiet" data-open="style">Change strengths: ${styleName()}</button>`:''}
   <p class="sigl"><b style="--c:${SIG[st.who].trail}">${SIG[st.who].name}</b> Pick five great shots to charge it. It goes off by itself ${SIG[st.who].auto}.</p><div class="path four faces">${ROSTER.map(k=>{const c=CREW[k],o=has(k);return`<button data-w="${k}" class="pw ${o?'':'off'}" ${o?'':'disabled'} aria-pressed="${st.who===k}" aria-label="${o?c.full:c.name+', locked'}"><img src="img/p-${k}.png" alt="" width="222" height="252" decoding="async"><span>${o?c.name:PAD+'Beat '+(NAMES[k])}</span></button>`}).join('')}</div><button class="go" data-done="1">Play as ${me()}</button>`
   :`<h2>Your style</h2><p class="lead">What Chip is good at in your matches.</p><div class="sty">${Object.keys(STYLES).map(s=>`<button data-s="${s}" aria-pressed="${eq(STYLES[s])}">${s}<small>${{'All-rounder':'No weak spots','Big server':'Huge serve, shaky backhand','Counterpuncher':'Steady from the back, great lobs','Net rusher':'Volleys and drop shots'}[s]}</small></button>`).join('')}</div><details ${tune?'open':''}><summary>Change single shots</summary>${SHOTS.map(([k,n])=>`<div class="rate"><b>${n}</b><span>${[1,2,3,4,5].map(i=>`<button data-r="${k}" data-n="${i}" class="${i<=st.ratings[k]?'f':''}" aria-label="${n}, ${i} of 5" aria-pressed="${st.ratings[k]===i}"></button>`).join('')}</span></div>`).join('')}</details>`);
@@ -2859,12 +2875,13 @@ const swapHTML=()=>{const q=ticket();return q?`<h2>Open ${esc(q.name[0].toUpperC
 function showText(t){const d=$('sheet');$('sheetIn').innerHTML=`<h2>Copy this</h2><textarea class="out" readonly rows="5">${esc(t)}</textarea><button class="go" data-done="1">Done</button>`;if(!d.open)d.showModal?.();const x=d.querySelector('textarea');x.focus();x.select()}
 $('side').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;const d=b.dataset;
-  if(d.shop)return shopDo(d.shop,b);if(modeTap(d,b))return;if(d.cb){recolor();side()}else if(d.feel){match.rec.feel=+d.feel;Folks.log(match.rec);b.parentElement.innerHTML='<b role="status">Thanks. That helps us tune it.</b>'}
-  else if(d.open)sheet(d.open,d.arg);else if(d.play)stop(d.play);else if(d.host)stop(d.host,true);
+  if(d.shop)return shopDo(d.shop,b);if(modeTap(d,b))return;if(d.cb){recolor();side()}else if(d.feel){match.rec.feel=+d.feel;Folks.log(match.rec);b.parentElement.innerHTML=d.feel==='2'?'<b role="status">Thanks. That helps us tune it.</b>':`<b role="status">Thanks. Want ${d.feel==='1'?'tougher':'easier'} rivals?</b><button data-open="level">Change level</button>`}
+  else if(d.open==='quiz')startQuiz();else if(d.open){lvSel=null;sheet(d.open,d.arg)}else if(d.play)stop(d.play);else if(d.host)stop(d.host,true);
   else if(d.a==='share')share(b);else if(d.a==='mine')sendMine(b);
   else if(d.a)act(d.a);
 });
 $('sheet').addEventListener('click',e=>{const tk=e.target.closest('a[data-tick]');if(tk)return Folks.tick?.(tk.dataset.tick);const b=e.target.closest('button'),d=b?.dataset;if(e.target===$('sheet')||b?.id==='shut')return shut();if(!b)return;
+  if(d.done){qz=null;lvSel=null}if((open==='quiz'||open==='level')&&levelTap(d))return;if(d.open==='quiz'){Snd.tick();return startQuiz()}if(d.open==='level')lvSel=null;
   if(d.z){if(d.z==='home'){shut();return home()}d.z==='music'?st.music=!st.music:st.mute=!st.mute;muteUI();save();sheet('pause');return $('sheet').querySelector(`[data-z=${d.z}]`)?.focus()}
   if(d.n&&!d.r)return folksDo(d.n,b);if(d.shop)return shopDo(d.shop,b);if(modeTap(d,b))return;if(d.done)said='';
   if(d.stop)sheet('stop',d.stop);else if(d.play)stop(d.play);else if(d.host)stop(d.host,true);else if(d.duel){st.duel=null;save();const q=Duel.read(d.duel);shut();newMatch('duel',q)}else if(d.code){const c=$('code').value.trim();if(Duel.read(c))sheet('duel',c);else{$('codeMsg').textContent=c?'That code didn\'t work. Check it and try again.':'Type the code from your friend\'s message.';$('code').focus()}}
@@ -2900,7 +2917,7 @@ const SPK='<path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z" fill="currentColor"/>',NO
 const muteUI=()=>{icon('mute',SPK+'<path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/>',SPK+'<path d="m16 9.5 5 5m0-5-5 5"/>',st.mute,'sounds');icon('music',NOTE,NOTE+'<path d="M3 3l18 18"/>',!st.music,'music');Snd.set(!st.mute);Snd.music(st.music)};
 $('mute').onclick=()=>{st.mute=!st.mute;Snd.wake();muteUI();save()};$('music').onclick=()=>{st.music=!st.music;Snd.wake();muteUI();save()};
 addEventListener('pointerdown',()=>{if(!halted())Snd.wake()},{passive:true});document.addEventListener('visibilitychange',()=>Snd.sleep(document.hidden||halted()));
-const pauseHTML=()=>`<h2>Paused</h2><p class="lead">${set()?liveBy(match):where()}. ${tie()?'The clock is stopped too.':'Take your time.'}</p><button class="go" data-done="1">Keep playing</button><div class="two"><button class="quiet" data-z="music">Music<small>${st.music?'On':'Off'}</small></button><button class="quiet" data-z="mute">Sounds<small>${st.mute?'Off':'On'}</small></button></div><button class="quiet" data-z="home">Go home<small>${cup()?'Your place in the draw is saved':set()&&!tie()&&!esc_()?st.live?'Your match is saved':'No points to save yet':'This one starts over next time'}</small></button>`;
+const pauseHTML=()=>`<h2>Paused</h2><p class="lead">${set()?liveBy(match):where()}. ${said||(tie()?'The clock is stopped too.':'Take your time.')}</p><button class="go" data-done="1">Keep playing</button><div class="two"><button class="quiet" data-z="music">Music<small>${st.music?'On':'Off'}</small></button><button class="quiet" data-z="mute">Sounds<small>${st.mute?'Off':'On'}</small></button></div>${lesson()||!st.coached?'':`<button class="quiet" data-open="level">Change your level<small>${lvAt(st.elo.r)} now. Starts with your next match</small></button>`}<button class="quiet" data-z="home">Go home<small>${cup()?'Your place in the draw is saved':set()&&!tie()&&!esc_()?st.live?'Your match is saved':'No points to save yet':'This one starts over next time'}</small></button>`;
 $('pause').onclick=()=>{if(resting())sheet('pause')};$('sheet').addEventListener('close',()=>{Snd.sleep(document.hidden);if(match)Snd.wake()});
 /* ---------- practice courts, tournaments and the escape room. build.py drops this inside game.js, so it shares everything there ---------- */
 const self=()=>guest||st.who,other=k=>k!==self()?k:ROSTER.find(q=>q!==k&&q!=='chip')||'nova';
@@ -3128,6 +3145,57 @@ function pickHTML(){const m=match,l=m.last,t=Drills.tier(m.res[0]|0),r=m.crowd,a
   return`<h2>${m.res[0]<Drills.OK&&t===2?'Too safe':['Not that one','Risky','Good pick','Great pick'][t]}</h2>${all>4?`<div class="pts"><span class="big">${right}%</span><p><strong>of players find it</strong>${all.toLocaleString('en-US')} have tried this ball.</p></div>`:''}<div class="key ${t===3?'good':'fix'}"><b>${t===3?'Why it works':'The better one'}</b><p>${say2(m.why||m.d.keep,m.riv)}</p></div>
   ${st.taught?big('daily','Today\'s tiebreak','First to 5, new every day'):big('learn','Learn to play','One point, three spins, then your first match')}<div class="two"><button class="quiet" data-tell="pick">Send this ball</button><button class="quiet" data-drill="${id}" data-ball="${n}">Try it again</button></div>`}
 async function pickDone(){const m=match;m.crowd=await Folks.pick?.(m.one.join('.'),Drills.tier(m.res[0]|0)).catch(()=>null);if(match===m&&g.phase==='final')side()}
+/* ---------- your level: a short quiz before the first match, and a page where you can change it anytime. build.py drops this inside game.js ----------
+   The number itself is st.elo.r, and it still moves after every point. Choosing sets where it starts, and how strong your rivals start (Elo.foe). st.lv remembers the choice */
+const LVLS=[['New to tennis','You\'re learning the basics, and most rallies are short.'],['Slow and friendly','You can keep a slow rally going. Now you\'re working on where the ball goes.'],['Steady','Medium-paced balls come back most of the time. Depth and direction come and go.'],['Picking your spots','You choose a side and hit it. Depth is the next step.'],['Deep and wide','You can go deep or wide off both sides, and you know when to come in.'],['Playing with a plan','You mix pace and spin, and you know what you want to do with each ball.'],['Finishing points','You see it coming and put short balls away. Angles, lobs and drop shots included.']];
+const PK=TUNE.elo.pick,lvAt=r=>club(r).at,lvNow=()=>{const a=+lvAt(st.elo.r);return PK.findIndex(r=>+lvAt(r)===a)},settling=()=>M.Elo.settling(st.lv,st.elo.n|0);
+// who you'd meet next from there, and how strong
+const metAt=(r,same)=>{const id=nextRival(),s=Math.min(3,starsOf(id)+1),n=st.elo.n|0;return[CREW[id].name,club(same?M.Elo.foe(st.elo.r,s,n,st.hot|0,st.lv):M.Elo.foe(r,s,n,0,{r,n})).at]},nextRival=()=>stop1().id===st.who?(st.who==='chip'?'lobbo':stop1().id):stop1().id;
+function setLevel(i,how){
+  const r=PK[i],was=st.elo.r,n=st.elo.n|0;st.lv={r,at:Date.now(),n,how,...(n&&was-r>60?{low:1}:{})};st.elo={r,f:.5,n};st.hot=0;st.lvS=0;
+  // an unfinished match picks up against somebody at the new level. One that's still on court finishes as it started
+  if(!match){if(st.live){delete st.live.foe;delete st.live.sz}if(st.cup?.live){delete st.cup.live.foe;delete st.cup.live.sz}}
+  save()}
+// new here, nothing played yet: the quiz comes before the first match
+const unplaced=()=>st.coached&&!st.lv&&!st.lvS&&!((st.agg?.m?.[0]|0)+(st.agg?.m?.[1]|0))&&!st.daily&&!total();
+/* ---------- the quiz ----------
+   Three questions about your tennis, two about what you'd do on court, one about games. This game is about picking shots, so knowing the right one counts for as much as hitting it.
+   v: steps up from 2.0, half a level each. The two on-court ones add to that, and so does being quick with games */
+const QZ=[
+  {id:'play',q:'How much tennis have you played?',a:[['None, or just a few times',0],['Now and then, for fun',1],['Most weeks',2.5],['Leagues or tournaments',4]]},
+  {id:'pace',q:'How does a rally usually go for you?',a:[['It\'s over after a shot or two',0],['Slow, a handful of shots each',1],['Medium pace, and I keep it going',2.5],['Hard and deep, and I change the spin',4.5]]},
+  {id:'spot',q:'Where does your ball go?',a:[['Over the net is good enough',0],['Usually to the side I picked',1.5],['To that side, and deep',3],['Deep, short or angled, my choice',4.5]]},
+  {id:'run',q:'You\'re stretched out wide, on the run. What do you hit?',a:[['A winner down the line',-.3],['A drop shot',-.3],['High or floating, deep, to buy time',.5],['Not sure',-.2]]},
+  {id:'deep',q:'You\'re close to the net. Your rival is way behind the baseline. What now?',a:[['A drop shot',.5],['Hit it right at them',-.3],['A high lob',-.3],['Not sure',-.2]]},
+  {id:'game',q:'How are you with phone games?',a:[['I hardly play any',-.6],['I get the hang of them',0],['I\'m good, and I learn fast',.3]]}];
+let qz=null,lvSel=null;
+const qList=()=>QZ.filter(q=>qz.a.play!==0||!['pace','spot'].includes(q.id));      // never played? Then there's nothing to ask about your strokes
+// 0 is level 2.0, 6 is 5.0. Never played: 2.5 at most, however well the rest goes
+function placeOf(a){const v=id=>{const q=QZ.find(q=>q.id===id),i=a[id];return i==null?0:q.a[i][1]},real=(v('play')+1.5*v('pace')+1.5*v('spot'))/4;return clamp(Math.round(real+v('run')+v('deep')+v('game')),0,6)}
+const startQuiz=()=>{qz={i:0,a:{}};lvSel=null;sheet('quiz')};
+function quizHTML(){if(!qz)qz={i:0,a:{}};const L=qList(),q=L[qz.i];if(!q)return placedHTML();
+  return`<p class="sub">Question ${qz.i+1} of ${L.length}</p><h2 class="ask">${q.q}</h2><div class="sty ans">${q.a.map(([t],i)=>`<button data-q="${i}" aria-pressed="${qz.a[q.id]===i}">${t}</button>`).join('')}</div>${qz.i?'<button class="quiet" data-q="back">Back</button>':`<div class="two"><button class="quiet" data-q="know">I know my level</button>${unplaced()?'<button class="quiet" data-q="skip">Skip this</button>':'<button class="quiet" data-done="1">Not now</button>'}</div>`}`}
+function placedHTML(){const i=qz.at??=placeOf(qz.a),r=PK[i],[who,foe]=metAt(r),l=lvAt(r),first=unplaced();
+  return`<p class="sub">Your level</p><h2>You're a ${l}</h2><p class="lead"><strong>${LVLS[i][0]}.</strong> ${LVLS[i][1]}</p><div class="now"><img src="img/p-${nextRival()}.png" alt="" width="150" height="170"><div><strong>${who} starts at ${foe}</strong><p>Rivals get tougher as you win. Lose a few and they ease off.</p></div></div>
+  <button class="go" data-lvset="${i}" data-how="quiz">Play at ${l}<small>${first?'Then your first match':+lvAt(st.elo.r)===+l?'The level you\'re at now':`You're ${lvAt(st.elo.r)} now`}</small></button><div class="two"><button class="quiet" data-q="again">Start over</button><button class="quiet" data-q="know">Pick another</button></div><p class="note">Your level moves with every point, and twice as fast in your first two matches.</p>`}
+/* ---------- the setting ---------- */
+function levelHTML(){const cur=lvNow(),i=lvSel??=qz?.at??(cur<0?6:cur),r=PK[i],l=lvAt(r),now=lvAt(st.elo.r),same=l===now,[who,foe]=metAt(r,same),played=(st.agg?.m?.[0]|0)+(st.agg?.m?.[1]|0)>0,up=!same&&r>st.elo.r,sz=Math.round(M.sizeOf(r)*100);
+  return`<h2>Your level</h2><div class="lvls" role="group" aria-label="Pick a level">${PK.map((v,j)=>`<button data-lv="${j}" aria-pressed="${j===i}"${lvAt(v)===now?' class="cur"':''}>${lvAt(v)}${lvAt(v)===now?'<small>Now</small>':''}</button>`).join('')}</div>
+  <div class="lvl"><strong>${LVLS[i][0]}</strong><p>${LVLS[i][1]}</p><p class="vs1">${who} ${same&&played?'is at':'starts at'} <b>${foe}</b>${sz<97?`. Players are ${100-sz}% smaller, so there's more court to cover`:''}.</p></div>
+  ${same?'<button class="go" data-done="1">Stay at '+now+'</button>':`<button class="go" data-lvset="${i}" data-how="pick">Play at ${l}<small>${unplaced()?'Then your first match':`You're ${now} now`}</small></button>`}<button class="quiet" data-open="quiz">Not sure? Take the quiz<small>Six quick questions</small></button>
+  <p class="note">${+now>5?'You earned '+now+'. ':''}Levels above 5.0 have to be earned. Your stars, trophies and wins stay the same.${!same&&played&&Folks.site?` ${up?'Your spot on the Levels board comes':'Your results come'} back to the leaderboard${up?'':'s'} after about two matches.`:''}</p>`}
+const lvRow=()=>`<button class="quiet" data-open="level">Change your level<small>You're ${lvAt(st.elo.r)}. Pick another or take the quiz</small></button>`;
+// everything tapped on those two pages
+function levelTap(d){
+  if(d.q!=null){if(d.q==='back'){qz.i=Math.max(0,qz.i-1);delete qz.at}else if(d.q==='again')qz={i:0,a:{}};else if(d.q==='know'){lvSel=qz?.at??null;sheet('level');return true}else if(d.q==='skip'){st.lvS=1;save();qz=null;onward();return true}
+    else{const L=qList(),q=L[qz.i];qz.a[q.id]=+d.q;if(q.id==='play'&&+d.q===0){delete qz.a.pace;delete qz.a.spot}delete qz.at;qz.i++;Snd.tick()}
+    sheet('quiz');return true}
+  if(d.lv!=null){lvSel=+d.lv;Snd.tick();sheet('level');$('sheet').querySelector(`[data-lv="${d.lv}"]`)?.focus({preventScroll:true});return true}
+  if(d.lvset!=null){const first=unplaced(),on=!!match&&!['home','final'].includes(g.phase);setLevel(+d.lvset,d.how==='quiz'?'quiz':'pick');qz=null;lvSel=null;Snd.go();
+    if(on){said=`Level ${lvAt(st.elo.r)} starts with your next match.`;sheet('pause')}else if(first)onward();else{shut();side()}return true}
+  return false}
+// from the quiz straight into whatever comes next, which for somebody new is the first match
+function onward(){shut();const q=suggest(),p=/data-play="(\w+)"/.exec(q.at)?.[1],a=/data-a="(\w+)"/.exec(q.at)?.[1];if(p)stop(p);else if(a)act(a);else side()}
 
 /* ---------- start ---------- */
 // everything fits one screen: the court takes whatever the panel below it leaves
@@ -3145,7 +3213,7 @@ function boot(){
   const m={learn:'lesson',daily:'daily',train:'train',spins:'spins'}[window.early];if(m&&!st.coached)newMatch(m);else wait('');
   {const c=location.hash.slice(1),pk=pickOf(c);if(pk){newMatch('drill',{id:pk.id,ball:pk.n});return}if(Duel.read(c)&&st.coached)sheet('duel',c);else if(Duel.read(c)){st.duel=c;save()}}
 }
-window.__roo={Rep,thumb,near3,party,become,mapSee,mapA,talk,chart,labBall,call,hint,wait,resize,nudge,muteUI,save,feed,open:openBall,phase,get mv(){return g.mv},tick(d){DT=d;T+=d;step(d)},P3,get g(){return g},get match(){return match},st,press,drag,release,swing,quick,target,aimAt,emoteFor,swDown,swUp,swMove,hisOwn,CREW,TOUR,Duel,ofDay,has,sigArm,mapOn,headed,sheet,left,ui,newMatch,step,paint,startPoint,venue,home,result,choose,moving,Gate,owns,gated,suggest,nextUp,shopOpen,drillBall,judge,cupHTML,cupsHTML,bracket,enter,cardFile,shareCard,pickOf,playCup,setup,wk,power,side,setPoint,setScore,finishMatch};
+window.__roo={Rep,thumb,near3,party,become,mapSee,mapA,talk,chart,labBall,call,hint,wait,resize,nudge,muteUI,save,feed,open:openBall,phase,get mv(){return g.mv},tick(d){DT=d;T+=d;step(d)},P3,get g(){return g},get match(){return match},st,press,drag,release,swing,quick,target,aimAt,emoteFor,swDown,swUp,swMove,hisOwn,CREW,TOUR,Duel,ofDay,has,sigArm,mapOn,headed,sheet,startQuiz,setLevel,placeOf,PK,left,ui,newMatch,step,paint,startPoint,venue,home,result,choose,moving,Gate,owns,gated,suggest,nextUp,shopOpen,drillBall,judge,cupHTML,cupsHTML,bracket,enter,cardFile,shareCard,pickOf,playCup,setup,wk,power,side,setPoint,setScore,finishMatch};
 boot();
 })();
 

@@ -17,7 +17,9 @@ const API=/*API*/null;
 // two copies of one player: the newer one wins, but nobody ever loses a star, a rating or a finished lesson
 function merge(a,b){if(!a)return b;if(!b)return a;const[n,o]=(a.at||0)>=(b.at||0)?[a,b]:[b,a],s=cp(n.save||{}),z=o.save||{};
   s.stars={...(s.stars||{})};for(const k in z.stars||{})s.stars[k]=Math.max(s.stars[k]|0,z.stars[k]|0);
-  for(const k of['taught','coached','spun','full'])s[k]=s[k]||z[k]||s[k];s.wins=Math.max(s.wins|0,z.wins|0);if((z.elo?.n|0)>(s.elo?.n|0))s.elo=z.elo;
+  for(const k of['taught','coached','spun','full'])s[k]=s[k]||z[k]||s[k];s.wins=Math.max(s.wins|0,z.wins|0);
+  // whoever chose their level last has the right one. With the same choice, more points played wins
+  const la=s.lv?.at||0,lb=z.lv?.at||0;if(lb>la){s.lv=z.lv;if(z.elo)s.elo=z.elo}else if(lb===la&&(z.elo?.n|0)>(s.elo?.n|0))s.elo=z.elo;
   const c=q=>(q?.p?.[0]|0)+(q?.p?.[1]|0);if(c(z.agg)>c(s.agg))s.agg=z.agg;return{name:n.name||o.name,save:s,at:Math.max(a.at||0,b.at||0)}}
 const ok=d=>d&&typeof d==='object'&&d.save&&typeof d.save==='object'?{name:clean(d.name),save:d.save,at:+d.at||0}:null;
 /* running totals, kept with the player. ph: shots, score given up, great shots, for each situation */
@@ -63,7 +65,7 @@ if(API!==null){const N={site:true,me:get('roosMe',null),state:'wait',owner:false
   N.note=(text,reply)=>call('POST','note',{text,reply});
   // on the way in: bring over anything newer from another phone. Browsers clear old saves, so a cookie can bring a name back too
   N.sync=async()=>{try{if(!N.me){if(API)return;const r=await call('GET','me',null,{key:null});if(!r.id||N.me)return;P[r.id]={name:r.name,no:r.no,token:r.token,save:r.save,at:r.at,sent:r.at};N.me={id:r.id,name:r.name,no:r.no};keep();N.changed();N.apply(r.save);return}
-      const id=N.me.id;if(P[id].token){const r=await call('GET','me'),p=P[id];if(N.me?.id!==id||!p)return;const w=merge({name:p.name,save:p.save,at:p.at},{name:r.name,save:r.save,at:r.at});if(r.elo&&!Q.some(m=>m.who===id&&m.done!==m.v))w.save.elo=r.elo;if(JSON.stringify(w.save)!==JSON.stringify(p.save)){P[id]={...p,save:w.save,at:Date.now()};keep();N.apply(w.save)}}send()}catch(e){if(e?.status===401){delete P[N.me?.id];N.me=null;keep();N.changed()}else soonSend(30000)}};
+      const id=N.me.id;if(P[id].token){const r=await call('GET','me'),p=P[id];if(N.me?.id!==id||!p)return;const w=merge({name:p.name,save:p.save,at:p.at},{name:r.name,save:r.save,at:r.at});if(r.elo&&!Q.some(m=>m.who===id&&m.done!==m.v)&&(w.save.lv?.at||0)<=(r.save?.lv?.at||0))w.save.elo=r.elo;if(JSON.stringify(w.save)!==JSON.stringify(p.save)){P[id]={...p,save:w.save,at:Date.now()};keep();N.apply(w.save)}}send()}catch(e){if(e?.status===401){delete P[N.me?.id];N.me=null;keep();N.changed()}else soonSend(30000)}};
   if(typeof window!=='undefined'){addEventListener('online',()=>send());document.addEventListener('visibilitychange',()=>{if(document.hidden)N.flush()})}
   return Object.assign(N,{clean,slug,merge,tally})}
 

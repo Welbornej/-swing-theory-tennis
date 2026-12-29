@@ -3,7 +3,7 @@ import base64,os,re,shutil,sys
 R=os.path.dirname(os.path.realpath(__file__));D=os.path.dirname(R)+'/.build/site';shutil.rmtree(D+'/img',ignore_errors=True);os.makedirs(D+'/img',exist_ok=True)
 b=lambda p:base64.b64encode(open(p,'rb').read()).decode()
 js='\n'.join(f'<script>\n{open(R+"/"+f).read().replace("</script","<\\/script")}\n</script>' for f in['tune.js','phys.js','sim.js','elo.js','match.js','talk.js','folks.js','coach.js','tour.js','gate.js','cups.js','drills.js','art.js','cine.js','starcam.js','sound.js','replay.js','game.js'])
-js=js.replace('/*MODES*/',open(R+'/modes.js').read()).replace('/*SHOP*/',open(R+'/shop.js').read()+open(R+'/card.js').read()).replace('/*BANK*/{}',open(R+'/drills.json').read());js=js.replace('/*VO*/{}',open(R+'/voices.json').read());home=open(R+'/home.html').read() if os.path.exists(R+'/home.html') else ''
+js=js.replace('/*MODES*/',open(R+'/modes.js').read()).replace('/*SHOP*/',open(R+'/shop.js').read()+open(R+'/card.js').read()+open(R+'/level.js').read()).replace('/*BANK*/{}',open(R+'/drills.json').read());js=js.replace('/*VO*/{}',open(R+'/voices.json').read());home=open(R+'/home.html').read() if os.path.exists(R+'/home.html') else ''
 h=open(R+'/page.html').read().replace('{{PASSION}}',b(R+'/fonts/passion.woff2')).replace('{{FIGTREE}}',b(R+'/fonts/figtree.woff2')).replace('{{HOME}}',home).replace('{{JS}}',js)
 open(D+'/index.html','w').write(h);shutil.copy(R+'/world.js',D+'/world.js');[shutil.copy(R+'/'+q,D+'/'+q) for q in('music.mp3','dance.mp3','voices.mp3')]
 for k in['melb.jpg','paris.jpg','wimb.jpg','ny.jpg','beach.jpg','roof.jpg','cliff.jpg','lagoon.jpg','neon.jpg','plaza.jpg','home.jpg']+[f'p-{w}.png' for w in['chip','lobbo','nova','ace']]+[f't-{w}.png' for w in['sand','moon','neon','roof','grand','week']]:

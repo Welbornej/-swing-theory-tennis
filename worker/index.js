@@ -2,6 +2,8 @@
 import Elo from '../game/elo.js';
 import Cups from '../game/cups.js';
 import Gate from '../game/gate.js';
+import Tuned from '../game/tune.js';
+const{TUNE}=Tuned;
 const APPS=['capacitor://localhost','https://localhost'],DAY=864e5,YEAR=365*86400;
 // names that shouldn't show up on a public board stay off it. The player can still play. Kept scrambled so nobody has to read them here
 const RUDE='fuvg shpx phag ovgpu avtt sntt juber fyhg encr uvgyre anmv cbea cravf intvan chffl pbpx nffubyr onfgneq xvxr fcvp ergneq'.replace(/[a-z]/g,c=>String.fromCharCode((c.charCodeAt(0)-84)%26+97)).split(' '),rude=n=>{const t=slug(n).replace(/[^a-z0-9]/g,'').replace(/0/g,'o').replace(/[1!]/g,'i').replace(/3/g,'e').replace(/4/g,'a').replace(/5/g,'s');return RUDE.some(w=>w.length>4||['shit','fuck','cunt','nigg','fagg'].includes(w)?t.includes(w):t===w)};
@@ -18,11 +20,13 @@ function replay(m,c){                                // walks the score. Points 
 const shotScore=m=>{const P=m.pts.map(p=>{const L=(Array.isArray(p?.shots)?p.shots:[]).filter(Array.isArray).map(s=>s[12]?0:Math.round(Math.round(60*lim(1-((+s[7]||0)-(+s[6]||0))/.2,0,1))/.6));return L.length?Math.round(L.reduce((a,b)=>a+b,0)/L.length):null}).filter(v=>v!=null),v=P.length?Math.round(P.reduce((a,b)=>a+b,0)/P.length):0;return Math.abs((+m.shot||0)-v)<=2?lim(Math.round(+m.shot),0,100):v};
 const ymd=t=>{const d=new Date(t);return d.getUTCFullYear()*1e4+(d.getUTCMonth()+1)*100+d.getUTCDate()};
 function rate(p,m,old){
-  const o={e:{r:p.r,f:p.f,n:p.n},counted:old?.counted||0,foe:old?.foe||null,done:old?.done||0,w:0,l:0,day:null,cup:null},star=+m.lvl,c=cupOf(m);if(!MOST[m.mode]||m.mode==='cup'&&!c||!Array.isArray(m.pts)||!m.pts.length||![1,2,3].includes(star)||o.done)return o;
+  const lv=chose(p.save),n0=p.n,o={e:{r:p.r,f:p.f,n:p.n},counted:old?.counted||0,foe:old?.foe||null,done:old?.done||0,w:0,l:0,day:null,cup:null},star=+m.lvl,c=cupOf(m);if(!MOST[m.mode]||m.mode==='cup'&&!c||!Array.isArray(m.pts)||!m.pts.length||![1,2,3].includes(star)||o.done)return o;
   const{n,end}=replay(m,c);if(n>o.counted){
-    if(!o.foe){o.e=Elo.fresh(o.e);const want=c?Cups.foe(c,m.rd,o.e.r,o.e.n,Elo):m.mode==='set'?Elo.foe(o.e.r,star,o.e.n,+m.up||0):m.mode==='daily'?Elo.daily(o.e.r,o.e.n):lim(Math.round(+m.foe)||1000,580,1510),said=Math.round(+m.foe)||0;o.foe=Math.abs(said-want)<=60?said:want}
-    for(const q of m.pts.slice(o.counted,n))o.e=Elo.point(o.e,o.foe,!!q?.won,m.mode==='duel'?0:Elo.ease(o.e,o.foe));o.counted=n}
-  if(end&&m.over){o.done=1;end.won?o.w=1:o.l=1;const now=Date.now(),day=+m.day;if(m.mode==='daily'&&day>=ymd(now-7*DAY)&&day<=ymd(now+DAY))o.day={day,us:end.us,him:end.him,score:shotScore(m)};if(c?.id==='week'&&m.first&&Math.abs(m.wk-Cups.week(ymd(now)).n)<2)o.cup={wk:m.wk,rd:m.rd,run:String(m.run||'').slice(0,20),won:end.won?1:0,score:shotScore(m)}}
+    if(!o.foe){o.e=Elo.fresh(o.e);const want=c?Cups.foe(c,m.rd,o.e.r,o.e.n,Elo):m.mode==='set'?Elo.foe(o.e.r,star,o.e.n,+m.up||0,lv):m.mode==='daily'?Elo.daily(o.e.r,o.e.n):lim(Math.round(+m.foe)||1000,580,1510),said=Math.round(+m.foe)||0;o.foe=Math.abs(said-want)<=60?said:want}
+    // a match from before they chose a new level doesn't move the new one
+    if(!(lv&&when(m.at)<lv.at))for(const q of m.pts.slice(o.counted,n))o.e=Elo.point(o.e,o.foe,!!q?.won,m.mode==='duel'?0:Elo.ease(o.e,o.foe),Elo.settling(lv,o.e.n));o.counted=n}
+  const quiet=lv?.low&&Elo.settling(lv,n0);      // somebody who just stepped down a level stays off the daily and weekend boards until it fits
+  if(end&&m.over){o.done=1;end.won?o.w=1:o.l=1;const now=Date.now(),day=+m.day;if(m.mode==='daily'&&day>=ymd(now-7*DAY)&&day<=ymd(now+DAY)&&!quiet)o.day={day,us:end.us,him:end.him,score:shotScore(m)};if(c?.id==='week'&&m.first&&Math.abs(m.wk-Cups.week(ymd(now)).n)<2&&!quiet)o.cup={wk:m.wk,rd:m.rd,run:String(m.run||'').slice(0,20),won:end.won?1:0,score:shotScore(m)}}
   return o}
 const json=(o,status=200,h={})=>new Response(typeof o==='string'?o:JSON.stringify(o),{status,headers:{'content-type':'application/json','cache-control':'no-store','x-content-type-options':'nosniff',...h}});
 const bad=(status,error)=>{throw{status,error}};
@@ -39,17 +43,26 @@ const cookie=(req,t)=>APPS.includes(req.headers.get('origin'))?{}:{'set-cookie':
 const full=({save,r,f,n,own,...p})=>{const s=JSON.parse(save);if(own&&!s.full)s.full=own;if(n)s.elo={r,f,n};return{...p,save:s,elo:n?{r,f,n}:null}};
 // some phones play their matches but never manage to save progress. Matches on file mean the lesson is behind them
 const known=async(env,p)=>{const o=full(p);if(!o.save.taught){const m=await env.DB.prepare("select count(*) n,max(json_extract(rec,'$.mode')='train' and json_extract(rec,'$.over')=1) c from matches where player=?").bind(p.id).first();if(m.n){o.save.taught=true;if(m.c)o.save.coached=true}}return o};
+// the level somebody chose, if there is one in their save
+const chose=save=>{try{return Elo.chosen((typeof save==='string'?JSON.parse(save):save)?.lv)}catch{return null}};
+/* A new choice sets the level the server keeps. One that's already in, or an older copy from another phone, changes nothing.
+   n and low are filled in here, from the server's own count */
+function choose(b,p){const s=b.save&&typeof b.save==='object'&&!Array.isArray(b.save)?b.save:{},was=chose(p?.save),now=chose(s),n=p?.n||0,r=p?.r||1000;if(now)now.at=when(now.at);
+  if(now&&now.at>(was?.at||0)){s.lv={...now,n};if(p&&r-now.r>60)s.lv.low=1;else delete s.lv.low;b.save=s;return{r:now.r,f:.5,n}}
+  if(was)s.lv=was;else delete s.lv;b.save=s;return p?{r:p.r,f:p.f,n:p.n}:{r:1000,f:.5,n:0}}
 const saveOf=s=>{const t=JSON.stringify(s&&typeof s==='object'&&!Array.isArray(s)?s:{});if(t.length>6e4)bad(413,'That was too big to save.');return t},when=v=>Math.min(Date.now()+DAY,Math.max(0,+v||Date.now()));
 
+// a level you chose has to fit before it counts on the board: about two matches
+const FITS=`coalesce(n-json_extract(save,'$.lv.n'),${TUNE.elo.settle})>=${TUNE.elo.settle}`;
 // somebody using the phone app by the deadline is a founding player
 const early=req=>APPS.includes(req.headers.get('origin'))&&Date.now()<Gate.end?'founder':null;
 const R={
   // is anybody here called that already?
   'GET taken':async(req,env,url)=>({n:(await env.DB.prepare('select count(*) n from players where slug=?').bind(slug(url.searchParams.get('name'))).first()).n}),
   // somebody new: they get a number, so two Sams never mix
-  'POST join':async(req,env)=>{const b=await body(req,7e4),name=clean(b.name);if(!name)bad(400,'Type your first name to start.');const s=slug(name),save=saveOf(b.save),at=when(b.at),n=(await env.DB.prepare('select count(*) n from players where slug=?').bind(s).first()).n,wide=n>3000;
+  'POST join':async(req,env)=>{const b=await body(req,7e4),name=clean(b.name);if(!name)bad(400,'Type your first name to start.');const e=choose(b,null),s=slug(name),save=saveOf(b.save),at=when(b.at),n=(await env.DB.prepare('select count(*) n from players where slug=?').bind(s).first()).n,wide=n>3000;
     for(let i=0;i<8;i++){const no=wide?1e4+crypto.getRandomValues(new Uint32Array(1))[0]%9e4:1e3+crypto.getRandomValues(new Uint32Array(1))[0]%9e3,id=`${s}-${no}`;
-      const r=await env.DB.prepare('insert or ignore into players(id,slug,no,name,save,at,made,src,hidden,own) values(?,?,?,?,?,?,?,?,?,?)').bind(id,s,no,name,save,at,Date.now(),APPS.includes(req.headers.get('origin'))?'app':'web',rude(name)?1:0,early(req)).run();
+      const r=await env.DB.prepare('insert or ignore into players(id,slug,no,name,save,at,made,src,hidden,own,r) values(?,?,?,?,?,?,?,?,?,?,?)').bind(id,s,no,name,save,at,Date.now(),APPS.includes(req.headers.get('origin'))?'app':'web',rude(name)?1:0,early(req),e.r).run();
       if(r.meta.changes){const token=await newKey(env,id);return json({id,name,no,token},200,cookie(req,token))}}bad(503,'Try again in a moment.')},
   // somebody back on another phone: name and number
   'POST back':async(req,env)=>{const b=await body(req,1e3),s=slug(b.name),no=parseInt(b.no,10)||0,now=Date.now(),t=await env.DB.prepare('select n,till from tries where k=?').bind(s).first();if(t&&t.till>now&&t.n>=20)bad(429,'Too many tries. Wait 15 minutes.');
@@ -57,14 +70,14 @@ const R={
     if(!p){await env.DB.prepare('insert into tries(k,n,till) values(?1,1,?2) on conflict(k) do update set n=case when till<?3 then 1 else n+1 end,till=?2').bind(s,now+9e5,now).run();bad(404,'That number doesn\'t match. Check it on your other phone.')}
     const token=await newKey(env,p.id);return json({...await known(env,p),token},200,cookie(req,token))},
   'GET me':async(req,env)=>{const p=await who(req,env,!!req.headers.get('authorization'));return p?json(await known(env,p),200,cookie(req,p.token)):{}},
-  'PUT me':async(req,env)=>{const p=await who(req,env),b=await body(req,7e4),at=when(b.at);await env.DB.prepare('update players set save=?,at=?,own=coalesce(own,?) where id=?').bind(saveOf(b.save),at,early(req),p.id).run();return{at}},
+  'PUT me':async(req,env)=>{const p=await who(req,env),b=await body(req,7e4),at=when(b.at),e=choose(b,p),L=chose(b.save);await env.DB.prepare('update players set save=?1,at=?2,own=coalesce(own,?3),r=case when ?5 then ?6 else r end,f=case when ?5 then ?7 else f end where id=?4').bind(saveOf(b.save),at,early(req),p.id,L&&L.at!==chose(p.save)?.at?1:0,e.r,e.f).run();return{at}},
   // the leaderboard: names, ratings and results of everybody who has finished a match. Never the player number, that's their way back in
   // ?day= gives everybody's first try at that day's tiebreak instead: widest win first, then the better shot score
   'GET board':async(req,env,url)=>{const me=await who(req,env,false),D=parseInt(url.searchParams.get('day'),10);
     if(D){const L=(await env.DB.prepare('select p.id,p.name,d.us,d.him,d.score from daily d join players p on p.id=d.player where d.day=? and p.hidden=0 order by d.us-d.him desc,d.score desc,d.at limit 200').bind(D).all()).results.map((p,i)=>({place:i+1,name:p.name,us:p.us,him:p.him,score:p.score,...(p.id===me?.id?{me:1}:{})}));return{day:D,n:L.length,top:L.slice(0,50),mine:L.slice(50).find(p=>p.me)||null}}
     // ?cup= is one weekend's tournament: rounds won first, then the better shot score. Only the first run counts
     const C=parseInt(url.searchParams.get('cup'),10);if(C){const L=(await env.DB.prepare('select p.id,p.name,c.rounds,c.n,c.sum from cups c join players p on p.id=c.player where c.wk=? and p.hidden=0 order by c.rounds desc,c.sum*1.0/c.n desc,c.at limit 200').bind(C).all()).results.map((p,i)=>({place:i+1,name:p.name,won:p.rounds,out:p.n>p.rounds?1:0,score:Math.round(p.sum/p.n),...(p.id===me?.id?{me:1}:{})}));return{cup:C,n:L.length,top:L.slice(0,50),mine:L.slice(50).find(p=>p.me)||null}}
-    const L=(await env.DB.prepare('select id,name,r,w,l from players where hidden=0 and w+l>0 order by r desc,w desc,at limit 50').all()).results,mine=me&&!L.some(p=>p.id===me.id)?await env.DB.prepare('select a.name,a.r,a.w,a.l,(select count(*)+1 from players b where b.hidden=0 and b.w+b.l>0 and b.r>a.r) place from players a where a.id=? and a.w+a.l>0').bind(me.id).first():null;
+    const L=(await env.DB.prepare(`select id,name,r,w,l from players where hidden=0 and w+l>0 and ${FITS} order by r desc,w desc,at limit 50`).all()).results,mine=me&&!L.some(p=>p.id===me.id)?await env.DB.prepare(`select a.name,a.r,a.w,a.l,(select count(*)+1 from players b where b.hidden=0 and b.w+b.l>0 and b.r>a.r and ${FITS.replaceAll('n-','b.n-').replaceAll('save','b.save')}) place from players a where a.id=? and a.w+a.l>0 and ${FITS.replaceAll('n-','a.n-').replaceAll('save','a.save')}`).bind(me.id).first():null;
     return{top:L.map((p,i)=>({place:i+1,name:p.name,r:p.r,w:p.w,l:p.l,...(p.id===me?.id?{me:1}:{})})),mine:mine?{...mine,me:1}:null}},
   // everything about you, gone
   'DELETE me':async(req,env)=>{const p=await who(req,env);await env.DB.batch(['matches','tokens','notes','daily','cups'].map(t=>env.DB.prepare(`delete from ${t} where player=?`).bind(p.id)).concat(env.DB.prepare('delete from players where id=?').bind(p.id)));return json({gone:true},200,cookie(req,''))},
