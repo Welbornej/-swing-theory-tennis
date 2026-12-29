@@ -44,9 +44,11 @@ const TUNE={
   // star: how strong a rival is for his first, second and third star, for somebody at 2.5 and then at 4.5. He grows with you in between
   // below: the share of points where help starts, soon: how fast it comes, help: the most he eases off, per level
   // step: how much stronger the next tour rival is for each match in a row you've won 2-0, up to three. Lose one and it starts over
-  // pick: the rating behind each level you can choose, 2.0 to 5.0. near: how strong a rival is for his first, second and third star next to the level you chose. settle: for this many points after choosing, your level moves twice as fast
+  // pick: the rating behind each level you can choose, 2.0 to 5.0. near: how strong a rival is for his first, second and third star next to the level you chose.
+  // settle: about two games. Right after choosing, rivals quietly play this much weaker (warm, for a 2.0 and for a 5.0) and your level moves up to three times as fast. Both fade out over these points
+  // board: how many points before a level you chose counts on the leaderboard
   // rookie: how much easier rivals are for somebody's very first point, how many points until that's gone, and the level where it doesn't apply
-  elo:{foe:[560,900,1200,1500],star:[[900,1150],[1010,1360],[1130,1500]],cap:[1300,1430,1745,2600],steps:[940,1080,1200,1320,1440,1550,1650,1750,1850,1950],k:26,memory:.12,below:.5,soon:.18,help:[0,.80,.42,.30],step:120,rookie:[320,90,1080],pick:[880,1000,1130,1250,1370,1490,1590],near:[-110,-20,90],settle:30},
+  elo:{foe:[560,900,1200,1500],star:[[900,1150],[1010,1360],[1130,1500]],cap:[1300,1430,1745,2600],steps:[940,1080,1200,1320,1440,1550,1650,1750,1850,1950],k:26,memory:.12,below:.5,soon:.18,help:[0,.80,.42,.30],step:120,rookie:[320,90,1080],pick:[880,1000,1130,1250,1370,1490,1590],near:[-25,25,100],settle:14,warm:[265,185],board:30},
   // net cords: how many balls that hit the tape crawl over, and how many of those sit up instead of dying
   cord:{often:.10,up:.5},
   // the rival's misses off the rim get their picture taken

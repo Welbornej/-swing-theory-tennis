@@ -75,6 +75,8 @@ return{wake,VO,
   set(v){on=v;if(master)master.gain.value=v?.9:0},
   hit(p=1){tone(420*p,150,.42,.09);hiss(1900*p,.22,.002,.05,1.2)},
   bounce(){tone(210,90,.24,.09,'sine');hiss(700,.07,.002,.05)},
+  // shoes: a dry scrape on clay, a squeak on a hard court. far is the player at the other end
+  slide(clay,far){const v=far?.4:1;if(clay){hiss(950,.13*v,.05,.34,.7);hiss(2600,.05*v,.06,.26,.9)}else{hiss(1500,.05*v,.03,.24,1.1);tone(1180,760,.035*v,.20,'triangle')}},
   frame(){tone(1500,700,.22,.1,'square');tone(2400,1300,.12,.14);hiss(3000,.2,.001,.05,2)},
   net(){hiss(900,.26,.004,.22,.6);tone(120,60,.2,.14,'sine')},
   cord(){tone(980,430,.30,.07,'square');tone(330,150,.35,.12,'sine');hiss(1500,.22,.002,.10,1.1)},

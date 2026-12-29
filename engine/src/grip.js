@@ -3,6 +3,7 @@
 //   bevels, right hander, racket on edge: 1 top, 2 continental, 3 eastern, 4 semi-western. 45 degrees each.
 import{S,lerp}from'./geo.js';
 export const GRIP={fh:{s:1,b:3.8},bh:{s:-1,b:2},sfh:{s:1,b:2.1},sbh:{s:-1,b:1.9},vfh:{s:1,b:2},vbh:{s:-1,b:2},serve:{s:1,b:2},smash:{s:1,b:2}};
+Object.assign(GRIP,{fhW:GRIP.fh,bhW:GRIP.bh,sfhW:GRIP.sfh,sbhW:GRIP.sbh,dfh:GRIP.sfh,dbh:GRIP.sbh,xfh:GRIP.vfh,xbh:GRIP.vbh});       // the same hold at the end of a slide
 const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],crs=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],mul=(a,k)=>[a[0]*k,a[1]*k,a[2]*k],add=(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]],sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],len=a=>Math.hypot(a[0],a[1],a[2]),nrm=a=>{const l=len(a)||1;return[a[0]/l,a[1]/l,a[2]/l]},mix=(a,ka,b,kb)=>[a[0]*ka+b[0]*kb,a[1]*ka+b[1]*kb,a[2]*ka+b[2]*kb],turn=(v,k,a)=>{const c=Math.cos(a),s=Math.sin(a),d=dot(k,v)*(1-c),x=crs(k,v);return[v[0]*c+x[0]*s+k[0]*d,v[1]*c+x[1]*s+k[1]*d,v[2]*c+x[2]*s+k[2]*d]};
 export{dot,crs,mul,add,sub,len,nrm,mix,turn};
 const D=Math.PI/180,sq=x=>x*x,over=(x,lo,hi)=>x<lo?lo-x:x>hi?x-hi:0;

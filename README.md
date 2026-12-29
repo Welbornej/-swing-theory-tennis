@@ -26,12 +26,13 @@ One game, two homes: the website at https://play.swingtheorytennis.workers.dev a
 | `game/drills.js`, `game/drills.json` | The 12 drills, the escape room, and the practice balls. `node tools/drills.cjs` collects new balls. **Run it after any change to how the game plays** (`tune.js`, `match.js`, `sim.js`, `phys.js`) |
 | `game/gate.js`, `game/shop.js` | What's free, the March 11, 2027 founder date, the offers, and buying |
 | `game/modes.js`, `game/card.js` | The screens for tournaments and drills, share pictures, and one-ball links (`#pick=behind.12`) |
-| `game/level.js` | The six-question level quiz before the first match, and the page where you change your level anytime |
+| `game/level.js` | The three-question level quiz before the first match, and the page where you change your level anytime |
 | `TUNE.lock`, `focus()` in `game/game.js` | Locked In: once a match, a point from losing the game, you get more time and better odds. Rivals rated 1100 or more get theirs on your game point |
 | `TUNE.odds`, `real()` in `game/match.js` | The percentages shown after a point. `node tools/odds.cjs` checks them. **Run it after any change to how the game plays** |
 | `VIEW` in `engine/src/world.js` | The camera. `low` is every ordinary point, `big` is game, break and match points, held for the whole point. Lower means a flatter court and harder aiming, so check taps on a phone after any change |
 | `TUNE.size`, `M.size()` in `game/match.js` | Players get smaller as your rating goes up: full size at 1000, 74% at 1550. It changes the drawing, how far players reach and how much they have to run. Lessons and drills stay full size |
-| `TUNE.elo.pick`, `near`, `settle` | The rating behind each level you can choose, how far from it your rivals start for each star, and how many points your level moves twice as fast for after you choose |
+| `SLIDE`, `RAW`, `ACTS` in `engine/src/motion.js` and `person.js` | How players slide (W out wide, D for drop shots, X for a ball they can't reach), every swing, and what they do once a ball is dead. `slides()`, `lunge()` and `finish()` in `game/game.js` decide when |
+| `TUNE.elo.pick`, `near`, `settle`, `warm`, `board` | The rating behind each level you can choose, how strong rivals are next to it for each star, how many points it takes to settle in, how much easier rivals play at the start of that, and how many points before it counts on the leaderboard |
 | `TUNE.thumb`, `thumb()` in `game/game.js` | A press takes the best spot within 6 pixels to the side and 12 above or below the thumb, worked out for the flick that was made |
 | `TUNE.drop`, `dropAt()` in `game/sim.js` | Drop shots: a race between the real flight and how far the other player has to run. Overuse them and he starts sooner (`wary`) |
 | `TUNE.ways` `drop`, `lvl` `touch` | Each rival's drop shot, 1 to 5: how good it is and how often he tries it. `pace()` in `game/match.js` keeps it near one a match |

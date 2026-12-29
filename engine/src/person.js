@@ -130,7 +130,19 @@ function trims(k,c,W,w){
   if(X.gem)A.push(tb([[-.075,.44,.075],[-.05,.35,.150],[0,.29,.168],[.05,.35,.150],[.075,.44,.075]],.006,'#f2c14e'),ball(.022,X.gem,10,8).translate(0,.275,.172));
   return{chest:A,pel:P}}
 const flatIf=g=>{if(!g.userData.f){flatUV(g);g.userData.f=1}};
+/* ---------- what a player does once the ball is dead ----------
+   u is seconds since it began. Laid over whatever his legs are doing, drawn facing the way his hips face. hp and hy are where he looks, down and to the side */
+export const ACTS={
+ let:u=>({len:1.1,py:.86,lean:.05,R:[-.44,1.30,-.02],rd:[-.12,.97,-.22],rn:[.9,.1,.3],L:[.42,1.16,.16],open:1}),                                  // pulls the racket out of the way and lets it go
+ call:u=>({len:1.15,py:.90,lean:.0,R:[-.31,.86,.08],rd:[-.12,-.74,.66],rn:[.9,.1,.2],L:[.27,1.70+.02*Math.sin(u*9),.16],open:0}),                 // one finger up: it's out
+ fist:u=>{const q=Math.max(0,Math.sin(u*13))*(1-sm(.5,.8,u));return{len:1.2,py:.83-.035*q,lean:.20+.05*q,tw:.10,R:[-.32,.92,.16],rd:[-.2,.35,.9],rn:[.9,.1,.2],L:[.24,1.10+.13*q,.36],open:0,hp:.05}},
+ twirl:u=>{const a=u*11;return{len:1.6,py:.91,lean:.05,R:[-.27,1.00,.34],rd:[.62*Math.sin(a),.72,.62*Math.cos(a)],rn:[Math.cos(a),.1,-Math.sin(a)],L:[.31,.86,.06],open:0}},
+ slump:u=>({len:2.4,py:.86,lean:.30,R:[-.26,.80,.18],rd:[-.10,-.84,.52],rn:[.9,.1,.2],L:[.27,.80,.18],open:1,hp:.55,hy:0}),
+ strings:u=>({len:2.4,py:.90,lean:.10,R:[-.10,1.06,.34],rd:[.30,.93,.14],rn:[.12,-.18,.97],L:[.10+.02*Math.sin(u*12),1.34,.40],open:1,hp:.42,hy:.05}),             // blames the strings
+ sky:u=>({len:1.5,py:.90,lean:-.13,R:[-.42,.98,.20],rd:[-.30,-.62,.72],rn:[.9,.1,.2],L:[.42,1.00,.22],open:1,hp:-.55,hy:0}),
+ knees:u=>({len:2.4,py:.755+.012*Math.sin(u*7),lean:.80,R:[-.22,.70,.30],rd:[-.30,-.45,.84],rn:[.9,.1,.2],L:[.22,.70,.30],open:1,hp:-.18,hy:0})};     // hands on his knees, out of breath
 /* ---------- the rig ---------- */
+const HOP=[-.13,.15],g0=(a,b,c,s)=>S(((a[0]-b[0])*s+(a[2]-b[2])*c)/.4,-1,1);
 export class Person{
   constructor(c,kit,o={}){
     this.c=c;this.hero=!!o.hero;this.root=new T.Group;this.root.matrixAutoUpdate=true;this.root.rotation.order='YXZ';const m=c.build??1,W=c.shoulder??1,w=c.waist??1,fem=c.fem;this.sx=.182*W;
@@ -209,11 +221,16 @@ export class Person{
     const vl=rot(V[0]/sc.x,0,V[1]/sc.x),al=rot(a[0]/sc.x,0,a[1]/sc.x),sp=Math.hypot(vl[0],vl[2]),run=sm(1.0,2.6,sp),ly=pl.turn(tau),FR=pl.foot('R',tau),FL=pl.foot('L',tau),fr=loc(FR.x,FR.y,FR.h),fl=loc(FL.x,FL.y,FL.h);
     // waiting, or on the move
     const c=Math.cos(ly),s=Math.sin(ly),g=S(((fr[0]-fl[0])*s+(fr[2]-fl[2])*c)/.55,-1,1)*run,bob=(1-run)*(1-S(sp)),W=(x,y,z,k=.85)=>{const cc=Math.cos(ly*k),ss=Math.sin(ly*k);return[x*cc+z*ss,y,-x*ss+z*cc]},mid=[(fr[0]+fl[0])/2,(fr[2]+fl[2])/2];
-    let P={abs:1,direct:1,px:lerp(mid[0]*.35,0,run)+Math.sin(t*2.3)*.022*bob,pz:lerp(mid[1]*.35,0,run)+.02,py:.885+.012*Math.abs(Math.sin(t*4.4))*bob-.01*run,hyaw:ly,tw:ly*.62-g*.16,lean:.19+.10*run+S(al[2]*.022,-.12,.12),roll:S(-al[0]*.028,-.17,.17),two:1-S(run*1.8),grip:.24,open:0,
-      R:W(lerp(-.17,-.30,run),1.06+.01*Math.sin(t*4.4)*bob,lerp(.40,.24,run)-.20*g),L:W(.28,1.06,.24+.22*g),rd:W(lerp(.50,-.05,run),.72,lerp(.40,.50,run)),rn:W(.35,-.35,.87)};
+    let P={abs:1,direct:1,px:lerp(mid[0]*.35,0,run)+Math.sin(t*2.3)*.022*bob,pz:lerp(mid[1]*.35,0,run)+.02,py:lerp(.805,.865,run)+.020*Math.abs(Math.sin(t*4.4))*bob,hyaw:ly,tw:ly*.62-g*.20,lean:.25+.07*run+S(al[2]*.024,-.14,.15),roll:S(-al[0]*.030,-.20,.20),two:1-S(run*1.8),grip:.24,open:0,
+      R:W(lerp(-.17,-.31,run),lerp(.99,1.05,run)+.012*Math.sin(t*4.4)*bob+.05*Math.abs(g),lerp(.44,.24,run)-.27*g),L:W(.29,1.06+.06*Math.abs(g),.24+.30*g),rd:W(lerp(.50,-.05,run),.72,lerp(.40,.50,run)),rn:W(.35,-.35,.87)};
     if(o.idle==='dribble'){const h=(o.bz??.6);Object.assign(P,{hyaw:-.75,tw:-.55,lean:.36,py:.87,two:0,open:1,R:[-.34,.96,.10],rd:[-.18,-.42,.89],rn:[.9,.2,.2],L:[.24,S(h,.72,1.02),.50]})}
-    // the split step: a small hop as the other player hits, landing with the knees soft
-    if(pl.hop){const[a0,a1]=pl.hop,u=(tau-a0)/(a1-a0);if(u>0&&u<1){const h=4*u*(1-u);P.py+=.085*h-.01}if(tau>a1)P.py-=.085*Math.sin(Math.PI*S((tau-a1)/.26))*(1-S((tau-a1)/.26)*.4);if(u>-.5&&u<=0)P.py-=.045*Math.sin(Math.PI*(u+.5)*2*.5)}
+    // never flat-footed: between shots he's up on his toes, shifting from one foot to the other
+    const toes=(1-S((sp-.35)/.6))*(1-S(o.rx||0))*(o.idle||o.st?.some(q=>q.f>-.7&&q.f<.6)?0:1)*(o.hop!=null&&o.hop>-.4&&o.hop<.45?0:1);{const q=this.sway;q.toes=o.fresh||q.toes==null?toes:q.toes+(toes-q.toes)*(1-Math.exp(-(o.dt||.016)/.10));if(q.toes>.02){const a=Math.sin(t*8.4)*q.toes;for(const[F,L,k]of[[FR,fr,a],[FL,fl,-a]])if(F.h<.01&&k>0){L[1]+=.042*k;F.pitch=Math.max(F.pitch,.50*k);F.w=Math.min(F.w,1-k)}P.px+=.035*a;P.roll-=.022*a;P.py+=.016*Math.abs(a)}}
+    // walking it off between shots: up tall, arms loose, racket hanging
+    const rx=S(o.rx||0);if(rx>.01){const a=S(sp/.9)*g0(fr,fl,c,s)*.9,X={py:.915,lean:.05,tw:ly*.9-a*.13,roll:0,two:0,open:1,R:W(-.31,.86+.03*Math.abs(a),.07-.20*a,1),L:W(.32,.86+.03*Math.abs(a),.07+.20*a,1),rd:W(-.12,-.62,.78,1),rn:W(.95,.1,.2,1)};for(const n of['py','lean','tw','roll','two','open'])P[n]=lerp(P[n],X[n],rx);for(const n of['R','L','rd','rn'])P[n]=P[n].map((x,i)=>lerp(x,X[n][i],rx))}
+    // the split step: both feet leave the ground as the other player hits, and he lands wide with his knees soft. hop is seconds from that hit
+    let rise=0;if(o.hop!=null){const h=o.hop,u=(h-HOP[0])/(HOP[1]-HOP[0]),k=o.hopk??1;if(u>0&&u<1){rise=.16*k*4*u*(1-u);P.py+=rise*1.04;P.R[1]+=rise*1.5;P.L[1]+=rise*1.5}else if(u<=0)P.py-=.065*k*Math.sin(Math.PI*S(u*1.1+1));if(h>HOP[1]){const q=(h-HOP[1])/.34;P.py-=.105*k*Math.sin(Math.PI*Math.pow(S(q),.62));P.lean+=.07*k*Math.sin(Math.PI*S(q))}
+      if(rise)for(const[F,L]of[[FR,fr],[FL,fl]]){L[1]+=rise;F.w=0;F.pitch=Math.max(F.pitch,.42*Math.min(1,rise/.05))}}
     // leaning one way before the ball is hit: weight over, shoulders tipped, racket already going there
     {const q=this.sway,lx=(o.leanX||0)*(1-S((run-.4)*1.5));q.lx=o.fresh||q.lx==null?lx:q.lx+(lx-q.lx)*(1-Math.exp(-(o.dt||.016)/.09));if(Math.abs(q.lx)<.002)q.lx=0}const lx=this.sway.lx;
     if(lx){const k=lx,u=Math.abs(k),sd=Math.sign(k);P.px+=.17*k;P.roll-=.36*k;P.tw+=.42*k;P.hyaw+=.22*k;P.py-=.05*u;P.R=P.R.map((x,i)=>x+[.24*k,-.02*u,.02*u][i]);P.L=P.L.map((x,i)=>x+[.24*k,-.02*u,.02*u][i]);P.rd=P.rd.map((x,i)=>lerp(x,[sd*.85,.45,.3][i],u*.75))}
@@ -225,19 +242,22 @@ export class Person{
       for(const n of['tw','lean','roll','two','open','grip'])mix(n,w);for(const n of['py','px','pz'])mix(n,wl);
       const h=lerp(P.hyaw,Q.hyaw,wl);P.hyaw=S(h,P.tw-1.2,P.tw+1.2);
       if(this.life){const g=GRIP[q.id];P.gb=lerp(P.gb,g.b,w);P.ct=Math.max(P.ct,w*Math.exp(-Math.pow(f/.055,2)))}for(const n of['R','L','rd','rn'])P[n]=P[n].map((x,i)=>lerp(x,Q[n][i],w));if(this.life)P.L0=P.L;
-      if(o.fix){const d=rot(o.fix[0],o.fix[1],o.fix[2]).map((x,i)=>x/(i===1?sc.y:sc.x)),k=Math.exp(-Math.pow(f/(f<0?.085:.07),2)),kb=sm(-.42,-.08,f)*(1-sm(.05,.4,f));P.px+=S(d[0],-.5,.5)*.3*kb;P.pz+=S(d[2],-.5,.5)*.3*kb;const dy=S(d[1],-.6,.5);P.py+=dy*(dy<0?.38:.12)*kb;P.lean+=(dy<0?-dy*.35:0)*kb+S(d[2],0,.5)*.35*kb;const aim=P.R.map((x,i)=>x+P.rd[i]*.56+d[i]*k),tip=P.rd[1]+S(d[1],-.8,.5)*.85*k,n=Math.hypot(P.rd[0],tip,P.rd[2])||1;P.rd=[P.rd[0]/n,tip/n,P.rd[2]/n];P.R=aim.map((x,i)=>x-P.rd[i]*.56)}
+      const fix=q.fix||(q===o.st[0]?o.fix:null);if(fix){const d=rot(fix[0],fix[1],fix[2]).map((x,i)=>x/(i===1?sc.y:sc.x)),k=Math.exp(-Math.pow(f/(f<0?.085:.07),2)),kb=sm(-.42,-.08,f)*(1-sm(.05,.4,f));P.px+=S(d[0],-.5,.5)*.3*kb;P.pz+=S(d[2],-.5,.5)*.3*kb;const dy=S(d[1],-.6,.5);P.py+=dy*(dy<0?.38:.12)*kb;P.lean+=(dy<0?-dy*.35:0)*kb+S(d[2],0,.5)*.35*kb;const aim=P.R.map((x,i)=>x+P.rd[i]*.56+d[i]*k),tip=P.rd[1]+S(d[1],-.8,.5)*.85*k,n=Math.hypot(P.rd[0],tip,P.rd[2])||1;P.rd=[P.rd[0]/n,tip/n,P.rd[2]/n];P.R=aim.map((x,i)=>x-P.rd[i]*.56)}
       if(f>-.02&&f<.13&&o.touch)hold=o.touch;
     }
+    if(o.watch&&o.ball){const q=rot(o.ball.x-r.position.x,0,o.ball.z-r.position.z),a=Math.atan2(q[0],q[2]),d=S(Math.atan2(Math.sin(a-P.tw),Math.cos(a-P.tw)),-1.25,1.25);P.tw+=d*.55*o.watch;P.hyaw+=d*.22*o.watch}
+    let look=null;for(const q of o.acts||[]){const A=ACTS[q.k]?.(q.u);if(!A)continue;const len=q.len||A.len,w=sm(0,q.in||.26,q.u)*(1-sm(len-.28,len,q.u))*(1-act*.9);if(w<=0)continue;for(const n of['py','lean','two','open'])P[n]=lerp(P[n],A[n]??(n==='two'?0:P[n]),w);P.tw=lerp(P.tw,ly+(A.tw||0),w);P.roll=lerp(P.roll,0,w);for(const n of['R','L','rd','rn'])if(A[n]){const X=W(...A[n],1);P[n]=P[n].map((x,i)=>lerp(x,X[i],w))}if(A.hp!=null)look=[A.hy||0,A.hp,w]}
+    if(this.life&&(rx>.01||o.acts?.length))P.L0=P.L;
     if(this.life)for(const q of o.st||[])if((q.id==='serve'||q.id==='smash')&&Math.abs(q.f)<.3)P.py-=.105*Math.exp(-Math.pow(q.f/(q.f<0?.075:.10),2));   // longer arms reach the same ball from a little lower
     // hips can only be as high as the planted legs allow. Heels come up before a leg over-stretches
     const hipAt=sd=>{const cc=Math.cos(P.hyaw),ss=Math.sin(P.hyaw);return[P.px+sd*.095*cc,P.py-.05,P.pz-sd*.095*ss]},LM=.925;
-    const py0=P.py;for(const[F,L,sd]of[[FR,fr,-1],[FL,fl,1]])if(F.w>0){const h=hipAt(sd),d=Math.hypot(h[0]-L[0],h[2]-L[2]),top=.085+.10+Math.sqrt(Math.max(.05,LM*LM-d*d))+.05;P.py=Math.min(P.py,Math.max(.68,lerp(P.py,top,F.w*(1-.7*S((d-.62)/.4)))))}
+    const py0=P.py;for(const[F,L,sd]of[[FR,fr,-1],[FL,fl,1]])if(F.w>0){const h=hipAt(sd),d=Math.hypot(h[0]-L[0],h[2]-L[2]),top=.085+.10+Math.sqrt(Math.max(.05,LM*LM-d*d))+.05;P.py=Math.min(P.py,Math.max(.56,lerp(P.py,top,F.w*(1-.7*S((d-.62)/.4)))))}
     {const q=this.sway,dn=py0-P.py;q.py=o.fresh?dn:q.py+(dn-q.py)*(1-Math.exp(-q.d/.04));P.py=py0-q.py}
     const ank=(F,L,sd)=>{const h=hipAt(sd),y=F.yaw-yaw;let p=F.pitch,A;for(let i=0;i<12;i++){const f=.13*(1-Math.cos(p)),up=.085*Math.cos(p)+.13*Math.sin(Math.max(0,p));A=[L[0]+Math.sin(y)*f,L[1]+up,L[2]+Math.cos(y)*f];if(F.w<.5||p>.85||Math.hypot(h[0]-A[0],h[1]-A[1],h[2]-A[2])<LM)break;p+=.08}return[...A,Math.atan2(Math.sin(y),Math.cos(y)),p]};
     P.fA=ank(FR,fr,-1);P.fB=ank(FL,fl,1);
     // eyes on the ball. The head keeps still on the contact point through the hit
     const tg=hold||o.gaze||o.ball;if(tg){const q=rot(tg.x-r.position.x,tg.y,tg.z-r.position.z),hx=P.px+Math.sin(P.tw)*.05,d=[q[0]/sc.x-hx,q[1]/sc.y-(P.py+.98),q[2]/sc.z-P.pz];let[x,y,z]=d;const c1=Math.cos(-P.tw),s1=Math.sin(-P.tw);[x,z]=[x*c1+z*s1,-x*s1+z*c1];const c2=Math.cos(-P.lean),s2=Math.sin(-P.lean);[y,z]=[y*c2-z*s2,y*s2+z*c2];
-      const ty=Math.atan2(x,Math.max(z,-.4)),tp=-Math.atan2(y,Math.hypot(x,z)),e=this.eye??={y:0,p:0,vy:0,vp:0},gy=S(ty,-1.42,1.42),gp=S(tp,-.95,.75);if(o.fresh){e.y=gy;e.p=gp;e.vy=e.vp=0}else{const W=26,n=3,h=Math.min(.05,o.dt||.016)/n;for(let i=0;i<n;i++){e.vy+=((gy-e.y)*W*W-2*W*e.vy)*h;e.y+=e.vy*h;e.vp+=((gp-e.p)*W*W-2*W*e.vp)*h;e.p+=e.vp*h}}P.hy=e.y;P.hp=e.p;o.gazeX=S(ty-e.y,-.4,.4)}
+      const ty=Math.atan2(x,Math.max(z,-.4)),tp=-Math.atan2(y,Math.hypot(x,z)),e=this.eye??={y:0,p:0,vy:0,vp:0},gy=lerp(S(ty,-1.42,1.42),look?look[0]:0,look?look[2]:0),gp=lerp(S(tp,-.95,.75),look?look[1]-P.lean*.4:0,look?look[2]:0);if(o.fresh){e.y=gy;e.p=gp;e.vy=e.vp=0}else{const W=26,n=3,h=Math.min(.05,o.dt||.016)/n;for(let i=0;i<n;i++){e.vy+=((gy-e.y)*W*W-2*W*e.vy)*h;e.y+=e.vy*h;e.vp+=((gp-e.p)*W*W-2*W*e.vp)*h;e.p+=e.vp*h}}P.hy=e.y;P.hp=e.p;o.gazeX=S(ty-e.y,-.4,.4)}
     this.act=act;this.apply(P,o);
   }
   apply(P,o){

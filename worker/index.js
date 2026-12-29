@@ -24,8 +24,8 @@ function rate(p,m,old){
   const{n,end}=replay(m,c);if(n>o.counted){
     if(!o.foe){o.e=Elo.fresh(o.e);const want=c?Cups.foe(c,m.rd,o.e.r,o.e.n,Elo):m.mode==='set'?Elo.foe(o.e.r,star,o.e.n,+m.up||0,lv):m.mode==='daily'?Elo.daily(o.e.r,o.e.n):lim(Math.round(+m.foe)||1000,580,1510),said=Math.round(+m.foe)||0;o.foe=Math.abs(said-want)<=60?said:want}
     // a match from before they chose a new level doesn't move the new one
-    if(!(lv&&when(m.at)<lv.at))for(const q of m.pts.slice(o.counted,n))o.e=Elo.point(o.e,o.foe,!!q?.won,m.mode==='duel'?0:Elo.ease(o.e,o.foe),Elo.settling(lv,o.e.n));o.counted=n}
-  const quiet=lv?.low&&Elo.settling(lv,n0);      // somebody who just stepped down a level stays off the daily and weekend boards until it fits
+    if(!(lv&&when(m.at)<lv.at))for(const q of m.pts.slice(o.counted,n))o.e=Elo.point(o.e,o.foe,!!q?.won,m.mode==='duel'?0:Elo.ease(o.e,o.foe,lv),lv);o.counted=n}
+  const quiet=lv?.low&&!Elo.counts(lv,n0);      // somebody who just stepped down a level stays off the daily and weekend boards until it fits
   if(end&&m.over){o.done=1;end.won?o.w=1:o.l=1;const now=Date.now(),day=+m.day;if(m.mode==='daily'&&day>=ymd(now-7*DAY)&&day<=ymd(now+DAY)&&!quiet)o.day={day,us:end.us,him:end.him,score:shotScore(m)};if(c?.id==='week'&&m.first&&Math.abs(m.wk-Cups.week(ymd(now)).n)<2&&!quiet)o.cup={wk:m.wk,rd:m.rd,run:String(m.run||'').slice(0,20),won:end.won?1:0,score:shotScore(m)}}
   return o}
 const json=(o,status=200,h={})=>new Response(typeof o==='string'?o:JSON.stringify(o),{status,headers:{'content-type':'application/json','cache-control':'no-store','x-content-type-options':'nosniff',...h}});
@@ -53,7 +53,7 @@ function choose(b,p){const s=b.save&&typeof b.save==='object'&&!Array.isArray(b.
 const saveOf=s=>{const t=JSON.stringify(s&&typeof s==='object'&&!Array.isArray(s)?s:{});if(t.length>6e4)bad(413,'That was too big to save.');return t},when=v=>Math.min(Date.now()+DAY,Math.max(0,+v||Date.now()));
 
 // a level you chose has to fit before it counts on the board: about two matches
-const FITS=`coalesce(n-json_extract(save,'$.lv.n'),${TUNE.elo.settle})>=${TUNE.elo.settle}`;
+const FITS=`coalesce(n-json_extract(save,'$.lv.n'),${TUNE.elo.board})>=${TUNE.elo.board}`;
 // somebody using the phone app by the deadline is a founding player
 const early=req=>APPS.includes(req.headers.get('origin'))&&Date.now()<Gate.end?'founder':null;
 const R={

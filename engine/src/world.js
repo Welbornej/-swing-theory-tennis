@@ -5,7 +5,7 @@ import{S,lerp,sm,C,mixc,rng,paint,flatUV,put,join,ball as orb,cap,loft,soft,canv
 import{hat}from'./head.js';
 import{LIFE,load as body3,HOOK}from'./life.js';
 import{Person,mats,MAT,kitMat}from'./person.js';
-import{Plan,STROKE,stroke,sweet,shift}from'./motion.js';
+import{SLIDE,Plan,STROKE,stroke,sweet,shift}from'./motion.js';
 import{CHIP,LOBBO,CAST,CROWD,PLAYERS}from'./cast.js';
 import{EMOTE,META,SHOOT}from'./emotes.js';import{META2}from'./emotes2.js';import'./props2.js';Object.assign(META,META2);
 import{FX}from'./fx.js';
@@ -262,12 +262,19 @@ function serveFeet(w,A){const q=actor(w),g=n=>{const r=STROKE.serve[n][0],c=Math
 function still(w,A,id,f){const key=[w,A.map(v=>v.toFixed(2)),id,ven,whoId,rivId].join();const pl=still_[key]??=plan(w,{at:()=>A,T:2,feet:null,hit:f==null?null:{id,t:2,at:A}});return{plan:pl,tau:f==null?0:2+f,st:f==null?[]:[{id,f}]}}
 function plan(w,o){const q=actor(w),l=q.p.last,pl=new Plan({...o,face:o.face??q.face,s:q.w,feet:o.feet===null||!l||l.cut?null:l.feet});pl.id=++planN;return pl}
 const _bv=new V3;
+// a sliding shoe leaves a line on the court. It fades over a few seconds. Clay shows it best
+const CLAY={paris:['#f6c3a0','#eab18c'],beach:['#9c6f38','#ecd2a2']},SKN2=160,_sm=new T.Matrix4,_sq=new T.Quaternion,_sv=new V3,_ss=new V3,UPV=new V3(0,1,0);
+function skids(){if(hud.skid)return hud.skid;const g=new T.PlaneGeometry(1,1);g.rotateX(-Math.PI/2);const m=new T.InstancedMesh(g,new T.MeshBasicMaterial({color:'#ffffff',transparent:true,opacity:1,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}),SKN2);m.instanceColor=new T.InstancedBufferAttribute(new Float32Array(SKN2*3),3);
+  const al=new T.InstancedBufferAttribute(new Float32Array(SKN2),1);g.setAttribute('al',al);m.material.onBeforeCompile=q=>{q.vertexShader='attribute float al;varying float vAl;\n'+q.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvAl=al;');q.fragmentShader='varying float vAl;\n'+q.fragmentShader.replace('#include <opaque_fragment>','diffuseColor.a*=vAl;\n#include <opaque_fragment>')};m.frustumCulled=false;m.renderOrder=1;scene.add(m);return hud.skid={m,al,L:Array.from({length:SKN2},()=>({l:0})),i:0,g}}
+function skidAt(a,b,k){const K=skids(),d=Math.hypot(b.x-a.x,b.y-a.y);if(d<.004)return;const i=K.i=(K.i+1)%SKN2;_sq.setFromAxisAngle(UPV,Math.atan2(b.x-a.x,b.y-a.y));_sm.compose(_sv.set((a.x+b.x)/2,.012,(a.y+b.y)/2),_sq,_ss.set(.12*(.6+.4*k),1,d+.002));K.m.setMatrixAt(i,_sm);K.m.instanceMatrix.needsUpdate=true;K.L[i].l=1;K.L[i].k=k*(CLAY[ven]?.56:.17);const c=C(CLAY[ven]?CLAY[ven][0]:'#101830');K.m.instanceColor.setXYZ(i,c.r,c.g,c.b);K.m.instanceColor.needsUpdate=true}
+function skidFade(dt){const K=hud.skid;if(!K)return;let any=false;for(let i=0;i<SKN2;i++){const q=K.L[i];if(q.l>0){q.l=Math.max(0,q.l-dt/5);any=true}K.al.setX(i,(q.k||0)*Math.min(1,q.l*2.2))}K.al.needsUpdate=true;K.m.visible=any}
 function player(p,o,T0,me,b,dt){
   const m=o.mo,q=actor(me?'you':'opp'),xy=m.plan.at(m.tau);p.place(xy[0],0,xy[1],q.s,q.face);p.root.updateMatrixWorld();
   {const s=m.st?.[0],f=s?.f??null;if(f!=null&&p.fWas!=null&&f<p.fWas-.12)p.nth=(p.nth||0)+1;p.fWas=f}        // the same stroke twice in a row is still a new swing
   const tau=m.tau;p.play({...m,t:T0,dt,ball:b,gaze:m.gaze?_bv.set(m.gaze[0],m.gaze[2]+GB,m.gaze[1]):null,touch:m.touch?new V3(m.touch[0],m.touch[2]+GB,m.touch[1]):null,fix:m.fix?[m.fix[0],m.fix[2],m.fix[1]]:null,key:(m.ep||'')+(m.idle||'')+(m.st||[]).map(s=>s.id).join()+'#'+p.nth,melt:(m.st?.[0]?.f>-.2&&m.st[0].f<.1)?.085:.2,fresh:hud.fresh||p.last?.cut,brow:o.brow,eyes:o.eyes});
   const f=n=>{const u=m.plan.foot(n,tau);return[u.x,u.y,u.yaw]};p.last={feet:{R:f('R'),L:f('L')},x:xy[0],y:xy[1]};
-  p.mood(o.mood||(p.act>.5?'grit':Math.hypot(...m.plan.vel(tau))>4?'oh':'set'));blobAt(xy[0],xy[1],1.5*q.s,m.plan.hop&&tau>m.plan.hop[0]&&tau<m.plan.hop[1]?.25:0);o.x=xy[0];o.y=xy[1];
+  for(const n of'RL'){const u=m.plan.foot(n,tau),L=p.skid??={};if(u.slide&&u.h<.02&&u.v*q.w>1.1&&tau>(L[n]?.t??-9)-.5){const b=L[n];if(b&&Math.hypot(u.x-b.x,u.y-b.y)<.5&&tau>b.t){skidAt(b,u,u.w>.5?1:.55);if(CLAY[ven]&&Math.random()<dt*(u.w>.5?26:12))puff(u.x,.05,u.y,u.w>.5?3:2,CLAY[ven][1],.6,.062)}L[n]={x:u.x,y:u.y,t:tau}}else if(!u.slide)L[n]=null}
+  p.mood(o.mood||(p.act>.5?'grit':Math.hypot(...m.plan.vel(tau))>4?'oh':'set'));blobAt(xy[0],xy[1],1.5*q.s,m.hop>-.13&&m.hop<.15?.25:0);o.x=xy[0];o.y=xy[1];
   swish(me?0:1,p,m,q);
 }
 // the racket leaves a pale sweep in the air when it's moving fast
@@ -410,7 +417,7 @@ function draw(o,T0,dt=.016){
     fov=30;const d=hs/(Math.tan(fov/114.592)*Math.min(.8*W/H,.9)),z=(top.z+ba.z)/2,zr=(top.x+ba.x)/2*Math.sin(az)+z*Math.cos(az),cx=(x0+x1)/2;lk.set(cx*Math.cos(az)+zr*Math.sin(az),(y0+y1)/2,-cx*Math.sin(az)+zr*Math.cos(az));pos.set(lk.x+Math.sin(az)*d,lk.y,lk.z+Math.cos(az)*d);hud.net.visible=false;env.sg.visible=true;foc=d;rg=2.2;am=.010;vg=.30;bar=0;
     // nobody in the seats gets to stand in front of the lens
     const dir=lk.clone().sub(pos).normalize(),dep=q=>q.clone().sub(pos).dot(dir);cam.near=S(Math.min(dep(top)-1.1,dep(ba)-.8,dep(mid)-.8,pos.y/Math.tan(fov/114.592)*.96),.1,60)}
-  const nr=cam.near;aimCam(pos,lk,fov);if(roll){cam.rotateZ(roll);cam.updateMatrixWorld()}hud.fxs.begin();for(const q of hud.emfx){if(q.sig&&o.cam?.w>.3)for(const e of q[0]){if(e[7])continue;const d=Math.hypot(e[1]-cam.position.x,e[2]-cam.position.y,e[3]-cam.position.z);e[4]*=S((d-.8)/4.6,.08,1)}hud.fxs.add(...q,cam)}waveMesh(o.sig);haloAt(o.sig,b);hud.fxs.end();dust(dt);shade();render(foc,rg,am,vg,bar);if(nr!==NEAR){cam.near=NEAR;cam.updateProjectionMatrix()}look1();tick++;sized(playK);
+  const nr=cam.near;aimCam(pos,lk,fov);if(roll){cam.rotateZ(roll);cam.updateMatrixWorld()}hud.fxs.begin();for(const q of hud.emfx){if(q.sig&&o.cam?.w>.3)for(const e of q[0]){if(e[7])continue;const d=Math.hypot(e[1]-cam.position.x,e[2]-cam.position.y,e[3]-cam.position.z);e[4]*=S((d-.8)/4.6,.08,1)}hud.fxs.add(...q,cam)}waveMesh(o.sig);haloAt(o.sig,b);hud.fxs.end();skidFade(dt);dust(dt);shade();render(foc,rg,am,vg,bar);if(nr!==NEAR){cam.near=NEAR;cam.updateProjectionMatrix()}look1();tick++;sized(playK);
 }
 const breath=()=>new Promise(r=>setTimeout(r,0));
 const sky0=()=>{const pm=new T.PMREMGenerator(ren);scene.environment=pm.fromScene(new RoomEnvironment,.04).texture;pm.dispose()};
@@ -441,4 +448,4 @@ function pace(ms){if(!ready||ms>400)return;q0||=quality;slow=seen++?lerp(slow,Ma
 const shade=()=>{const n=EASE[lv][1];ren.shadowMap.autoUpdate=n<2;if(n>1&&(tick%n===0||hud.fresh))ren.shadowMap.needsUpdate=true};
 const headAt=w=>{const p=w==='y'?cast.you:cast.opp,q=p.head.localToWorld(new V3(0,crown(p.c)+.05,0));return P(q.x,q.z,q.y)};
 const SCENES=Object.fromEntries(Object.entries(BENCH).map(([k,b])=>[k,{len:b.len,say:b.say,flash:b.flash}]));
-window.World={who,rival,need,loaded:(...a)=>a.every(has3),headAt,SCENES,EMOTES:META,SHOTS:SHOOT.length,start,revive,fit,set,draw,P,unP,pace,get ready(){return ready},get info(){return{...ren.info.render,mem:ren.info.memory}},ren:()=>ren,get q(){return quality},get ease(){return lv},get plain(){return plainer},set plain(v){plainer=v;looked=0;fit(W,H,true)},shot:()=>gl.toDataURL('image/jpeg',.86),size,get SY(){return SY},get SO(){return SO},spot,palm,go,plan,out,up,still,serveFeet,poof(x,y,n=9,sp=1){puff(x,.08,y,n,A.v.puff||'#ffffff',sp,.07)},get cast(){return cast},get cam(){return cam},get ball(){return hud.ball}};
+window.World={slide:k=>SLIDE[k],who,rival,need,loaded:(...a)=>a.every(has3),headAt,SCENES,EMOTES:META,SHOTS:SHOOT.length,start,revive,fit,set,draw,P,unP,pace,get ready(){return ready},get info(){return{...ren.info.render,mem:ren.info.memory}},ren:()=>ren,get q(){return quality},get ease(){return lv},get plain(){return plainer},set plain(v){plainer=v;looked=0;fit(W,H,true)},shot:()=>gl.toDataURL('image/jpeg',.86),size,get SY(){return SY},get SO(){return SO},spot,palm,go,plan,out,up,still,serveFeet,poof(x,y,n=9,sp=1){puff(x,.08,y,n,A.v.puff||'#ffffff',sp,.07)},get cast(){return cast},get cam(){return cam},get ball(){return hud.ball}};

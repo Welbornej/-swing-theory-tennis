@@ -3,7 +3,7 @@
    drawing the same frames again, without the pauses where the ball was waiting for you, and with the whole celebration at the end.
    The video is a recording of that, made on the phone. Nothing is sent anywhere. H is what it needs from the game */
 function Replay(H){
-  const CAP=17,CARD=1.7,HEAR=['hit','bounce','net','frame','cord','umpIn','line','cheer','groan','beat','sig','cue'];
+  const CAP=17,CARD=1.7,HEAR=['hit','bounce','net','frame','cord','slide','umpIn','line','cheer','groan','beat','sig','cue'];
   let cur=null,last=null,best=null,on=null,pre=[],wasT=0,wasK=null;
   // everything the court plays gets noted down too, so it can be heard again
   for(const n of HEAR){const f=Snd[n];if(f)Snd[n]=function(...a){if(cur&&cur.t>0&&!on)cur.S.push([cur.t,n,a]);return f.apply(Snd,a)}}
