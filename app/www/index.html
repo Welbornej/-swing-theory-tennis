@@ -1917,7 +1917,7 @@ function glide(a,v,b,t0,t1,Z){const D=Math.hypot(b[0]-a[0],b[1]-a[1])||.01,d=[(b
 const COAST=.17,left_=(c,t)=>!c?0:t<0?c.v*t:c.v*COAST*(1-Math.exp(-t/COAST));
 // does this run end in a slide? to the side only if the ball's on the side he's running to, and forward for anything short
 function slides(a,b,T0,fore,wing,me){const dx=b[0]-a[0],dy=b[1]-a[1],D=Math.hypot(dx,dy),v=D/Math.max(.25,T0-.45),up=me?-dy:dy,y=Math.abs(b[1]);if(T0<.62)return'';
-  if(y<8.4&&up>1.9&&up>Math.abs(dx)*.6&&v>2.3)return'D';return v>3.0&&Math.abs(dx)>2.1&&Math.abs(dx)>Math.abs(dy)*1.25&&dx*(me?1:-1)*(wing==='F'?1:-1)>0?'W':''}
+  if(y<8.4&&up>1.9&&up>Math.abs(dx)*.6&&v>2.3)return'D';return v>(me?3:3.6)&&Math.abs(dx)>2.1&&Math.abs(dx)>Math.abs(dy)*1.25&&dx*(me?1:-1)*(wing==='F'?1:-1)>0?'W':''}
 // running for a ball he can't get to, or thinks he might: full speed to the best place to meet it, a lunge if it's close, then he pulls up
 function hunt(P,t0,a,v,o={}){
   const L={...M.LEGS,...(o.legs||{})},m=M.meetAt(P,a,L,!!o.net);let react=L.react;if(!m.best)return{at:()=>a,miss:null};
