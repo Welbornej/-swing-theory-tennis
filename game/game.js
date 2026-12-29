@@ -33,7 +33,7 @@ const HUE={green:'purple',red:'black',Green:'Purple',Red:'Black'},hue=t=>st.cb?S
 const paint2=()=>{M.tint(st.cb);TONES[st.cb?1:0].forEach((c,i)=>TONE[i]=c)},recolor=()=>{st.cb=st.cb?0:1;paint2();if(g.k&&g.map&&mapOn())g.mapper=chart(g.k);save()};
 const key4=()=>`<span class="key4">${[[3,'Great shot'],[2,'Safe'],[1,'Risky'],[0,'Usually misses']].map(([i,t])=>`<span><i style="background:rgb(${M.TINT[i]})"></i>${t}</span>`).join('')}</span>`,cbBtn=()=>`<button class="quiet" data-cb="1">${st.cb?'Back to the usual colors':'Colors hard to tell apart?'}<small>${st.cb?'The map is set for color blindness':'Set the map for color blindness'}</small></button>`;
 const buzz=p=>{try{window.Native?Native.buzz(p):navigator.vibrate?.(p)}catch{}};
-const BUILD='2026-12-28h',LINK=/*LINK*/'https://claude.ai/artifact/4eupfkP8733wBUug9ropDo';
+const BUILD='2026-12-28i',LINK=/*LINK*/'https://claude.ai/artifact/4eupfkP8733wBUug9ropDo';
 const starsOf=id=>st.stars[id]|0,total=()=>TOUR.reduce((a,s)=>a+starsOf(s.id),0),need2=k=>BONUS.find(b=>b[1]===k)?.[0]||0;
 const has=k=>k==='chip'||k==='beach'||(k in CREW?starsOf(k)>0:TOUR.some(s=>s.ven===k)?starsOf(TOUR.find(s=>s.ven===k).id)>0:total()>=need2(k));
 const opened=i=>i===0||starsOf(TOUR[i].id)>0||starsOf(TOUR[i-1].id)>0,stop1=()=>TOUR.find((s,i)=>opened(i)&&!starsOf(s.id))||TOUR.reduce((a,b)=>starsOf(b.id)<starsOf(a.id)?b:a);
@@ -76,13 +76,13 @@ const ARC=(a,c,T,h)=>({Tc:T,T:T+1,B:[],top:20,at(t){const u=t/T;return[lerp(a[0]
 // the ball on its way to you: real flight from his strings to yours, bounce and all
 function feed(k){
   const m=st.ven;if(k.fly?.m===m)return k.fly;
-  const o=spot('you',plainOf(k)),c=[k.you[0],k.you[1],o[2]+(k.cz!=null&&!k.volley&&!k.smash?clamp(k.cz-o[2],-.5,.36):0)],so=spot('opp','serve'),a=k.why==='serve'?[k.from[0]+so[0],-OSVX+go('opp','serve',0)+so[1],so[2]]:k.p0||[k.from[0],-k.from[1],1.55];let f;
+  const o=spot('you',plainOf(k)),c=[k.you[0],k.you[1],o[2]*(k.cz!=null&&!k.volley&&!k.smash?clamp(k.h/.97,.5,1.42):1)],so=spot('opp','serve'),a=k.why==='serve'?[k.from[0]+so[0],-OSVX+go('opp','serve',0)+so[1],so[2]]:k.p0||[k.from[0],-k.from[1],1.55];let f;
   if(k.cord){const P=Phys.cord(a,k.land,{up:k.cord==='up',v:k.v}),t=k.quick,q=P.at(t),m=[c[0]-q[0],c[1]-q[1],c[2]-q[2]],w=P.at.bind(P),t0=P.cordT;P.at=v=>{const p=w(v),e=v<t0?0:sm(t0,t,v);return[p[0]+m[0]*e,p[1]+m[1]*e,Math.max(0,p[2]+m[2]*(P.B[0]&&v>P.B[0].t?sm(P.B[0].t,t,v):0))]};P.Tc=t;P.m=m;f=P}
   else if(k.quick&&k.v&&!k.volley){          // the very shot he hit, nudged a hair so it meets your strings
     const P=Phys.shot(a,k.land,{v:k.v,top:k.top,clr:.15,T:4,...(k.his==='high'?{el:.95}:k.his==='drop'?{el:k.el||.5}:{})}),t=P.B[0]?P.when(c[1],P.B[0].t+.02):null;if(t){const q=P.at(t),m=[c[0]-q[0],c[1]-q[1],c[2]-q[2]];if(Math.abs(m[0])<.55&&Math.abs(m[2])<.75&&t<(P.B[1]?.t??9)){P.Tc=t;const w=P.at.bind(P),u=v=>sm(.25,1,clamp(v/t,0,1));P.at=v=>{const p=w(v),e=u(v);return[p[0]+m[0]*e,p[1]+m[1]*e,Math.max(0,p[2]+m[2]*(v>P.B[0].t?sm(P.B[0].t,t,v):0))]};f=P}}}
   if(k.quick&&!f){const tp=k.top??200;f=k.volley?Phys.air(a,c,{T:k.quick,top:tp,v:[9,40]}):Phys.meet(a,c,{T:k.quick,top:tp,v:k.his==='short'||k.his==='drop'?[8,26]:k.his==='high'?[13,26]:[13,42],el:k.his==='high'?[.5,1.25]:k.his==='drop'?[-.05,1]:[-.2,.7],back:k.his==='short'||k.his==='drop'?[1,5]:[1.2,7.5],clr:tp>200?.35:.15})}
   if(f);else if(k.volley)f=Phys.air(a,c,{T:1.12,top:110});else if(k.smash)f=Phys.air(a,c,{T:2.1,top:-20,v:[9,24]});
-  else if(k.why==='serve')f=Phys.serveIn(a,c);
+  else if(k.why==='serve')f=Phys.serveIn(a,c,1+TUNE.fast.his*M.fast());
   else if(k.lobbed)f=Phys.meet(a,c,{T:2.55,top:120,el:[.5,1.25],v:[13,25],back:[2.4,5.2]});
   else if(k.why==='his')f=Phys.meet(a,c,{T:1.9,top:40,v:[9,22],el:[-.1,1],back:[1.8,4.4],clr:.5});
   else f=Phys.meet(a,c,{T:k.why==='mine'?1.55:1.75,top:210,v:[13,33],back:[2.6,6]});
@@ -173,8 +173,8 @@ function newMatch(mode,old){
   Snd.wake();if(!P3()){want=old?{mode,old}:mode;if(no3d)broken();else if($('again').hidden)wait('Walking out onto court');return}
   if(!World.loaded(st.who,rv)){wait(Talk.brag(rv).text);World.need([st.who,rv]).then(()=>{wait('');newMatch(mode,old)},()=>wait('The connection dropped. Try again.'));return}
   // lvl is the star you're playing for. foe is how strong that makes him for you, and it holds for the whole match
-  const star=stop?old?.lvl||(away?Math.min(3,starsOf(rv)+1):Math.max(1,starsOf(rv))):0,up=stop?old?.foe?old.up|0:st.hot|0:0,foe=X?X.foe||0:stop?old?.foe||M.Elo.foe(st.elo.r,star,st.elo.n|0,up,st.lv):mode==='daily'?M.Elo.daily(st.elo.r,st.elo.n|0):mode==='duel'?old.foe:0;
-  match={mode,up,riv:rv,ven:X?X.ven:D?homeOf(rv):away?old?.ven||stop.ven:old?.ven||null,foe,lvl:X?.lvl||star||(foe?Math.max(1,Math.round(M.Elo.at(foe))):2),elo0:st.elo.r,stop:away,time:D?.time,sig:0,av:[],duel:mode==='duel'?old:null,swapd,seed:D?D.seed:mode==='lesson'?LESSON_SEED:Math.floor(Math.random()*1e6)+1,ratings:['lesson','spins','train','daily','duel','drill','clutch'].includes(mode)||mode==='cup'&&st.cup.id==='week'?{...HOUSE}:mine(),pt:0,done:[],stats:{good:0,n:0},...(X?.m||{})};if(mode==='cup'&&st.cup.id==='week'&&!X.m.n)match.seed=st.cup.seed+st.cup.rd*101;
+  const star=stop?old?.lvl||(away?Math.min(3,starsOf(rv)+1):Math.max(1,starsOf(rv))):0,up=stop?old?.foe?old.up|0:st.hot|0:0,foe=X?X.foe||0:stop?old?.foe||M.Elo.foe(st.elo.r,star,st.elo.n|0,up,st.lv):mode==='daily'?M.Elo.daily(lvTie(),st.elo.n|0):mode==='duel'?old.foe:0;
+  match={mode,up,riv:rv,ven:X?X.ven:D?homeOf(rv):away?old?.ven||stop.ven:old?.ven||null,foe,lvl:X?.lvl||star||(foe?clamp(Math.round(M.Elo.at(foe)),1,3):2),elo0:st.elo.r,stop:away,time:D?.time,sig:0,av:[],duel:mode==='duel'?old:null,swapd,seed:D?D.seed:mode==='lesson'?LESSON_SEED:Math.floor(Math.random()*1e6)+1,ratings:['lesson','spins','train','daily','duel','drill','clutch'].includes(mode)||mode==='cup'&&st.cup.id==='week'?{...HOUSE}:mine(),pt:0,done:[],stats:{good:0,n:0},...(X?.m||{})};if(mode==='cup'&&st.cup.id==='week'&&!X.m.n)match.seed=st.cup.seed+st.cup.rd*101;
   if(stop&&!old?.games&&debut())match.c1=match.help=1;
   st.elo=M.Elo.fresh(st.elo);rivalNow();Rep.fresh();
   if(D)Object.assign(match,{games:[1,1],pts:[0,0],n:0,first:0,keys:[]});
@@ -184,7 +184,7 @@ function newMatch(mode,old){
 // how hard he plays, set again before every point. A friend's challenge is the same for both of you, so nobody gets help there
 function rivalNow(){const easy=['lesson','spins','train'].includes(match.mode);match.ease=easy||['duel','drill','clutch'].includes(match.mode)?0:M.Elo.ease(st.elo,match.foe||match.lvl,st.lv);match.lock=focus();fitSize();M.rival(match.riv,easy?0:match.lvl,match.ease,easy?0:match.foe,match.lock,easy?0:drill()||esc_()?1:M.pace(match.dp?.[0]|0,match.dp?.[1]|0),match.dp?.[2]||0)}
 // the higher your level, the smaller everybody is, so there's more court to run and more of it to hit into. It's set once a match. Lessons and drills stay at full size
-function fitSize(){const m=match,k=m&&set()?m.sz??=M.sizeOf(m.mode==='duel'?m.foe+60:st.elo.r):1;M.size(k);Phys.size(k);World.size?.(k)}
+function fitSize(){const m=match,k=m&&set()?m.sz??=M.sizeOf(m.mode==='duel'?m.foe+60:lvPlay()):1;M.size(k);Phys.size(k);World.size?.(k)}
 /* ---------- locked in ----------
    Once a match, when he needs just one more point for the game, you get more time and a steadier hand. A strong rival gets the same on your game point.
    One of you at a time, and yours comes first. Practice, drills and the escape room are left alone */
@@ -210,7 +210,7 @@ function labBall(c,k){
 function openBall(k){
   StarCam.stop();if(starUp()&&!g.log.length)match.sig=TUNE.star.need;g.cordT=0;  g.ask=0;  g.k=k;g.phase=k.why==='toss'?'aim':'in';g.t=0;g.trail=[];g.swung=null;g.hopped=false;g.pp=0;if(!(k.why==='toss'&&k.no===1&&g.mv))moveIn(k);g.sig=false;g.ring=g.res=g.pick=g.aim=g.best=g.goal=g.ex=g.fin=null;g.tossT=null;g.cstep=0;g.frozen=false;g.tip=g.word=null;g.waiting=false;g.opts=M.options(k);
   if(k.why!=='toss'){if(!lesson()&&Math.random()<(k.why==='serve'?.6:.28))Snd.line(match.riv,'g',.34);Snd.hit(k.why==='serve'?1.15:k.why==='his'||k.lobbed?.75:.95);if(!lesson())call(k.smash?'Short lob, smash it':k.lobbed?'Lob, get back':k.his==='drop'?'Drop shot!':'',null,true)}
-  g.deep=deepNow(k);
+  g.deep=deepNow(k);g.suit=null;
   if(!lesson())g.tap=g.pow=null;g.pos=g.fate=g.dest=null;g.need=g.asked=false;g.nag=0;g.told=0;g.raw=null;g.skip=[0,0,0];g.solver=M.search(k);phaseIn(k);ui();
 }
 /* ---------- pushed deep: he's way behind his baseline, so the front of his court is a long run away ----------
@@ -219,6 +219,9 @@ function deepNow(k){if(k.why==='toss'||lesson()||g.sig)return null;const P=k.pat
 function deepUI(e,tau){const d=g.deep;if(!d||g.pick||!Art.label)return;const a=clamp((tau-.12)/.18,0,1),q=World.headAt('opp');if(a<=0)return;const c=Art.c;c.save();c.globalAlpha=a;
   if(d.on&&!match?.dark&&mapShown()&&!g.aim){const u=.5+.5*Math.sin(T*6);c.globalAlpha=a*(.55+.45*u);Art.frame4([[-4.1,-.35,0],[4.1,-.35,0],[4.1,-3.7,0],[-4.1,-3.7,0]],a*(.45+.45*u),'#7fe3ff');c.globalAlpha=a*.9;Art.arrow([e.x,e.y+.5],[lerp(e.x,d.o.tx,.8),-3.9],'#7fe3ff',3,true);c.globalAlpha=a;const p=Art.P(d.o.tx,-d.o.ty);Art.label(p[0],p[1]+30,'Drop shot','#10264a',14,'#7fe3ff')}
   Art.label(q[0],q[1]-8-6*(1-a),'Pushed deep','#10264a',14,'#7fe3ff');c.restore()}
+/* ---------- low or high: the spin that suits the height you'll hit it at (TUNE.height). In between it's topspin, so nothing needs saying ---------- */
+const suitNow=k=>k.why==='toss'||k.volley||k.smash||k.his==='drop'||lesson()||lessonSpin()?null:M.suits(k.h??1,'slice')>.5?'slice':k.ph!=='def'&&M.suits(k.h??1,'flat')>.5?'flat':null;
+function suitUI(k,tau){const s=g.pick?null:g.suit??=suitNow(k)||'none',a=clamp((tau-.1)/.16,0,1);if(!s||s==='none'||a<=0||!Art.label)return;const y=g.mv.you.at(tau),q=Art.P(y[0],y[1]),c=Art.c;c.save();c.globalAlpha=a;Art.label(q[0],Math.min(q[1]+Math.max(26,q[2]*.55),Art.size()[1]-10)+8*(1-a),s==='slice'?'Low ball: slice':'High ball: flat','#10264a',14,s==='slice'?'#86dcff':'#ffffff');c.restore()}
 /* ---------- defend, rally, attack: the glow under your feet, and the map on his side ---------- */
 const PHASE={def:['Defend','#4db4ff'],neu:['Neutral','#ffffff'],att:['Attack!','#ffc21a']},mapOn=()=>!lesson()&&!match?.dark&&(drill()||tips()||TUNE.map.show==='always'||TUNE.map.show!=='never'&&(tie()||(match?.lvl||2)<2));
 // the map steps back once you're winning: two points in hand and it starts to fade, five and it's a hint. Lose a few and it's back
@@ -337,7 +340,7 @@ function leave(o,k,r){
   if(o.kind==='drop')return{el:M.dropEl(k,o,r.weak),top:r.weak?-110:-210,clr:.18};
   if(k.smash)return{v:o.sp*(r.next?.98:1.2)*w,top:fl?30:sl?-60:140,clr:.05};
   if(k.volley)return{v:o.sp*1.12*w,top:sl?-120:fl?-40:120,clr:.1};
-  if(o.kind==='angle'&&!sl&&!fl)return{v:o.sp*TUNE.ball.topV*w,top:TUNE.angle.spin*(r.weak?.7:1),clr:r.weak?.7:TUNE.angle.clear};      // quick and low over the net, with enough spin to dip in short
+  if(!sl&&!fl&&o.kind!=='feet'){const T=TUNE.top,q=M.wideTop(r.x??o.tx);return{v:o.sp*TUNE.ball.topV*w,top:lerp(...T.spin,q)*(r.weak?.7:1),clr:r.weak?.7:lerp(...T.clear,q)}}      // down the middle there's room over the net. Out wide it leaves flat and fast, and the spin makes it dip
   return{v:o.sp*(sl?TUNE.ball.sliceV:fl?TUNE.ball.flatV:TUNE.ball.topV)*w,top:(fl?40:sl?-215:TUNE.ball.topSpin)*(r.weak?.7:1),clr:r.weak?.9:o.kind==='feet'?.12:fl?.10:sl?.2:.7};
 }
 // where he gets his racket on it
@@ -355,7 +358,7 @@ function launch(tau){
   g.ts=Ts/g.Tc;g.chase=chase({...s,by:a[1]},r,o);call('');Snd.hush(!!r.end&&!r.he);g.evT=g.keyT=null;g.hopped=false;
   g.fin=g.mvIn=g.yp=null;const he=!!r.he&&!r.fault;if(he){g.pos=g.fate=null;g.asked=false;g.dest=M.backAt(k,o,r,M.drift(k,o,r));g.need=lesson()&&!spins()&&g.log.length===2;g.held=false;if(spins())spinMeasure()}
   if((r.end&&!he)||r.fault){g.phase='fin';g.fin=finale();g.beat=0;g.evi=0;g.cam=0}else g.phase='out';moveOut(tau);ui();
-  if(r.end!=='frame')Snd.hit((o.kind==='drop'?.6:o.spin==='power'?1.7:o.spin==='flat'||o.kind==='flat'||k.smash?1.3:1)*(g.big?1.12:1));if(g.big)Snd.sweet();if(!g.sig&&!lesson()&&Math.random()<(o.spin==='power'||k.smash?1:k.why==='toss'?.6:g.big?.5:.28))Snd.line(st.who,'g',.55);if(g.sig){call(SIG[st.who].name+'!',SIG[st.who].line,!StarCam.on);if(StarCam.on)$('call').className='in star';Snd.sig(st.who);Snd.line(st.who,'x',1,.05)}if(g.log.at(-1).late){call('Too slow!','Pick a spot sooner.',true);g.tl=T}
+  if(r.end!=='frame')Snd.hit((o.kind==='drop'?.6:o.spin==='power'?1.7:o.spin==='flat'||o.kind==='flat'||k.smash?1.3:1+.22*(o.wd||0))*(g.big?1.12:1));if(g.big)Snd.sweet();if(!g.sig&&!lesson()&&Math.random()<(o.spin==='power'||k.smash?1:k.why==='toss'?.6:g.big?.5:.28))Snd.line(st.who,'g',.55);if(g.sig){call(SIG[st.who].name+'!',SIG[st.who].line,!StarCam.on);if(StarCam.on)$('call').className='in star';Snd.sig(st.who);Snd.line(st.who,'x',1,.05)}if(g.log.at(-1).late){call('Too slow!','Pick a spot sooner.',true);g.tl=T}
 }
 const chased=t=>at(g.chase,Math.max(0,t)*g.ts);
 /* ---------- where both players go, and when they swing ---------- */
@@ -574,7 +577,7 @@ function umpPoint(r){const e=r.end,q=Math.random(),any=(...L)=>L[Math.floor(Math
 let bad=0,poster=3;
 function step(dt){
   if(drill()){if(g.hold>0){g.hold-=dt;return}if(drillStep())return}
-  const ph=g.phase;if(LAB){if(g.done)return;if(g.hold>0){g.hold-=dt;dt=0}}if(ph==='in'||ph==='out')dt*=TUNE.clock.tempo;if((ph==='in'||ph==='aim')&&!g.pick)g.ask+=DT;if(g.sig&&!calm){if((ph==='in')&&g.pick&&g.hitIn<.22)dt*=.42;else if((ph==='out'||ph==='fin')&&g.t<.34)dt*=lerp(.28,1,sm(.12,.34,g.t))}
+  const ph=g.phase;if(LAB){if(g.done)return;if(g.hold>0){g.hold-=dt;dt=0}}if(ph==='in'||ph==='out')dt*=TUNE.clock.tempo*(1+TUNE.fast.tempo*M.fast());if((ph==='in'||ph==='aim')&&!g.pick)g.ask+=DT;if(g.sig&&!calm){if((ph==='in')&&g.pick&&g.hitIn<.22)dt*=.42;else if((ph==='out'||ph==='fin')&&g.t<.34)dt*=lerp(.28,1,sm(.12,.34,g.t))}
   if(match)camStep();if(g.auto>0&&(ph==='final'||ph==='result'))autoStep();if(['in','out','fin'].includes(ph))scrape(ph);
   if(ph==='intro'){if(starUp())fill();g.t+=dt;if(g.t>(lesson()?2.4:match.news||match.c1?3:match.lock?(st.lockN|0)<3?2.6:2:train()?match.gate?3.6:3:set()?match.pts[0]+match.pts[1]?$('odds').hidden?1:1.4:1.6:1.9)){call('');oddsOff();g.t=0;if(g.k.why==='toss')openBall(g.k);else g.phase='toss'}}
   else if(ph==='toss'){g.t+=dt*(train()?.85:1);if(g.t>1.5)openBall(g.k)}
@@ -702,7 +705,7 @@ function paint(){
   if(ph==='in'){
     const F=feed(k),tau=warp(g.t,WIN(k),F.Tc),b=F.at(tau),f=phase(),m=g.mv;push(b);Art.trailCol=null;
     return scene({opp:man('opp',tau,m.opp.id,tau,{fix:m.opp.fix,touch:F.p0,lean:going(k,clamp(tau/F.Tc,0,1)*k.T).l,hop:preHop(f)}),ball:b,spin:F.B[0]&&tau>F.B[0].t?260:F.top,trail:g.trail,
-      under:aimUnder,over(){aimOver();deepUI({x:m.opp.at(tau)[0],y:m.opp.at(tau)[1]},tau);if(g.phNew&&T-g.phT<1&&!lesson()){const[w,c]=PHASE[g.ph],y=m.you.at(tau),q=Art.P(y[0],y[1],2.5);Art.pop(w,c,(T-g.phT)*.9,[q[0],q[1]-30])}},hud:bar3,you:man('you',tau,g.swung?.id||m.you.id,f,{fix:g.swung?.fix,hop:tau})})}
+      under:aimUnder,over(){aimOver();deepUI({x:m.opp.at(tau)[0],y:m.opp.at(tau)[1]},tau);suitUI(k,tau);if(g.phNew&&T-g.phT<1&&!lesson()){const[w,c]=PHASE[g.ph],y=m.you.at(tau),q=Art.P(y[0],y[1],2.5);Art.pop(w,c,(T-g.phT)*.9,[q[0],q[1]-30])}},hud:bar3,you:man('you',tau,g.swung?.id||m.you.id,f,{fix:g.swung?.fix,hop:tau})})}
   if(ph==='out'||ph==='fin'||ph==='fault'||ph==='after'){
     const r=g.res,o=g.o,f=g.fin,sv=k.why==='toss',t=ph==='out'||ph==='fin'?g.t:f.T+(ph==='fault'||g.plain?g.t:0),u=clamp(t/g.Tc,0,1),m=g.mv;
     let b=f?f.ball(t):g.fly.at(t);Art.trailCol=g.sig?SIG[st.who].trail:o.late?null:{top:'#ffb347',slice:'#86dcff',flat:'#ffffff',power:'#ff5a3c'}[o.spin];
@@ -808,7 +811,7 @@ const netSay=k=>{if(k.why==='toss'||k.volley||k.smash||k.path.at(-1)[3]>=8)retur
 const LOBSAY='Flick up or down to lob over him. A tap goes right at him.';
 const dropSay=k=>{if(k.his==='drop'&&!k.cord){const in_=k.path.at(-1)[3]<9.5;return match?.dark?'He dropped it short. Run up and look where he is.':in_?'He dropped it and came in behind it. Go past him, or send it deep.':'He dropped it and stayed back. Drop it right back: press up by the net and flick down.'}
   const d=g.deep;if(!d||match?.dark)return'';return d.on?'He\'s pushed deep. Press up by the net and flick down for a drop shot.':(match?.dp?.[2]||0)>=1.4?'He\'s pushed deep, but he\'s watching for another drop shot.':''};
-const nowSay=k=>dropSay(k)||netSay(k)||(k.smash?'Short lob! Tap the open side twice to smash it.':k.volley?'You\'re at the net. Punch it to the open side.':{def:'You\'re defending. Slice it back deep to buy time.',att:'You\'re attacking. Go for a corner or an angle, then swipe up.',neu:'Rally. Topspin deep, and wait for a shorter ball.'}[k.ph]||'');
+const suitSay=k=>({slice:'It\'s down by your knees. Flick down and slice it.',flat:'It\'s up at your shoulder. Tap to hit it flat.'})[suitNow(k)],nowSay=k=>dropSay(k)||netSay(k)||suitSay(k)||(k.smash?'Short lob! Tap the open side twice to smash it.':k.volley?'You\'re at the net. Punch it to the open side.':{def:'You\'re defending. Slice it back deep to buy time.',att:'You\'re attacking. Go for a corner or an angle, then swipe up.',neu:'Rally. Topspin deep, and wait for a shorter ball.'}[k.ph]||'');
 const WAITS='Take your time. Press a spot, then tap or flick.';
 // the best spin for the spot under your finger
 const spinFor=(k,x,y)=>{const A=['top','slice','flat',...(canPow(k)?['power']:[])],q=A.map(p=>[p,M.aim(k,x,y,p).win]);q.sort((a,b)=>b[1]-a[1]);const t=q.find(v=>v[0]==='top');return k.smash?'power':k.volley||q[0][1]-t[1]>.015?q[0][0]:k.why!=='toss'||q[0][0]==='top'?'top':q[0][0]};
@@ -1052,7 +1055,7 @@ function finalHTML(){
 /* ---------- the little window: how to play, courts, styles ---------- */
 const IC={star:'<path d="m22 6 4.800 10 11 1.500-8 7.600 2 10.900-9.800-5.300-9.800 5.300 2-10.900-8-7.600 11-1.500z" stroke="var(--bold)"/>',read:'<path d="M20 9a5 5 0 1 0-10 0 5 5 0 0 0 10 0ZM8 34c0-9 2-15 7-15s7 6 7 15"/><path d="M27 21h11m-5-5 5 5-5 5" stroke="var(--bold)"/>',press:'<ellipse cx="22" cy="31" rx="15" ry="6" stroke="var(--bold)"/><path d="M19 28V11a3 3 0 0 1 6 0v9l7 2c2 .6 3 2 2.600 4L33 33"/>',flick:'<path d="M14 24V8m-6 6 6-6 6 6" stroke="var(--bold)"/><path d="M31 16v16m-6-6 6 6 6-6"/>',net:'<path d="M5 34h34M5 24h34M5 24v12m34-12v12M13 24v10m9-10v10m9-10v10"/><path d="M22 18V5m-5 5 5-5 5 5" stroke="var(--bold)"/>'};
 const li=(i,t,s)=>`<div class="st"><svg viewBox="0 0 44 44" width="44" height="44" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[i]}</svg><p><b>${t}</b>${s}</p></div>`;
-const steps3=()=>[li('read','Watch the glow','Blue under your feet means defend. White is a rally. Gold means attack.'),li('press','Aim as soon as he hits','The colors on his side show how good each spot is.'+key4()),li('flick','Tap or flick','Up for topspin: high, then it dips and kicks. Tap for flat: low and fast. Down for slice: slow and low. The arrows on the map show which one. On gold, tap twice for power. If he\'s at the net, flick behind him to lob.'),li('net',`${me()} runs for you`,'Swipe to steer: up to the net, down to back up, or sideways to guess.'),...(st.coached?[li('star','Fill the star',`Five great shots charge ${SIG[st.who].name}. It goes off by itself ${SIG[st.who].auto}.`)]:[])].join('');
+const steps3=()=>[li('read','Watch the glow','Blue under your feet means defend. White is a rally. Gold means attack.'),li('press','Aim as soon as he hits','The colors on his side show how good each spot is.'+key4()),li('flick','Tap or flick','Up for topspin: high, then it dips and kicks. Tap for flat: low and fast. Down for slice: slow and low. The arrows on the map show which one. Ball by your knees? Slice it. Up at your shoulder? Hit it flat. In between, topspin. On gold, tap twice for power. If he\'s at the net, flick behind him to lob.'),li('net',`${me()} runs for you`,'Swipe to steer: up to the net, down to back up, or sideways to guess.'),...(st.coached?[li('star','Fill the star',`Five great shots charge ${SIG[st.who].name}. It goes off by itself ${SIG[st.who].auto}.`)]:[])].join('');
 // the two shots each player hits best, and the one to avoid
 const PLURAL={sf:'flat serves',ss:'slice serves',sk:'kick serves',fc:'crosscourt forehands',fl:'forehands down the line',bc:'crosscourt backhands',bl:'backhands down the line',ang:'short angles',vol:'volleys',drop:'drop shots',lob:'lobs'};
 const best=r=>{const L=Object.keys(PLURAL).map((k,i)=>[r[k]-i*.01,k]).sort((a,b)=>b[0]-a[0]),w=L.at(-1);return Math.round(L[0][0])<=Math.round(w[0])?'':`<small>Great ${PLURAL[L[0][1]]} and ${PLURAL[L[1][1]]}.${w[0]<3?` Shaky ${PLURAL[w[1]]}.`:''}</small>`};
@@ -1107,12 +1110,12 @@ function showText(t){const d=$('sheet');$('sheetIn').innerHTML=`<h2>Copy this</h
 $('side').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;const d=b.dataset;
   if(d.shop)return shopDo(d.shop,b);if(modeTap(d,b))return;if(d.cb){recolor();side()}else if(d.feel){match.rec.feel=+d.feel;Folks.log(match.rec);b.parentElement.innerHTML=d.feel==='2'?'<b role="status">Thanks. That helps us tune it.</b>':`<b role="status">Thanks. Want ${d.feel==='1'?'tougher':'easier'} rivals?</b><button data-open="level">Change level</button>`}
-  else if(d.open==='quiz')startQuiz();else if(d.open){lvSel=null;sheet(d.open,d.arg)}else if(d.play)stop(d.play);else if(d.host)stop(d.host,true);
+  else if(d.open==='quiz')startQuiz();else if(d.open){lvSel=lvHold=null;sheet(d.open,d.arg)}else if(d.play)stop(d.play);else if(d.host)stop(d.host,true);
   else if(d.a==='share')share(b);else if(d.a==='mine')sendMine(b);
   else if(d.a)act(d.a);
 });
 $('sheet').addEventListener('click',e=>{const tk=e.target.closest('a[data-tick]');if(tk)return Folks.tick?.(tk.dataset.tick);const b=e.target.closest('button'),d=b?.dataset;if(e.target===$('sheet')||b?.id==='shut')return shut();if(!b)return;
-  if(d.done){qz=null;lvSel=null}if((open==='quiz'||open==='level')&&levelTap(d))return;if(d.open==='quiz'){Snd.tick();return startQuiz()}if(d.open==='level')lvSel=null;
+  if(d.done){qz=null;lvSel=lvHold=null}if((open==='quiz'||open==='level')&&levelTap(d))return;if(d.open==='quiz'){Snd.tick();return startQuiz()}if(d.open==='level')lvSel=lvHold=null;
   if(d.z){if(d.z==='home'){shut();return home()}d.z==='music'?st.music=!st.music:st.mute=!st.mute;muteUI();save();sheet('pause');return $('sheet').querySelector(`[data-z=${d.z}]`)?.focus()}
   if(d.n&&!d.r)return folksDo(d.n,b);if(d.shop)return shopDo(d.shop,b);if(modeTap(d,b))return;if(d.done)said='';
   if(d.stop)sheet('stop',d.stop);else if(d.play)stop(d.play);else if(d.host)stop(d.host,true);else if(d.duel){st.duel=null;save();const q=Duel.read(d.duel);shut();newMatch('duel',q)}else if(d.code){const c=$('code').value.trim();if(Duel.read(c))sheet('duel',c);else{$('codeMsg').textContent=c?'That code didn\'t work. Check it and try again.':'Type the code from your friend\'s message.';$('code').focus()}}

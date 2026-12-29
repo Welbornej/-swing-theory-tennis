@@ -22,7 +22,7 @@ const ymd=t=>{const d=new Date(t);return d.getUTCFullYear()*1e4+(d.getUTCMonth()
 function rate(p,m,old){
   const lv=chose(p.save),n0=p.n,o={e:{r:p.r,f:p.f,n:p.n},counted:old?.counted||0,foe:old?.foe||null,done:old?.done||0,w:0,l:0,day:null,cup:null},star=+m.lvl,c=cupOf(m);if(!MOST[m.mode]||m.mode==='cup'&&!c||!Array.isArray(m.pts)||!m.pts.length||![1,2,3].includes(star)||o.done)return o;
   const{n,end}=replay(m,c);if(n>o.counted){
-    if(!o.foe){o.e=Elo.fresh(o.e);const want=c?Cups.foe(c,m.rd,o.e.r,o.e.n,Elo):m.mode==='set'?Elo.foe(o.e.r,star,o.e.n,+m.up||0,lv):m.mode==='daily'?Elo.daily(o.e.r,o.e.n):lim(Math.round(+m.foe)||1000,580,1510),said=Math.round(+m.foe)||0;o.foe=Math.abs(said-want)<=60?said:want}
+    if(!o.foe){o.e=Elo.fresh(o.e);const want=c?Cups.foe(c,m.rd,Elo.base(o.e.r,lv),o.e.n,Elo):m.mode==='set'?Elo.foe(o.e.r,star,o.e.n,+m.up||0,lv):m.mode==='daily'?Elo.daily(Elo.base(o.e.r,lv),o.e.n):lim(Math.round(+m.foe)||1000,580,Elo.TOP),said=Math.round(+m.foe)||0;o.foe=Math.abs(said-want)<=60?said:want}
     // a match from before they chose a new level doesn't move the new one
     if(!(lv&&when(m.at)<lv.at))for(const q of m.pts.slice(o.counted,n))o.e=Elo.point(o.e,o.foe,!!q?.won,m.mode==='duel'?0:Elo.ease(o.e,o.foe,lv),lv);o.counted=n}
   const quiet=lv?.low&&!Elo.counts(lv,n0);      // somebody who just stepped down a level stays off the daily and weekend boards until it fits
@@ -52,8 +52,8 @@ function choose(b,p){const s=b.save&&typeof b.save==='object'&&!Array.isArray(b.
   if(was)s.lv=was;else delete s.lv;b.save=s;return p?{r:p.r,f:p.f,n:p.n}:{r:1000,f:.5,n:0}}
 const saveOf=s=>{const t=JSON.stringify(s&&typeof s==='object'&&!Array.isArray(s)?s:{});if(t.length>6e4)bad(413,'That was too big to save.');return t},when=v=>Math.min(Date.now()+DAY,Math.max(0,+v||Date.now()));
 
-// a level you chose has to fit before it counts on the board: about two matches
-const FITS=`coalesce(n-json_extract(save,'$.lv.n'),${TUNE.elo.board})>=${TUNE.elo.board}`;
+// a level you chose has to fit before it counts on the board: about two matches, and up to seven or so past 5.0. The same sum as Elo.wait
+const FITS=`coalesce(n-json_extract(save,'$.lv.n'),1e9)>=round(${TUNE.elo.board}+max(0,coalesce(json_extract(save,'$.lv.r'),0)-${TUNE.elo.high[0]})*${TUNE.elo.high[1]})`;
 // somebody using the phone app by the deadline is a founding player
 const early=req=>APPS.includes(req.headers.get('origin'))&&Date.now()<Gate.end?'founder':null;
 const R={

@@ -7,9 +7,11 @@ const SURF={hard:{e:.75,mu:.62},clay:{e:.82,mu:.8},grass:{e:.68,mu:.47}};
 // The match engine works out who gets to what with a real one, so its numbers don't change with the picture. scale() switches between them
 let TALL=1.5,nk=1;const size=k=>{TALL=1.5*k;nk=TALL},scale=k=>{const o=nk;nk=k;return o},netH=x=>nk*(.95+.13*Math.pow(Math.min(1,Math.abs(x)/6.05),1.6));
 let sf=SURF.hard;const surface=k=>{sf=SURF[k]||SURF.hard};
+// how hard the spin pulls. Past 400 rad/s it pulls harder than in real life, so a big topspin shot visibly dips
+const lift=(w,v)=>{const a=Math.abs(w);return w?Math.sign(w)/(2+v/(R*a))*(1+TUNE.ball.dip*Math.max(0,a-400)/320):0};
 // spin: top (+ is topspin, - is backspin) and side (+ curves toward +x for a ball going away from you), both in rad/s
 function acc(vx,vy,vz,top,side,o){
-  const v=Math.hypot(vx,vy,vz)||1e-6,h=Math.hypot(vx,vy)||1e-6,d=KA*CD*v,ct=top?Math.sign(top)/(2+v/(R*Math.abs(top))):0,cs=side?Math.sign(side)/(2+v/(R*Math.abs(side))):0,L=KA*v*ct,s=KA*v*v*cs/h;
+  const v=Math.hypot(vx,vy,vz)||1e-6,h=Math.hypot(vx,vy)||1e-6,d=KA*CD*v,ct=lift(top,v),cs=side?Math.sign(side)/(2+v/(R*Math.abs(side))):0,L=KA*v*ct,s=KA*v*v*cs/h;
   o[0]=-d*vx+L*vz*vx/h-s*vy;o[1]=-d*vy+L*vz*vy/h+s*vx;o[2]=-d*vz-L*h-G;
 }
 const A=[0,0,0];
@@ -46,7 +48,7 @@ const dirv=(az,el,v)=>[Math.sin(az)*Math.cos(el)*v,Math.cos(az)*Math.cos(el)*v,M
 function lob2(z0,v,el,top,want,stop){          // want: 'land' or a distance; returns {d,t,z,b,clear at net}
   const dt=1/90;let x=0,z=z0,vh=v*Math.cos(el),vz=v*Math.sin(el),w=top,t=0,b=0,nc=null,lb=null,tb=null;const nd=stop.net;
   for(let i=0;i<420;i++){
-    const sp=Math.hypot(vh,vz)||1e-6,d=KA*CD*sp,ct=w?Math.sign(w)/(2+sp/(R*Math.abs(w))):0,L=KA*sp*ct,ax=-d*vh+L*vz,az=-d*vz-L*vh-G,nx=x+(vh+ax*dt/2)*dt,nz=z+(vz+az*dt/2)*dt;vh+=ax*dt;vz+=az*dt;
+    const sp=Math.hypot(vh,vz)||1e-6,d=KA*CD*sp,ct=lift(w,sp),L=KA*sp*ct,ax=-d*vh+L*vz,az=-d*vz-L*vh-G,nx=x+(vh+ax*dt/2)*dt,nz=z+(vz+az*dt/2)*dt;vh+=ax*dt;vz+=az*dt;
     if(nd!=null&&x<nd&&nx>=nd)nc=lerp(z,nz,(nd-x)/(nx-x));
     if(want!=='land'&&nx>=want){const u=(want-x)/(nx-x);if(nz>0||z*(1-u)+nz*u>0)return{z:lerp(z,nz,u),t:t+u*dt,b,nc,lb,tb,vz,vh}}
     if(nz<0&&vz<0){const u=z/(z-nz||1);if(want==='land')return{d:lerp(x,nx,u),t:t+u*dt,nc,vz};if(b>=1)return null;b++;lb=lerp(x,nx,u);tb=t+u*dt;const s={vx:vh,vy:0,vz,top:w,side:0};bounce(s);vh=s.vx;vz=s.vz;w=s.top;x=lb+vh*dt*(1-u);z=vz*dt*(1-u);t+=dt;continue}
@@ -80,10 +82,11 @@ function meet(p,c,o={}){
 }
 // his serve: over the net, down inside the box, and up to your strings. Tries spins and speeds until the bounce is clearly in
 const BOX=[3.3,5.75];
-function serveIn(p,c){
-  let best=null;for(const T of[1.2,1.42])for(const top of sf.e>.8?[40,-60,130,220,-160,320,420]:sf.e<.7?[300,400,200,480,100,560]:[130,220,40,310,-60,400]){
-    const f=meet(p,c,{T,top,clr:.13,v:[17,40],el:[-.28,.34],back:[c[1]-5.55,c[1]-3.6],n:14});if(!f||!f.B[0])continue;
-    const y=f.B[0].y,pen=Math.max(0,BOX[0]-y,y-BOX[1]),co=pen*40+(f.cost>25?60:f.cost*.2)+Math.abs(f.Tc-1.25);if(!best||co<best.co)best={co,f,top};if(!pen&&f.cost<2.5&&Math.abs(f.Tc-1.25)<.22){f.top=top;return f}}
+// q: how much faster than usual it comes
+function serveIn(p,c,q=1){
+  let best=null;for(const T of[1.2/q,1.42/q])for(const top of sf.e>.8?[40,-60,130,220,-160,320,420]:sf.e<.7?[300,400,200,480,100,560]:[130,220,40,310,-60,400]){
+    const f=meet(p,c,{T,top,clr:.13,v:[17,40*q],el:[-.28,.34],back:[c[1]-5.55,c[1]-3.6],n:14});if(!f||!f.B[0])continue;
+    const y=f.B[0].y,pen=Math.max(0,BOX[0]-y,y-BOX[1]),co=pen*40+(f.cost>25?60:f.cost*.2)+Math.abs(f.Tc-1.25/q);if(!best||co<best.co)best={co,f,top};if(!pen&&f.cost<2.5&&Math.abs(f.Tc-1.25/q)<.22){f.top=top;return f}}
   if(best)best.f.top=best.top;return best?.f||null;
 }
 // through the air to c without a bounce: volleys, smashes

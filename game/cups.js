@@ -31,6 +31,6 @@ function draw(c,seed,me){
     semi(){const a=this.first[3],w=a[2][0]>a[2][1]?a[0]:a[1];return[['you',F[1]],[F[2],w,s()]]}}}
 const ROUND=['Quarterfinal','Semifinal','Final'];
 // a rival's rating for a round, from your level. The same sum as the ratings use, turned around
-const foe=(c,rd,r,n,E)=>{const p=c.win[Math.min(2,rd)];return Math.round(Math.max(580,Math.min(1500,r-E.rookie(r,n)-1000*Math.log10(p/(1-p))))/10)*10};
+const foe=(c,rd,r,n,E)=>{const p=c.win[Math.min(2,rd)];return Math.round(Math.max(580,Math.min(E.TOP,r-E.rookie(r,n)-1000*Math.log10(p/(1-p))))/10)*10};
 return{LIST,ROUND,CROWD,week,weekend,get,foes,draw,foe}})();
 if(typeof module!=='undefined')module.exports=Cups;

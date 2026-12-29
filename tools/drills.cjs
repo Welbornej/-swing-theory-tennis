@@ -2,7 +2,7 @@
 // run it again after changing how the game plays (game/tune.js, match.js, sim.js, phys.js)
 const fs=require('fs'),B=__dirname+'/../game/',src=f=>fs.readFileSync(B+f,'utf8').replace(/typeof module!=='undefined'/g,'false');
 const G=new Function(['tune.js','phys.js','sim.js','elo.js','match.js','drills.js'].map(src).join('\n')+';return{M:Match,P:Phys,D:Drills}')(),{M,P,D}=G,per=+process.argv[2]||40,only=process.argv.slice(3);
-const HOUSE={sf:3,ss:4,sk:2,fc:4,fl:3,bc:3,bl:3,ang:3,vol:3,drop:2,lob:3},EX={auto:1,e:0,raw:0,G:1,P:1,dir:1},ROLLS=160;
+const HOUSE={sf:3,ss:4,sk:2,fc:4,fl:3,bc:3,bl:3,ang:3,vol:3,drop:2,lob:3},EX={auto:1,e:0,raw:0,G:1,P:1,dir:1},ROLLS=+process.env.ROLLS||160;
 const gs=r=>Math.sqrt(-2*Math.log(r()||1e-9))*Math.cos(6.2832*r()),X=[-3.3,-2.1,-.6,.6,2.1,3.3],Y=[5,8.4,10];
 const cand=k=>{if(k.why==='toss')return M.options(k);const L=[];for(const x of X)for(const y of Y)for(const s of['top','slice','flat'])L.push(M.aim(k,x,y,s));for(const x of[-2.6,0,2.6])L.push(M.aim(k,x,2,'slice'));if(M.sitter(k)>.45)for(const x of[-3,3])L.push(M.aim(k,x,7.5,'power'));return L};
 function out(k,r){for(let c=0;c<40;c++){let b=null,bv=-9;for(const o of cand(k)){const v=o.win+.10*gs(r);if(v>bv)bv=v,b=o}const x=M.play(k,b,EX);if(x.end)return x.won;k=x.next}return false}

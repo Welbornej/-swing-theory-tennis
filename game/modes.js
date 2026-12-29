@@ -3,7 +3,7 @@ const self=()=>guest||st.who,other=k=>k!==self()?k:ROSTER.find(q=>q!==k&&q!=='ch
 const drill=()=>match?.mode==='drill',cup=()=>match?.mode==='cup',esc_=()=>match?.mode==='clutch',endless=()=>drill()&&!!match.endless;
 const lastBy=()=>ROSTER.filter(k=>k!==self())[DAY%3];
 const bump=(k,id)=>(st[k]??={})[id]??={};
-const foeAt=(win,rd=0)=>Cups.foe({win},rd,st.elo.r,st.elo.n|0,M.Elo);
+const foeAt=(win,rd=0)=>Cups.foe({win},rd,lvTie(),st.elo.n|0,M.Elo);
 // a tournament in progress, for this player. One at a time
 const cupNow=()=>{const c=st.cup;return c&&Cups.get(c.id,c.n)&&(c.id!=='week'||c.n===Cups.week(DAY).n)?c:null},cupDef=c=>Cups.get(c.id,c.n),cupDraw=c=>Cups.draw(cupDef(c),c.seed,c.as);
 const wk=()=>Cups.week(DAY),cupBest=id=>st.tro?.[id]?.b|0,cupWins=id=>st.tro?.[id]?.n|0,cupOpen=i=>i<1||cupBest(Cups.LIST[i-1].id)>=3||cupWins(Cups.LIST[i].id)>0;     // reach a final and the next one opens
@@ -13,7 +13,7 @@ function setup(mode,old){
   if(mode==='drill'){const d=Drills.get(old.id),end=old.id==='last',by=end?old.by||lastBy():d.by,l=end?1:clamp(old.lvl|0||1,1,3);
     return{riv:other(by),ven:homeOf(by),lvl:l,m:{d:d||{id:'last',name:'Last ball standing',by,keep:'Look first, then press. The balls keep coming.'},by,endless:end,lives:3,dark:!end&&l>1,res:[],combo:0,top:0,keep:true,q:old.ball!=null?[[old.id,+old.ball]]:[],used:[],...(old.ball!=null?{one:[old.id,+old.ball],dark:true}:{}),P:{role:'return',court:'deuce',n:0,you:['',''],opp:['',''],title:d?.name||'Last ball standing',stake:d?.line||'Three misses and you\'re done.'}}}}
   if(mode==='clutch'){const e=Drills.ESC.find(q=>q.id===old.id);return{riv:e.riv,ven:homeOf(e.riv),foe:foeAt([e.win]),m:{e,tb5:!e.game&&!e.games,one:!!e.game,games:e.games?[...e.games]:e.game?[0,0]:[1,1],pts:[...e.pts],n:0,first:0,keys:[],time:'night'}}}
-  if(mode==='cup'){const c=cupNow(),D=cupDef(c),rd=c.rd,L=c.live;return{riv:cupDraw(c).foes[rd],ven:D.ven,foe:L?.foe||Cups.foe(D,rd,st.elo.r,st.elo.n|0,M.Elo),m:{cup:c.id,wk:c.id==='week'?c.n:0,rd,rid:c.run,cupN:D.name,tb5:!D.full,dark:!!D.dark,time:D.time,games:D.full?[0,0]:[1,1],pts:[0,D.down|0],n:0,first:rd%2,keys:[],...(D.star?{sig:TUNE.star.need}:{}),...(L?{...L,games:[...L.games],pts:[...L.pts]}:{})}}}}
+  if(mode==='cup'){const c=cupNow(),D=cupDef(c),rd=c.rd,L=c.live;return{riv:cupDraw(c).foes[rd],ven:D.ven,foe:L?.foe||Cups.foe(D,rd,lvTie(),st.elo.n|0,M.Elo),m:{cup:c.id,wk:c.id==='week'?c.n:0,rd,rid:c.run,cupN:D.name,tb5:!D.full,dark:!!D.dark,time:D.time,games:D.full?[0,0]:[1,1],pts:[0,D.down|0],n:0,first:rd%2,keys:[],...(D.star?{sig:TUNE.star.need}:{}),...(L?{...L,games:[...L.games],pts:[...L.pts]}:{})}}}}
 /* ---------- drills: one ball after another ---------- */
 // the balls for a round, shuffled. The endless one mixes every kind and never runs out
 const BANKS=()=>Drills.BANK,dealt=id=>{const L=(BANKS()[id]||[]).map((e,i)=>[id,i]);for(let i=L.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[L[i],L[j]]=[L[j],L[i]]}return L};
