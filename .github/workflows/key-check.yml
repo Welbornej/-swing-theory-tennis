@@ -1,0 +1,50 @@
+# Signs in to Apple with the App Store Connect key and says whether it works.
+# It only reads. It builds nothing, uploads nothing and changes nothing.
+name: Check the Apple key
+on:
+  push:
+    branches: [key-check]
+permissions: {}
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Sign in to Apple and look for the app
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY: ${{ secrets.ASC_KEY }}
+        run: |
+          python3 -m venv v; v/bin/pip -q install pyjwt cryptography
+          v/bin/python - <<'P'
+          import json,os,re,sys,time,urllib.error,urllib.parse,urllib.request
+          def good(s):print('::notice::'+s)
+          def bad(s):print('::error::'+s);sys.exit(1)
+          kid,iss,key=(os.environ.get(k,'').strip() for k in('ASC_KEY_ID','ASC_ISSUER_ID','ASC_KEY'))
+          miss=[n for n,v in(('ASC_KEY_ID',kid),('ASC_ISSUER_ID',iss),('ASC_KEY',key)) if not v]
+          if miss:bad('Empty: '+', '.join(miss))
+          if not re.fullmatch(r'[A-Z0-9]{10}',kid):bad('ASC_KEY_ID does not look like a Key ID (10 letters and numbers)')
+          if not re.fullmatch(r'[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}',iss):bad('ASC_ISSUER_ID does not look like an Issuer ID')
+          import jwt
+          from cryptography.hazmat.primitives.serialization import load_pem_private_key
+          b=re.sub(r'-----[^-]+-----|\s','',key);pem='-----BEGIN PRIVATE KEY-----\n'+'\n'.join(re.findall('.{1,64}',b))+'\n-----END PRIVATE KEY-----\n'
+          try:load_pem_private_key(pem.encode(),None)
+          except Exception:bad('ASC_KEY is not a whole key. Paste everything in the .p8 file, from BEGIN to END')
+          good('All three values have the right shape')
+          t=int(time.time());tok=jwt.encode({'iss':iss,'iat':t-10,'exp':t+300,'aud':'appstoreconnect-v1'},pem,algorithm='ES256',headers={'kid':kid,'typ':'JWT'})
+          def get(p,**q):
+              r=urllib.request.Request('https://api.appstoreconnect.apple.com'+p+'?'+urllib.parse.urlencode(q),headers={'authorization':'Bearer '+tok})
+              try:
+                  with urllib.request.urlopen(r,timeout=60) as f:return 200,json.load(f)
+              except urllib.error.HTTPError as e:return e.code,{}
+          c,d=get('/v1/apps',**{'filter[bundleId]':'app.swingtheory.tennis'})
+          if c==401:bad('Apple turned the key down (401). One of the three values does not match the others')
+          if c!=200:bad(f'Apple answered {c} when asked for the app')
+          good('Apple accepted the key')
+          if not d.get('data'):bad('The key works, but Apple does not show the app')
+          good('The key can see '+d['data'][0]['attributes']['name'])
+          c,_=get('/v1/certificates',limit=1)
+          if c!=200:bad(f'The key cannot reach signing certificates ({c}). It needs Admin access')
+          good('The key can reach signing, so its access level is high enough')
+          P
