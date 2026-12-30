@@ -1,0 +1,11 @@
+engine Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15 27.2
+gl ['Apple GPU', 724, 646]
+{"lat": "quality", "N": 40, "sentMs": 528, "first": 483, "log": "10,10,0 | 20,20,0 | 30,14,0 | 40,13,12", "after1500": [0, 40], "flushMs": 2, "n": 40, "bad": null, "ds": [30, {"fullRange": true, "matrix": "bt709", "primaries": "bt709", "transfer": "iec61966-2-1"}], "inOrder": true}
+{"lat": "quality", "N": 120, "sentMs": 379, "first": 132, "log": "10,10,0 | 20,4,0 | 30,0,15 | 40,0,26 | 50,0,37 | 60,0,46 | 70,0,56 | 80,0,67 | 90,0,76 | 100,0,86 | 110,0,96 | 120,0,109", "after1500": [0, 120], "flushMs": 1, "n": 120, "bad": null, "ds": [30, {"fullRange": true, "matrix": "bt709", "primaries": "bt709", "transfer": "iec61966-2-1"}], "inOrder": true}
+{"lat": "realtime", "N": 40, "sentMs": 391, "first": 290, "log": "10,10,0 | 20,4,0 | 30,10,5 | 40,14,11", "after1500": [0, 40], "flushMs": 3, "n": 40, "bad": null, "ds": [35, {"fullRange": true, "matrix": "bt709", "primaries": "bt709", "transfer": "iec61966-2-1"}], "inOrder": true}
+{"lat": "realtime", "N": 120, "sentMs": 918, "first": 212, "log": "10,10,0 | 20,4,0 | 30,11,4 | 40,13,12 | 50,16,18 | 60,20,24 | 70,23,31 | 80,29,35 | 90,33,42 | 100,39,45 | 110,44,50 | 120,46,58", "after1500": [0, 120], "flushMs": 1, "n": 120, "bad": null, "ds": [35, {"fullRange": true, "matrix": "bt709", "primaries": "bt709", "transfer": "iec61966-2-1"}], "inOrder": true}
+{"codec": "mp4a.40.2", "sup": true, "n": 237, "d": [17, 144], "b0": [33, 32, 3, 64, 104, 28], "durs": [21333, 21333], "ts": [0, 21333], "ms": 127}
+{"codec": "opus", "sup": true, "n": 251, "d": [79, 112, 117, 115, 72, 101, 97, 100, 1, 2, 56, 1, 128, 187, 0, 0, 0, 0, 0], "b0": [252, 181, 13, 95, 227, 192], "durs": [20000, 20000], "ts": [0, 20000], "ms": 71}
+sound {'ctx': 'running', 'music': True, 'level': 'menu', 'loud': 0.115, 'dance': True, 'voices': True}
+{"made": {"secs": 3.6, "len": 6.4, "pics": 176, "rate": 27, "each": 15.6, "sound": "aac", "mb": 5, "w": 724, "h": 786}, "ms": 3799, "type": "video/mp4", "up": ["3:0:0", "415:0:0", "857:21:0", "1273:34:0", "1709:46:0", "2128:60:0", "2552:78:0", "2984:91:0", "3384:99:0"]} []
+{"made": {"secs": 3.6, "len": 6.4, "pics": 176, "rate": 27, "each": 15.6, "sound": "aac", "mb": 5, "w": 724, "h": 786}, "ms": 30, "type": "video/mp4", "up": []} []
