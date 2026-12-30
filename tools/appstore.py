@@ -3,6 +3,8 @@
 #   appstore.py app          says whether the app exists there yet. Apple only lets a person create it
 #   appstore.py listing      words, pictures, category, age answers, price, countries, notes for the reviewer
 #   appstore.py gamecenter   leaderboards and awards
+#   appstore.py me           a TestFlight group with only the account's owner in it, so new builds go to his own phone
+#   appstore.py built 101    waits for Apple to finish going through that build
 #   appstore.py testers      a TestFlight group for friends and family with a link anyone can open
 # needs ASC_KEY_ID, ASC_ISSUER_ID and the key file at ASC_KEY_PATH
 import datetime,hashlib,json,os,re,sys,time,urllib.error,urllib.parse,urllib.request
@@ -65,10 +67,11 @@ def listing():
     A=app();aid=A['id'];I=next(i for i in get(f'/v1/apps/{aid}/appInfos') if state(i) in OPEN);c=L['categories'];v=version(A)
     step('category',lambda:change('appInfos',I['id'],primaryCategory=('appCategories',c[0]),primarySubcategoryOne=('appCategories',c[1]),primarySubcategoryTwo=('appCategories',c[2])))
     for l in get(f"/v1/appInfos/{I['id']}/appInfoLocalizations"):step('subtitle and privacy page',lambda:change('appInfoLocalizations',l['id'],{'name':L['name'],'subtitle':L['subtitle'],'privacyPolicyUrl':L['privacy']}))
-    none='alcoholTobaccoOrDrugUseOrReferences contests gamblingSimulated gunsOrOtherWeapons medicalOrTreatmentInformation profanityOrCrudeHumor sexualContentGraphicAndNudity sexualContentOrNudity horrorOrFearThemes matureOrSuggestiveThemes violenceCartoonOrFantasy violenceRealisticProlongedGraphicOrSadistic violenceRealistic'.split()
+    none='alcoholTobaccoOrDrugUseOrReferences gamblingSimulated gunsOrOtherWeapons medicalOrTreatmentInformation profanityOrCrudeHumor sexualContentGraphicAndNudity sexualContentOrNudity horrorOrFearThemes matureOrSuggestiveThemes violenceCartoonOrFantasy violenceRealisticProlongedGraphicOrSadistic violenceRealistic'.split()
     no='advertising gambling healthOrWellnessTopics lootBox messagingAndChat parentalControls ageAssurance sharedLocation socialMedia unrestrictedWebAccess datingAndRelationships'.split()
+    # the daily tiebreak and the Weekend Cup are played for places on a table, which Apple counts as contests. Answered the same by hand on Dec 28
     # first names on a leaderboard are the one thing players make that others see. The game is for teens and adults
-    step('age answers',lambda:change('ageRatingDeclarations',get(f"/v1/appInfos/{I['id']}/ageRatingDeclaration")['id'],{**{k:'NONE' for k in none},**{k:False for k in no},'userGeneratedContent':True,'ageRatingOverrideV2':'THIRTEEN_PLUS'}))
+    step('age answers',lambda:change('ageRatingDeclarations',get(f"/v1/appInfos/{I['id']}/ageRatingDeclaration")['id'],{**{k:'NONE' for k in none},**{k:False for k in no},'contests':'FREQUENT_OR_INTENSE','userGeneratedContent':True,'ageRatingOverrideV2':'THIRTEEN_PLUS'}))
     step('version details',lambda:change('appStoreVersions',v['id'],{'versionString':S['version'],'releaseType':'MANUAL','usesIdfa':False}))
     LV=get(f"/v1/appStoreVersions/{v['id']}/appStoreVersionLocalizations") or [make('appStoreVersionLocalizations',{'locale':'en-US'},appStoreVersion=('appStoreVersions',v['id']))]
     for l in LV:step('description and keywords',lambda:change('appStoreVersionLocalizations',l['id'],{'description':L['description'],'keywords':L['keywords'],'promotionalText':L['promo'],'supportUrl':L['support'],'marketingUrl':L['site']}))
@@ -127,6 +130,20 @@ def testers():
     T=get(f'/v1/apps/{aid}/betaAppLocalizations');a={'description':L['testFlight'],'privacyPolicyUrl':L['privacy'],'marketingUrl':L['site']}
     step('what testers read',lambda:change('betaAppLocalizations',T[0]['id'],a) if T else make('betaAppLocalizations',{'locale':'en-US',**a},app=('apps',aid)))
     print('  link for testers:',g['attributes'].get('publicLink') or 'appears once a build is approved for testing')
+def me():                                 # nothing here prints a name or an address: the results can be read by anyone
+    A=app();aid=A['id'];g=next((x for x in get(f'/v1/apps/{aid}/betaGroups',limit=50) if x['attributes'].get('isInternalGroup')),None) or step('a group just for you',lambda:make('betaGroups',{'name':'Joshua','isInternalGroup':True,'hasAccessToAllBuilds':True},app=('apps',aid)))
+    if not g:return
+    if get(f"/v1/betaGroups/{g['id']}/betaTesters",limit=5):print('  already in the group');return
+    u=next((x['attributes'] for x in get('/v1/users',limit=50) if 'ACCOUNT_HOLDER' in x['attributes'].get('roles',[])),None)
+    if not u:print("  NOT done: couldn't find the account's owner");problems.append('owner');return
+    step('you in the group',lambda:make('betaTesters',{'email':u['username'],'firstName':u.get('firstName') or 'Joshua','lastName':u.get('lastName') or ''},betaGroups=[('betaGroups',g['id'])]))
+def built():
+    A=app();n=sys.argv[2]
+    for _ in range(50):
+        b=next(iter(get('/v1/builds',**{'filter[app]':A['id'],'filter[version]':n,'limit':1}) or []),None);s=b and b['attributes']['processingState']
+        if s and s!='PROCESSING':print(f'  build {n}: {s}');return
+        time.sleep(30)
+    print(f"  build {n}: {s or 'not showing yet'}")
 if __name__=='__main__':
     what=sys.argv[1]
     try:

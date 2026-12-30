@@ -1,10 +1,16 @@
-# Builds the iPhone app on a Mac GitHub lends out for free, signs it, sends it to TestFlight, and fills in the App Store page.
+# Builds the iPhone app on a Mac GitHub lends out for free, signs it and sends it to TestFlight, for the account's owner only.
+# Ticking the box when it's started by hand also fills in the App Store page, Game Center and a testers' link that anyone can open.
 # It never sends the app to Apple for review. That's a button a person presses in App Store Connect.
 # Needs three secrets in this project's settings: ASC_KEY_ID, ASC_ISSUER_ID and ASC_KEY (the text inside the .p8 file).
 # Runs only when started by hand here, or when the appstore branch is pushed. Nobody else's copy of this project can see the secrets.
 name: iPhone app to TestFlight
 on:
   workflow_dispatch:
+    inputs:
+      page:
+        description: Also fill in the App Store page, Game Center and the public testers' link
+        type: boolean
+        default: false
   push:
     branches: [appstore]
 permissions:
@@ -56,8 +62,12 @@ jobs:
         run: |
           set -o pipefail
           python3 tools/ios-build.py upload "$TEAM_ID" 2>&1 | tee -a out/send.txt
+      - name: Put it on the owner's phone
+        run: |
+          v/bin/python tools/appstore.py me 2>&1 | tee -a out/send.txt
+          v/bin/python tools/appstore.py built $((100 + GITHUB_RUN_NUMBER)) 2>&1 | tee -a out/send.txt
       - name: Fill in the App Store page
-        if: always() && steps.reg.outcome == 'success'
+        if: always() && steps.reg.outcome == 'success' && inputs.page
         run: |
           for w in listing gamecenter testers; do v/bin/python tools/appstore.py $w 2>&1 | tee -a out/send.txt; done
       - name: Hand the results back
