@@ -172,7 +172,7 @@ function fixed(){
    hud.glow=flat(new T.PlaneGeometry(1,1).rotateX(-Math.PI/2),fade({map:t}));hud.glow.position.y=.017;hud.glow.renderOrder=3}
   {const t=canvas(256,256,x=>{x.translate(128,128);for(const[w,c]of[[15,'rgba(12,24,60,.55)'],[8.5,'#ffffff']]){x.lineWidth=w;x.strokeStyle=c;x.lineCap='round';for(let i=0;i<4;i++){x.beginPath();x.arc(0,0,112,i*Math.PI/2+.22,i*Math.PI/2+1.35);x.stroke()}}});
    hud.lockR=flat(new T.PlaneGeometry(1,1).rotateX(-Math.PI/2),fade({map:t}));hud.lockR.renderOrder=3}
-  hud.map=flat(new T.PlaneGeometry(1,1).rotateX(-Math.PI/2),fade());hud.map.position.y=.012;hud.map.renderOrder=1;
+  hud.map=flat(new T.PlaneGeometry(1,1).rotateX(-Math.PI/2),fade({map:mapPic(null,66,78)}));hud.map.position.y=.012;hud.map.renderOrder=1;
   {const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(new Float32Array(33),3));g.setIndex([0,1,2,3,4,5,3,5,6,7,8,9,7,9,10]);g.addGroup(0,3,0);g.addGroup(3,12,1);hud.fan=flat(g,[fade({color:'#ffffff',side:T.DoubleSide}),fade({color:'#ffffff',side:T.DoubleSide})]);hud.fan.position.y=.015;hud.fan.renderOrder=2}
   const N=90,dg=new T.BufferGeometry;hud.dust=Array.from({length:N},()=>({l:0}));const dm=new T.InstancedMesh(new T.SphereGeometry(1,7,6),new T.MeshStandardMaterial({color:'#fff',transparent:true,opacity:.55,roughness:1,depthWrite:false}),N);dm.frustumCulled=false;dm.count=0;hud.dustM=dm;scene.add(dm);
   hud.fxs=new FX(scene);hud.props=new Props(scene,MAT.shoe);
@@ -190,22 +190,22 @@ function netShape(rip,x0,t){const A1=rip?rip*Math.cos(t*26):0,f=x=>A1*Math.exp(-
   const p=hud.tape.geometry.attributes.position;hud.tape0??=p.array.slice();const b=hud.tape0;for(let i=0;i<p.count;i++){const x=b[i*3];p.setXYZ(i,x,b[i*3+1]+sag(x)+f(x)*.22,b[i*3+2]+f(x)*.9)}p.needsUpdate=true}
 /* ---------- focus blur, tone and vignette ---------- */
 function makePost(){
-  const m=new T.ShaderMaterial({uniforms:{c:{value:null},d:{value:null},near:{value:.1},far:{value:200},foc:{value:40},rng:{value:20},amt:{value:0},asp:{value:1},ex:{value:1},vig:{value:.25},bar:{value:0},flash:{value:0}},depthTest:false,depthWrite:false,
+  const m=new T.ShaderMaterial({uniforms:{c:{value:null},d:{value:null},near:{value:.1},far:{value:200},foc:{value:40},rng:{value:20},amt:{value:0},asp:{value:1},ex:{value:1},vig:{value:.25},bar:{value:0},flash:{value:0},taps:{value:28}},depthTest:false,depthWrite:false,
     vertexShader:'varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}',
-    fragmentShader:`varying vec2 u;uniform sampler2D c;uniform sampler2D d;uniform float near,far,foc,rng,amt,asp,ex,vig,bar,flash;
+    fragmentShader:`varying vec2 u;uniform sampler2D c;uniform sampler2D d;uniform float near,far,foc,rng,amt,asp,ex,vig,bar,flash,taps;
     float dist(vec2 p){float z=texture2D(d,p).x*2.-1.;return 2.*near*far/(far+near-z*(far-near));}
     float coc(float z){return clamp((abs(z-foc)-rng)/(rng*1.6+.35*foc),0.,1.);}
     vec3 neutral(vec3 k){float s=.8-.04,ds=.15,x=min(k.r,min(k.g,k.b)),o=x<.08?x-6.25*x*x:.04;k-=o;float p=max(k.r,max(k.g,k.b));if(p<s)return k;float q=1.-s,np=1.-q*q/(p+q-s);k*=np/p;float g=1.-1./(ds*(p-np)+1.);return mix(k,vec3(np),g);}
     vec3 px(vec2 p){vec3 t=texture2D(c,p).rgb;if(!(dot(t,vec3(1.))>=0.&&dot(t,vec3(1.))<200.))t=texture2D(c,p+vec2(.012,.004)).rgb;if(!(dot(t,vec3(1.))>=0.&&dot(t,vec3(1.))<200.))return vec3(.2);return clamp(t,vec3(0.),vec3(30.));}
     void main(){vec3 col=px(u);
-      if(amt>.001){float z0=dist(u),r0=coc(z0)*amt;vec3 s=col;float w=1.,jt=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));for(int i=1;i<=28;i++){float a=float(i)*2.39996+jt*6.28318,r=sqrt((float(i)-.5*jt)/28.)*amt;vec2 p=u+vec2(cos(a)/asp,sin(a))*r;float zs=dist(p),rs=coc(zs)*amt;if(zs>z0+.3)rs=min(rs,r0*1.6);float k=smoothstep(r-.0025,r+.0015,max(rs,min(r0,rs+r0*.6)));vec3 t=min(px(p),vec3(3.));s+=t*k;w+=k;}col=s/w;}
+      float z0=dist(u),r0=coc(z0)*amt;if(amt>.001&&(r0>.0006||foc-rng>2.)){vec3 s=col;float w=1.,jt=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));for(float i=1.;i<=taps;i++){float a=i*2.39996+jt*6.28318,r=sqrt((i-.5*jt)/taps)*amt;vec2 p=u+vec2(cos(a)/asp,sin(a))*r;float zs=dist(p),rs=coc(zs)*amt;if(zs>z0+.3)rs=min(rs,r0*1.6);float k=smoothstep(r-.0025,r+.0015,max(rs,min(r0,rs+r0*.6)));vec3 t=min(px(p),vec3(3.));s+=t*k;w+=k;}col=s/w;}
       float l=dot(col,vec3(.2126,.7152,.0722));col=mix(vec3(l),col,1.03)*ex;vec2 q=u-.5;col*=1.-vig*smoothstep(.32,.95,length(q*vec2(1.,1.08))*1.35);col=neutral(max(col,0.));col+=flash;
       col=mix(col*12.92,1.055*pow(max(col,vec3(1e-5)),vec3(1./2.4))-.055,step(.0031308,col));
       if(u.y<bar||u.y>1.-bar)col=vec3(.035,.06,.17);gl_FragColor=vec4(col,1.);}`});
   const q=new T.Mesh(new T.PlaneGeometry(2,2),m);q.frustumCulled=false;const s=new T.Scene;s.add(q);m.scene=s;m.cam=new T.OrthographicCamera(-1,1,1,-1,0,1);return m;
 }
-function render(focus,range,amt,vig=.25,bar=0){
-  cam.updateMatrixWorld();if(plainer>2){ren.setRenderTarget(null);ren.render(scene,cam);return}const u=post.uniforms;u.near.value=cam.near;u.far.value=cam.far;u.foc.value=focus;u.rng.value=range;u.amt.value=amt;u.vig.value=vig;u.bar.value=bar;ren.setRenderTarget(rt);ren.render(scene,cam);ren.setRenderTarget(null);u.c.value=rt.texture;u.d.value=rt.depthTexture;ren.render(post.scene,post.cam);
+function render(focus,range,amt,vig=.25,bar=0,taps=28){
+  cam.updateMatrixWorld();if(plainer>2){ren.setRenderTarget(null);ren.render(scene,cam);return}const u=post.uniforms;u.near.value=cam.near;u.far.value=cam.far;u.foc.value=focus;u.rng.value=range;u.amt.value=amt;u.vig.value=vig;u.bar.value=bar;u.taps.value=taps;ren.setRenderTarget(rt);ren.render(scene,cam);ren.setRenderTarget(null);u.c.value=rt.texture;u.d.value=rt.depthTexture;ren.render(post.scene,post.cam);
 }
 /* ---------- camera ---------- */
 const PV=new V3;
@@ -229,7 +229,7 @@ let plainer=0,looked=0;
 function look1(){if(looked>2)return;const x=ren.getContext(),p=new Uint8Array(4),w=ren.domElement.width,h=ren.domElement.height;let s=0;for(const[a,b]of[[.2,.3],[.5,.15],[.8,.3],[.5,.6],[.3,.85],[.7,.9]]){x.readPixels(Math.floor(a*w),Math.floor(b*h),1,1,x.RGBA,x.UNSIGNED_BYTE,p);s+=p[0]+p[1]+p[2]}if(s<24&&plainer<3){plainer++;looked=0;fit(W,H,true)}else looked++}
 let fitKey='';function fit(w,h,again){const key=[w,h,quality].join();if(key===fitKey&&!again)return;fitKey=key;W=w;H=h;const pr=Math.min(quality,devicePixelRatio||1);ren.setPixelRatio(1);ren.setSize(Math.round(w*pr),Math.round(h*pr),false);rt?.dispose();rt=new T.WebGLRenderTarget(Math.round(w*pr),Math.round(h*pr),{type:plainer>1?T.UnsignedByteType:T.HalfFloatType,samples:plainer?0:4,depthTexture:new T.DepthTexture(Math.round(w*pr),Math.round(h*pr))});post.uniforms.asp.value=w/h;cam.aspect=w/h;frameCourt();if(env)env.sg.visible=w/h>1.05}
 function clock0(){return time}
-function set(k,tm){ven=k||ven;time=tm||time;if(W&&ready)build(ven,time)}
+function set(k,tm){ven=k||ven;time=tm||time;if(W&&ready){const was=env;build(ven,time);if(env!==was){single();warm()}}}
 const P=(x,y,z=0)=>{PV.set(x,z,y).project(cam);const p=[W/2+PV.x*W/2,H/2-PV.y*H/2,0],q=new V3(x+1,z,y).project(cam);p[2]=(q.x-PV.x)*W/2;return p};
 const ray=new T.Raycaster,PL=new T.Plane(new V3(0,1,0),0),unP=(sx,sy)=>{ray.setFromCamera(new T.Vector2(sx/W*2-1,1-sy/H*2),cam);const o=new V3;return ray.ray.intersectPlane(PL,o)?[o.x,o.z]:null};
 /* ---------- per frame ---------- */
@@ -355,6 +355,8 @@ const show=(on,...l)=>{for(const x of l)x.visible=on};
 function reset(){bi=0;for(const m of hud.blobs)m.visible=false;hud.mark.visible=false;hud.trail.visible=hud.streak.visible=hud.wake.visible=false;for(const m of hud.swish)m.visible=false;hud.spark.visible=false;cast.you.root.visible=cast.opp.root.visible=true;for(const p of cast.all)p.root.visible=true;if(cast.ghosts)for(const p of cast.ghosts)p.root.visible=false;hud.net.visible=true}
 // which trophy is out: a tournament's own one, or the plain gold cup
 const cupOf=k=>{if(!PRIZES.includes(k))return hud.cup;const L=hud.prizes??={};if(!L[k]){L[k]=prize(k,hud.ball.material);L[k].visible=false;scene.add(L[k])}return L[k]};
+// the shot map's pictures, one for each size, refilled for every new map
+const mapPics={};function mapPic(C,w,h){let t=mapPics[w+'x'+h];if(!t){t=mapPics[w+'x'+h]=new T.DataTexture(new Uint8Array(w*h*4),w,h,T.RGBAFormat);t.colorSpace=T.SRGBColorSpace;t.magFilter=t.minFilter=T.LinearFilter}if(C)t.image.data.set(C);t.needsUpdate=true;return t}
 function draw(o,T0,dt=.016){
   if(!ready)return;sized(o.bench||o.view==='home'||o.cut==='rv'?1:playK);reset();hud.emfx=[];hud.cup.visible=hud.stand.visible=false;for(const k in hud.prizes)hud.prizes[k].visible=false;
   const sh=o.shoot!=null?SHOOT[o.shoot%SHOOT.length](o.st||0):null;if(sh){o.you={x:-1.32,y:10.1,face:.10,em:sh.y,shot:o.shoot};o.opp={x:1.40,y:9.35,face:-.10,em:sh.o,shot:o.shoot}}let bs=null;
@@ -385,7 +387,7 @@ function draw(o,T0,dt=.016){
   // a streak on the court behind him shows which way and how fast he's going
   if(o.opp){const x=o.opp.x,z=o.opp.y+.1;if(!wakeP.length||Math.hypot(x-wakeP.at(-1)[0],z-wakeP.at(-1)[2])>.09){wakeP.push([x,.02,z]);if(wakeP.length>12)wakeP.shift()}else if(wakeP.length>1&&tick%3===0)wakeP.shift();if(o.wake!==false&&((o.opp.run||0)>.12||o.opp.mo&&Math.hypot(...o.opp.mo.plan.vel(o.opp.mo.tau))>1.2))strip(hud.wake,wakeP,.5,'#ffffff',.55)}
   {const q=o.glow,m=hud.glow;m.visible=!!q;if(q){const z=2.35*(q.p?1+.07*Math.sin(T0*9):1);m.position.x=q.x;m.position.z=q.y-.05;m.scale.set(z,1,z*.92);m.material.color.set(q.c);m.material.opacity=q.a*.95}}
-  {const q=o.map,m=hud.map;m.visible=!!q&&q.a>.01;if(m.visible){if(hud.mapKey!==q.key){hud.mapKey=q.key;hud.mapT?.dispose();const t=hud.mapT=new T.DataTexture(new Uint8Array(q.C),q.w,q.h,T.RGBAFormat);t.colorSpace=T.SRGBColorSpace;t.magFilter=t.minFilter=T.LinearFilter;t.needsUpdate=true;m.material.map=t;m.material.needsUpdate=true}
+  {const q=o.map,m=hud.map;m.visible=!!q&&q.a>.01;if(m.visible){if(hud.mapKey!==q.key){hud.mapKey=q.key;m.material.map=mapPic(q.C,q.w,q.h)}
     m.position.x=(q.x0+q.x1)/2;m.position.z=-(q.y0+q.y1)/2;m.scale.set(q.x1-q.x0,1,q.y1-q.y0);m.material.opacity=q.a}}
   {const q=o.fan,m=hud.fan;m.visible=!!q&&q.a>.01;if(m.visible){const P=m.geometry.attributes.position,end=a=>{const s=Math.sin(a),c=Math.cos(a);let t=(q.y+11.885)/c;if(Math.abs(s)>1e-3){const u=((s>0?4.115:-4.115)-q.x)/s;if(u>q.y/c)t=Math.min(t,u)}return[q.x+s*t,q.y-c*t]},L=end(q.lo),R=end(q.hi),v=[[q.x,q.y],L,R];
     for(const e of[L,R]){const dx=e[0]-q.x,dy=e[1]-q.y,l=Math.hypot(dx,dy)||1,nx=-dy/l*.045,ny=dx/l*.045;v.push([q.x+nx,q.y+ny],[q.x-nx,q.y-ny],[e[0]-nx*1.8,e[1]-ny*1.8],[e[0]+nx*1.8,e[1]+ny*1.8])}
@@ -402,7 +404,7 @@ function draw(o,T0,dt=.016){
   else if(o.fin){                                // push in on wherever the point is being decided
     const F=o.fin,w=F.w,q=new V3(F.at[0],Math.max(.1,F.at[2]),F.at[1]),to=new V3(q.x+Math.sin(F.az)*F.d,q.y+F.h,q.z+Math.cos(F.az)*F.d);to.y=Math.max(.75,to.y);pos.lerp(to,w);pos.y+=Math.sin(w*Math.PI)*1.2;lk.lerp(q,S(w*1.25));fov=lerp(fov,W/H<.9?42:36,w);foc=lerp(foc,pos.distanceTo(q),S(w*1.6));rg=lerp(24,1.5,S(w*1.1));am=lerp(.0045,.0125,w);vg=lerp(.24,.42,w);bar=.05*w;side3=Math.abs(F.az)>.6&&w>.3}
   else if(o.zoom?.at){const z=o.zoom,q=new V3(z.at[0],z.at[2]||.4,z.at[1]),k=1-1/z.k;lk.lerp(q,Math.min(1,k*1.9));pos.lerp(q,k*.86);pos.y=Math.max(3.2,lerp(pos.y,q.y+pos.distanceTo(q)*.34,k));foc=pos.distanceTo(q);rg=lerp(24,5,S(k*2));am=lerp(.0045,.009,S(k*2))}
-  else{const f=o.you&&o.follow!==false?S(o.you.x,-5.5,5.5)*(W/H<1?VIEW.follow:.20):0;hud.fx=lerp(hud.fx||0,f,.06);pos.x+=hud.fx*1.7;lk.x+=hud.fx*.55;foc=pos.distanceTo(new V3(0,0,-2))}
+  else{const f=o.you&&o.follow!==false?S(o.you.x,-5.5,5.5)*(W/H<1?VIEW.follow:.20):0;hud.fx=lerp(hud.fx||0,f,1-Math.exp(-dt*3.7));pos.x+=hud.fx*1.7;lk.x+=hud.fx*.55;foc=pos.distanceTo(new V3(0,0,-2))}
   // a camera set by hand, for showing how the ball flies. w is how far it has swung round to it
   if(o.cam?.w>0){const c=o.cam,w=S(c.w),e=w*w*(3-2*w),l=new V3(...c.l);pos.lerp(new V3(...c.p),e);pos.y+=Math.sin(e*Math.PI)*.8;lk.lerp(l,e);fov=lerp(fov,c.f,e);foc=lerp(foc,pos.distanceTo(l),e);rg=lerp(rg,c.rg||9,e);if(c.am!=null)am=lerp(am,c.am,e);if(c.bar!=null)bar=lerp(bar,c.bar,e);if(c.vg!=null)vg=lerp(vg,c.vg,e);roll=(c.r||0)*e;if(e>.25)side3=true}
   if(o.lock)vg=lerp(vg,.62,o.lock.a);
@@ -417,34 +419,46 @@ function draw(o,T0,dt=.016){
     fov=30;const d=hs/(Math.tan(fov/114.592)*Math.min(.8*W/H,.9)),z=(top.z+ba.z)/2,zr=(top.x+ba.x)/2*Math.sin(az)+z*Math.cos(az),cx=(x0+x1)/2;lk.set(cx*Math.cos(az)+zr*Math.sin(az),(y0+y1)/2,-cx*Math.sin(az)+zr*Math.cos(az));pos.set(lk.x+Math.sin(az)*d,lk.y,lk.z+Math.cos(az)*d);hud.net.visible=false;env.sg.visible=true;foc=d;rg=2.2;am=.010;vg=.30;bar=0;
     // nobody in the seats gets to stand in front of the lens
     const dir=lk.clone().sub(pos).normalize(),dep=q=>q.clone().sub(pos).dot(dir);cam.near=S(Math.min(dep(top)-1.1,dep(ba)-.8,dep(mid)-.8,pos.y/Math.tan(fov/114.592)*.96),.1,60)}
-  const nr=cam.near;aimCam(pos,lk,fov);if(roll){cam.rotateZ(roll);cam.updateMatrixWorld()}hud.fxs.begin();for(const q of hud.emfx){if(q.sig&&o.cam?.w>.3)for(const e of q[0]){if(e[7])continue;const d=Math.hypot(e[1]-cam.position.x,e[2]-cam.position.y,e[3]-cam.position.z);e[4]*=S((d-.8)/4.6,.08,1)}hud.fxs.add(...q,cam)}waveMesh(o.sig);haloAt(o.sig,b);hud.fxs.end();skidFade(dt);dust(dt);shade();render(foc,rg,am,vg,bar);if(nr!==NEAR){cam.near=NEAR;cam.updateProjectionMatrix()}look1();tick++;sized(playK);
+  const nr=cam.near;aimCam(pos,lk,fov);if(roll){cam.rotateZ(roll);cam.updateMatrixWorld()}hud.fxs.begin();for(const q of hud.emfx){if(q.sig&&o.cam?.w>.3)for(const e of q[0]){if(e[7])continue;const d=Math.hypot(e[1]-cam.position.x,e[2]-cam.position.y,e[3]-cam.position.z);e[4]*=S((d-.8)/4.6,.08,1)}hud.fxs.add(...q,cam)}waveMesh(o.sig);haloAt(o.sig,b);hud.fxs.end();skidFade(dt);dust(dt);shade();render(foc,rg,am,vg,bar,o.still||o.rim?28:o.view||bs?18:am>.006?16:10);if(nr!==NEAR){cam.near=NEAR;cam.updateProjectionMatrix()}look1();tick++;sized(playK);
 }
+// see-through things with two sides used to be drawn twice, and set up again both times, every frame
+function single(){scene.traverse(x=>{for(const m of[x.material].flat())if(m?.transparent&&m.side===T.DoubleSide)m.forceSinglePass=true})}
+/* The first time a phone draws a new kind of thing it stops to prepare it, which showed up as a hitch at the first slide, the first map or the first cup.
+   So everything hidden is shown for one picture, into a corner nobody sees */
+function warm(){const L=[],N=[];scene.traverse(x=>{L.push([x,x.visible,x.frustumCulled]);x.visible=true;x.frustumCulled=false;if(x.isInstancedMesh&&!x.count){N.push(x);x.count=1}});
+  try{ren.setRenderTarget(rt);rt.scissorTest=true;rt.scissor.set(0,0,2,2);ren.render(scene,cam);rt.scissorTest=false;ren.setRenderTarget(null);render(20,2,.01,.25,0,4)}catch(e){console.warn(e)}finally{rt.scissorTest=false;rt.scissor.set(0,0,rt.width,rt.height);ren.setRenderTarget(null)}for(const[x,v,f]of L){x.visible=v;x.frustumCulled=f}for(const x of N)x.count=0}
 const breath=()=>new Promise(r=>setTimeout(r,0));
 const sky0=()=>{const pm=new T.PMREMGenerator(ren);scene.environment=pm.fromScene(new RoomEnvironment,.04).texture;pm.dispose()};
 // built in small steps with a pause between each, so the page stays responsive while it loads
 async function start(art,canvasEl,w,h,k,tm){
-  if(ready)return;A=art;gl=canvasEl;const small=Math.min(screen.width,screen.height)<500;quality=small?1.8:1.75;
+  if(ready)return;A=art;gl=canvasEl;const small=Math.min(screen.width,screen.height)<500;quality=small?1.8:1.75;eased();
   if(!ren){ren=new T.WebGLRenderer({canvas:gl,antialias:false,powerPreference:'high-performance'});ren.shadowMap.enabled=true;ren.shadowMap.type=T.PCFShadowMap;ren.outputColorSpace=T.SRGBColorSpace;ren.toneMapping=T.NoToneMapping;ren.autoClear=true;ren.info.autoReset=false}
   HOOK.kitMat=kitMat;await Promise.allSettled([need([whoId]),need([rivId])]);
   scene=new T.Scene;scene.background=C('#6aa8d8');cam=new T.PerspectiveCamera(30,1,NEAR,430);env=null;await breath();
   sky0();await breath();mats();fanMat=crowdMat();post=makePost();fixed();await breath();
   fit(w,h);await breath();ven=k;time=tm;build(k,tm);await breath();
-  waveMesh(null);haloAt(null,null);ren.setRenderTarget(rt);try{await Promise.race([ren.compileAsync(scene,cam),new Promise(r=>setTimeout(r,5000))])}finally{ren.setRenderTarget(null)}
+  waveMesh(null);haloAt(null,null);skids();single();ren.setRenderTarget(rt);try{await Promise.race([ren.compileAsync(scene,cam),new Promise(r=>setTimeout(r,5000))])}finally{ren.setRenderTarget(null)}warm();await breath();
   ready=true;{const L=['chip','lobbo','nova','ace'];(async()=>{await new Promise(r=>setTimeout(r,2500));for(const id of L)await need([id]).catch(()=>{})})()}
 }
 // the phone took the graphics away for a moment and gave them back
 function revive(){redraw();sky0();fit(W,H,true);setTimeout(redraw,700)}
-// draws less when the phone can't keep up: fewer pixels first, then the shadows every other frame. Low Power Mode caps every page at 30,
-// so a steady 30 that doesn't get faster with fewer pixels is as fast as it goes, and it gets its sharp picture back
-const EASE=[[1,1],[.8,1],[.64,1],[.64,2]],at30=m=>m>31&&m<35.6;let slow=0,seen=0,lv=0,q0=0,from=null,held=0,first=0;
-function ease(n){lv=n;quality=n?Math.max(.85,q0*EASE[n][0]):q0;seen=0;fit(W,H)}
-function pace(ms){if(!ready||ms>400)return;q0||=quality;slow=seen++?lerp(slow,Math.min(ms,90),.05):ms;
-  if(held){if(seen>300&&slow>27&&slow>held*1.28){held=first=0;from=null;seen=0}return}        // it was fine and now it isn't: a warm phone slows down
-  if(seen<70)return;first||=slow;
-  if(from){const f=from;from=null;if(at30(f.ms)&&slow>28){ease(f.lv);held=slow;return}}
-  if(slow<=24){held=slow;return}
-  if(lv<EASE.length-1){from={lv,ms:slow};return ease(Math.min(EASE.length-1,at30(slow)&&lv<2?2:lv+1))}
-  if(slow>first*.94)ease(0);held=slow}                                                       // nothing helped, so it wasn't the picture
+// draws less when the phone can't keep up: a little fewer pixels, then fewer again, then the shadows every other frame. Low Power Mode caps every page at 30,
+// so a steady 30 that doesn't get faster with fewer pixels is as fast as it goes, and it gets its sharp picture back.
+// Two things say it's behind: the average, and how many frames come late, because a few long ones are what you feel. A change waits for a break in play (rest) unless it's really struggling
+const EASE=[[1,1],[.86,1],[.74,1],[.64,1],[.64,2]],TOP=EASE.length-1,at30=m=>m>31&&m<35.6;let slow=0,late=0,seen=0,lv=0,q0=0,from=null,held=0,first=0,want=-1,hl=0,gave=false,climb=1500,tried=false;
+function ease(n){lv=n;want=-1;quality=n?Math.max(.85,q0*EASE[n][0]):q0;seen=0;late=0;fit(W,H);try{localStorage.stEase=n+','+Date.now()}catch{}}
+// a phone that needed help last time starts one step short of where it ended up
+function eased(){try{const[n,t]=(localStorage.stEase||'').split(',').map(Number);if(n>1&&Date.now()-t<6048e5){q0=quality;lv=Math.min(TOP,n-1);quality=Math.max(.85,q0*EASE[lv][0])}}catch{}}
+function pace(ms,rest=true){if(!ready||ms>400)return;q0||=quality;if(want>=0&&rest)return ease(want);slow=seen++?lerp(slow,Math.min(ms,60),.04):ms;late=lerp(late,ms>25?1:0,seen<40?0:.015);
+  if(seen<90||want>=0)return;const bad=slow>18.6||late>.09,go=n=>{if(rest||slow>27)ease(n);else want=n};
+  if(held){if(seen>240&&bad&&slow>held*(gave?1.25:1.1)||bad&&!gave&&late>Math.max(.12,hl*2.2)){if(tried){climb*=2;tried=false}held=first=0;from=null;seen=0}        // it was fine and now it isn't: a warm phone slows down
+    else if(lv&&!gave&&seen>climb&&slow<17.3&&late<.03){held=first=0;from=null;tried=true;go(lv-1)}return}        // smooth for a good while: try one step sharper
+  if(tried&&bad&&lv<TOP){climb*=3;tried=false;return go(lv+1)}
+  first||=slow;const hold=()=>{held=slow;hl=late};
+  if(from){const f=from;from=null;if(at30(f.ms)&&slow>28){hold();gave=true;return go(f.lv)}}
+  if(!bad)return hold();
+  if(lv<TOP){from={lv,ms:slow};return go(at30(slow)&&lv<2?3:slow>24?Math.min(TOP,lv+2):lv+1)}
+  hold();if(slow>first*.94){gave=true;go(0)}}                                                       // nothing helped, so it wasn't the picture
 const shade=()=>{const n=EASE[lv][1];ren.shadowMap.autoUpdate=n<2;if(n>1&&(tick%n===0||hud.fresh))ren.shadowMap.needsUpdate=true};
 const headAt=w=>{const p=w==='y'?cast.you:cast.opp,q=p.head.localToWorld(new V3(0,crown(p.c)+.05,0));return P(q.x,q.z,q.y)};
 const SCENES=Object.fromEntries(Object.entries(BENCH).map(([k,b])=>[k,{len:b.len,say:b.say,flash:b.flash}]));

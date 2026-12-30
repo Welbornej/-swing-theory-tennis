@@ -14,7 +14,7 @@ const TUNE={
   // the rally: where each phase begins, and what running does to your next ball. hot: from this fast, his ball rushes you
   rally:{defAt:.58,attAt:.24,runBase:.90,runK:.80,hisDefAt:.56,shortK:1.15,neuWin:.08,atkPace:33.2,passPace:28.5,comeIn:9.3,hot:30.5,tiredAt:10,press:.05,rash:.01,reset:1},
   // your legs
-  you:{v:6.1,back:5.3},
+  you:{v:6.1,back:5.3,run:[5.6,22,6.6]},      // run: top speed when you swipe him somewhere, how hard he pushes off and brakes, and top speed when it's a long way
   // how wild each spin is in each phase. Lower is safer
   wild:{def:{top:1.55,flat:1.75,slice:1.02,power:2.6},neu:{top:.95,flat:1.16,slice:1.10,power:1.7},att:{top:.80,flat:.90,slice:1.08,power:1.15}},
   /* what each spin is worth. def: what slice adds when you're defending, first in a little trouble, then in a lot. neu: what deep topspin and slice add in an even rally.

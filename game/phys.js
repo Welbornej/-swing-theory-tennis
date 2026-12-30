@@ -83,12 +83,14 @@ function meet(p,c,o={}){
 // his serve: over the net, down inside the box, and up to your strings. Tries spins and speeds until the bounce is clearly in
 const BOX=[3.3,5.75];
 // q: how much faster than usual it comes
-function serveIn(p,c,q=1){
+// one try at a time, so the game can spread the work over the wait before the serve. serveIn does it all at once
+function*serveTry(p,c,q=1){
   let best=null;for(const T of[1.2/q,1.42/q])for(const top of sf.e>.8?[40,-60,130,220,-160,320,420]:sf.e<.7?[300,400,200,480,100,560]:[130,220,40,310,-60,400]){
-    const f=meet(p,c,{T,top,clr:.13,v:[17,40*q],el:[-.28,.34],back:[c[1]-5.55,c[1]-3.6],n:14});if(!f||!f.B[0])continue;
-    const y=f.B[0].y,pen=Math.max(0,BOX[0]-y,y-BOX[1]),co=pen*40+(f.cost>25?60:f.cost*.2)+Math.abs(f.Tc-1.25/q);if(!best||co<best.co)best={co,f,top};if(!pen&&f.cost<2.5&&Math.abs(f.Tc-1.25/q)<.22){f.top=top;return f}}
+    const f=meet(p,c,{T,top,clr:.13,v:[17,40*q],el:[-.28,.34],back:[c[1]-5.55,c[1]-3.6],n:14});if(!f||!f.B[0]){yield 0;continue}
+    const y=f.B[0].y,pen=Math.max(0,BOX[0]-y,y-BOX[1]),co=pen*40+(f.cost>25?60:f.cost*.2)+Math.abs(f.Tc-1.25/q);if(!best||co<best.co)best={co,f,top};if(!pen&&f.cost<2.5&&Math.abs(f.Tc-1.25/q)<.22){f.top=top;return f}yield 0}
   if(best)best.f.top=best.top;return best?.f||null;
 }
+function serveIn(p,c,q){const g=serveTry(p,c,q);let r;do r=g.next();while(!r.done);return r.value}
 // through the air to c without a bounce: volleys, smashes
 function air(p,c,o={}){
   const g=geo(p,c),top=o.top||0,stop={net:g.net},need=g.net!=null?netH(g.xn)+(o.clr??.25):0,floor=g.net!=null?netH(g.xn)+.04:0,T=o.T||1.1;let best=null;const f=(v,e)=>{const r=lob2(p[2],v,e,top,g.D,stop);return r&&r.b===0?r:null},vs=o.v||[8,30];
@@ -112,6 +114,6 @@ function cord(p,q,o={}){
 const toss=(p,c,T)=>{const vz=(c[2]-p[2]+G*T*T/2)/T;return t=>[lerp(p[0],c[0],t/T),lerp(p[1],c[1],t/T),p[2]+vz*t-G*t*t/2]};
 // bouncing the ball by hand before a serve: pushed down, up off the court, caught. h is hand height, e the bounce
 function dribble(t,h){const g2=2*G*h,e=sf.e,vi=Math.sqrt(g2)/e,v0=Math.sqrt(vi*vi-g2),d=(vi-v0)/G,u=vi*e/G,hold=.2,L=d+u+hold;t=((t%L)+L)%L;if(t<d)return{z:h-v0*t-G*t*t/2,held:0,k:t/d};t-=d;if(t<u)return{z:Math.max(0,vi*e*t-G*t*t/2),held:0,k:1};t-=u;const q=t/hold;return{z:h+.06*Math.sin(q*Math.PI)*(q<.5?1:.2),held:1,k:q}}
-return{sim,shot,cord,meet,serveIn,air,netted,toss,dribble,surface,netH,size,get TALL(){return TALL},scale,SURF,get sf(){return sf},G,R,lob2};
+return{sim,shot,cord,meet,serveIn,serveTry,air,netted,toss,dribble,surface,netH,size,get TALL(){return TALL},scale,SURF,get sf(){return sf},G,R,lob2};
 })();
 if(typeof module!=='undefined')module.exports=Phys;
