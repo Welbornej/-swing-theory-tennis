@@ -1,0 +1,5 @@
+Test Case '-[Hands.Play test00_SoundQuick]' passed (136.132 seconds).
+Test Case '-[Hands.Play test03_ReplayAndSaveVideo]' passed (109.047 seconds).
+	 Executed 2 tests, with 0 failures (0 unexpected) in 245.179 (245.182) seconds
+	 Executed 2 tests, with 0 failures (0 unexpected) in 245.179 (245.191) seconds
+	 Executed 2 tests, with 0 failures (0 unexpected) in 245.179 (245.193) seconds

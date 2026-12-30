@@ -1,0 +1,17 @@
+    74s PASS The court loads
+    82s PASS The music is playing  [["dance": 1, "music": 1, "level": play, "voices": 1, "ctx": running, "loud": 0.058]]
+    82s PASS The voices arrived
+   101s   codec [{"lat":"quality","hw":"no-preference","N":30,"sentMs":279,"first":0,"log":"10,10,0 | 20,20,0 | 30,26,0","after1500":[26,0],"flushMs":3009,"n":0,"bad":null,"ds":null,"inOrder":true},{"lat":"realtime","hw":"no-preference","N":30,"sentMs":145,"first":0,"log":"10,10,0 | 20,20,0 | 30,30,0","after1500":[26,0],"flushMs":3012,"n":0,"bad":null,"ds":null,"inOrder":true},{"lat":"quality","hw":"prefer-software","N":30,"sentMs":202,"first":0,"log":"10,10,0 | 20,16,0 | 30,26,0","after1500":[26,0],"flushMs":3000,"n":0,"bad":null,"ds":null,"inOrder":true},{"lat":"quality","hw":"prefer-hardware","N":30,"sentMs":135,"first":0,"log":"10,10,0 | 20,16,0 | 30,26,0","after1500":[26,0],"flushMs":3001,"n":0,"bad":null,"ds":null,"inOrder":true},{"codec":"mp4a.40.2","sup":"no AudioEncoder"},{"codec":"opus","sup":"no AudioEncoder"}]
+   178s PASS Replay can be tapped
+   178s PASS The replay plays
+   206s PASS Save video can be tapped
+   228s PASS The video gets made  [ok ["pct": 99, "over": 1, "fail": 0, "say": , "best": 1, "ready": 1, "want": 1, "made": <null>, "making": 0]]
+   228s   made: [:]
+   238s FAIL The video takes 5 seconds or less  [0.0]
+   241s PASS The first picture isn't black  [{"light":0.428,"long":14.8,"w":500,"h":570,"at":0,"sound":1,"type":"video/mp4","mb":10.17}]
+   241s PASS The video opens, with sound
+   250s   share sheet by itself: false
+   265s PASS Save Video is in the share sheet
+   273s   pressed Allow: “Swing Theory” Would Like to Add to Your Photos
+   277s PASS The app survives saving to Photos  [4]
+   282s PASS The game still answers after sharing  [train:replay pt 4.0 log 0.0 frozen false sheet false hint Tap to skip. errs 0.0]

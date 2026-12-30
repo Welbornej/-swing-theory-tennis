@@ -1,0 +1,67 @@
+lication 'app.swingtheory.tennis'[0.00, 0.00] -> (188.0, 553.0)
+    t =    74.05s     Find the Application 'app.swingtheory.tennis'
+    t =    74.09s     Check for interrupting elements affecting "Swing Theory" Application
+    t =    74.15s     Synthesize event
+    t =    74.16s         Find the Application 'app.swingtheory.tennis'
+    t =    74.19s         Find the Application 'app.swingtheory.tennis'
+    t =    74.23s         Find the Application 'app.swingtheory.tennis'
+    t =    87.83s Checking existence of `"Save Video" Cell`
+    t =    88.12s Find the "Save Video" Cell
+    t =    88.43s Tap "actionGroupCell" Cell
+    t =    88.43s     Find the "actionGroupCell" Cell
+    t =    88.56s     Check for interrupting elements affecting "actionGroupCell" Cell
+    t =    88.69s     Synthesize event
+2026-12-30 20:21:39.764162+0000 Hands-Runner[44340:114132] [connection] nw_protocol_socket_set_no_wake_from_sleep [C857:2] setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-30 20:21:39.764929+0000 Hands-Runner[44340:114132] [] nw_protocol_socket_set_no_wake_from_sleep setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+    t =    96.45s Checking existence of `"Allow" Button`
+    t =    97.08s Find the Alert (First Match)
+    t =    97.22s Tap "Allow" Button
+    t =    97.22s     Find the "Allow" Button
+    t =    97.29s     Check for interrupting elements affecting "Allow" Button
+    t =    97.40s     Synthesize event
+2026-12-30 20:21:44.182790+0000 Hands-Runner[44340:114131] [connection] nw_protocol_socket_set_no_wake_from_sleep [C859:2] setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-30 20:21:44.183087+0000 Hands-Runner[44340:114131] [] nw_protocol_socket_set_no_wake_from_sleep setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-30 20:21:49.301703+0000 Hands-Runner[44340:114132] [connection] nw_protocol_socket_set_no_wake_from_sleep [C860:2] setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-30 20:21:49.302490+0000 Hands-Runner[44340:114132] [] nw_protocol_socket_set_no_wake_from_sleep setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-30 20:21:49.318484+0000 Hands-Runner[44340:114132] [connection] nw_protocol_socket_set_no_wake_from_sleep [C861:2] setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-30 20:21:49.318615+0000 Hands-Runner[44340:114132] [] nw_protocol_socket_set_no_wake_from_sleep setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-30 20:21:49.330370+0000 Hands-Runner[44340:114125] [connection] nw_protocol_socket_set_no_wake_from_sleep [C862:2] setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-30 20:21:49.330697+0000 Hands-Runner[44340:114125] [] nw_protocol_socket_set_no_wake_from_sleep setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-30 20:21:49.337846+0000 Hands-Runner[44340:114125] [connection] nw_protocol_socket_set_no_wake_from_sleep [C863:2] setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-30 20:21:49.338135+0000 Hands-Runner[44340:114125] [] nw_protocol_socket_set_no_wake_from_sleep setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-30 20:21:49.351777+0000 Hands-Runner[44340:114132] [connection] nw_protocol_socket_set_no_wake_from_sleep [C864:2] setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-30 20:21:49.351880+0000 Hands-Runner[44340:114132] [] nw_protocol_socket_set_no_wake_from_sleep setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+    t =   106.03s Tap Application 'app.swingtheory.tennis'[0.00, 0.00] -> (188.0, 553.0)
+    t =   106.03s     Find the Application 'app.swingtheory.tennis'
+    t =   106.09s     Check for interrupting elements affecting "Swing Theory" Application
+    t =   106.18s     Synthesize event
+    t =   106.18s         Find the Application 'app.swingtheory.tennis'
+    t =   106.23s         Find the Application 'app.swingtheory.tennis'
+    t =   106.30s         Find the Application 'app.swingtheory.tennis'
+2026-12-30 20:21:50.919946+0000 Hands-Runner[44340:114131] [connection] nw_protocol_socket_set_no_wake_from_sleep [C865:2] setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-30 20:21:50.920165+0000 Hands-Runner[44340:114131] [] nw_protocol_socket_set_no_wake_from_sleep setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+    t =   107.60s Tap Application 'app.swingtheory.tennis'[0.00, 0.00] -> (57.0, 48.0)
+    t =   107.60s     Find the Application 'app.swingtheory.tennis'
+    t =   107.65s     Check for interrupting elements affecting "Swing Theory" Application
+    t =   107.76s     Synthesize event
+    t =   107.77s         Find the Application 'app.swingtheory.tennis'
+    t =   107.83s         Find the Application 'app.swingtheory.tennis'
+    t =   107.92s         Find the Application 'app.swingtheory.tennis'
+    t =   108.84s Tear Down
+Test Case '-[Hands.Play test03_ReplayAndSaveVideo]' passed (109.047 seconds).
+Test Suite 'Play' passed at 2026-12-30 20:21:52.373.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 245.179 (245.182) seconds
+Test Suite 'Hands.xctest' passed at 2026-12-30 20:21:52.381.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 245.179 (245.191) seconds
+Test Suite 'Selected tests' passed at 2026-12-30 20:21:52.383.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 245.179 (245.193) seconds
+2026-12-30 20:21:56.244 xcodebuild[43368:111496] [MT] IDETestOperationsObserverDebug: 268.337 elapsed -- Testing started completed.
+2026-12-30 20:21:56.246 xcodebuild[43368:111496] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-30 20:21:56.246 xcodebuild[43368:111496] [MT] IDETestOperationsObserverDebug: 268.337 sec, +268.337 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/runner/work/-swing-theory-tennis/-swing-theory-tennis/dt/Logs/Test/Test-Hands-2026.12.30_20-17-19-+0000.xcresult
+
+** TEST EXECUTE SUCCEEDED **
+
+Testing started
