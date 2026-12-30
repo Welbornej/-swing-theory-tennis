@@ -1,9 +1,10 @@
 /* ---------- watch it again ----------
    While a point is being played this keeps everything the court was told to draw, frame by frame, and every sound. Playing it back is
    drawing the same frames again, without the pauses where the ball was waiting for you, and with the whole celebration at the end.
-   The video is a recording of that, made on the phone. Nothing is sent anywhere. H is what it needs from the game */
+   The video is made on the phone, only when it's asked for, and nothing is sent anywhere. It isn't filmed as it plays: the frames are drawn and squeezed
+   one after another as fast as the phone can go, so a 15 second video takes a few seconds. H is what it needs from the game */
 function Replay(H){
-  const CAP=17,CARD=1.7,HEAR=['hit','bounce','net','frame','cord','slide','umpIn','line','cheer','groan','beat','sig','cue'];
+  const CAP=17,CARD=1.7,LONG=15,HEAR=['hit','bounce','net','frame','cord','slide','umpIn','line','cheer','groan','beat','sig','cue'];
   let cur=null,last=null,best=null,on=null,pre=[],wasT=0,wasK=null;
   // everything the court plays gets noted down too, so it can be heard again
   for(const n of HEAR){const f=Snd[n];if(f)Snd[n]=function(...a){if(cur&&cur.t>0&&!on)cur.S.push([cur.t,n,a]);return f.apply(Snd,a)}}
@@ -24,14 +25,14 @@ function Replay(H){
   function end(info){
     if(!cur||cur.F.length<8){cur=null;return}let t=0;for(const f of cur.F){f.t=t;t+=f.d}
     const L=cur.F,T1=t,starts=cur.M.length?cur.M:[0];let a=starts.find(m=>T1-L[m].t<=CAP);a??=starts.at(-1);if(starts.length&&a===starts[0])a=0;
-    const off=L[a].t,clip={...info,F:L.slice(a),t0:off,len:T1-off,S:cur.S.map(([w,n,q])=>[w-off,n,q]).filter(q=>q[0]>=0),end:L.at(-1).s};cur=null;last=clip;if(!best||clip.v>best.v)best=clip;
+    const off=L[a].t,clip={...info,F:L.slice(a),t0:off,len:T1-off,S:cur.S.map(([w,n,q])=>[w-off,n,q]).filter(q=>q[0]>=0),M:starts.filter(m=>m>a).map(m=>L[m].t-off),end:L.at(-1).s};cur=null;last=clip;if(!best||clip.v>best.v)best=clip;
   }
   const has=()=>!!last,two=()=>!!best&&best!==last;
   /* ---- playing it ---- */
   let n=0;
   function play(which,want,silent){
     const clip=which==='best'&&best?best:which==='same'&&on?on.clip:last;if(!clip)return;stopRec(true);Snd.quiet();const was=on?on.was:{ven:Art.id,time:Art.time};
-    on={clip,t:0,i:0,si:0,ci:0,was,k:'rep'+(++n),want:!!want,silent:!!silent||which==='same'&&!!on?.silent,wait:3,blob:on?.clip===clip?on.blob:null,file:null,say:''};
+    on={clip,t:0,i:0,si:0,ci:0,was,k:'rep'+(++n),want:!!want,silent:!!silent||which==='same'&&!!on?.silent,slow:which==='same'?on?.slow:0,wait:3,blob:on?.clip===clip?on.blob:null,file:null,say:''};
     World.who(clip.who);World.rival(clip.riv);if(Art.id!==clip.ven)Art.set(clip.ven);Art.set(null,clip.time);H.show();
   }
   function stop(){if(!on)return;stopRec(true);const w=on.was;on=null;Snd.quiet();if(Art.id!==w.ven)Art.set(w.ven);Art.set(null,w.time);H.back();H.show()}
@@ -43,12 +44,19 @@ function Replay(H){
       opp:w?{...O,mo:null,pose:'despair',brow:-.9,eyes:1.25,face:0}:dn({...O,face:0}),you:w?dn({...Y,face:turn}):{...Y,mo:null,face:turn,pose:'slump'}}
   }
   function tick(dt,T){
-    const c=on.clip;if(on.wait>0){on.wait--;dt=0}else if(!on.rec&&!on.fin&&!on.blob&&!on.fail&&on.t===0&&can())startRec();
-    on.t+=dt;const t=on.t;while(on.si<c.S.length&&c.S[on.si][0]<=t){const[,k,a]=c.S[on.si++];k==='poof'?World.poof(...a):Snd[k](...a)}
+    if(on.mk)return;const c=on.clip;if(on.hold)dt=0;if(on.wait>0){on.wait--;dt=0}
+    draw(dt,T,true);
+    // the old way, for phones that can't squeeze pictures themselves: film it while it plays. It starts once there's a picture to film
+    if(on.want&&on.slow&&!on.wait&&!on.rec&&!on.fin&&!on.blob&&!on.fail&&on.t===0)startRec();
+    if(on.rec)film();if(on.rec&&on.t>=full(c))stopRec();if(!on.over&&on.t>=full(c)){on.over=1;H.show()}else if(on.rec&&(on.shown||0)+.5<on.t){on.shown=on.t;H.progress(Math.min(99,Math.round(100*on.t/full(c))))}
+  }
+  const party=c=>{Snd.cheer(c.won?1.4:.7);if(c.dance.tune&&!c.pic)Snd.tune(c.dance.tune,c.dance.len+CARD);Snd.line(c.won?c.who:c.riv,'w',.9,.3)};
+  // moves the replay on by dt and draws it
+  function draw(dt,T,loud){
+    const c=on.clip;on.t+=dt;const t=on.t;while(on.si<c.S.length&&c.S[on.si][0]<=t){const[,k,a]=c.S[on.si++];k==='poof'?World.poof(...a):loud&&Snd[k](...a)}
     let s;if(t<c.len){while(on.i<c.F.length-1&&c.F[on.i+1].t-c.t0<=t)on.i++;const f=c.F[on.i];Art.trailCol=f.c;s={...f.s,you:f.s.you&&{...f.s.you},opp:f.s.opp&&{...f.s.opp},cut:on.k,still:false}}
-    else{const u=t-c.len;if(!on.party){on.party=1;Snd.cheer(c.won?1.4:.7);if(c.dance.tune&&!c.pic)Snd.tune(c.dance.tune,c.dance.len+CARD);Snd.line(c.won?c.who:c.riv,'w',.9,.3)}while(!c.pic&&on.ci<c.dance.cues.length&&u>=c.dance.cues[on.ci][0])Snd.cue(c.dance.cues[on.ci++][1]);s=c.pic?{...c.end,framed:[(c.end.framed?.[0]??2.7)+u,c.pic,c.end.framed?.[2]||'#e6f034']}:cheer(c,u)}
-    Snd.level('play');Art.clear();if(!s.framed)World.draw(s,T,dt||.016);paper(c,t,s);
-    if(on.rec)film();if(on.rec&&t>=full(c))stopRec();if(!on.over&&t>=full(c)){on.over=1;H.show()}else if(on.rec&&(on.shown||0)+.5<t){on.shown=t;H.progress(Math.min(99,Math.round(100*t/full(c))))}
+    else{const u=t-c.len;if(!on.party){on.party=1;if(loud)party(c)}while(!c.pic&&on.ci<c.dance.cues.length&&u>=c.dance.cues[on.ci][0]){const q=c.dance.cues[on.ci++][1];if(loud)Snd.cue(q)}s=c.pic?{...c.end,framed:[(c.end.framed?.[0]??2.7)+u,c.pic,c.end.framed?.[2]||'#e6f034']}:cheer(c,u)}
+    if(loud)Snd.level('play');Art.clear();if(!s.framed)World.draw(loud?s:{...s,brisk:true},T,dt||.016);paper(c,t,s);
   }
   // the writing on top: who's playing, what the point was worth, and a card at the end
   function paper(c,t,s){
@@ -63,6 +71,50 @@ function Replay(H){
     else word('Swing Theory Tennis',W-m,Hh-m,17,'#ffffff','right',5);x.restore()
   }
   /* ---- saving it ---- */
+  const later=()=>new Promise(y=>{const c=new MessageChannel();c.port1.onmessage=()=>{c.port1.close();y()};c.port2.postMessage(0)}),fast=()=>!!(window.VideoEncoder&&window.VideoFrame);
+  // which kind of picture and sound this phone can squeeze. Sound falls back to the plain, unsqueezed kind, which iPhones open in a .mov
+  const pick=async(w,h)=>{for(const codec of['avc1.4D4028','avc1.640028','avc1.42E028','avc1.42E01F']){const q={codec,width:w,height:h,bitrate:6e6,framerate:30,latencyMode:'quality',avc:{format:'avc'}};try{if((await VideoEncoder.isConfigSupported(q)).supported)return q}catch{}}return null};
+  const pickS=async()=>{if(window.AudioEncoder)for(const[codec,kind]of[['mp4a.40.2','aac'],['opus','opus']]){const q={codec,sampleRate:48000,numberOfChannels:2,bitrate:128e3};try{if((await AudioEncoder.isConfigSupported(q)).supported)return{kind,q}}catch{}}return/iPhone|iPad|Macintosh/.test(navigator.userAgent)?{kind:'pcm'}:null};
+  async function sound(c,from,len){
+    const k=await pickS();if(!k)return null;const rate=k.kind==='pcm'?32000:48000,L=c.S.filter(q=>q[1]!=='poof'&&q[0]>=from).map(([t,n,a])=>[t-from,()=>Snd[n](...a)]),P=c.len-from,tune=c.dance.tune&&!c.pic;
+    L.push([P,()=>party(c)]);if(!c.pic)for(const[t,q]of c.dance.cues)if(t<D(c)+CARD)L.push([P+t,()=>Snd.cue(q)]);L.sort((a,b)=>a[0]-b[0]);
+    const b=await Snd.mix(len,rate,L,tune?P:0,tune?P+c.dance.len+CARD+.2:0);if(!b)return null;const l=b.getChannelData(0),r=b.getChannelData(1),n=l.length;
+    if(k.kind==='pcm'){const o=new Int16Array(n),v=x=>Math.max(-1,Math.min(1,x))*32767;for(let i=0;i<n;i++)o[i]=v((l[i]+r[i])/2);const out=[];for(let i=0;i<n;i+=rate)out.push({d:new Uint8Array(o.buffer,i*2,Math.min(rate,n-i)*2),n:Math.min(rate,n-i)});return{kind:'pcm',rate,ch:1,L:out}}
+    const out=[];let desc=null,bad=null;const e=new AudioEncoder({output(q,m){const d=new Uint8Array(q.byteLength);q.copyTo(d);const w=m?.decoderConfig?.description;if(w)desc=new Uint8Array(w.buffer?w.buffer.slice(w.byteOffset,w.byteOffset+w.byteLength):w);out.push({d,n:k.kind==='aac'?1024:Math.round((q.duration||20000)*rate/1e6)})},error(x){bad=x}});
+    e.configure(k.q);for(let i=0;i<n;i+=rate){const m=Math.min(rate,n-i),d=new Float32Array(m*2);d.set(l.subarray(i,i+m));d.set(r.subarray(i,i+m),m);const q=new AudioData({format:'f32-planar',sampleRate:rate,numberOfFrames:m,numberOfChannels:2,timestamp:i/rate*1e6,data:d});e.encode(q);q.close()}
+    await e.flush();e.close();if(bad||!out.length)throw bad||Error('no sound');
+    // two bytes say what kind of AAC it is. Some phones wrap them in a longer note, or put a header on every piece
+    if(k.kind==='aac'){if(!desc||desc[0]>>3!==2)desc=new Uint8Array([0x11,0x90]);for(const p of out)if(p.d[0]===255&&(p.d[1]&246)===240)p.d=p.d.subarray(p.d[1]&1?7:9)}
+    return{kind:k.kind,desc,rate,ch:2,L:out}
+  }
+  /* Draws the whole thing into a video, flat out. BUDGET is how many seconds the drawing may take: it starts at 30 pictures a second and, on a phone that can't keep that up, uses fewer.
+     A long rally starts at the ball that leaves it under LONG seconds. Two pictures are drawn first and thrown away, so the first one kept is a finished one and never black */
+  const BUDGET=4.1,RATES=[30,24,20,15];
+  async function make(){
+    const me=on,c=me.clip,job=me.mk={dead:false,pct:0},t0=performance.now(),dead=()=>job.dead||on!==me,all=full(c),from=all<=LONG?0:c.M.find(m=>all-m<=LONG)??c.M.at(-1)??0,len=all-from;let v=null,snd=null,bad=null;
+    Snd.quiet();H.show();
+    try{
+      const gl=H.gl(),e=q=>Math.max(2,Math.round(q/2)*2),k=Math.min(1,1280/Math.max(gl.width,gl.height)),w=e(gl.width*k),h=e(gl.height*k),q=await pick(w,h);if(!q)throw Error('no way to squeeze it');if(dead())return;
+      const cv=document.createElement('canvas');cv.width=w;cv.height=h;const x=cv.getContext('2d',{alpha:false}),L=[];let conf=null;
+      v=new VideoEncoder({output(p,m){const d=new Uint8Array(p.byteLength);p.copyTo(d);if(m?.decoderConfig?.description)conf=m.decoderConfig;L.push({d,ts:p.timestamp,key:p.type==='key'})},error(z){bad=z}});v.configure(q);
+      snd=me.silent?Promise.resolve(null):sound(c,from,len).catch(z=>{console.warn('no sound',z);return null});
+      Object.assign(me,{t:from,i:0,si:0,ci:0,party:0,over:0,k:'rep'+(++n)});while(me.si<c.S.length&&c.S[me.si][0]<from)me.si++;
+      const T0=performance.now()/1000%1000;for(let i=0;i<2;i++){draw(0,T0,false);await later();if(dead())return}
+      let ti=0,N=0,rate=RATES[0],mark=performance.now(),slice=mark,lastKey=-9;const s0=mark;
+      while(ti<len-1e-4){
+        draw(N?1/rate:0,T0+ti,false);x.drawImage(gl,0,0,w,h);x.drawImage(H.cv(),0,0,w,h);
+        const f=new VideoFrame(cv,{timestamp:Math.round(ti*1e6),duration:Math.round(1e6/rate)}),key=ti-lastKey>=2;if(key)lastKey=ti;v.encode(f,{keyFrame:key});f.close();N++;ti=me.t-from+1/rate;
+        // how is it going? Behind means fewer pictures a second from here on
+        if(N%12===0){const now=performance.now(),each=(now-mark)/12,left=BUDGET*1000-(now-s0);mark=now;rate=RATES.find(z=>(len-ti)*z*each<=Math.max(1,left)*(z>rate?.8:1))??RATES.at(-1);job.each=each}
+        if(bad)throw bad;if(performance.now()-slice>28||v.encodeQueueSize>8){const p=Math.min(99,Math.round(100*ti/len));if(p>=job.pct+4){job.pct=p;H.progress(p)}do await later();while(v.encodeQueueSize>5&&!dead()&&!bad);if(dead())return;slice=performance.now()}
+      }
+      await v.flush();const s=await snd;if(dead())return;if(bad||!L.length||!conf)throw bad||Error('nothing came out');
+      const D0=conf.description,b=Mp4.make({w,h,avcC:new Uint8Array(D0.buffer?D0.buffer.slice(D0.byteOffset,D0.byteOffset+D0.byteLength):D0),color:conf.colorSpace,L,end:len*1e6},s);
+      const good=await plays(b);if(dead())return;if(!good)throw Error("it won't open");
+      me.blob=b;me.made={secs:+((performance.now()-t0)/1000).toFixed(1),len:+len.toFixed(1),pics:N,rate:Math.round(N/len),each:+(job.each||0).toFixed(1),sound:s?.kind||'none',mb:+(b.size/1e6).toFixed(1),w,h};H.note('fast '+JSON.stringify(me.made));return true;
+    }catch(z){console.warn('fast video failed',z);if(!dead()){me.slow=1;H.note('fast failed: '+String(z?.message||z).slice(0,80))}}
+    finally{try{if(v&&v.state!=='closed')v.close()}catch{}if(me.mk===job)me.mk=null}
+  }
   const kind=()=>{const M=window.MediaRecorder;if(!M?.isTypeSupported)return M?'':null;return['video/mp4;codecs=avc1.4D401F,mp4a.40.2','video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'].find(t=>M.isTypeSupported(t))??null},can=()=>kind()!=null&&!!HTMLCanvasElement.prototype.captureStream;
   let ctx=null,film2=null,drawn=0;
   /* Safari on the iPhone has a trap here. When a recording stops it waits for sound to catch up with the last picture, but the sound has
@@ -87,23 +139,30 @@ function Replay(H){
   const film=()=>{const n=performance.now();if(n-drawn<30)return;drawn=n;try{ctx.drawImage(H.gl(),0,0,film2.width,film2.height);ctx.drawImage(H.cv(),0,0,film2.width,film2.height)}catch{}};
   const quit=R=>{try{R.r.state!=='inactive'&&R.r.stop()}catch{R.end('error')}};
   function stopRec(drop){
-    const me=on,R=me?.rec||me?.fin;if(!R)return;me.rec=null;if(drop){R.drop=true;quit(R);return R.end('dropped')}if(me.fin)return;me.fin=R;
+    const me=on;if(drop&&me?.mk){me.mk.dead=true;me.mk=null}const R=me?.rec||me?.fin;if(!R)return;me.rec=null;if(drop){R.drop=true;quit(R);return R.end('dropped')}if(me.fin)return;me.fin=R;
     const at=(ms,f)=>R.timers.push(setTimeout(f,ms));at(ASK,()=>{try{R.r.state==='recording'&&R.r.requestData()}catch{}});at(TAIL,()=>quit(R));at(TAIL+WAIT,()=>R.end('pieces'))
   }
   // does it really open? Better to find out here than in somebody's messages
   const plays=b=>new Promise(ok=>{const v=document.createElement('video'),u=URL.createObjectURL(b);let t;const f=q=>{clearTimeout(t);v.removeAttribute('src');URL.revokeObjectURL(u);ok(q)};v.muted=true;v.playsInline=true;v.preload='metadata';v.onloadedmetadata=()=>f(true);v.onerror=()=>f(false);t=setTimeout(()=>f(true),2500);v.src=u;v.load?.()});
-  const fname=()=>`swing-theory-${on.clip.won?'winner':'point'}.${/webm/.test(on.blob.type)?'webm':'mp4'}`;
+  const fname=()=>`swing-theory-${on.clip.won?'winner':'point'}.${/webm/.test(on.blob.type)?'webm':/quicktime/.test(on.blob.type)?'mov':'mp4'}`;
   // on a phone the share sheet has Save Video and Messages in it. On a computer it goes to Downloads
   async function save(){
-    if(!on)return play('last',true);if(!on.blob){if(on.fail||!can())return;on.want=true;H.show();return}
-    const f=new File([on.blob],fname(),{type:on.blob.type}),me=on;
-    if(matchMedia('(pointer:coarse)').matches&&navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f]});me.say='Done';H.show();return}catch(e){if(e?.name==='AbortError')return}}
-    const u=URL.createObjectURL(on.blob);if(/iPhone|iPad/.test(navigator.userAgent))return H.video(u);const a=document.createElement('a');a.href=u;a.download=f.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),6e4);on.say='Saved to your downloads';H.show();
+    if(!on)play('last');const me=on;if(!me||me.mk||me.rec||me.fin||me.fail)return;
+    if(!me.blob){
+      if(fast()&&!me.slow){const ok=await make();if(on!==me)return;if(ok){me.hold=1;H.show();await give(me,true);if(on!==me)return;me.hold=0;const b=me.blob,q=me.say,m=me.made;play('same');on.blob=b;on.say=q;on.made=m;return H.show()}}
+      if(on!==me)return;if(!can()){me.fail=1;return H.show()}play('same',true);on.slow=1;return H.show()}
+    await give(me)
+  }
+  // straight: it's only just been made, and a phone that takes too long between the tap and the share sheet refuses to open one. Then the button does it
+  async function give(me,straight){
+    const f=new File([me.blob],fname(),{type:me.blob.type});
+    if(matchMedia('(pointer:coarse)').matches&&navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f]});me.say='Done';if(on===me)H.show();return}catch(e){if(e?.name==='AbortError'){me.say='';return}if(straight){me.say='Your video is ready. Tap to save it';return}}}
+    const u=URL.createObjectURL(me.blob);if(/iPhone|iPad/.test(navigator.userAgent))return H.video(u);const a=document.createElement('a');a.href=u;a.download=f.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),6e4);me.say='Saved to your downloads';H.show();
   }
   // a video can't be made while the page is hidden, so it starts over
-  document.addEventListener('visibilitychange',()=>{if(document.hidden&&(on?.rec||on?.fin))stopRec(true);else if(!document.hidden&&on&&!on.blob&&!on.rec&&!on.fin&&!on.fail&&on.t>0)play('same',on.want)});
+  document.addEventListener('visibilitychange',()=>{if(document.hidden){if(on?.mk||on?.rec||on?.fin){on.again=on.mk?1:2;stopRec(true)}}else if(on?.again&&!on.blob){const k=on.again,sl=on.slow;on.again=0;if(k===1)save();else{play('same',true);on.slow=sl}}});
   // the dance they really did, once it starts
   const dance=d=>{if(last&&!on)last.dance=d};
   return{dance,begin,fresh,see,poof,end,has,two,play,stop,save,tick,can,get on(){return on},get last(){return last},get best(){return best},len:()=>on?full(on.clip):0,
-    state:()=>!on?null:{ready:!!on.blob,making:!on.blob&&!on.fail&&can(),fail:!!on.fail||!can(),pct:Math.min(99,Math.round(100*on.t/full(on.clip))),over:!!on.over,want:on.want,say:on.say,best:on.clip===best}};
+    state:()=>!on?null:{ready:!!on.blob,making:!on.blob&&!on.fail&&!!(on.mk||on.rec||on.fin||on.want),fail:!!on.fail||!fast()&&!can(),pct:on.mk?on.mk.pct:Math.min(99,Math.round(100*on.t/full(on.clip))),made:on.made||null,over:!!on.over,want:on.want,say:on.say,best:on.clip===best}};
 }

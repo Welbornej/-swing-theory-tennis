@@ -112,13 +112,33 @@ final class Play: XCTestCase {
         js("__roo.home();return 1"); js("__roo.newMatch('set',{riv:'nova'});return 1"); until(40) { self.str($0, "phase") == "aim" }; check(tap("Pause"), "Pause can be tapped"); let a = until(10) { self.yes($0, "sheet") }; shot("16-paused"); sleepFor(4); let c = state()
         check(a != nil && num(c, "t") == num(a!, "t") && str(c, "phase") == str(a!, "phase"), "The point waits while paused", "\(num(a ?? [:], "t")) \(num(c, "t")) sound \(str(c, "audio"))"); check(tap("Keep playing"), "Keep playing can be tapped"); check(until(10) { !self.yes($0, "sheet") } != nil, "The point goes on", brief(state())); js("__roo.home();return 1")
     }
+    // only for a quick look at sound and video: opens the game, skips the lessons and plays a little
+    func test00_SoundQuick() {
+        app.launch(); let s = until(150) { self.yes($0, "ready") }; check(s != nil, "The court loads"); sleepFor(3)
+        js("const B=__roo;Object.assign(B.st,{taught:true,coached:true,spun:1,anon:1});B.newMatch('train');B.match.gate=0;return 1"); sleepFor(2); let g = arr(state(), "stage"); if g.count > 3 { at(g[0] + g[2] / 2, g[1] + 40).tap() }
+        let q = until(60) { let q = $0["snd"] as? S ?? [:]; return self.yes(q, "music") && self.num(q, "loud") > 0.001 && self.str(q, "ctx") == "running" && self.yes(q, "voices") }; let sn = (q ?? state())["snd"] as? S ?? [:]
+        check(yes(sn, "music") && num(sn, "loud") > 0.001 && str(sn, "ctx") == "running", "The music is playing", "\(sn)"); check(yes(sn, "voices"), "The voices arrived")
+        play(400) { self.str($0, "phase") == "final" }
+    }
     func test03_ReplayAndSaveVideo() {
         let g = arr(state(), "stage"); if g.count > 3 { at(g[0] + g[2] / 2, g[1] + 30).tap() }                       // stays on this screen
         if str(state(), "phase") != "final" { note("  not on an end screen, skipping ahead"); js("__roo.home();const B=__roo;B.newMatch('train');B.match.gate=0;return 1") ; play(400) { self.str($0, "phase") == "final" } }
         check(tap("Replay", 10), "Replay can be tapped"); check(until(10) { self.str($0, "phase") == "replay" } != nil, "The replay plays"); sleepFor(3); shot("11-replay")
-        let v = until(120) { let r = $0["rep"] as? S ?? [:]; return self.yes(r, "ready") || self.yes(r, "fail") }; let rep = v?["rep"] as? S ?? [:]; check(yes(rep, "ready"), "The video gets made", "\(str(state(), "video")) \(rep)"); shot("12-video-ready")
-        guard yes(rep, "ready"), tap("Save video") else { tap("Done"); return }
-        sleepFor(4); shot("13-share-sheet"); var found = false
+        // it's only made once somebody asks, in one quick go
+        check(tap("Save video"), "Save video can be tapped")
+        let v = until(120) { let r = $0["rep"] as? S ?? [:]; return self.yes(r, "ready") || self.yes(r, "fail") }; let rep = v?["rep"] as? S ?? [:]; check(yes(rep, "ready"), "The video gets made", "\(str(state(), "video")) \(rep)"); let made = rep["made"] as? S ?? [:]; note("  made: \(made)"); shot("12-video-ready")
+        guard yes(rep, "ready") else { tap("Done"); return }
+        check(num(made, "secs") > 0 && num(made, "secs") <= 5, "The video takes 5 seconds or less", "\(num(made, "secs"))")
+        // opens the file like Photos would and looks at the first picture and the length
+        let look = js("""
+            const b=__roo.Rep.on.blob,v=document.createElement('video');v.muted=true;v.playsInline=true;v.preload='auto';v.src=URL.createObjectURL(b);
+            await new Promise((y,n)=>{v.onloadeddata=y;v.onerror=()=>n(Error('will not open'));setTimeout(()=>n(Error('slow to open')),20000);v.load()});
+            const c=document.createElement('canvas');c.width=40;c.height=60;const x=c.getContext('2d');x.drawImage(v,0,0,40,60);const d=x.getImageData(0,0,40,60).data;let q=0;for(let i=0;i<d.length;i+=4)q+=d[i]+d[i+1]+d[i+2];
+            return{light:+(q/(2400*765)).toFixed(3),long:+v.duration.toFixed(2),w:v.videoWidth,h:v.videoHeight,at:v.currentTime,sound:v.audioTracks?.length??null,type:b.type,mb:+(b.size/1e6).toFixed(2)}
+            """, 40)
+        let lk = (try? JSONSerialization.jsonObject(with: look.data(using: .utf8)!)) as? S ?? [:]
+        check(num(lk, "light") > 0.15, "The first picture isn't black", look); check(num(lk, "long") > 3 && num(lk, "sound") > 0, "The video opens, with sound")
+        sleepFor(4); shot("13-share-sheet"); let by = app.buttons["Save Video"].exists || app.cells["Save Video"].exists; note("  share sheet by itself: \(by)"); if !by { tap("Save video", 6); sleepFor(5); shot("13b-share-sheet") }; var found = false
         for host in [app, board, XCUIApplication(bundleIdentifier: "com.apple.SharingUIService")] { for q in [host.cells["Save Video"], host.buttons["Save Video"], host.otherElements["Save Video"], host.staticTexts["Save Video"]] where !found && q.exists && q.isHittable { q.tap(); found = true } }
         check(found, "Save Video is in the share sheet"); sleepFor(3); shot("14-photos-question"); allow(); sleepFor(3); check(app.state == .runningForeground, "The app survives saving to Photos", "\(app.state.rawValue)"); if !found { closeSheet() }
         shot("15-after-saving"); check(until(8) { self.num($0, "age") < 2 } != nil, "The game still answers after sharing", brief(state())); tap("Done"); tap("Home")

@@ -73,6 +73,17 @@ return{wake,VO,
   music(v){mOn=v;v?startMusic():stopMusic()},level(k){setLevel(k)},
   // for the tests: is the music really going, and did the voices arrive?
   now:()=>({ctx:a?.state||'none',music:!!mSrc,level:mNow,loud:+(mGain?.gain.value||0).toFixed(3),dance:!!dSrc,voices:!!vBuf}),
+  /* The sound for a video, all of it at once instead of as it happens. For a moment every noise is pointed at a silent mixer whose clock says whatever time is wanted, then everything goes back.
+     L: [when, what to play], in order. quietFrom/quietTo: a dance has its own tune, so the music steps aside */
+  mix(len,rate,L,quietFrom,quietTo){
+    const OC=window.OfflineAudioContext||window.webkitOfflineAudioContext;if(!a||!OC)return Promise.resolve(null);const oc=new OC(2,Math.ceil(len*rate),rate),was=[a,master,bus,show,showEnd,uFree,uBus];let vt=0;
+    const mk=k=>(...q)=>oc[k](...q),fake={get currentTime(){return vt},sampleRate:rate,destination:oc.destination,state:'running'};for(const k of['createGain','createOscillator','createBiquadFilter','createBufferSource','createDelay'])fake[k]=mk(k);
+    try{a=fake;bus=show=uBus=null;uFree=0;const out=oc.createGain();out.gain.setValueAtTime(1,Math.max(0,len-.35));out.gain.linearRampToValueAtTime(0,len);out.connect(oc.destination);fake.destination=out;master=oc.createGain();master.gain.value=on?.9:0;master.connect(out);
+      const s=oc.createBufferSource(),f=oc.createBiquadFilter(),g=oc.createGain();s.buffer=noise;s.loop=true;f.type='bandpass';f.frequency.value=520;f.Q.value=.5;g.gain.value=.018;s.connect(f).connect(g).connect(master);s.start();
+      if(mBuf&&mOn){const m=oc.createBufferSource(),q=oc.createBiquadFilter(),v=oc.createGain();m.buffer=mBuf;m.loop=true;m.loopStart=.4;m.loopEnd=.4+LOOP;q.type='lowpass';q.frequency.value=LV.play[1];v.gain.setValueAtTime(LV.play[0],0);if(quietTo>quietFrom){v.gain.setTargetAtTime(0,quietFrom,.05);v.gain.setTargetAtTime(LV.play[0],quietTo,.35)}m.connect(q).connect(v).connect(out);m.start(0,.4)}
+      for(const[t,play]of L){vt=Math.max(0,t);try{play()}catch(e){console.warn(e)}}
+    }finally{[a,master,bus,show,showEnd,uFree,uBus]=was}
+    return new Promise((y,n)=>{oc.oncomplete=e=>y(e.renderedBuffer);const p=oc.startRendering();p?.then?.(y,n)})},
   sleep(v){if(a)v?a.suspend?.():a.resume?.()},
   // starts a dance tune of so many seconds. quiet() ends it if you skip ahead
   tune(k,secs){if(!a||!on||!TUNE[k])return;this.quiet();show=a.createGain();show.gain.value=.85;show.connect(master);showEnd=a.currentTime+secs+.2;bus=show;try{TUNE[k](Math.round(secs/BT))}finally{bus=null}},
