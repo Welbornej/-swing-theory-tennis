@@ -1,18 +1,7 @@
-/* ---------- what gets said between points: real tips, real quotes from real players, and silly advice from ours ----------
-   Every real quote here was checked against a published source. The last line of each is our own advice, never theirs. To drop them all, empty PROS */
+/* ---------- what gets said between points: real tips, and silly advice from ours ----------
+   PROS is for quotes from real people. It's empty on purpose: using their names in the app would take their permission. Everything still works without it */
 const Talk=(()=>{
-const PROS=[
-  ['Pressure is a privilege.','Billie Jean King','big','On a big point, aim at the green and let him be the one who misses.'],
-  ['Effortless is a myth.','Roger Federer, 2024','any','Get back into position after every shot. The easy balls come from that.'],
-  ['Nobody beats Vitas Gerulaitis 17 times in a row.','Vitas Gerulaitis, 1980','lost','Change one thing. If he keeps beating you crosscourt, go behind him.'],
-  ['I lost a tennis match. It was not a war. Nobody died.','Boris Becker, Wimbledon 1987','lost','Next game, play three safe yellows before you try anything clever.'],
-  ['You cannot be serious.','John McEnroe, Wimbledon 1981','lost','Out balls come from aiming at the lines. Aim a step inside.'],
-  ['I hate losing more than I love winning.','Jimmy Connors, 1975','any','So don\'t give points away. In trouble, slice it deep and make him hit one more.'],
-  ['If you don\'t fight in a final, when do you fight?','Rafael Nadal','big','Flick up and go deep to his backhand side until a short ball comes.'],
-  ['The moment of victory is much too short to live for that alone.','Martina Navratilova','won','Enjoy the good approach too. Deep to the open side, then swipe up.'],
-  ['I hate to lose, but losing has brought me to here today.','Serena Williams, 2017','lost','Look at the shot above. Fix that one and leave the rest alone.'],
-  ['Thank you to the people who didn\'t believe in me.','Coco Gauff, US Open 2023','won','Keep doing what won it. Don\'t get fancy while you\'re ahead.'],
-  ['Always try to look like a winner, even if you are behind.','Arthur Ashe','lost','Take your time on the next serve, watch his lean, and go the other way.']];
+const PROS=[];
 // when: which part of the game it helps with
 const TIPS=[
   ['neu','Crosscourt first','The net is six inches lower in the middle and the court is longer on the diagonal. More room, fewer misses.'],
@@ -29,8 +18,8 @@ const TIPS=[
   ['net','Follow your ball','At the net, move toward the side you hit to. It cuts off his best angle.'],
   ['toss','Serve plus one','Serve out wide, then hit the next ball into the space he left.'],
   ['toss','Kick the second one','Topspin on a second serve gives you room over the net and still jumps up at him.'],
-  ['any','You can lose almost half','Roger Federer won nearly 80% of his singles matches with only 54% of the points. Forget the last one.'],
-  ['any','Most points are short','At the 2015 Australian Open, 7 in 10 men\'s points ended within four shots. Start strong.']];
+  ['any','You can lose almost half','The best players ever lost nearly half their points and still won most of their matches. Forget the last one.'],
+  ['any','Most points are short','At the top level, about 7 in 10 points end within four shots. Start strong.']];
 // ours are silly, but every one of them is good advice in this game
 const OURS={
   chip:[['neu','Rally like you\'re waiting on a wave. Topspin deep, then ride the short one.'],['neu','Don\'t paddle at every ball. Yellow is fine. Wait for green.'],['def','Wiping out? Slice it deep crosscourt and paddle back to the middle.'],['att','Short ball? Surf\'s up. Go deep to the open side, then swipe up.'],['att','He\'s sprinting? Hit it behind him. Works on seagulls too.'],['net','Punch it to the empty side. Then act like you planned it.'],['net','Short lob coming down? Tap twice. That\'s not a ball, that\'s a pi\u00f1ata.'],['toss','He leans, you serve the other way. Rude, but legal.']],

@@ -23,6 +23,7 @@ function path(type,x0,y0,T,cross,bias=-.3){
     P.push([t,x,v,y]);let a=0,cap=6;
     if(type==='sprint'){if(t>.12){a=5.5*to;cap=3.9}}
     else if(type==='drift'){if(t>.15){a=3*to;cap=1.1}}
+    else if(type==='scramble'){if(t>.34*T){a=8*to;cap=4.7}}      // way out of position: he gets his balance back, then runs for his life
     else if(type==='burst'){if(t>.15){a=3*to;cap=1}if(t>.5*T){a=7*to;cap=4.2}}
     else if(type==='hunt'){if(t>.25*T){a=4*cross;cap=1.2}}
     else if((type==='lean'||type==='leanline')&&t>.34*T){a=9*cross*(type==='lean'?1:-1);cap=1.6}
@@ -315,9 +316,10 @@ function gift(k,o,out,pos){
 // the first point you ever play is written out: serve, short ball, volley. n is which of your three shots this is
 function scripted(k,o,n,pos){
   const base=mk(k,o,{ix:0},n+1),out={x:o.tx,y:o.ty,slack:.1,weak:false};
-  if(n===0){Object.assign(out,{ix:-5,iy:12.9,he:{c:.1,weak:false,hx:-5}});pos??=drift(k,o,out);return{...out,next:base('his',1.0,8.6,.12,'drift',12.8,1.5,{hx:-5,from:backAt(k,o,out,pos),h:1.1,his:'short'})}}
-  if(n===1){Object.assign(out,{ix:3.6,iy:12.8,he:{c:.2,weak:false,hx:3.6}});return{...out,next:base('volley',.55,3.7,.10,'sprint',12.6,1.0,{volley:true,hx:3.6,from:[.5,5.2],h:1.3})}}
-  return{...out,x:2.9,y:9.1,ix:4.4,iy:12.6,...end('winner',1.2,'side')};
+  // out wide, off the court, and all he can do is float it back. Then he has to run the whole width of it, gets a racket on it at full stretch, and pops it up. You put that one away behind him
+  if(n===0){Object.assign(out,{ix:-6,iy:13,he:{c:.1,weak:false,hx:-6}});pos??=drift(k,o,out);return{...out,next:base('his',.9,8.4,.12,'scramble',12.9,2,{hx:-6,from:backAt(k,o,out,pos),h:1.1,his:'short'})}}
+  if(n===1){Object.assign(out,{ix:4.7,iy:12.9,he:{c:.1,weak:false,hx:4.7}});return{...out,next:base('smash',.5,4.6,.06,'scramble',12.8,2,{smash:true,hx:4.7,from:[.5,5.4]})}}
+  return{...out,x:3.1,y:7.6,ix:4.5,iy:12.4,...end('winner',1.2,'side')};
 }
 // the spin lesson: whatever you hit, he puts the next one in the same place, so the only thing that changes is the spin
 function spun(k,o,n,pos){

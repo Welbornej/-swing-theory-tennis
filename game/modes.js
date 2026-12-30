@@ -8,10 +8,12 @@ const foeAt=(win,rd=0)=>Cups.foe({win},rd,lvTie(),st.elo.n|0,M.Elo);
 const cupNow=()=>{const c=st.cup;return c&&Cups.get(c.id,c.n)&&(c.id!=='week'||c.n===Cups.week(DAY).n)?c:null},cupDef=c=>Cups.get(c.id,c.n),cupDraw=c=>Cups.draw(cupDef(c),c.seed,c.as);
 const wk=()=>Cups.week(DAY),cupBest=id=>st.tro?.[id]?.b|0,cupWins=id=>st.tro?.[id]?.n|0,cupOpen=i=>i<1||cupBest(Cups.LIST[i-1].id)>=3||cupWins(Cups.LIST[i].id)>0;     // reach a final and the next one opens
 const trophies=()=>Cups.LIST.reduce((a,c)=>a+(cupWins(c.id)?1:0),0)+cupWins('week');
+// drills are played at your level: your size of court, your speed of ball, and a partner a little under it for the first star and a little over it for the third
+const drillFoe=l=>Math.round(clamp(lvPlay()+[-150,0,150][l-1],580,M.Elo.TOP));
 // everything newMatch needs to know about these three modes
 function setup(mode,old){
   if(mode==='drill'){const d=Drills.get(old.id),end=old.id==='last',by=end?old.by||lastBy():d.by,l=end?1:clamp(old.lvl|0||1,1,3);
-    return{riv:other(by),ven:homeOf(by),lvl:l,m:{d:d||{id:'last',name:'Last ball standing',by,keep:'Look first, then press. The balls keep coming.'},by,endless:end,lives:3,dark:!end&&l>1,res:[],combo:0,top:0,keep:true,q:old.ball!=null?[[old.id,+old.ball]]:[],used:[],...(old.ball!=null?{one:[old.id,+old.ball],dark:true}:{}),P:{role:'return',court:'deuce',n:0,you:['',''],opp:['',''],title:d?.name||'Last ball standing',stake:d?.line||'Three misses and you\'re done.'}}}}
+    return{riv:other(by),ven:homeOf(by),lvl:l,foe:drillFoe(l),m:{d:d||{id:'last',name:'Last ball standing',by,keep:'Look first, then press. The balls keep coming.'},by,endless:end,lives:3,dark:!end&&l>1,res:[],combo:0,top:0,keep:true,q:old.ball!=null?[[old.id,+old.ball]]:[],used:[],...(old.ball!=null?{one:[old.id,+old.ball],dark:true}:{}),P:{role:'return',court:'deuce',n:0,you:['',''],opp:['',''],title:d?.name||'Last ball standing',stake:d?.line||'Three misses and you\'re done.'}}}}
   if(mode==='clutch'){const e=Drills.ESC.find(q=>q.id===old.id);return{riv:e.riv,ven:homeOf(e.riv),foe:foeAt([e.win]),m:{e,tb5:!e.game&&!e.games,one:!!e.game,games:e.games?[...e.games]:e.game?[0,0]:[1,1],pts:[...e.pts],n:0,first:0,keys:[],time:'night'}}}
   if(mode==='cup'){const c=cupNow(),D=cupDef(c),rd=c.rd,L=c.live;return{riv:cupDraw(c).foes[rd],ven:D.ven,foe:L?.foe||Cups.foe(D,rd,lvTie(),st.elo.n|0,M.Elo),m:{cup:c.id,wk:c.id==='week'?c.n:0,rd,rid:c.run,cupN:D.name,tb5:!D.full,dark:!!D.dark,time:D.time,games:D.full?[0,0]:[1,1],pts:[0,D.down|0],n:0,first:rd%2,keys:[],...(D.star?{sig:TUNE.star.need}:{}),...(L?{...L,games:[...L.games],pts:[...L.pts]}:{})}}}}
 /* ---------- drills: one ball after another ---------- */
@@ -19,13 +21,17 @@ function setup(mode,old){
 const BANKS=()=>Drills.BANK,dealt=id=>{const L=(BANKS()[id]||[]).map((e,i)=>[id,i]);for(let i=L.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[L[i],L[j]]=[L[j],L[i]]}return L};
 function nextBall(){
   const m=match,D=Drills;if(!m.q.length)m.q=m.endless?D.LIST.filter(d=>!d.len).flatMap(d=>dealt(d.id).slice(0,4)).sort(()=>Math.random()-.5):dealt(m.d.id);
-  let k=null;for(let i=0;i<25&&m.q.length&&!k;i++){const[id,n]=m.q.shift(),d=D.get(id);M.mePlay('chip');M.rival(d.by,2);k=D.build(M,BANKS()[id][n],HOUSE);if(k)m.now=[id,n]}
+  M.size(1);       // the saved balls came from a full-size court, so that's where they're rebuilt. rivalNow() puts yours back
+  let k=null,spare=null;for(let i=0;i<30&&m.q.length&&!k;i++){const[id,n]=m.q.shift(),d=D.get(id);M.size(1);M.mePlay('chip');M.rival(d.by,2);const q=D.build(M,BANKS()[id][n],HOUSE);if(!q)continue;
+    // the right answer can change with the size of court and the partner. If it isn't what this class teaches any more, try another ball
+    if(!m.one){M.mePlay(st.who);rivalNow();if(!d.want(q,M.best(q))){spare??=[q,id,n];continue}}k=q;m.now=[id,n]}
+  if(!k&&spare){k=spare[0];m.now=spare.slice(1)}
   // none left, or this phone's sums came out different: find a new one
-  if(!k){const d=m.endless?D.get('open'):m.d;M.mePlay('chip');M.rival(d.by,2);for(const f of D.find(M,d,HOUSE,Math.random()*1e9|0,900))if(f){k=f.k;break}}
+  if(!k){const d=m.endless?D.get('open'):m.d;M.size(1);M.mePlay('chip');M.rival(d.by,2);for(const f of D.find(M,d,HOUSE,Math.random()*1e9|0,900))if(f){k=f.k;break}}
   M.mePlay(st.who);rivalNow();k??=M.start(m.seed+m.res.length*31,m.P,HOUSE);
   return{...k,seed:Math.floor(Math.random()*1e6)+1,fly:null,ratings:HOUSE}}
 function drillBall(){
-  const m=match,n=m.res.length;if(m.endless){m.lvl=n<8?1:n<18?2:3;m.dark=n>=5}
+  const m=match,n=m.res.length;if(m.endless){m.lvl=n<8?1:n<18?2:3;m.foe=drillFoe(m.lvl);m.dark=n>=5}
   dress();{const v=m.ven;if(Art.id!==v)Art.set(v);theme()}Art.set(null,m.endless?['day','late','gold','dusk','night'][Math.floor(n/6)%5]:'day');Phys.surface(SURFS[m.ven]||'hard');
   freshN++;Snd.quiet();Snd.hush(false);const k=nextBall();m.P={...m.P,role:k.why==='toss'?'serve':'return',court:k.court||'deuce'};
   g={phase:'in',ttl:m.d.name,fresh:freshN,log:[],mv:null,jn:0};
