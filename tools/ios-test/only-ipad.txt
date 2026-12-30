@@ -1,6 +1,2 @@
-test01_NewPlayer
-test02_MatchWithFingers
-test02b_Pause
+test00_SoundQuick
 test03_ReplayAndSaveVideo
-test07_LinksAndSharing
-test09_DarkAndBigText
