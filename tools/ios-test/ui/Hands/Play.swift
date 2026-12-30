@@ -118,6 +118,7 @@ final class Play: XCTestCase {
         js("const B=__roo;Object.assign(B.st,{taught:true,coached:true,spun:1,anon:1});B.newMatch('train');B.match.gate=0;return 1"); sleepFor(2); let g = arr(state(), "stage"); if g.count > 3 { at(g[0] + g[2] / 2, g[1] + 40).tap() }
         let q = until(60) { let q = $0["snd"] as? S ?? [:]; return self.yes(q, "music") && self.num(q, "loud") > 0.001 && self.str(q, "ctx") == "running" && self.yes(q, "voices") }; let sn = (q ?? state())["snd"] as? S ?? [:]
         check(yes(sn, "music") && num(sn, "loud") > 0.001 && str(sn, "ctx") == "running", "The music is playing", "\(sn)"); check(yes(sn, "voices"), "The voices arrived")
+        note("  codec " + js("return __codec()", 60))
         play(400) { self.str($0, "phase") == "final" }
     }
     func test03_ReplayAndSaveVideo() {
