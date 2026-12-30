@@ -4,7 +4,7 @@
    The video is made on the phone, only when it's asked for, and nothing is sent anywhere. It isn't filmed as it plays: the frames are drawn and squeezed
    one after another as fast as the phone can go, so a 15 second video takes a few seconds. H is what it needs from the game */
 function Replay(H){
-  const CAP=17,CARD=1.7,LONG=15,HEAR=['hit','bounce','net','frame','cord','slide','umpIn','line','cheer','groan','beat','sig','cue'];
+  const CAP=17,CARD=1.7,LONG=15,HEAR=['hit','lead','step','bounce','net','frame','cord','slide','land','ooh','puff','umpIn','line','cheer','groan','beat','sig','cue'];
   let cur=null,last=null,best=null,on=null,pre=[],wasT=0,wasK=null;
   // everything the court plays gets noted down too, so it can be heard again
   for(const n of HEAR){const f=Snd[n];if(f)Snd[n]=function(...a){if(cur&&cur.t>0&&!on)cur.S.push([cur.t,n,a]);return f.apply(Snd,a)}}
@@ -33,7 +33,7 @@ function Replay(H){
   function play(which,want,silent){
     const clip=which==='best'&&best?best:which==='same'&&on?on.clip:last;if(!clip)return;stopRec(true);Snd.quiet();const was=on?on.was:{ven:Art.id,time:Art.time};
     on={clip,t:0,i:0,si:0,ci:0,was,k:'rep'+(++n),want:!!want,silent:!!silent||which==='same'&&!!on?.silent,slow:which==='same'?on?.slow:0,wait:3,blob:on?.clip===clip?on.blob:null,file:null,say:''};
-    World.who(clip.who);World.rival(clip.riv);if(Art.id!==clip.ven)Art.set(clip.ven);Art.set(null,clip.time);H.show();
+    World.who(clip.who);World.rival(clip.riv);if(Art.id!==clip.ven)Art.set(clip.ven);Snd.place(clip.ven);if(want&&!silent)Snd.play('rewind',{v:.3});Art.set(null,clip.time);H.show();
   }
   function stop(){if(!on)return;stopRec(true);const w=on.was;on=null;Snd.quiet();if(Art.id!==w.ven)Art.set(w.ven);Art.set(null,w.time);H.back();H.show()}
   // a framed picture is its own celebration: it just stays up while the card comes in
@@ -50,13 +50,13 @@ function Replay(H){
     if(on.want&&on.slow&&!on.wait&&!on.rec&&!on.fin&&!on.blob&&!on.fail&&on.t===0)startRec();
     if(on.rec)film();if(on.rec&&on.t>=full(c))stopRec();if(!on.over&&on.t>=full(c)){on.over=1;H.show()}else if(on.rec&&(on.shown||0)+.5<on.t){on.shown=on.t;H.progress(Math.min(99,Math.round(100*on.t/full(c))))}
   }
-  const party=c=>{Snd.cheer(c.won?1.4:.7);if(c.dance.tune&&!c.pic)Snd.tune(c.dance.tune,c.dance.len+CARD);Snd.line(c.won?c.who:c.riv,'w',.9,.3)};
+  const party=c=>{Snd.cheer(c.won?1.4:.7);Snd.play('logo',{v:.5,when:D(c)+.05});if(c.dance.tune&&!c.pic)Snd.tune(c.dance.tune,c.dance.len+CARD);Snd.line(c.won?c.who:c.riv,'w',.9,.3)};
   // moves the replay on by dt and draws it
   function draw(dt,T,loud){
     const c=on.clip;on.t+=dt;const t=on.t;while(on.si<c.S.length&&c.S[on.si][0]<=t){const[,k,a]=c.S[on.si++];k==='poof'?World.poof(...a):loud&&Snd[k](...a)}
     let s;if(t<c.len){while(on.i<c.F.length-1&&c.F[on.i+1].t-c.t0<=t)on.i++;const f=c.F[on.i];Art.trailCol=f.c;s={...f.s,you:f.s.you&&{...f.s.you},opp:f.s.opp&&{...f.s.opp},cut:on.k,still:false}}
     else{const u=t-c.len;if(!on.party){on.party=1;if(loud)party(c)}while(!c.pic&&on.ci<c.dance.cues.length&&u>=c.dance.cues[on.ci][0]){const q=c.dance.cues[on.ci++][1];if(loud)Snd.cue(q)}s=c.pic?{...c.end,framed:[(c.end.framed?.[0]??2.7)+u,c.pic,c.end.framed?.[2]||'#e6f034']}:cheer(c,u)}
-    if(loud)Snd.level('play');Art.clear();if(!s.framed)World.draw(loud?s:{...s,brisk:true},T,dt||.016);paper(c,t,s);
+    if(loud)Snd.level('show');Art.clear();if(!s.framed)World.draw(loud?s:{...s,brisk:true},T,dt||.016);paper(c,t,s);
   }
   // the writing on top: who's playing, what the point was worth, and a card at the end
   function paper(c,t,s){
@@ -161,8 +161,8 @@ function Replay(H){
   // straight: it's only just been made, and a phone that takes too long between the tap and the share sheet refuses to open one. Then the button does it
   async function give(me,straight){
     const f=new File([me.blob],fname(),{type:me.blob.type});
-    if(matchMedia('(pointer:coarse)').matches&&navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f]});me.say='Done';if(on===me)H.show();return}catch(e){if(e?.name==='AbortError'){me.say='';return}if(straight){me.say='Your video is ready. Tap to save it';return}}}
-    const u=URL.createObjectURL(me.blob);if(/iPhone|iPad/.test(navigator.userAgent))return H.video(u);const a=document.createElement('a');a.href=u;a.download=f.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),6e4);me.say='Saved to your downloads';H.show();
+    if(matchMedia('(pointer:coarse)').matches&&navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f]});me.say='Done';Snd.play('saved',{v:.4});if(on===me)H.show();return}catch(e){if(e?.name==='AbortError'){me.say='';return}if(straight){me.say='Your video is ready. Tap to save it';return}}}
+    const u=URL.createObjectURL(me.blob);if(/iPhone|iPad/.test(navigator.userAgent))return H.video(u);const a=document.createElement('a');a.href=u;a.download=f.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),6e4);me.say='Saved to your downloads';Snd.play('saved',{v:.4});H.show();
   }
   // a video can't be made while the page is hidden, so it starts over
   document.addEventListener('visibilitychange',()=>{if(document.hidden){if(on?.mk||on?.rec||on?.fin){on.again=on.mk?1:2;stopRec(true)}}else if(on?.again&&!on.blob){const k=on.again,sl=on.slow;on.again=0;if(k===1)save();else{play('same',true);on.slow=sl}}});

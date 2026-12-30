@@ -1,37 +1,74 @@
-// All sound is made on the spot: no audio files.
+// The tennis comes from sfx.mp3 (made by tools/sound/make.py), music and voices from their own files. The silly noises are made on the spot.
 const Snd=(()=>{
-let cap=null,a,master,noise,amb,on=true,bus=null,show=null,showEnd=0,mOn=true,mBuf=null,mSrc=null,mGain=null,mFilt=null,mLoad=false,mWant='menu',mNow='',dBuf=null,dSrc=null,dGain=null,vBuf=null,vTry=0,uFree=0,uBus=null;
+let cap=null,a,master,noise,amb,on=true,bus=null,show=null,showEnd=0,mOn=true,vBuf=null,vTry=0,uFree=0,uBus=null;
 // where each spoken line sits in voices.mp3: start and length in seconds
 const VO=/*VO*/{};
+// three packs of recorded sounds, and where each one sits: the tennis (tools/sound/make.py), the crowd (place.py) and the big and small moments (extras.py). A name that ends in < leads into a hit
+const PACK={sfx:{rate:44100,ch:1,at:/*SX*/{}},crowd:{rate:24000,ch:2,at:/*CR*/{}},more:{rate:32000,ch:1,at:/*MO*/{}}},AT={},KIND={};
+for(const n in PACK)for(const k in PACK[n].at)AT[k]=[...PACK[n].at[k],PACK[n]];for(const k in AT)if(!k.endsWith('<'))(KIND[/[a-f]$/.test(k)&&AT[k.slice(0,-1)+'a']?k.slice(0,-1):k]??=[]).push(k);
+/* ---------- the mixing desk ----------
+   Six faders, 0 to 100. 70 is how the game was mixed: below that it falls away, above it there's a little more to give. Every sound goes through one of them on its way out */
+const DESK=['music','ball','feet','crowd','talk','fun'],NORMAL=70,amp=p=>p<=NORMAL?(p/NORMAL)**2:1+(p-NORMAL)/60,gain=c=>amp(vols[c]??NORMAL);
+let vols={},lanes={},cx='fun',meters=null;
+const lane=c=>{if(!lanes[c]){const g=lanes[c]=a.createGain();g.gain.value=gain(c);g.connect(master)}return lanes[c]},as=(c,f)=>{const was=cx;cx=c;try{return f()}finally{cx=was}};
+// which fader a recorded sound belongs to: shoes, breathing, people, and the ball for the rest of the tennis
+const laneOf=(k,p)=>p===PACK.sfx?/^[fs]_/.test(k)?'feet':'ball':p===PACK.crowd?/^puff/.test(k)?'talk':'crowd':'fun';
+let lim=null;const lastOf={},FEET={clay:.74,sand:.58,grass:.6,wood:.8},SKID={hard:.6,clay:.88,sand:.8,grass:.85,wood:.8};
 // decodes at a lower rate where it can, which keeps phones from running out of memory
 const dec=(b,rate,ch)=>{let c=a;try{c=new(window.OfflineAudioContext||window.webkitOfflineAudioContext)(ch,1,rate)}catch{}return new Promise((y,n)=>{const p=c.decodeAudioData(b,y,n);p?.catch?.(()=>{})})};
 // The iPhone app hands over its own mp3 files with no status at all (0, not 200), so what counts is whether the file is really there.
 // If it came back empty, asking for it as a range gets a proper answer
 const grab=async f=>{for(const o of[{},{headers:{Range:'bytes=0-'}}])try{const r=await fetch(f,o);if(r.ok||!r.status){const b=await r.arrayBuffer();if(b.byteLength>999)return b}}catch{}throw Error(f)};
 // a guest in your ears: other people's music keeps playing, and the silent switch works
-function wake(){try{if(!a){if(navigator.audioSession)navigator.audioSession.type='ambient';a=new(window.AudioContext||window.webkitAudioContext)();master=a.createGain();master.gain.value=on?.9:0;master.connect(a.destination);noise=a.createBuffer(1,a.sampleRate*2,a.sampleRate);const d=noise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
-  const s=a.createBufferSource();s.buffer=noise;s.loop=true;const f=a.createBiquadFilter();f.type='bandpass';f.frequency.value=520;f.Q.value=.5;amb=a.createGain();amb.gain.value=.018;s.connect(f).connect(amb).connect(master);s.start()}a.resume?.();startMusic();if(on)setTimeout(voices,900)}catch{}}
-// the background tune is one file, fetched once the first tap allows sound. It repeats from inside the file so the join is exact
-const LOOP=32*4*60/124,LV={menu:[.115,16000,0],play:[.058,3000,0],big:[.052,5200,.082],tense:[.02,700,.012],off:[0,2600,0]};
-// two tracks cut to the same length and started on the same tick: the surf tune, and a dance beat that joins on big points
-function voiceOf(buf,v0,rate){const q=a.createGain(),f=a.createBiquadFilter(),s=a.createBufferSource();q.gain.value=v0;f.type='lowpass';f.frequency.value=16000;f.Q.value=.3;s.buffer=buf;s.loop=true;s.loopStart=.4;s.loopEnd=.4+LOOP;s.connect(f).connect(q).connect(a.destination);if(cap)q.connect(cap);return[s,q,f]}
+function wake(){try{if(!a){if(navigator.audioSession)navigator.audioSession.type='ambient';a=new(window.AudioContext||window.webkitAudioContext)();master=a.createGain();master.gain.value=on?.9:0;lim=a.createDynamicsCompressor();lim.threshold.value=-7;lim.knee.value=5;lim.ratio.value=8;lim.attack.value=.002;lim.release.value=.12;master.connect(lim);lim.connect(a.destination);noise=a.createBuffer(1,a.sampleRate*2,a.sampleRate);const d=noise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+  const s=a.createBufferSource();s.buffer=noise;s.loop=true;const f=a.createBiquadFilter();f.type='bandpass';f.frequency.value=520;f.Q.value=.5;amb=a.createGain();amb.gain.value=.018;s.connect(f).connect(amb).connect(lane('crowd'));s.start()}a.resume?.();if(gate)fill();if(on)setTimeout(voices,900)}catch{}}
+/* ---------- the soundtracks ----------
+   Everybody has their own, in three layers cut to the same length: beat (drums and bass), tune and heat (joins on big points and in long rallies).
+   They all share one tempo and one clock, so when the lead changes the music swaps on the beat. All that's loaded is the two people on court */
+const SONGS=['chip','lobbo','nova','ace'],STEM=['beat','tune','heat'],LOOP=32*4*60/124,HALF=2*60/124,
+  // how loud: beat, tune, heat, and how open it sounds. While the ball is live it's only drums and bass
+  LV={menu:[.20,.20,0,16000],live:[.150,0,0,16000],big:[.165,0,.10,16000],gap:[.165,.165,0,16000],biggap:[.17,.16,.07,16000],show:[.15,.12,0,16000],tense:[.05,0,0,700],off:[0,0,0,2600]};
 // music and voices wait until the court is in, so they never slow down the first point
-let gate=typeof LAB!=='undefined'&&LAB,t0=0;function startMusic(){if(!a||!mOn||mSrc||mLoad||!gate)return;const play=()=>{if(!mOn||mSrc)return;[mSrc,mGain,mFilt]=voiceOf(mBuf,0);t0=a.currentTime+.02;mSrc.start(t0,.4);mNow='';dance();setLevel(mWant)};if(mBuf)return play();mLoad=true;grab('music.mp3').then(b=>dec(b,44100,2)).then(b=>{mBuf=b;mLoad=false;play();return grab('dance.mp3').then(b=>dec(b,32000,2)).then(b=>{dBuf=b;dance()})}).catch(()=>{if(!mBuf)setTimeout(()=>{mLoad=false},15000)})}
-function dance(){if(!dBuf||!mSrc||dSrc)return;[dSrc,dGain]=voiceOf(dBuf,0);const w=a.currentTime+.05;dSrc.start(w,.4+(w-t0)%LOOP);mNow='';setLevel(mWant)}
-function stopMusic(){if(!mSrc)return;for(const[s,q]of[[mSrc,mGain],[dSrc,dGain]])if(s){q.gain.setTargetAtTime(0,a.currentTime,.08);setTimeout(()=>{try{s.stop()}catch{}q.disconnect()},500)}mSrc=dSrc=null}
-function setLevel(k){mWant=k;if(!mSrc)return;if(show&&a.currentTime<showEnd)k='off';if(k===mNow)return;mNow=k;const[v,f,d]=LV[k]||LV.play;mGain.gain.setTargetAtTime(v,a.currentTime,k==='off'?.05:.35);mFilt.frequency.setTargetAtTime(f,a.currentTime,.25);dGain?.gain.setTargetAtTime(d,a.currentTime,k==='off'?.05:d?.5:.25)}
+let gate=typeof LAB!=='undefined'&&LAB,th={},cast=['chip'],cur='',nxt='chip',t0=0,swapAt=0,lvl='menu',long=0,said='',mOut=null,mFilt=null;
+const song=k=>SONGS.includes(k)?k:'chip';
+function songs(){if(!a||!mOn||!gate)return;for(const k of cast)if(!th[k]){const q=th[k]={};(async()=>{for(const s of STEM){const b=await dec(await grab(`m-${k}-${s}.mp3`),s==='heat'?24000:32000,s==='heat'?1:2);if(th[k]!==q)return;q[s]={buf:b};roll(k,s)}})().catch(()=>setTimeout(()=>{if(th[k]===q&&!q.beat)delete th[k]},15000))}else for(const s of STEM)roll(k,s)}
+// starts a layer in silence, in step with everything already going
+function roll(k,s){const q=th[k]?.[s];if(!q||q.src||!mOn||!a)return;if(!mOut){mOut=a.createGain();mOut.gain.value=gain('music');mFilt=a.createBiquadFilter();mFilt.type='lowpass';mFilt.frequency.value=16000;mFilt.Q.value=.3;mFilt.connect(mOut).connect(a.destination);if(cap)mOut.connect(cap)}
+  if(!t0)t0=a.currentTime+.05;const w=Math.max(a.currentTime+.05,t0),b=a.createBufferSource(),g=a.createGain();b.buffer=q.buf;b.loop=true;b.loopStart=.4;b.loopEnd=.4+LOOP;g.gain.value=0;b.connect(g).connect(mFilt);b.start(w,.4+(w-t0)%LOOP);q.src=b;q.g=g;q.v=0;if(s==='beat')lead(nxt);said='';level(lvl)}
+// whose music it should be. It changes on the next strong beat, once it has arrived
+function lead(k){nxt=k=song(k);if(cur===k||!th[k]?.beat?.src)return;const n=a.currentTime+.03;swapAt=cur?t0+Math.ceil((n-t0)/HALF)*HALF:n;cur=k;said='';level(lvl);setTimeout(trim,4000)}
+function level(k){lvl=k;if(!a||!cur)return;const dancing=show&&a.currentTime<showEnd,id=k+long+dancing;if(id===said)return;said=id;const L=LV[dancing?'off':k]||LV.live,now=Math.max(a.currentTime,swapAt);
+  for(const n in th)STEM.forEach((s,i)=>{const q=th[n][s];if(!q?.g)return;const v=n!==cur?0:L[i]+(i===2&&!dancing&&k!=='menu'&&k!=='tense'?long*.022:0);if(q.v===v)return;q.g.gain.setTargetAtTime(v,now,now===swapAt?.02:dancing?.05:v>q.v?.14:.28);q.v=v});mFilt.frequency.setTargetAtTime(L[3],a.currentTime,.2);crowdLevel()}
+const halt_=q=>{for(const s of STEM)if(q[s]?.src){const{src,g}=q[s];g.gain.setTargetAtTime(0,a.currentTime,.08);setTimeout(()=>{try{src.stop()}catch{}g.disconnect()},500);q[s].src=q[s].g=null}};
+function trim(){for(const k in th)if(!cast.includes(k)&&k!==cur){halt_(th[k]);delete th[k]}}
+/* ---------- the place and the people ---------- */
+// how each court's crowd behaves: yelling, clapping, whistling through fingers, and how much they talk
+const FANS={beach:[.8,.7,.35,1],lagoon:[.7,.8,.2,.8],neon:[1.15,.8,.6,1.3],roof:[.95,.8,.45,1],cliff:[.5,1,.1,.7],plaza:[.8,.9,.2,1.2],melb:[.85,1,.3,1],paris:[.42,1.1,.06,.6],wimb:[.14,1.15,0,.45],ny:[1.1,1,.5,1.3]},fans=()=>FANS[court]||FANS.beach;
+let oohAt=0,court='',bed=null,bedG=null,bedOf='',murG=null,low=false;
+function ground(){if(!a||!gate||!court||bedOf===court)return;const c=bedOf=court;grab(`c-${c}.mp3`).then(b=>dec(b,32000,2)).then(b=>{if(court!==c)return;const o=bed,og=bedG,s=a.createBufferSource(),g=a.createGain();s.buffer=b;s.loop=true;s.loopStart=.3;s.loopEnd=20.3;g.gain.value=0;s.connect(g).connect(lane('crowd'));s.start(0,.3+Math.random()*19);bed=s;bedG=g;if(o){og.gain.setTargetAtTime(0,a.currentTime,.3);setTimeout(()=>{try{o.stop()}catch{}og.disconnect()},1600)}amb.gain.setTargetAtTime(0,a.currentTime,.3);crowdLevel()}).catch(()=>{if(bedOf===c)bedOf=''})}
+function crowdLevel(){if(!a)return;const live=['live','big','tense','show'].includes(lvl),t=a.currentTime;bedG?.gain.setTargetAtTime(low?.025:live?.085:lvl==='menu'?.15:.13,t,low?.12:.5);
+  if(!murG&&PACK.crowd.buf&&AT.murmur){const q=AT.murmur,s=a.createBufferSource();murG=a.createGain();murG.gain.value=0;s.buffer=PACK.crowd.buf;s.loop=true;s.loopStart=PACK.crowd.off+q[0]+.1;s.loopEnd=s.loopStart+q[1];s.connect(murG).connect(lane('crowd'));s.start(0,s.loopStart+Math.random()*9)}
+  murG?.gain.setTargetAtTime((low?.012:live?.045+long*.022:lvl==='menu'?.05:.20)*fans()[3],t,low?.12:live?.6:.35)}
+// a pack starts with a click that says where it really begins, because phones trim mp3s differently
+function pack(n){const p=PACK[n];if(p.buf||p.try||!a||!Object.keys(p.at).length)return Promise.resolve();p.try=1;return grab(n+'.mp3').then(b=>dec(b,p.rate,p.ch)).then(b=>{const d=b.getChannelData(0),m=Math.min(d.length,b.sampleRate*.3);let i=0;while(i<m&&Math.abs(d[i])<.45)i++;p.off=i<m?i/b.sampleRate-.1:0;p.buf=b;crowdLevel()}).catch(()=>{setTimeout(()=>{p.try=0},15000)})}
+function fill(){pack('sfx').then(()=>pack('more')).then(()=>{ground();songs();return pack('crowd')})}
+// plays one recorded sound. x is where on court it happened, far is the other end, from skips into it, dull muffles it. Never the same take twice in a row
+function smp(k,{v=1,x=0,far=0,rate=1,when=0,from=0,dull=0}={}){if(!a||!on)return true;const L=KIND[k]||(AT[k]?[k]:null);if(!L)return false;let i=Math.floor(Math.random()*L.length);const p=AT[L[i]][2];if(!p.buf)return false;if(L.length>1&&i===lastOf[k])i=(i+1)%L.length;lastOf[k]=i;
+  const q=AT[L[i]],s=a.createBufferSource(),g=a.createGain(),t=a.currentTime+when;s.buffer=p.buf;s.playbackRate.value=rate*(L.length>1?.975+Math.random()*.05:1);g.gain.value=v;let o=s;if(far||dull){const f=a.createBiquadFilter();f.type='lowpass';f.frequency.value=dull||3400;f.Q.value=.4;o=o.connect(f)}o=o.connect(g);if(x&&a.createStereoPanner){const c=a.createStereoPanner();c.pan.value=Math.max(-.45,Math.min(.45,x*.075));o=o.connect(c)}o.connect(bus||lane(laneOf(k,p)));s.start(t,p.off+q[0]+from+.1,Math.max(.01,q[1]-from));return true}
 // spoken lines. The umpire comes through an old loudspeaker, one line at a time
 function voices(){if(vBuf||vTry||!a||!gate)return;vTry=1;grab('voices.mp3').then(b=>dec(b,24000,1)).then(b=>{vBuf=b}).catch(()=>{setTimeout(()=>{vTry=0},20000)})}
-function speak(k,v,when,out){const q=VO[k];if(!q||!vBuf||!a||!on)return 0;const t=Math.max(a.currentTime+when,a.currentTime),s=a.createBufferSource(),g=a.createGain();s.buffer=vBuf;g.gain.value=v;s.connect(g).connect(out||master);s.start(t,q[0],q[1]+.05);return q[1]}
-function pa(){if(uBus)return uBus;const i=a.createGain(),h=a.createBiquadFilter(),l=a.createBiquadFilter(),d=a.createDelay(.3),e=a.createGain();h.type='highpass';h.frequency.value=380;l.type='lowpass';l.frequency.value=3900;d.delayTime.value=.13;e.gain.value=.17;i.connect(h).connect(l).connect(master);l.connect(d).connect(e).connect(master);return uBus=i}
+function speak(k,v,when,out){const q=VO[k];if(!q||!vBuf||!a||!on)return 0;const t=Math.max(a.currentTime+when,a.currentTime),s=a.createBufferSource(),g=a.createGain();s.buffer=vBuf;g.gain.value=v;s.connect(g).connect(out||lane('talk'));s.start(t,q[0],q[1]+.05);return q[1]}
+function pa(){if(uBus)return uBus;const i=a.createGain(),h=a.createBiquadFilter(),l=a.createBiquadFilter(),d=a.createDelay(.3),e=a.createGain();h.type='highpass';h.frequency.value=380;l.type='lowpass';l.frequency.value=3900;d.delayTime.value=.13;e.gain.value=.17;i.connect(h).connect(l).connect(lane('talk'));l.connect(d).connect(e).connect(lane('talk'));return uBus=i}
 const env=(g,t,v,at,dec)=>{g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+at);g.gain.exponentialRampToValueAtTime(.0001,t+at+dec)};
-function tone(f0,f1,v,dec,type='triangle',when=0){if(!a||!on)return;const t=a.currentTime+when,o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+dec);env(g,t,v,.004,dec);o.connect(g).connect(bus||master);o.start(t);o.stop(t+dec+.05)}
-function hiss(freq,v,at,dec,q=.8,when=0){if(!a||!on)return;const t=a.currentTime+when,s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();s.buffer=noise;s.loop=true;f.type='bandpass';f.frequency.value=freq;f.Q.value=q;env(g,t,v,at,dec);s.connect(f).connect(g).connect(bus||master);s.start(t,Math.random());s.stop(t+at+dec+.05)}
+function tone(f0,f1,v,dec,type='triangle',when=0){if(!a||!on)return;const t=a.currentTime+when,o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+dec);env(g,t,v,.004,dec);o.connect(g).connect(bus||lane(cx));o.start(t);o.stop(t+dec+.05)}
+function hiss(freq,v,at,dec,q=.8,when=0){if(!a||!on)return;const t=a.currentTime+when,s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();s.buffer=noise;s.loop=true;f.type='bandpass';f.frequency.value=freq;f.Q.value=q;env(g,t,v,at,dec);s.connect(f).connect(g).connect(bus||lane(cx));s.start(t,Math.random());s.stop(t+at+dec+.05)}
 // a voice that bends and wobbles, for the silly noises
 function bend(fs,dur,v,type='triangle',when=0,wob=0,hz=6,cut=0){if(!a||!on)return;const t=a.currentTime+when,o=a.createOscillator(),g=a.createGain();o.type=type;fs.forEach((f,i)=>i?o.frequency.linearRampToValueAtTime(f,t+dur*i/(fs.length-1)):o.frequency.setValueAtTime(f,t));
   if(wob){const l=a.createOscillator(),q=a.createGain();l.frequency.value=hz;q.gain.setValueAtTime(wob,t);if(cut)q.gain.exponentialRampToValueAtTime(1,t+dur);l.connect(q).connect(o.frequency);l.start(t);l.stop(t+dur+.05)}
-  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+Math.min(.04,dur*.2));g.gain.setValueAtTime(v,t+dur*.6);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g).connect(bus||master);o.start(t);o.stop(t+dur+.05)}
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+Math.min(.04,dur*.2));g.gain.setValueAtTime(v,t+dur*.6);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g).connect(bus||lane(cx));o.start(t);o.stop(t+dur+.05)}
 const st=(b,n)=>b*Math.pow(2,n/12),BT=1/2.2;
+// silly noises that now have a recorded version, and how loud
+const NEWCUE={womp:['womp',.55],pour:['pour',.40],slurp:['slurp',.45],quack:['quack',.40],coo:['coo',.38],cards:['cards',.45],needles:['needles',.40],boomtss:['boomtss',.50],bite:['bite',.45]};
 // short tunes for the dances, on the same beat as the feet. '.' is a rest
 const TUNE={
   rock(n){const L=[0,0,12,0,10,7,5,3,0,0,12,0,15,12,10,7];for(let i=0;i<n*2;i++){const w=i*BT/2,q=L[i%16];tone(st(98,q),st(98,q),.09,.2,'sawtooth',w);tone(st(147,q),st(147,q),.06,.2,'sawtooth',w);if(i%4===2)hiss(1800,.10,.002,.09,.8,w);if(i%4===0)tone(110,50,.3,.12,'sine',w)}},
@@ -59,47 +96,76 @@ const CUE={
   boing(){bend([210,330,250,300,270],1.0,.22,'triangle',0,120,13,1)},whistle(){[0,2,4,0,-3].forEach((q,i)=>bend([st(988,q-.4),st(988,q)],.2,.05,'sine',i*.21,7,6))},womp(){[0,-1,-2].forEach((q,i)=>bend([st(233,q),st(233,q-.3)],.3,.13,'sawtooth',i*.34,3,6));bend([st(233,-3),st(233,-3),st(233,-4.5)],.95,.14,'sawtooth',1.02,9,6)}};
 return{wake,VO,
   // everything you hear, as a track for the replay video
-  tap(){if(!a?.createMediaStreamDestination||a.state!=='running')return null;if(!cap){cap=a.createMediaStreamDestination();master.connect(cap);mGain?.connect(cap);dGain?.connect(cap)}return cap.stream},open(){if(gate)return;gate=true;if(a){startMusic();if(on)setTimeout(voices,1500)}},
+  tap(){if(!a?.createMediaStreamDestination||a.state!=='running')return null;if(!cap){cap=a.createMediaStreamDestination();lim.connect(cap);mOut?.connect(cap)}return cap.stream},open(){if(gate)return;gate=true;if(a){fill();if(on)setTimeout(voices,1500)}},
   // ump('t21','n_chip') says one after the other. Anything that would come out too late is dropped
   ump(...L){this.umpIn(0,...L)},umpIn(w,...L){voices();if(!vBuf||!a||!on)return;let t=Math.max(a.currentTime+w,uFree);if(t-a.currentTime>w+1.6)return;for(const k of L)if(VO[k]){speak(k,.95,t-a.currentTime,pa());t+=VO[k][1]+.05}uFree=t+.1},
   // one of a player's own lines: w won, l lost, g grunt, x special, h laugh, go hello
   line(who,k,v=.9,when=0){voices();const L=Object.keys(VO).filter(q=>q.replace(/\d+$/,'')===who+'_'+k);if(L.length)speak(L[Math.floor(Math.random()*L.length)],v,when)},
   voices,
-  ready(){[0,4,7,12].forEach((q,i)=>tone(st(659,q),st(659,q),.10,i===3?.5:.12,'triangle',i*.07));hiss(6200,.05,.02,.4,1,.2)},
+  ready(){if(smp('ready',{v:.42}))return;[0,4,7,12].forEach((q,i)=>tone(st(659,q),st(659,q),.10,i===3?.5:.12,'triangle',i*.07));hiss(6200,.05,.02,.4,1,.2)},
   sig(who){({chip(){hiss(900,.5,.08,1.1,.4);hiss(2600,.25,.2,.9,.5);bend([180,420,260],.7,.12,'sine')},lobbo(){[0,4,7,11,14].forEach((q,i)=>tone(st(523,q),st(523,q),.09,.5,'sine',i*.09));bend([300,900],.7,.08,'sine')},nova(){for(const q of[0,4,7,12])tone(st(330,q),st(330,q),.07,.7,'sawtooth');hiss(5200,.12,.004,.8,.5);tone(120,45,.6,.2,'sine')},ace(){CUE.rocket()}})[who]?.()},
   // locked in: two heartbeats and a rise if it's you, a low growl if it's him
-  lock(me){tone(74,42,.6,.17,'sine');tone(68,40,.42,.17,'sine',.2);if(me){[0,7,12,19].forEach((q,i)=>tone(st(294,q),st(294,q),.075,i===3?.7:.16,'triangle',.42+i*.085));hiss(5200,.05,.25,.5,1,.42)}else{bend([110,92,78],.8,.12,'sawtooth',.4,4,9);tone(82,82,.10,.7,'triangle',.4)}},
-  cue(k){CUE[k]?.()},
-  music(v){mOn=v;v?startMusic():stopMusic()},level(k){setLevel(k)},
+  lock(me){if(smp(me?'lock':'hislock',{v:.62}))return;tone(74,42,.6,.17,'sine');tone(68,40,.42,.17,'sine',.2);if(me){[0,7,12,19].forEach((q,i)=>tone(st(294,q),st(294,q),.075,i===3?.7:.16,'triangle',.42+i*.085));hiss(5200,.05,.25,.5,1,.42)}else{bend([110,92,78],.8,.12,'sawtooth',.4,4,9);tone(82,82,.10,.7,'triangle',.4)}},
+  // the silly noises. The recorded ones win, and a tumble gets a laugh
+  cue(k){if(k in NEWCUE?smp(NEWCUE[k][0],{v:NEWCUE[k][1]}):false);else CUE[k]?.();if((k==='fall'||k==='yelp'||k==='splat')&&Math.random()<.7)smp('laugh',{v:.26,when:.45});if(k==='smash')smp('gasp',{v:.42,when:.05})},
+  // any of the recorded moments by name: 'trophy', 'late', 'star2'
+  play(k,o){return smp(k,{v:.6,...o})},
+  music(v){mOn=v;if(v)songs();else for(const k in th)halt_(th[k]);if(v){said='';level(lvl)}},level,song:lead,
+  // who is on court, so their music is ready, and where
+  cast(...L){cast=[...new Set(L.map(song))];songs();if(!cur||!cast.includes(cur))lead(cast[0]);setTimeout(trim,4000)},place(c){court=c;ground();crowdLevel()},
+  // n shots into the rally: the music and the crowd build from the fourth
+  rally(n){const v=Math.max(0,Math.min(5,n-3));if(v!==long){long=v;level(lvl)}},
   // for the tests: is the music really going, and did the voices arrive?
-  now:()=>({ctx:a?.state||'none',music:!!mSrc,level:mNow,loud:+(mGain?.gain.value||0).toFixed(3),dance:!!dSrc,voices:!!vBuf}),
+  now:()=>({ctx:a?.state||'none',music:!!th[cur]?.beat?.src,level:lvl,loud:+(th[cur]?.beat?.g?.gain.value||0).toFixed(3),song:cur,layers:STEM.filter(s=>th[cur]?.[s]?.src),ready:Object.keys(th),court:bed?bedOf:'',packs:Object.keys(PACK).filter(n=>PACK[n].buf),voices:!!vBuf}),
   /* The sound for a video, all of it at once instead of as it happens. For a moment every noise is pointed at a silent mixer whose clock says whatever time is wanted, then everything goes back.
      L: [when, what to play], in order. quietFrom/quietTo: a dance has its own tune, so the music steps aside */
   mix(len,rate,L,quietFrom,quietTo){
-    const OC=window.OfflineAudioContext||window.webkitOfflineAudioContext;if(!a||!OC)return Promise.resolve(null);const oc=new OC(2,Math.ceil(len*rate),rate),was=[a,master,bus,show,showEnd,uFree,uBus];let vt=0;
+    const OC=window.OfflineAudioContext||window.webkitOfflineAudioContext;if(!a||!OC)return Promise.resolve(null);const oc=new OC(2,Math.ceil(len*rate),rate),was=[a,master,bus,show,showEnd,uFree,uBus,oohAt,lanes];let vt=0;
     const mk=k=>(...q)=>oc[k](...q),fake={get currentTime(){return vt},sampleRate:rate,destination:oc.destination,state:'running'};for(const k of['createGain','createOscillator','createBiquadFilter','createBufferSource','createDelay'])fake[k]=mk(k);
-    try{a=fake;bus=show=uBus=null;uFree=0;const out=oc.createGain();out.gain.setValueAtTime(1,Math.max(0,len-.35));out.gain.linearRampToValueAtTime(0,len);out.connect(oc.destination);fake.destination=out;master=oc.createGain();master.gain.value=on?.9:0;master.connect(out);
-      const s=oc.createBufferSource(),f=oc.createBiquadFilter(),g=oc.createGain();s.buffer=noise;s.loop=true;f.type='bandpass';f.frequency.value=520;f.Q.value=.5;g.gain.value=.018;s.connect(f).connect(g).connect(master);s.start();
-      if(mBuf&&mOn){const m=oc.createBufferSource(),q=oc.createBiquadFilter(),v=oc.createGain();m.buffer=mBuf;m.loop=true;m.loopStart=.4;m.loopEnd=.4+LOOP;q.type='lowpass';q.frequency.value=LV.play[1];v.gain.setValueAtTime(LV.play[0],0);if(quietTo>quietFrom){v.gain.setTargetAtTime(0,quietFrom,.05);v.gain.setTargetAtTime(LV.play[0],quietTo,.35)}m.connect(q).connect(v).connect(out);m.start(0,.4)}
+    try{a=fake;bus=show=uBus=null;uFree=oohAt=0;const out=oc.createGain();out.gain.setValueAtTime(1,Math.max(0,len-.35));out.gain.linearRampToValueAtTime(0,len);out.connect(oc.destination);fake.destination=out;master=oc.createGain();master.gain.value=on?.9:0;master.connect(out);lanes={};
+      const loop=(b,from,to,v)=>{const s=oc.createBufferSource(),g=oc.createGain();s.buffer=b;s.loop=true;s.loopStart=from;s.loopEnd=to;g.gain.setValueAtTime(v,0);s.connect(g);s.start(0,from);return g};
+      if(bed?.buffer)loop(bed.buffer,.3,20.3,.10).connect(lane('crowd'));
+      if(mOn)['beat','tune'].forEach((k,i)=>{const b=th[cur]?.[k]?.buf,V=LV.show[i]*gain('music');if(!b)return;const v=loop(b,.4,.4+LOOP,V);if(quietTo>quietFrom){v.gain.setTargetAtTime(0,quietFrom,.05);v.gain.setTargetAtTime(V,quietTo,.35)}v.connect(out)});
       for(const[t,play]of L){vt=Math.max(0,t);try{play()}catch(e){console.warn(e)}}
-    }finally{[a,master,bus,show,showEnd,uFree,uBus]=was}
+    }finally{[a,master,bus,show,showEnd,uFree,uBus,oohAt,lanes]=was}
     return new Promise((y,n)=>{oc.oncomplete=e=>y(e.renderedBuffer);const p=oc.startRendering();p?.then?.(y,n)})},
   sleep(v){if(a)v?a.suspend?.():a.resume?.()},
   // starts a dance tune of so many seconds. quiet() ends it if you skip ahead
-  tune(k,secs){if(!a||!on||!TUNE[k])return;this.quiet();show=a.createGain();show.gain.value=.85;show.connect(master);showEnd=a.currentTime+secs+.2;bus=show;try{TUNE[k](Math.round(secs/BT))}finally{bus=null}},
+  tune(k,secs){if(!a||!on||!TUNE[k])return;this.quiet();show=a.createGain();show.gain.value=.85;show.connect(lane('music'));showEnd=a.currentTime+secs+.2;bus=show;try{TUNE[k](Math.round(secs/BT))}finally{bus=null}},
   quiet(){if(show){const s=show;show=null;s.gain.setTargetAtTime(0,a.currentTime,.05);setTimeout(()=>s.disconnect(),500)}},
+  // the faders. mix({music:40}) sets some of them, mix() reads them, and peaks() says how loud each one is right now for the little lights
+  desk:DESK,NORMAL,mixer(o){if(o){vols={...o};if(a){for(const c in lanes)lanes[c].gain.setTargetAtTime(gain(c),a.currentTime,.02);mOut?.gain.setTargetAtTime(gain('music'),a.currentTime,.02)}}return Object.fromEntries(DESK.map(c=>[c,vols[c]??NORMAL]))},
+  peaks(){if(!a)return{};if(!meters){meters={};for(const c of DESK){const n=meters[c]=a.createAnalyser();n.fftSize=512;lane(c).connect(n)}}if(mOut&&!meters.on){mOut.connect(meters.music);meters.on=1}const d=new Uint8Array(512),r={};for(const c of DESK){meters[c].getByteTimeDomainData(d);let m=0;for(const v of d)m=Math.max(m,Math.abs(v-128));r[c]=m/128}return r},
   set(v){on=v;if(master)master.gain.value=v?.9:0},
-  hit(p=1){tone(420*p,150,.42,.09);hiss(1900*p,.22,.002,.05,1.2)},
-  bounce(){tone(210,90,.24,.09,'sine');hiss(700,.07,.002,.05)},
-  // shoes: a dry scrape on clay, a squeak on a hard court. far is the player at the other end
-  slide(clay,far){const v=far?.4:1;if(clay){hiss(950,.13*v,.05,.34,.7);hiss(2600,.05*v,.06,.26,.9)}else{hiss(1500,.05*v,.03,.24,1.1);tone(1180,760,.035*v,.20,'triangle')}},
-  frame(){tone(1500,700,.22,.1,'square');tone(2400,1300,.12,.14);hiss(3000,.2,.001,.05,2)},
-  net(){hiss(900,.26,.004,.22,.6);tone(120,60,.2,.14,'sine')},
-  cord(){tone(980,430,.30,.07,'square');tone(330,150,.35,.12,'sine');hiss(1500,.22,.002,.10,1.1)},
+  // o: s the spin, q how good it was (0 weak to 3 great), k the kind of shot, x where, far if he hit it, n great shots in a row
+  hit(o=1){if(typeof o==='number')o={s:'flat',q:o>1.5?3:2,far:o===1?1:0};const{s='flat',q=2,k='',x=0,far=0,n=0,mute=0}=o,v=(far?.40:.86)*(k==='serve'||k==='smash'?1.04:1);
+    const w=q&&(k==='serve'||k==='smash'&&q>1||k==='drop'||k==='lob')?k:k==='volley'&&(q===1||q===2)?(s==='slice'?'vols':'volf'):s+q;
+    if(!smp(w,{v,x,far})){const p=far?.95:1+q*.12;as('ball',()=>{tone(420*p,150,.42,.09);hiss(1900*p,.22,.002,.05,1.2)});return}
+    if(w==='serve'&&s!=='flat')smp(s+'1',{v:v*.4,x,far});
+    if(q===3&&!far&&!mute)smp('ring',{v:.30,x:x*.5,rate:Math.pow(2,[0,2,4,7,9,12,14,16][Math.min(7,n)]/12),when:.012})},
+  // the swing and the first of the brush, timed to end as the ball meets the strings. left is the seconds until it does
+  lead({s='flat',k='',x=0,left=.12}={}){const w=k==='serve'||k==='smash'||k==='drop'||k==='lob'?k:s+'2',L=KIND[w];if(L)smp(L[0]+'<',{v:.8,x,from:Math.max(0,.12-left),when:Math.max(0,left-.12)})},
+  bounce(g='hard',far=0,x=0,v=1){smp('b_'+g,{v:(far?.24:.44)*v,far,x})||as('ball',()=>{tone(210,90,.24*v,.09,'sine');hiss(700,.07,.002,.05)})},
+  // a shoe coming down. i is the effort: 0 a shuffle, 1 a sprint. Soft and muffled, a little louder and clearer the harder he runs
+  step(g='hard',far=0,x=0,i=0){const v=(far?.4:1)*(.02+.10*i*i)*(FEET[g]||1);if(v>.006)smp('f_'+g,{v,far,x,dull:650+850*i})},
+  // shoes: a long scrape on clay and sand, a squeak on a hard court. far is the player at the other end, i the speed he came in with
+  slide(g='hard',far=0,x=0,i=.5){if(smp('s_'+g,{v:(far?.4:1)*(.035+.075*i)*(SKID[g]||1),far,x,dull:1200+900*i}))return;const v=far?.4:1;as('feet',()=>{if(g==='clay'||g==='sand'){hiss(950,.13*v,.05,.34,.7);hiss(2600,.05*v,.06,.26,.9)}else{hiss(1500,.05*v,.03,.24,1.1);tone(1180,760,.035*v,.20,'triangle')}})},
+  frame(far=0){smp('frame',{v:.72,far})||as('ball',()=>{tone(1500,700,.22,.1,'square');tone(2400,1300,.12,.14);hiss(3000,.2,.001,.05,2)})},
+  net(){smp('net',{v:.72})||as('ball',()=>{hiss(900,.26,.004,.22,.6);tone(120,60,.2,.14,'sine')})},
+  cord(){smp('cord',{v:.66})||as('ball',()=>{tone(980,430,.30,.07,'square');tone(330,150,.35,.12,'sine');hiss(1500,.22,.002,.10,1.1)})},
   beat(){tone(72,42,.5,.16,'sine');tone(66,40,.34,.16,'sine',.2)},
-  hush(v){if(amb)amb.gain.setTargetAtTime(v?.004:.018,a.currentTime,.12)},
-  cheer(big=1){hiss(1100,.17*big,.16,1.5,.45);hiss(2300,.08*big,.22,1.2,.6);for(let i=0;i<14*big;i++)hiss(1700+Math.random()*900,.06*big,.002,.035,2,.12+Math.random()*1.2)},
-  groan(){hiss(420,.15,.14,.9,.9);tone(230,150,.05,.7,'sawtooth')},
+  // the finish of a point: everybody holds their breath
+  hush(v){low=v;if(!a)return;amb.gain.setTargetAtTime(bed?0:v?.004:.018,a.currentTime,.12);crowdLevel()},
+  // you won it. big: 1 a point, 1.4 a match point, 1.6 a cup. n: how long the rally was
+  cheer(big=1,n=0){const[y,c,w]=fans(),v=big*(.8+.05*Math.min(8,n));if(!PACK.crowd.buf||!on){as('crowd',()=>{hiss(1100,.17*big,.16,1.5,.45);hiss(2300,.08*big,.22,1.2,.6);for(let i=0;i<14*big;i++)hiss(1700+Math.random()*900,.06*big,.002,.035,2,.12+Math.random()*1.2)});return}
+    smp(big>=1.4||n>=9?'roar':'yell',{v:.36*y*v});smp(big>=1.4?'ovation':'clap',{v:.52*c*v,when:.12});if(Math.random()<w*(big>1.2?1.6:1))smp('whistle',{v:.16*v,when:.3+Math.random()*.7,x:Math.random()*8-4})},
+  // he won it. good: he hit a real winner, so there's polite applause under the sigh
+  groan(good){const[y,c]=fans();if(!smp('aww',{v:.30*(.45+.55*y)})){as('crowd',()=>{hiss(420,.15,.14,.9,.9);tone(230,150,.05,.7,'sawtooth')});return}if(good)smp('soft',{v:.5*c,when:.35})},
+  ooh(v=1){if(!a||a.currentTime<oohAt)return;oohAt=a.currentTime+(v<.6?9:3);smp('ooh',{v:.30*v*(.5+.5*fans()[0])})},gasp(v=1){smp('gasp',{v:.40*v})},
+  // out of breath, late in a long rally
+  puff(v=1,far=0){smp('puff',{v:(far?.05:.13)*v,far,when:.28,dull:2400})},
+  // the star shot comes down
+  land(who){smp('l_'+who,{v:.62})},
   sweet(){tone(1320,1760,.09,.12,'sine',.01);tone(880,1180,.07,.1,'sine')},
   go(){tone(988,1480,.1,.09,'sine')},
   tick(){tone(880,660,.06,.05,'sine')}};

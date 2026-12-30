@@ -23,7 +23,7 @@ W='world-'+hashlib.sha256(open(o+'/world.js','rb').read()).hexdigest()[:8]+'.js'
 for a in('href="world.js"',"s.src='world.js'"):assert h.count(a)==1,a;h=h.replace(a,a.replace('world.js',W))
 open(o+'/index.html','w').write(h)
 json.dump({'name':S['name'],'short_name':S['short'],'id':'/','start_url':'/','display':'standalone','orientation':'portrait','background_color':'#0f7f93','theme_color':'#0f7f93','categories':['games','sports'],'icons':[{'src':f'icon/icon-{n}.png','sizes':f'{n}x{n}','type':'image/png','purpose':'any'} for n in(192,512)]},open(o+'/app.webmanifest','w'))
-F=sorted(os.path.relpath(os.path.join(r,f),o) for r,_,fs in os.walk(o) for f in fs);keep=[f for f in F if f not in('index.html','stats.html','world.js') and not f.startswith('icon/share')]
+F=sorted(os.path.relpath(os.path.join(r,f),o) for r,_,fs in os.walk(o) for f in fs);keep=[f for f in F if f not in('index.html','stats.html','world.js') and not f.startswith(('icon/share','m-','c-'))]
 v=hashlib.sha256(b''.join(open(o+'/'+f,'rb').read() for f in F)).hexdigest()[:10];open(o+'/sw.js','w').write(open(B+'/site/sw.js').read().replace('/*V*/',v).replace('/*LIST*/[]',json.dumps(['/']+['/'+re.sub(r'\.html$','',f) for f in keep])))
 open(o+'/_headers','w').write("/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n  X-Frame-Options: DENY\n/life/*\n  Cache-Control: public, max-age=3600\n/img/*\n  Cache-Control: public, max-age=3600\n/stats\n  X-Robots-Tag: noindex\n")
 a=B+'/app/www';os.makedirs(B+'/app',exist_ok=True);fill(a,H,json.dumps(H+'/'),True)

@@ -45,6 +45,7 @@ function step(o,g,dt,asp=.5625){
       l:[b[0]+d[0]*2.2,L(b[1],1.1,.30),b[2]+d[1]*2.2],f:54,rg:14,am:.002,rate:8}}else A={...end(54,1.7,7,11.5),rg:14,am:.002,rate:5}}}
   else{                                                    // the whole show: freeze, swing round him, then race the ball along the court
     A={...back(6.0,.55,.7,1.85),f:49,rg:7,am:.0035,rate:14,bar:.045,vg:.36};const sd=Math.sign(to[0])||-Math.sign(he[0])||1;
+    if(air&&!R.fz){R.fz=1;Snd.play('freeze',{v:.42});setTimeout(()=>{if(R?.fz)Snd.play('race',{v:.34})},Math.max(120,FZ*1000-250))}
     if(air&&R.ht<FZ){const u=sm(0,FZ-.02,R.ht),D=L(6.0,6.3,u)*Z,c=[(Y[0]*1.2+cp[0]*.8)/2,(Y[1]*1.2+cp[1]*.8)/2],a=Math.atan2(-d[0],-d[1])+u*2.2*side;A={p:[c[0]+Math.sin(a)*D,L(.55,1.2,u)*Z,c[1]+Math.cos(a)*D],l:[c[0],1.72*Z,c[1]],f:49,r:side*.06*Math.sin(u*3.14),rg:6,am:.0045,bar:.055,vg:.40,rate:22}}
     else if(air&&b){      // round the back of the ball to the outside of the court, then low and wide for the finish
       const u=S(((b[0]-cp[0])*d[0]+(b[2]-cp[1])*d[1])/n),e=sm(lob?.62:.55,1.0,u),D=lob?7.0:5.2,x=side===sd?side*1.45:L(side*1.45,sd*1.45,sm(.12,.72,u)),up=side===sd?0:Math.cos(x)*1.1,run=[b[0]+q[0]*Math.sin(x)*D-d[0]*(Math.cos(x)*D-.6),.85+up+(lob?b[1]*.30:0),b[2]+q[1]*Math.sin(x)*D-d[1]*(Math.cos(x)*D-.6)],

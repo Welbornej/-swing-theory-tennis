@@ -70,6 +70,8 @@ const TUNE={
   /* Bigger tennis as you climb. Players start at full size (from) and shrink to `to` of it by the time you're a strong club player, so there's more open court.
      at: the two ratings that happens between. reach: how much of that his arms lose too, mine: the same for yours. legs: how much quicker you both are to make up for it.
      tight: how much easier a short angle gets to hit, pull: how much more it hurts him, open: how much of that the shot map counts on. wide: how much further out he aims. ang: how much more often he goes for an angle */
+  // footsteps and slides: below the first speed (m/s) a step is barely heard, at the second it's as loud as steps get
+  feet:[2.0,5.6],
   size:{on:true,at:[1000,1550],from:1,to:.74,reach:.8,mine:.05,legs:.4,tight:2.8,pull:2.6,open:.5,wide:.25,ang:1.6},
   // a thumb covers more court from a low camera than from a high one. A press takes the best spot within this many pixels of it, across and up. [0,0] is off
   thumb:[6,12],

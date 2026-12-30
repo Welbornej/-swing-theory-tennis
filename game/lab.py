@@ -17,4 +17,4 @@ j=h.index('<p id="hint"');j=h.index('</div>',j)+6;h=h[:j]+'\n  <div id="labbar">
 k=h.index('<aside id="side"');k2=h.index('</aside>',k)+8;h=h[:k]+'<aside id="side" hidden></aside>\n<div id="lab"><div id="labtabs" role="tablist"></div><div id="labwrap"><div id="labin"></div><p id="labfoot"></p></div></div>'+h[k2:]
 m=h.index('</main>');h=h[:m]+'<style>\n'+rd('lab.css')+'</style>\n'+h[m:]
 h=h.replace('data-ph="home"','data-ph="play"',1)
-shutil.rmtree(D,ignore_errors=True);shutil.copytree(G,D,ignore=shutil.ignore_patterns('img','music.mp3','dance.mp3'));open(D+'/index.html','w').write(h);print('lab',len(h),sorted(os.listdir(D)))
+shutil.rmtree(D,ignore_errors=True);shutil.copytree(G,D,ignore=shutil.ignore_patterns('img','m-*.mp3','c-*.mp3'));open(D+'/index.html','w').write(h);print('lab',len(h),sorted(os.listdir(D)))

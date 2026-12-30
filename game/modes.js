@@ -31,9 +31,9 @@ function nextBall(){
   M.mePlay(st.who);rivalNow();k??=M.start(m.seed+m.res.length*31,m.P,HOUSE);
   return{...k,seed:Math.floor(Math.random()*1e6)+1,fly:null,ratings:HOUSE}}
 function drillBall(){
-  const m=match,n=m.res.length;if(m.endless){m.lvl=n<8?1:n<18?2:3;m.foe=drillFoe(m.lvl);m.dark=n>=5}
+  const m=match,n=m.res.length;if(m.endless){m.lvl=n<8?1:n<18?2:3;m.foe=drillFoe(m.lvl);if(n>=5&&!m.dark&&n<6)Snd.play('dark',{v:.45});m.dark=n>=5}
   dress();{const v=m.ven;if(Art.id!==v)Art.set(v);theme()}Art.set(null,m.endless?['day','late','gold','dusk','night'][Math.floor(n/6)%5]:'day');Phys.surface(SURFS[m.ven]||'hard');
-  freshN++;Snd.quiet();Snd.hush(false);const k=nextBall();m.P={...m.P,role:k.why==='toss'?'serve':'return',court:k.court||'deuce'};
+  freshN++;Snd.quiet();Snd.hush(false);Snd.place(Art.id);const k=nextBall();m.P={...m.P,role:k.why==='toss'?'serve':'return',court:k.court||'deuce'};
   g={phase:'in',ttl:m.d.name,fresh:freshN,log:[],mv:null,jn:0};
   if(k.why==='toss'){g.phase='toss';g.t=.7;g.k=k;moveWait(k);openBall(k)}else if(k.why==='serve'){g.phase='toss';g.t=.5;g.k=k;moveWait(k);ui()}else{openBall(k);g.hold=n?.5:.9}
   side();call(n?'':m.d.name,n?'':m.endless?'Three misses and you\'re done.':m.d.line,!!n);bug();ui();sz='';resize()}
@@ -42,9 +42,9 @@ function judge(){
   const m=match,l=g.log.at(-1);g.jn=g.log.length;const serve2=l.k.why==='toss'&&l.k.no===2;if(serve2)return;
   const G3=l.late?0:gradeOf(l.o),p=l.late?0:clamp(l.pts,[0,20,45,90][G3],[19,44,89,100][G3]);l.dp=p;(g.ps??=[]).push(p);const t=Drills.tier(p),need=m.d.len||1;g.word=l.late?null:t===2&&p<Drills.OK?['Too safe','#ffe9a8']:Drills.WORD[t];g.big=t===3;g.shown=true;
   g.over_=g.log.length>=need||!!g.res.fault||!!g.res.end&&!g.res.he;if(!g.over_)return;
-  const a=Math.round(g.ps.reduce((x,y)=>x+y,0)/g.ps.length),T3=Drills.tier(a);m.res.push(a);m.used.push(m.now);m.last=l;{m.why=T3===3?Coach.because(l.k,l.best):Coach.key([l],false).text}m.combo=T3===3?m.combo+1:0;m.top=Math.max(m.top,m.combo);if(m.endless&&a<Drills.OK)m.lives--;
+  const a=Math.round(g.ps.reduce((x,y)=>x+y,0)/g.ps.length),T3=Drills.tier(a);m.res.push(a);m.used.push(m.now);m.last=l;{m.why=T3===3?Coach.because(l.k,l.best):Coach.key([l],false).text}m.combo=T3===3?m.combo+1:0;m.top=Math.max(m.top,m.combo);if(m.endless&&a<Drills.OK){m.lives--;Snd.play(m.lives>0?'life':'over',{v:.5,when:.15})}
   const x=[3,5,8,10,15,20].includes(m.combo);if(x){Snd.cheer(.7+m.combo*.04);call(m.combo+' in a row!','',true)}else if(l.late)call('Too slow!','Look, press, flick.',true);else if(m.endless&&a<Drills.OK)call(m.lives>0?`${m.lives} ${m.lives===1?'life':'lives'} left`:'Last one!','',true);
-  if(T3===3){Snd.sweet();buzz([8,24,12])}else if(T3<2)buzz(30);
+  if(T3===3){Snd.play('spot',{v:.2,rate:Math.pow(2,[0,2,4,7,9,12][Math.min(5,m.combo)]/12),when:.1});buzz([8,24,12])}else if(T3<2)buzz(30);
   g.due=T+(m.one?2.6:T3===3?1.15:T3===2?1.45:1.95);bug();ui()}
 // runs before the usual step. True means nothing else should move this frame
 function drillStep(){
@@ -56,7 +56,7 @@ function drillEnd(){
   const m=match,a=m.res,D=bump('dr',m.d.id);m.score=m.endless?a.length-3:Math.round(a.reduce((x,y)=>x+y,0)/Math.max(1,a.length));m.was=D.b|0;D.n=(D.n|0)+1;
   m.pass=m.endless?m.score>m.was:m.score>=Drills.need(m.d,m.lvl);m.gain=!m.endless&&m.pass&&(D.s|0)<m.lvl;if(m.gain)D.s=m.lvl;m.best=m.score>m.was;D.b=Math.max(D.b|0,m.score);m.won=m.pass?5:0;
   Folks.log({id:`${Folks.me?.id||'guest'}-${Date.now().toString(36)}`,who:Folks.me?.id||'guest',name:Folks.me?.name||'Guest',at:Date.now(),build:BUILD,mode:'drill',drill:m.d.id,lvl:m.endless?0:m.lvl,score:m.score,res:a.slice(0,200),as:st.who,dev:device(),over:1,pts:[]});
-  save();g={phase:'final'};call('');if(m.pass)Snd.cheer(1.4);side();ui();bug()}
+  save();g={phase:'final'};call('');if(m.pass)Snd.cheer(1.2);if(m.gain)Snd.play('star'+Math.min(3,m.lvl||1),{v:.55,when:.35});side();ui();bug()}
 const chips=(a,c='')=>`<div class="sq ${c}" role="img" aria-label="${a.map(p=>Drills.WORD[Drills.tier(p)][0]).join(', ')}">${a.slice(0,60).map(p=>`<i style="background:rgb(${M.TINT[Drills.tier(p)]})"></i>`).join('')}</div>`;
 const squares=a=>{const L=a.map(p=>st.cb?['\u2B1B','\u{1F7E7}','\u{1F7E8}','\u{1F7EA}'][Drills.tier(p)]:Drills.SQ[Drills.tier(p)]);let o='';for(let i=0;i<Math.min(40,L.length);i+=10)o+=(i?'\n':'')+L.slice(i,i+10).join('');return o};
 const starMini=n=>`<span class="stars mini">${[1,2,3].map(i=>`<i class="${i<=n?'on':''}">${STAR}</i>`).join('')}</span>`,WHAT=['','Colors on','Colors off until you hit','Colors off, quicker, tougher'];
@@ -114,7 +114,7 @@ function cupRound(){
   if(w&&c.rd<2){c.rd++;m.on=1}else{m.shot=Math.round(c.av.reduce((a,b)=>a+b,0)/c.av.length);if(w){T1.n=(T1.n|0)+1;T1.at??=DAY;m.prize=c.id;m.firstT=T1.n===1;st.wins++}st.cup=null}
   if(c.first&&st.wk){st.wk={...st.wk,rd:m.rdWas,won:w&&m.rdWas===2?1:0,done:m.on?0:1,score:Math.round(c.av.reduce((a,b)=>a+b,0)/c.av.length)}}
   save();if(w&&!m.on)champ()}
-const champ=()=>{g.bits=calm?null:Array.from({length:110},(_,i)=>[Math.random(),-Math.random()*.6,.16+Math.random()*.28,Math.random()*7,i%4]);Snd.cheer(1.6);call('Champion!',match.cupN)};
+const champ=()=>{g.bits=calm?null:Array.from({length:110},(_,i)=>[Math.random(),-Math.random()*.6,.16+Math.random()*.28,Math.random()*7,i%4]);Snd.cheer(1.6);Snd.play('trophy',{v:.62,when:.2});call('Champion!',match.cupN)};
 function champPaint(){const t=g.st=(g.st??1)+DT;scene({view:'home',shoot:1,prize:match.prize,st:t,cheer:1,still:calm,ball:null});if(t>5&&$('call').textContent)call('');
   if(g.bits){const c=Art.c,[W,H]=Art.size(),cs=[Art.v.trim,'#fff',Art.v.you.a,'#ff8f7a'];g.bits.forEach(q=>{const y=((q[1]+(t-1)*q[2])%1.2)*H*1.1;c.save();c.translate(q[0]*W+Math.sin(t*3+q[3])*9,y);c.rotate(q[3]+t*4);c.fillStyle=cs[q[4]];c.fillRect(-4,-2.5,8,5);c.restore()})}}
 const cupNext=id=>{const i=Cups.LIST.findIndex(q=>q.id===id),q=Cups.LIST[i+1];return i>=0&&q&&!cupBest(q.id)?` The ${q.name.replace(/^The /,'')} is open.`:''};
