@@ -100,6 +100,7 @@ final class Play: XCTestCase {
         check(play(150) { self.str($0, "mode") == "spins" && self.str($0, "phase") == "result" } != nil, "The three spins, played with fingers", brief(state())); sleepFor(1); shot("06-spins-end")
         // the coach sits in on the first game of the first match
         var on = until(6) { self.str($0, "mode") == "set" }; for i in 0..<4 where on == nil { if i > 0 { note("  tapping For fun again") }; tap("For fun"); on = until(20) { self.str($0, "mode") == "set" } }; check(on != nil, "The spins lead into the first match", brief(state())); check(play(420) { self.str($0, "mode") == "set" && self.str($0, "games") != "0-0" && !self.str($0, "games").isEmpty } != nil, "The first game with the coach", brief(state())); sleepFor(1); shot("07-coached")
+        let sn = until(20) { let q = $0["snd"] as? S ?? [:]; return self.yes(q, "music") && self.num(q, "loud") > 0.001 && self.str(q, "ctx") == "running" }?["snd"] as? S; check(sn != nil, "The music is playing", "\(sn ?? state()["snd"] as? S ?? [:])"); check(yes(sn ?? state()["snd"] as? S ?? [:], "voices"), "The voices arrived")
         note("  fingers so far: \(tries) tries, \(landed) landed. Not as meant: \(wrong.prefix(14).joined(separator: "; "))"); let e = state(); check(num(e, "errs") == 0, "No errors in the lessons", "\(e["errList"] ?? "")")
     }
     func test02_MatchWithFingers() {
