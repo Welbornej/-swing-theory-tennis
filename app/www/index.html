@@ -1863,9 +1863,11 @@ function Replay(H){
     else word('Swing Theory Tennis',W-m,Hh-m,17,'#ffffff','right',5);x.restore()
   }
   /* ---- saving it ---- */
-  const later=()=>new Promise(y=>{const c=new MessageChannel();c.port1.onmessage=()=>{c.port1.close();y()};c.port2.postMessage(0)}),fast=()=>!!(window.VideoEncoder&&window.VideoFrame);
-  // which kind of picture and sound this phone can squeeze. Sound falls back to the plain, unsqueezed kind, which iPhones open in a .mov
-  const pick=async(w,h)=>{for(const codec of['avc1.4D4028','avc1.640028','avc1.42E028','avc1.42E01F']){const q={codec,width:w,height:h,bitrate:6e6,framerate:30,latencyMode:'quality',avc:{format:'avc'}};try{if((await VideoEncoder.isConfigSupported(q)).supported)return q}catch{}}return null};
+  const later=()=>new Promise(y=>{const c=new MessageChannel();c.port1.onmessage=()=>{c.port1.close();y()};c.port2.postMessage(0)}),fast=()=>!!(window.VideoEncoder&&window.VideoFrame),
+    within=(p,ms,what)=>{let t;return Promise.race([p,new Promise((_,n)=>{t=setTimeout(()=>n(Error('stuck '+what)),ms)})]).finally(()=>clearTimeout(t))};
+  // which kind of picture and sound this phone can squeeze, and three ways to ask for it, in case one never answers. The one that worked is remembered. Sound falls back to the plain, unsqueezed kind, which iPhones open in a .mov
+  WAYS=[{latencyMode:'quality'},{latencyMode:'realtime'},{latencyMode:'quality',hardwareAcceleration:'prefer-software'}];
+  const pick=async(w,h,way)=>{for(const codec of['avc1.4D4028','avc1.640028','avc1.42E028','avc1.42E01F']){const q={codec,width:w,height:h,bitrate:6e6,framerate:30,avc:{format:'avc'},...WAYS[way]};try{if((await VideoEncoder.isConfigSupported(q)).supported)return q}catch{}}return null};
   const pickS=async()=>{if(window.AudioEncoder)for(const[codec,kind]of[['mp4a.40.2','aac'],['opus','opus']]){const q={codec,sampleRate:48000,numberOfChannels:2,bitrate:128e3};try{if((await AudioEncoder.isConfigSupported(q)).supported)return{kind,q}}catch{}}return/iPhone|iPad|Macintosh/.test(navigator.userAgent)?{kind:'pcm'}:null};
   async function sound(c,from,len){
     const k=await pickS();if(!k)return null;const rate=k.kind==='pcm'?32000:48000,L=c.S.filter(q=>q[1]!=='poof'&&q[0]>=from).map(([t,n,a])=>[t-from,()=>Snd[n](...a)]),P=c.len-from,tune=c.dance.tune&&!c.pic;
@@ -1882,14 +1884,15 @@ function Replay(H){
   /* Draws the whole thing into a video, flat out. BUDGET is how many seconds the drawing may take: it starts at 30 pictures a second and, on a phone that can't keep that up, uses fewer.
      A long rally starts at the ball that leaves it under LONG seconds. Two pictures are drawn first and thrown away, so the first one kept is a finished one and never black */
   const BUDGET=4.1,RATES=[30,24,20,15];
-  async function make(){
-    const me=on,c=me.clip,job=me.mk={dead:false,pct:0},t0=performance.now(),dead=()=>job.dead||on!==me,all=full(c),from=all<=LONG?0:c.M.find(m=>all-m<=LONG)??c.M.at(-1)??0,len=all-from;let v=null,snd=null,bad=null;
+  const way0=()=>{try{return Math.min(WAYS.length-1,+localStorage.vidWay||0)}catch{return 0}};
+  async function make(way=way0(),tries=0){
+    const me=on,c=me.clip,job=me.mk={dead:false,pct:0},t0=performance.now(),dead=()=>job.dead||on!==me,all=full(c),from=all<=LONG?0:c.M.find(m=>all-m<=LONG)??c.M.at(-1)??0,len=all-from;let v=null,snd=null,bad=null,again=0;
     Snd.quiet();H.show();
     try{
-      const gl=H.gl(),e=q=>Math.max(2,Math.round(q/2)*2),k=Math.min(1,1280/Math.max(gl.width,gl.height)),w=e(gl.width*k),h=e(gl.height*k),q=await pick(w,h);if(!q)throw Error('no way to squeeze it');if(dead())return;
+      const gl=H.gl(),e=q=>Math.max(2,Math.round(q/2)*2),k=Math.min(1,1280/Math.max(gl.width,gl.height)),w=e(gl.width*k),h=e(gl.height*k),q=await pick(w,h,way);if(!q)throw Error('no way to squeeze it');if(dead())return;
       const cv=document.createElement('canvas');cv.width=w;cv.height=h;const x=cv.getContext('2d',{alpha:false}),L=[];let conf=null;
       v=new VideoEncoder({output(p,m){const d=new Uint8Array(p.byteLength);p.copyTo(d);if(m?.decoderConfig?.description)conf=m.decoderConfig;L.push({d,ts:p.timestamp,key:p.type==='key'})},error(z){bad=z}});v.configure(q);
-      snd=me.silent?Promise.resolve(null):sound(c,from,len).catch(z=>{console.warn('no sound',z);return null});
+      snd=me.silent?Promise.resolve(null):within(sound(c,from,len),9000,'on sound').catch(z=>{console.warn('no sound',z);return null});
       Object.assign(me,{t:from,i:0,si:0,ci:0,party:0,over:0,k:'rep'+(++n)});while(me.si<c.S.length&&c.S[me.si][0]<from)me.si++;
       const T0=performance.now()/1000%1000;for(let i=0;i<2;i++){draw(0,T0,false);await later();if(dead())return}
       let ti=0,N=0,rate=RATES[0],mark=performance.now(),slice=mark,lastKey=-9;const s0=mark;
@@ -1897,15 +1900,16 @@ function Replay(H){
         draw(N?1/rate:0,T0+ti,false);x.drawImage(gl,0,0,w,h);x.drawImage(H.cv(),0,0,w,h);
         const f=new VideoFrame(cv,{timestamp:Math.round(ti*1e6),duration:Math.round(1e6/rate)}),key=ti-lastKey>=2;if(key)lastKey=ti;v.encode(f,{keyFrame:key});f.close();N++;ti=me.t-from+1/rate;
         // how is it going? Behind means fewer pictures a second from here on
-        if(N%12===0){const now=performance.now(),each=(now-mark)/12,left=BUDGET*1000-(now-s0);mark=now;rate=RATES.find(z=>(len-ti)*z*each<=Math.max(1,left)*(z>rate?.8:1))??RATES.at(-1);job.each=each}
-        if(bad)throw bad;if(performance.now()-slice>28||v.encodeQueueSize>8){const p=Math.min(99,Math.round(100*ti/len));if(p>=job.pct+4){job.pct=p;H.progress(p)}do await later();while(v.encodeQueueSize>5&&!dead()&&!bad);if(dead())return;slice=performance.now()}
+        if(N===12)mark=performance.now();else if(N%12===0){const now=performance.now(),each=(now-mark)/12,left=BUDGET*1000-(now-s0);mark=now;rate=RATES.find(z=>(len-ti)*z*each<=Math.max(1,left)*(z>rate?.8:1))??RATES.at(-1);job.each=each}
+        if(bad)throw bad;if(performance.now()-slice>28||v.encodeQueueSize>8){const p=Math.min(99,Math.round(100*ti/len));if(p>=job.pct+4){job.pct=p;H.progress(p)}let w0=performance.now(),n0=L.length+'/'+v.encodeQueueSize;do{await later();const n1=L.length+'/'+v.encodeQueueSize;if(n1!==n0){n0=n1;w0=performance.now()}else if(performance.now()-w0>1300)throw Error('stuck after '+N)}while(v.encodeQueueSize>5&&!dead()&&!bad);if(dead())return;slice=performance.now()}
       }
-      await v.flush();const s=await snd;if(dead())return;if(bad||!L.length||!conf)throw bad||Error('nothing came out');
+      await within(v.flush(),5000,'at the end');const s=await snd;if(dead())return;if(bad||!L.length||!conf)throw bad||Error('nothing came out');
       const D0=conf.description,b=Mp4.make({w,h,avcC:new Uint8Array(D0.buffer?D0.buffer.slice(D0.byteOffset,D0.byteOffset+D0.byteLength):D0),color:conf.colorSpace,L,end:len*1e6},s);
       const good=await plays(b);if(dead())return;if(!good)throw Error("it won't open");
-      me.blob=b;me.made={secs:+((performance.now()-t0)/1000).toFixed(1),len:+len.toFixed(1),pics:N,rate:Math.round(N/len),each:+(job.each||0).toFixed(1),sound:s?.kind||'none',mb:+(b.size/1e6).toFixed(1),w,h};H.note('fast '+JSON.stringify(me.made));return true;
-    }catch(z){console.warn('fast video failed',z);if(!dead()){me.slow=1;H.note('fast failed: '+String(z?.message||z).slice(0,80));return false}}
+      try{localStorage.vidWay=way}catch{}me.blob=b;me.made={way,secs:+((performance.now()-t0)/1000).toFixed(1),len:+len.toFixed(1),pics:N,rate:Math.round(N/len),each:+(job.each||0).toFixed(1),sound:s?.kind||'none',mb:+(b.size/1e6).toFixed(1),w,h};H.note('fast '+JSON.stringify(me.made));return true;
+    }catch(z){console.warn('fast video failed',z);if(!dead()){if(/stuck/.test(z?.message)&&tries<WAYS.length-1)again=1;else me.slow=1;H.note('fast failed: way '+way+', '+String(z?.message||z).slice(0,80));if(!again)return false}}
     finally{try{if(v&&v.state!=='closed')v.close()}catch{}if(me.mk===job)me.mk=null}
+    if(again)return make((way+1)%WAYS.length,tries+1)
   }
   const kind=()=>{const M=window.MediaRecorder;if(!M?.isTypeSupported)return M?'':null;return['video/mp4;codecs=avc1.4D401F,mp4a.40.2','video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'].find(t=>M.isTypeSupported(t))??null},can=()=>kind()!=null&&!!HTMLCanvasElement.prototype.captureStream;
   let ctx=null,film2=null,drawn=0;
