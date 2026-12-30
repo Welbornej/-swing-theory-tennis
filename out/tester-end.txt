@@ -1,0 +1,42 @@
+SLocalizedDescription=The request timed out., NSErrorFailingURLStringKey=http://127.0.0.1:9009/js, NSErrorFailingURLKey=http://127.0.0.1:9009/js, _kCFStreamErrorDomainKey=4}
+2026-12-30 03:47:31.955065+0000 Hands-Runner[39889:189697] [Default] Task <281E5C8E-8AFC-4B39-85B6-2C1866963E27>.<5647> finished with error [-1001] Error Domain=NSURLErrorDomain Code=-1001 "The request timed out." UserInfo={_kCFStreamErrorCodeKey=-2102, NSUnderlyingError=0x115a2df80 {Error Domain=kCFErrorDomainCFNetwork Code=-1001 "(null)" UserInfo={_kCFStreamErrorCodeKey=-2102, _kCFStreamErrorDomainKey=4}}, _NSURLErrorFailingURLSessionTaskErrorKey=LocalDataTask <281E5C8E-8AFC-4B39-85B6-2C1866963E27>.<5647>, _NSURLErrorRelatedURLSessionTaskErrorKey=(
+    "LocalDataTask <281E5C8E-8AFC-4B39-85B6-2C1866963E27>.<5647>"
+), NSLocalizedDescription=The request timed out., NSErrorFailingURLStringKey=http://127.0.0.1:9009/answer, NSErrorFailingURLKey=http://127.0.0.1:9009/answer, _kCFStreamErrorDomainKey=4}
+    t =   546.06s Tap Application 'com.apple.springboard'[0.00, 0.00] -> (432.1, 169.8)
+    t =   546.08s     Find the Application 'com.apple.springboard'
+    t =   546.53s     Check for interrupting elements affecting " " Application
+    t =   546.83s     Synthesize event
+    t =   546.86s         Find the Application 'com.apple.springboard'
+    t =   546.95s         Find the Application 'com.apple.springboard'
+    t =   547.03s         Find the Application 'com.apple.springboard'
+2026-12-30 03:50:37.224023+0000 Hands-Runner[39889:196167] [Default] Task <C9AB4D13-A1F6-4590-81DA-4099A9EB8197>.<5673> finished with error [-1001] Error Domain=NSURLErrorDomain Code=-1001 "The request timed out." UserInfo={_kCFStreamErrorCodeKey=-2102, NSUnderlyingError=0x1187fad30 {Error Domain=kCFErrorDomainCFNetwork Code=-1001 "(null)" UserInfo={_kCFStreamErrorCodeKey=-2102, _kCFStreamErrorDomainKey=4}}, _NSURLErrorFailingURLSessionTaskErrorKey=LocalDataTask <C9AB4D13-A1F6-4590-81DA-4099A9EB8197>.<5673>, _NSURLErrorRelatedURLSessionTaskErrorKey=(
+    "LocalDataTask <C9AB4D13-A1F6-4590-81DA-4099A9EB8197>.<5673>"
+), NSLocalizedDescription=The request timed out., NSErrorFailingURLStringKey=http://127.0.0.1:9009/shot?name=74-big-text, NSErrorFailingURLKey=http://127.0.0.1:9009/shot?name=74-big-text, _kCFStreamErrorDomainKey=4}
+2026-12-30 03:51:48.339605+0000 Hands-Runner[39889:196167] [Default] Task <1BC99A75-7BA1-41FA-B2EE-A0A1640D5CFD>.<5674> finished with error [-1001] Error Domain=NSURLErrorDomain Code=-1001 "The request timed out." UserInfo={_kCFStreamErrorCodeKey=-2102, NSUnderlyingError=0x1187fa550 {Error Domain=kCFErrorDomainCFNetwork Code=-1001 "(null)" UserInfo={_kCFStreamErrorCodeKey=-2102, _kCFStreamErrorDomainKey=4}}, _NSURLErrorFailingURLSessionTaskErrorKey=LocalDataTask <1BC99A75-7BA1-41FA-B2EE-A0A1640D5CFD>.<5674>, _NSURLErrorRelatedURLSessionTaskErrorKey=(
+    "LocalDataTask <1BC99A75-7BA1-41FA-B2EE-A0A1640D5CFD>.<5674>"
+), NSLocalizedDescription=The request timed out., NSErrorFailingURLStringKey=http://127.0.0.1:9009/state, NSErrorFailingURLKey=http://127.0.0.1:9009/state, _kCFStreamErrorDomainKey=4}
+2026-12-30 03:52:59.543534+0000 Hands-Runner[39889:196167] [Default] Task <4A7387EF-A2E8-4C70-9286-57DF64766A53>.<5675> finished with error [-1001] Error Domain=NSURLErrorDomain Code=-1001 "The request timed out." UserInfo={_kCFStreamErrorCodeKey=-2102, NSUnderlyingError=0x1187fb8d0 {Error Domain=kCFErrorDomainCFNetwork Code=-1001 "(null)" UserInfo={_kCFStreamErrorCodeKey=-2102, _kCFStreamErrorDomainKey=4}}, _NSURLErrorFailingURLSessionTaskErrorKey=LocalDataTask <4A7387EF-A2E8-4C70-9286-57DF64766A53>.<5675>, _NSURLErrorRelatedURLSessionTaskErrorKey=(
+    "LocalDataTask <4A7387EF-A2E8-4C70-9286-57DF64766A53>.<5675>"
+), NSLocalizedDescription=The request timed out., NSErrorFailingURLStringKey=http://127.0.0.1:9009/note, NSErrorFailingURLKey=http://127.0.0.1:9009/note, _kCFStreamErrorDomainKey=4}
+    t =   852.31s Tear Down
+2026-12-30 03:56:05.419666+0000 Hands-Runner[39889:196167] [Default] Task <4459483C-7CDA-44EA-8984-1D247738990D>.<5676> finished with error [-1001] Error Domain=NSURLErrorDomain Code=-1001 "The request timed out." UserInfo={_kCFStreamErrorCodeKey=-2102, NSUnderlyingError=0x1187fb630 {Error Domain=kCFErrorDomainCFNetwork Code=-1001 "(null)" UserInfo={_kCFStreamErrorCodeKey=-2102, _kCFStreamErrorDomainKey=4}}, _NSURLErrorFailingURLSessionTaskErrorKey=LocalDataTask <4459483C-7CDA-44EA-8984-1D247738990D>.<5676>, _NSURLErrorRelatedURLSessionTaskErrorKey=(
+    "LocalDataTask <4459483C-7CDA-44EA-8984-1D247738990D>.<5676>"
+), NSLocalizedDescription=The request timed out., NSErrorFailingURLStringKey=http://127.0.0.1:9009/sh?what=text-medium, NSErrorFailingURLKey=http://127.0.0.1:9009/sh?what=text-medium, _kCFStreamErrorDomainKey=4}
+Test Case '-[Hands.Play test09_DarkAndBigText]' passed (980.408 seconds).
+Test Suite 'Play' passed at 2026-12-30 03:56:47.522.
+	 Executed 6 tests, with 0 failures (0 unexpected) in 3839.646 (3859.589) seconds
+Test Suite 'Hands.xctest' passed at 2026-12-30 03:56:47.621.
+	 Executed 6 tests, with 0 failures (0 unexpected) in 3839.646 (3859.689) seconds
+Test Suite 'Selected tests' passed at 2026-12-30 03:56:47.623.
+	 Executed 6 tests, with 0 failures (0 unexpected) in 3839.646 (3859.692) seconds
+2026-12-30 03:58:19.320300+0000 Hands-Runner[39889:196167] [Default] Xcode took 89.93 seconds to acknowledge that testing finished.
+2026-12-30 03:58:38.719 xcodebuild[39344:105847] [MT] IDETestOperationsObserverDebug: 3987.249 elapsed -- Testing started completed.
+2026-12-30 03:58:38.825 xcodebuild[39344:105847] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-30 03:58:38.825 xcodebuild[39344:105847] [MT] IDETestOperationsObserverDebug: 3987.249 sec, +3987.249 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/runner/work/-swing-theory-tennis/-swing-theory-tennis/dt/Logs/Test/Test-Hands-2026.12.30_02-52-08-+0000.xcresult
+
+** TEST EXECUTE SUCCEEDED **
+
+Testing started

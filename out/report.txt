@@ -1,0 +1,67 @@
+    64s PASS The court loads  [39.0 (
+    375,
+    667
+)]
+   131s   buttons: Who's playing | Leaderboard | Turn music off | Turn sounds off | How to play | Start here Start playing A practice point, three spins, then | Played before? Open your game
+   136s   iPad: screen 820.0 x 1180.0, app [375.0, 667.0], 1.7691154422788606 times bigger
+   142s PASS Played before can be tapped
+   145s PASS It asks for a name
+   177s   (no button called First name: Close | nm | Let's play | Play without a name | Privacy)
+   180s PASS The keyboard comes up
+   391s   with the keyboard up:   focus 
+   392s   still reachable: 
+   550s   (no button called Let's play: Close | nm | Let's play | Play without a name | Privacy)
+   652s   tapping Let's play again
+   674s PASS Typing a name signs in  [:home pt 0.0 log 0.0 frozen false sheet false hint  errs 0.0]
+   680s PASS Start playing can be tapped
+   682s PASS Start playing goes straight to the first point  [lesson:intro pt 2.0 log 0.0 frozen false sheet false hint You're Chip, one point from beating Lobbo. I'll talk you thr errs 0.0]
+   687s PASS The screen is back in place after typing  [(
+    0,
+    0,
+    0
+) (
+    0,
+    1,
+    667
+)]
+   765s PASS The first point, played with fingers  [spins:toss pt 0.0 log 0.0 frozen false sheet false hint A flick changes how the ball flies, how it bounces, and what errs 0.0]
+   793s PASS The three spins, played with fingers  [spins:result pt 0.0 log 3.0 frozen false sheet false hint Then it stays low. He has to bend down and lift it, so he ca errs 0.0]
+   824s PASS The spins lead into the first match  [set:intro pt 0.0 log 0.0 frozen false sheet false hint I'm with you for this first game. Watch him lean, then serve errs 0.0]
+   910s PASS The first game with the coach  [set:after pt 3.0 log 1.0 frozen false sheet false hint Tap to skip. errs 0.0]
+   913s   fingers so far: 24 tries, 24 landed. Not as meant: top->power
+   913s PASS No errors in the lessons
+   986s PASS A whole match with fingers  [set:final pt 7.0 log 0.0 frozen false sheet false hint Tap to skip. errs 0.0]
+   993s   12 tries, 12 landed. Not as meant (1): top->power off by 1.4,-1.1
+   993s FAIL The end screen fits  [142.0]
+   994s PASS No errors in the match
+   994s   network on unsent 0.0 number 4463.0 fps 57.0
+  1001s PASS Pause can be tapped
+  1005s PASS The point waits while paused  [0.49 0.49 sound suspended]
+  1006s PASS Keep playing can be tapped
+  1006s PASS The point goes on  [set:aim pt 0.0 log 0.0 frozen false sheet false hint Which way is she leaning? Press the other side, then tap or  errs 0.0]
+  1008s   not on an end screen, skipping ahead
+  1449s   (no button called Replay: Home | Turn music off | Turn sounds off | How to play | Save video Keep it or send it to a friend | Watch again | Done)
+  1449s FAIL Replay can be tapped
+  1470s PASS The replay plays
+  1477s PASS The video gets made  [ok ["best": 1, "fail": 0, "want": 1, "pct": 99, "say": , "making": 0, "ready": 1, "over": 1]]
+  1502s FAIL Save Video is in the share sheet
+  1514s   nothing to allow
+  1517s PASS The app survives saving to Photos  [4]
+  1522s PASS The game still answers after sharing  [train:result pt 4.0 log 2.0 frozen false sheet false hint Tap to skip. errs 0.0]
+  1554s   (no button called Done: Home | Turn music off | Turn sounds off | How to play | Replay | Save video | See how you did)
+  1599s   (no button called Privacy: Close | Change your level You're 3.0. Tap to pick another | Text me my link Opens your game on any phone | Daily reminder Off | Game Center Friends and awards | Done | Share my level | Switch player | Send feedback)
+  1600s FAIL Privacy can be tapped
+  1721s FAIL The privacy page opens inside the app  [/]
+  1906s   (no button called Back to the game: Close | Change your level You're 3.0. Tap to pick another | Text me my link Opens your game on any phone | Daily reminder Off | Game Center Friends and awards | Done | Share my level | Switch player | Send feedback)
+  1907s PASS The way back works  [:home pt 0.0 log 0.0 frozen false sheet true hint  errs 0.0]
+  1941s   (no button called Who's playing: Close | Change your level You're 3.0. Tap to pick another | Text me my link Opens your game on any phone | Daily reminder Off | Game Center Friends and awards | Done | Share my level | Switch player | Send feedback)
+  2037s   (no button called Help: Close | Change your level You're 3.0. Tap to pick another | Text me my link Opens your game on any phone | Daily reminder Off | Game Center Friends and awards | Done | Share my level | Switch player | Send feedback)
+  2086s FAIL The help page opens  [/]
+  2288s   (no button called Back to the game: Close | Change your level You're 3.0. Tap to pick another | Text me my link Opens your game on any phone | Daily reminder Off | Game Center Friends and awards | Done | Share my level | Switch player | Send feedback)
+  2327s   (no button called Challenge a friend: Close | Change your level You're 3.0. Tap to pick another | Text me my link Opens your game on any phone | Daily reminder Off | Game Center Friends and awards | Done | Share my level | Switch player | Send feedback)
+  2328s FAIL Challenge a friend can be tapped
+  2503s PASS The game still answers after the share sheet
+  2881s   board: 
+  3027s FAIL Dark mode is noticed
+  3369s   (no button called World tour: Close | Change your level You're 3.0. Tap to pick another | Text me my link Opens your game on any phone | Daily reminder Off | Game Center Friends and awards | Done | Share my level | Switch player | Send feedback)
+  3984s PASS Home still fits with the biggest text  [0.0]

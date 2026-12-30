@@ -1,0 +1,9 @@
+Test Case '-[Hands.Play test01_NewPlayer]' passed (891.976 seconds).
+Test Case '-[Hands.Play test02_MatchWithFingers]' passed (76.192 seconds).
+Test Case '-[Hands.Play test02b_Pause]' passed (12.453 seconds).
+Test Case '-[Hands.Play test03_ReplayAndSaveVideo]' passed (555.381 seconds).
+Test Case '-[Hands.Play test07_LinksAndSharing]' passed (1323.236 seconds).
+Test Case '-[Hands.Play test09_DarkAndBigText]' passed (980.408 seconds).
+	 Executed 6 tests, with 0 failures (0 unexpected) in 3839.646 (3859.589) seconds
+	 Executed 6 tests, with 0 failures (0 unexpected) in 3839.646 (3859.689) seconds
+	 Executed 6 tests, with 0 failures (0 unexpected) in 3839.646 (3859.692) seconds

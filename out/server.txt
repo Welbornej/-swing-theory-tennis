@@ -1,0 +1,188 @@
+
+ ⛅️ wrangler 4.177.0
+────────────────────
+Resource location: local 
+
+Use --remote if you want to access the remote instance.
+
+Migrations to be applied:
+┌─────────────────┐
+│ name            │
+├─────────────────┤
+│ 0001_start.sql  │
+├─────────────────┤
+│ 0002_levels.sql │
+├─────────────────┤
+│ 0003_cups.sql   │
+└─────────────────┘
+? About to apply 3 migration(s)
+Your database may not be available to serve requests during the migration, continue?
+🤖 Using fallback value in non-interactive context: yes
+🌀 Executing on local database swing-theory (e082d076-9ba7-413c-a2d0-cc0f5c6cb688) from .wrangler/state/v3/d1:
+🌀 To execute on your remote database, add a --remote flag to your wrangler command.
+🚣 10 commands executed successfully.
+┌─────────────────┬────────┐
+│ name            │ status │
+├─────────────────┼────────┤
+│ 0001_start.sql  │ ✅     │
+├─────────────────┼────────┤
+│ 0002_levels.sql │ 🕒️    │
+├─────────────────┼────────┤
+│ 0003_cups.sql   │ 🕒️    │
+└─────────────────┴────────┘
+🌀 Executing on local database swing-theory (e082d076-9ba7-413c-a2d0-cc0f5c6cb688) from .wrangler/state/v3/d1:
+🌀 To execute on your remote database, add a --remote flag to your wrangler command.
+🚣 7 commands executed successfully.
+┌─────────────────┬────────┐
+│ name            │ status │
+├─────────────────┼────────┤
+│ 0001_start.sql  │ ✅     │
+├─────────────────┼────────┤
+│ 0002_levels.sql │ ✅     │
+├─────────────────┼────────┤
+│ 0003_cups.sql   │ 🕒️    │
+└─────────────────┴────────┘
+🌀 Executing on local database swing-theory (e082d076-9ba7-413c-a2d0-cc0f5c6cb688) from .wrangler/state/v3/d1:
+🌀 To execute on your remote database, add a --remote flag to your wrangler command.
+🚣 6 commands executed successfully.
+┌─────────────────┬────────┐
+│ name            │ status │
+├─────────────────┼────────┤
+│ 0001_start.sql  │ ✅     │
+├─────────────────┼────────┤
+│ 0002_levels.sql │ ✅     │
+├─────────────────┼────────┤
+│ 0003_cups.sql   │ ✅     │
+└─────────────────┴────────┘
+
+ ⛅️ wrangler 4.177.0
+────────────────────
+
+Cloudflare collects anonymous telemetry about your usage of Wrangler. Learn more at https://github.com/cloudflare/workers-sdk/tree/main/packages/wrangler/telemetry.md
+Your Worker has access to the following bindings:
+Binding                           Resource         Mode
+env.DB (swing-theory)             D1 Database      local
+env.SLOW (20 requests/60s)        Rate Limit       local
+env.ASSETS                        Assets           local
+
+⎔ Starting local server...
+[wrangler:info] ✨ Parsed 4 valid header rules.
+[wrangler:info] Ready on http://127.0.0.1:8799
+[wrangler:info] GET / 200 OK (918ms)
+[wrangler:info] GET / 200 OK (9ms)
+[wrangler:info] OPTIONS /api/join 204 No Content (9852ms)
+[wrangler:info] OPTIONS /api/join 204 No Content (5727ms)
+[wrangler:info] OPTIONS /api/join 204 No Content (680ms)
+[wrangler:info] POST /api/join 200 OK (2597ms)
+[wrangler:info] OPTIONS /api/me 204 No Content (195ms)
+[wrangler:info] PUT /api/me 200 OK (444ms)
+[wrangler:info] PUT /api/me 200 OK (144ms)
+[wrangler:info] PUT /api/me 200 OK (450ms)
+[wrangler:info] PUT /api/me 200 OK (169ms)
+[wrangler:info] PUT /api/me 200 OK (152ms)
+[wrangler:info] OPTIONS /api/match/tess-4463-my9jzb2j 204 No Content (109ms)
+[wrangler:info] PUT /api/match/tess-4463-my9jzb2j 200 OK (145ms)
+[wrangler:info] PUT /api/me 200 OK (73ms)
+[wrangler:info] PUT /api/match/tess-4463-my9jzb2j 200 OK (38ms)
+[wrangler:info] PUT /api/me 200 OK (845ms)
+[wrangler:info] PUT /api/match/tess-4463-my9jzb2j 200 OK (278ms)
+[wrangler:info] PUT /api/me 200 OK (68ms)
+[wrangler:info] PUT /api/match/tess-4463-my9jzb2j 200 OK (30ms)
+[wrangler:info] PUT /api/me 200 OK (171ms)
+[wrangler:info] PUT /api/match/tess-4463-my9jzb2j 200 OK (76ms)
+[wrangler:info] PUT /api/me 200 OK (104ms)
+[wrangler:info] PUT /api/match/tess-4463-my9jzb2j 200 OK (42ms)
+[wrangler:info] PUT /api/me 200 OK (745ms)
+[wrangler:info] PUT /api/match/tess-4463-my9jzb2j 200 OK (488ms)
+[wrangler:info] PUT /api/me 200 OK (77ms)
+[wrangler:info] PUT /api/match/tess-4463-my9jzb2j 200 OK (89ms)
+[wrangler:info] PUT /api/match/tess-4463-my9jzb2j 200 OK (71ms)
+[wrangler:info] OPTIONS /api/match/tess-4463-my9k36iv 204 No Content (104ms)
+[wrangler:info] PUT /api/match/tess-4463-my9k36iv 200 OK (420ms)
+[wrangler:info] PUT /api/match/tess-4463-my9k36iv 200 OK (75ms)
+[wrangler:info] PUT /api/match/tess-4463-my9k36iv 200 OK (121ms)
+[wrangler:info] PUT /api/match/tess-4463-my9k36iv 200 OK (118ms)
+[wrangler:info] PUT /api/match/tess-4463-my9k36iv 200 OK (283ms)
+[wrangler:info] PUT /api/me 200 OK (571ms)
+[wrangler:info] PUT /api/match/tess-4463-my9k36iv 200 OK (14358ms)
+[31m✘ [41;31m[[41;97mERROR[41;31m][0m [1merror exporting spans to the OTLP collector; exception = workerd/server/server/otlp_export.rs:216: overloaded: operation timed out[0m
+
+
+[31m✘ [41;31m[[41;97mERROR[41;31m][0m [1merror exporting spans to the OTLP collector; exception = workerd/server/server/otlp_export.rs:216: overloaded: operation timed out[0m
+
+
+[31m✘ [41;31m[[41;97mERROR[41;31m][0m [1merror exporting spans to the OTLP collector; exception = workerd/server/server/otlp_export.rs:216: overloaded: operation timed out[0m
+
+
+[31m✘ [41;31m[[41;97mERROR[41;31m][0m [1merror exporting spans to the OTLP collector; exception = workerd/server/server/otlp_export.rs:216: overloaded: operation timed out[0m
+
+
+[31m✘ [41;31m[[41;97mERROR[41;31m][0m [1merror exporting spans to the OTLP collector; exception = workerd/server/server/otlp_export.rs:216: overloaded: operation timed out[0m
+
+
+[31m✘ [41;31m[[41;97mERROR[41;31m][0m [1merror exporting spans to the OTLP collector; exception = workerd/server/server/otlp_export.rs:216: overloaded: operation timed out[0m
+
+
+[31m✘ [41;31m[[41;97mERROR[41;31m][0m [1merror exporting spans to the OTLP collector; exception = workerd/server/server/otlp_export.rs:216: overloaded: operation timed out[0m
+
+
+[31m✘ [41;31m[[41;97mERROR[41;31m][0m [1merror exporting spans to the OTLP collector; exception = workerd/server/server/otlp_export.rs:216: overloaded: operation timed out[0m
+
+
+[31m✘ [41;31m[[41;97mERROR[41;31m][0m [1merror exporting spans to the OTLP collector; exception = workerd/server/server/otlp_export.rs:216: overloaded: operation timed out[0m
+
+
+[31m✘ [41;31m[[41;97mERROR[41;31m][0m [1merror exporting spans to the OTLP collector; exception = workerd/server/server/otlp_export.rs:216: overloaded: operation timed out[0m
+
+
+[31m✘ [41;31m[[41;97mERROR[41;31m][0m [1merror exporting spans to the OTLP collector; exception = workerd/server/server/otlp_export.rs:216: overloaded: operation timed out[0m
+
+
+[31m✘ [41;31m[[41;97mERROR[41;31m][0m [1merror exporting spans to the OTLP collector; exception = workerd/server/server/otlp_export.rs:216: overloaded: operation timed out[0m
+
+
+[31m✘ [41;31m[[41;97mERROR[41;31m][0m [1merror exporting spans to the OTLP collector; exception = workerd/server/server/otlp_export.rs:216: overloaded: operation timed out[0m
+
+
+[31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mError inside ProxyWorker (the affected request failed; the dev server continues): OPTIONS http://127.0.0.1:8799/api/match/tess-4463-my9k36iv (failed after 1 attempt): Can't read from request stream because client disconnected.[0m
+
+
+[31m✘ [41;31m[[41;97mERROR[41;31m][0m [1merror exporting spans to the OTLP collector; exception = workerd/server/server/otlp_export.rs:216: overloaded: operation timed out[0m
+
+
+[31m✘ [41;31m[[41;97mERROR[41;31m][0m [1merror exporting spans to the OTLP collector; exception = workerd/server/server/otlp_export.rs:216: overloaded: operation timed out[0m
+
+
+[wrangler:info] OPTIONS /api/match/tess-4463-my9k36iv 204 No Content (14732ms)
+[31m✘ [41;31m[[41;97mERROR[41;31m][0m [1merror exporting spans to the OTLP collector; exception = workerd/io/io-context.c++:2117: failed: remote.jsg.Error: The Workers runtime canceled this request because it detected that your Worker's code had hung and would never generate a response. Refer to: https://developers.cloudflare.com/workers/observability/errors/[0m
+
+
+[31m✘ [41;31m[[41;97mERROR[41;31m][0m [1merror exporting spans to the OTLP collector; exception = workerd/io/io-context.c++:2117: failed: remote.jsg.Error: The Workers runtime canceled this request because it detected that your Worker's code had hung and would never generate a response. Refer to: https://developers.cloudflare.com/workers/observability/errors/[0m
+
+
+[31m✘ [41;31m[[41;97mERROR[41;31m][0m [1merror exporting spans to the OTLP collector; exception = workerd/io/io-context.c++:2117: failed: remote.jsg.Error: The Workers runtime canceled this request because it detected that your Worker's code had hung and would never generate a response. Refer to: https://developers.cloudflare.com/workers/observability/errors/[0m
+
+
+[31m✘ [41;31m[[41;97mERROR[41;31m][0m [1merror exporting spans to the OTLP collector; exception = workerd/io/io-context.c++:2117: failed: remote.jsg.Error: The Workers runtime canceled this request because it detected that your Worker's code had hung and would never generate a response. Refer to: https://developers.cloudflare.com/workers/observability/errors/[0m
+
+
+[31m✘ [41;31m[[41;97mERROR[41;31m][0m [1merror exporting spans to the OTLP collector; exception = workerd/io/io-context.c++:2117: failed: remote.jsg.Error: The Workers runtime canceled this request because it detected that your Worker's code had hung and would never generate a response. Refer to: https://developers.cloudflare.com/workers/observability/errors/[0m
+
+
+[wrangler:info] OPTIONS /api/match/tess-4463-my9k36iv 204 No Content (2270ms)
+[wrangler:info] PUT /api/match/tess-4463-my9k36iv 200 OK (4095ms)
+[31m✘ [41;31m[[41;97mERROR[41;31m][0m [1merror exporting spans to the OTLP collector; exception = workerd/io/io-context.c++:2117: failed: remote.jsg.Error: The Workers runtime canceled this request because it detected that your Worker's code had hung and would never generate a response. Refer to: https://developers.cloudflare.com/workers/observability/errors/[0m
+
+
+[wrangler:info] OPTIONS /api/me 204 No Content (288ms)
+[31m✘ [41;31m[[41;97mERROR[41;31m][0m [1merror exporting spans to the OTLP collector; exception = workerd/io/io-context.c++:2117: failed: remote.jsg.Error: The Workers runtime canceled this request because it detected that your Worker's code had hung and would never generate a response. Refer to: https://developers.cloudflare.com/workers/observability/errors/[0m
+
+
+[wrangler:info] PUT /api/me 200 OK (2101ms)
+[31m✘ [41;31m[[41;97mERROR[41;31m][0m [1merror exporting spans to the OTLP collector; exception = workerd/io/io-context.c++:2117: failed: remote.jsg.Error: The Workers runtime canceled this request because it detected that your Worker's code had hung and would never generate a response. Refer to: https://developers.cloudflare.com/workers/observability/errors/[0m
+
+
+[wrangler:info] PUT /api/me 200 OK (1568ms)
+[31m✘ [41;31m[[41;97mERROR[41;31m][0m [1merror exporting spans to the OTLP collector; exception = workerd/io/io-context.c++:2117: failed: remote.jsg.Error: The Workers runtime canceled this request because it detected that your Worker's code had hung and would never generate a response. Refer to: https://developers.cloudflare.com/workers/observability/errors/[0m
+
+
