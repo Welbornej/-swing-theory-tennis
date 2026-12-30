@@ -112,7 +112,7 @@ function Replay(H){
       const D0=conf.description,b=Mp4.make({w,h,avcC:new Uint8Array(D0.buffer?D0.buffer.slice(D0.byteOffset,D0.byteOffset+D0.byteLength):D0),color:conf.colorSpace,L,end:len*1e6},s);
       const good=await plays(b);if(dead())return;if(!good)throw Error("it won't open");
       me.blob=b;me.made={secs:+((performance.now()-t0)/1000).toFixed(1),len:+len.toFixed(1),pics:N,rate:Math.round(N/len),each:+(job.each||0).toFixed(1),sound:s?.kind||'none',mb:+(b.size/1e6).toFixed(1),w,h};H.note('fast '+JSON.stringify(me.made));return true;
-    }catch(z){console.warn('fast video failed',z);if(!dead()){me.slow=1;H.note('fast failed: '+String(z?.message||z).slice(0,80))}}
+    }catch(z){console.warn('fast video failed',z);if(!dead()){me.slow=1;H.note('fast failed: '+String(z?.message||z).slice(0,80));return false}}
     finally{try{if(v&&v.state!=='closed')v.close()}catch{}if(me.mk===job)me.mk=null}
   }
   const kind=()=>{const M=window.MediaRecorder;if(!M?.isTypeSupported)return M?'':null;return['video/mp4;codecs=avc1.4D401F,mp4a.40.2','video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'].find(t=>M.isTypeSupported(t))??null},can=()=>kind()!=null&&!!HTMLCanvasElement.prototype.captureStream;
@@ -149,7 +149,8 @@ function Replay(H){
   async function save(){
     if(!on)play('last');const me=on;if(!me||me.mk||me.rec||me.fin||me.fail)return;
     if(!me.blob){
-      if(fast()&&!me.slow){const ok=await make();if(on!==me)return;if(ok){me.hold=1;H.show();await give(me,true);if(on!==me)return;me.hold=0;const b=me.blob,q=me.say,m=me.made;play('same');on.blob=b;on.say=q;on.made=m;return H.show()}}
+      if(fast()&&!me.slow){const ok=await make();if(on!==me||ok===undefined)return;      // undefined: it was stopped, by leaving the app or watching again
+        if(ok){me.hold=1;H.show();await give(me,true);if(on!==me)return;me.hold=0;const b=me.blob,q=me.say,m=me.made;play('same');on.blob=b;on.say=q;on.made=m;return H.show()}}
       if(on!==me)return;if(!can()){me.fail=1;return H.show()}play('same',true);on.slow=1;return H.show()}
     await give(me)
   }
