@@ -9,6 +9,11 @@ export const NEW={
  // Nova Encore
  nova:{look:{skin:"#d9a07c",hair:"waves",puff:0.06,lock:0.5,hairCol:"#8c2f4a",browCol:"#5a1f30",eye:"#4f8f6a",fem:1,shoulder:0.9,waist:0.8,build:0.9,lips:"#c2304f",jaw:-0.03,taper:0.29,nose:0.8,browW:0.9,cheek:0.02,head:0.96,tall:1.05,gear:{mic:"#e8ecf6",hoops:"#f2c14e"}},
   kit:{a:"#b9c4e6",b:"#eef2ff",c:"#8fa3e0",t:"#6f7fd0",style:"sequin",skin:"#d9a07c",long:1,sl:"#c4cdf0",skirt:1,short:"#6f7fd0",trim:"#ffffff",sock:"#ffffff",shoe:"#e8ecf6",racket:"#e8ecf6",racket2:"#b08cff",nocollar:1}},
+ // Hana Kabe and Go Dasi. These two are only a stand-in for the second it takes the real models to arrive
+ hana:{look:{skin:"#f3c9ad",hair:"bob",hairCol:"#2f2a3c",browCol:"#352c3a",eye:"#7a4322",fem:1,shoulder:0.88,waist:0.84,build:0.88,lips:"#e8707c",jaw:-0.03,taper:0.28,nose:0.74,browW:0.8,cheek:0.03,head:1.0,tall:1.0},
+  kit:{a:"#93e2c8",b:"#fff8ea",t:"#4fb79c",style:"bar",long:1,sl:"#93e2c8",short:"#fbfaf6",trim:"#7fdcc0",sock:"#ffffff",shoe:"#ffffff",racket:"#7fdcc0",racket2:"#fff3d0"}},
+ dasi:{look:{skin:"#f0c0a4",hair:"pony",hairCol:"#2f2939",browCol:"#46303a",eye:"#8c4a4c",fem:1,shoulder:0.88,waist:0.84,build:0.88,lips:"#ee5f82",jaw:-0.03,taper:0.28,nose:0.76,browW:0.85,cheek:0.03,head:1.0,tall:1.02},
+  kit:{a:"#b7a2ff",b:"#2b2836",t:"#ff6f9f",style:"bar",trouser:1,short:"#3d3949",trim:"#ff6f9f",shoe:"#ffffff",racket:"#ff6f9f",racket2:"#b7a2ff"}},
  // Kiki Remix
  kiki:{look:{skin:"#f0c4a4",hair:"twin",tie:"#ffe14a",lock:0.52,hairCol:"#1f2a6e",browCol:"#1a1c40",eye:"#4a2f1c",fem:1,shoulder:0.92,waist:0.86,build:0.9,lips:"#e0477a",jaw:-0.03,taper:0.28,nose:0.76,browW:0.85,cheek:0.03,head:1,tall:0.97,gear:{mic:"#ff4f9a",stud:"#ffe14a"}},
   kit:{a:"#ff4f9a",b:"#1f2a6e",t:"#1f2a6e",style:"varsity",txt:"K",back:"REMIX",long:1,sl:"#ffffff",trouser:1,cargo:1,short:"#20243f",trim:"#ffe14a",shoe:"#ffe14a",racket:"#1f2a6e",racket2:"#ff4f9a",nohem:1,band:"#ffe14a"}},

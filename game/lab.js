@@ -2,7 +2,7 @@
 const Lab=(()=>{
 const $=id=>document.getElementById(id),esc=t=>String(t??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),pc=v=>v==null?'':Math.round(v*100)+'%',cp=o=>JSON.parse(JSON.stringify(o));
 const keep={get(k,d){try{return JSON.parse(localStorage['lab_'+k])??d}catch{return d}},set(k,v){try{localStorage['lab_'+k]=JSON.stringify(v)}catch{}}};
-const WHO={chip:'Chip',lobbo:'Lobbo',nova:'Nova',ace:'Ace'},LV=['','Friendly','Serious','Legend'],PHN={toss:'Serve',def:'Defend',neu:'Neutral',att:'Attack'};
+const WHO={chip:'Chip',lobbo:'Lobbo',nova:'Nova',ace:'Ace',hana:'Hana',dasi:'Dasi'},LV=['','Friendly','Serious','Legend'],PHN={toss:'Serve',def:'Defend',neu:'Neutral',att:'Attack'};
 const FROM={mix:'Whole points',serve:'Your serve',ret:'His serve',def:'Defending',neu:'Neutral rally',att:'Attacking',net:'You at the net',smash:'Overhead',pass:'Him at the net'};
 const HIS={cross:'Crosscourt',line:'Down the line',mid:'Deep middle',loop:'High loop',slice:'Low slice',angle:'Sharp angle',short:'Short ball',float:'Floater',pass:'Passing shot',lob:'Lob',high:'Moonball',body:'At your body',drop:'Drop shot',volley:'His volley',cord:'Net cord'};
 const FEEL=['Felt right','Too easy','Too hard','Unfair','Looked wrong'];
@@ -61,7 +61,7 @@ const effect=q=>{const e=EFF[q];if(!e)return'';const[w,n,d,a]=e,L=[];if(Math.abs
 const path=p=>p.replace('#',L.cfg.lvl).replace('@',L.cfg.riv).replace('&',L.cfg.me),at=(o,p)=>p.split('.').reduce((a,q)=>a?.[q],o),val=p=>p in L.d?L.d[p]:at(TUNE0,p);
 const fill=(T,T0)=>{for(const k in T0)if(T0[k]&&typeof T0[k]==='object')fill(T[k],T0[k]);else T[k]=T0[k]};
 const DIAL={};for(const g of GROUPS)for(const d of g[2])DIAL[d[0]]=d;
-const dialOf=p=>{const q=p.split('.');return DIAL[p]||DIAL[p.replace(/^lvl\.\d/,'lvl.#').replace(/^clock\.slow\.\d/,'clock.slow.#').replace(/^elo\.help\.\d/,'elo.help.#').replace(/^ways\.\w+/,'ways.@').replace(/^star\.(chip|lobbo|nova|ace)$/,'star.&')]};
+const dialOf=p=>{const q=p.split('.');return DIAL[p]||DIAL[p.replace(/^lvl\.\d/,'lvl.#').replace(/^clock\.slow\.\d/,'clock.slow.#').replace(/^elo\.help\.\d/,'elo.help.#').replace(/^ways\.\w+/,'ways.@').replace(/^star\.(chip|lobbo|nova|ace|hana|dasi)$/,'star.&')]};
 const about2=p=>{const q=p.split('.'),d=dialOf(p);let n=d?d[1]:p;if(q[0]==='lvl')n+=', '+LV[q[1]];else if(p.startsWith('clock.slow'))n+=', '+LV[q[2]];else if(q[0]==='ways')n+=', '+FOR[q[1]];else if(q[0]==='star'&&FOR[q[1]])n=FOR[q[1]]+'\'s star shot ends it';return n};
 const show=(p,v)=>{const d=dialOf(p);return d?Array.isArray(d[2])?d[3][d[2].indexOf(v)]:d[5](v):v};
 const clean=d=>{const o={};for(const p of Object.keys(d||{}).sort())if(dialOf(p)&&at(TUNE0,p)!==undefined&&d[p]!==at(TUNE0,p)&&typeof d[p]===typeof at(TUNE0,p))o[p]=d[p];return o},keyOf=d=>JSON.stringify(clean(d)),count=d=>Object.keys(clean(d)).length,now=()=>L.use==='mine'?clean(L.d):{};
@@ -73,7 +73,7 @@ let ask;{let id=0,post=null;const W={},on=m=>{const w=W[m.id];if(!w)return;if(!m
   try{const w=new Worker(URL.createObjectURL(new Blob([LabEngine,'\n',LabJobs,'\n',LabPump,'\nonmessage=(h=>e=>h(e.data))(LabPump(LabJobs(LabEngine),m=>postMessage(m),()=>40));'],{type:'text/javascript'})));post=m=>w.postMessage(m);w.onmessage=e=>on(e.data);w.onerror=e=>{e.preventDefault?.();w.terminate();here()}}catch{here()}
   ask=(job,a,pri=0,p)=>{const i=++id,m={job,a,pri};const r=new Promise(ok=>{W[i]={ok,p,m};post({id:i,...m})});r.stop=()=>{if(W[i]){post({stop:i});W[i].ok(null);delete W[i]}};return r}}
 const SURF={paris:'clay',beach:'clay',wimb:'grass'},ratings=()=>cp(R.st.ratings),base=(c,d)=>({me:c.me,riv:c.riv,lvl:c.lvl,d:d??now(),surf:SURF[homeOf(c.riv)]||'hard',ratings:RATE[c.me]||RATE.chip});
-const RATE={chip:{sf:3,ss:3,sk:3,fc:3,fl:3,bc:3,bl:3,ang:3,vol:3,drop:3,lob:3},lobbo:{sf:3,ss:4,sk:4,fc:4,fl:3,bc:4,bl:3,ang:3,vol:3,drop:4,lob:5},nova:{sf:3,ss:3,sk:4,fc:5,fl:4,bc:4,bl:4,ang:5,vol:3,drop:3,lob:3},ace:{sf:5,ss:4,sk:4,fc:5,fl:5,bc:3,bl:3,ang:3,vol:3,drop:1,lob:2}};
+const RATE={chip:{sf:3,ss:3,sk:3,fc:3,fl:3,bc:3,bl:3,ang:3,vol:3,drop:3,lob:3},lobbo:{sf:3,ss:4,sk:4,fc:4,fl:3,bc:4,bl:3,ang:3,vol:3,drop:4,lob:5},nova:{sf:3,ss:3,sk:4,fc:5,fl:4,bc:4,bl:4,ang:5,vol:3,drop:3,lob:3},ace:{sf:5,ss:4,sk:4,fc:5,fl:5,bc:3,bl:3,ang:3,vol:3,drop:1,lob:2},hana:{sf:2,ss:4,sk:3,fc:4,fl:4,bc:5,bl:4,ang:3,vol:3,drop:3,lob:4},dasi:{sf:3,ss:4,sk:5,fc:5,fl:4,bc:4,bl:3,ang:4,vol:2,drop:2,lob:3}};
 /* ---------- playing ---------- */
 const mid=f=>!['mix','serve','ret'].includes(f),rnd=n=>Math.floor(Math.random()*n);
 const fetchBall=c=>{const key=JSON.stringify([c.from,c.me,c.riv,c.lvl,now()]);if(pre?.key===key){const p=pre.p;pre=null;return p}return ask('find',{...base(c),want:c.from,seed:rnd(1e6)},9)};

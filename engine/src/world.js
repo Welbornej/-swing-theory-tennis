@@ -10,10 +10,11 @@ import{CHIP,LOBBO,CAST,CROWD,PLAYERS}from'./cast.js';
 import{EMOTE,META,SHOOT}from'./emotes.js';import{META2}from'./emotes2.js';import'./props2.js';Object.assign(META,META2);
 import{FX}from'./fx.js';
 import{BENCH,body,lay,hold,Props,BZ,crown}from'./bench.js';
-import{prize,PRIZES}from'./prizes.js';import{farSky,skyOf}from'./places.js';import{ALT,FAR}from'./places2.js';
+import{prize,PRIZES}from'./prizes.js';import{farSky,skyOf}from'./places.js';import{ALT,FAR}from'./places2.js';import{ALT3,FAR3}from'./places3.js';
 const V3=T.Vector3,D=5.485,Q=4.115,L=11.885,X=6.4;
 // height and width of each player next to the others. Chip's the tall one, Lobbo's short and solid
-const TOPS={chip:2.57,ace:2.62,nova:2.44,lobbo:2.41},SIZE={chip:[1.10,1.06],ace:[1.0,1.02],nova:[.925,.955],lobbo:[.915,.99]};
+Object.assign(ALT,ALT3);Object.assign(FAR,FAR3);
+const TOPS={chip:2.57,ace:2.62,nova:2.44,lobbo:2.41,hana:2.22,dasi:2.28},SIZE={chip:[1.10,1.06],ace:[1.0,1.02],nova:[.925,.955],lobbo:[.915,.99],hana:[.895,.955],dasi:[.930,.955]};
 // how big each kind of person is drawn. In a match they get smaller as you climb (size), and so does the net. On the bench and on the home screen they're always full size
 const FULL=[1.5,1.8,1.34,1.16];let[SY,SO,SN,SK]=FULL,KZ=1,playK=1;
 const sized=k=>{if(k===KZ)return;KZ=k;[SY,SO,SN,SK]=FULL.map(v=>v*k);if(hud.net)hud.net.scale.y=k},size=k=>{playK=k;sized(k)};
@@ -34,6 +35,9 @@ function courtTex(v0,k){let v=v0;const time=v.fix||clock0();
     if(k==='wimb')for(let i=0;i<12;i++)if(i%2)box(-12,-19+i*3,12,-16+i*3,v.alt2);
     if(k==='mural'){const c=[['#ff4f9a',-8.6,-9.6,3.3],['#ffd23f',8.7,-12.6,3.1],['#19c3d6',8.2,1.4,3.7],['#ff7a2f',-8.4,4.4,3.5],['#7a4be0',-8.8,-16.2,2.7],['#46c08a',8.3,12,3.5],['#7a4be0',9,-5.4,2.4],['#ffd23f',-8.1,13.4,3.4],['#ff4f9a',0,14.6,2.3]];g.globalAlpha=.92;for(const[q,a,b,e]of c){g.fillStyle=q;g.beginPath();g.arc(x(a),y(b),e*s,0,7);g.fill()}g.lineWidth=.55*s;for(const[q,a,b,e]of c.slice(0,6)){g.strokeStyle='rgba(255,255,255,.55)';g.beginPath();g.arc(x(a),y(b),e*.62*s,0,7);g.stroke()}g.globalAlpha=1}
     if(k==='grid'){g.lineWidth=.05*s;for(let i=0;i<=24;i++){g.strokeStyle=i%4?'rgba(138,92,255,.34)':'rgba(255,63,180,.55)';g.beginPath();g.moveTo(x(i-12),0);g.lineTo(x(i-12),h);g.stroke()}for(let i=0;i<=36;i++){g.strokeStyle=i%4?'rgba(138,92,255,.34)':'rgba(255,63,180,.55)';g.beginPath();g.moveTo(0,y(i-19));g.lineTo(w,y(i-19));g.stroke()}}
+    // a seam of tiles round the bathhouse court, and a floor counted off in eights by the river
+    if(k==='tile'){const m=(q,t)=>'#'+mixc(v.sur,q,t).getHexString();for(let b=-19;b<17;b+=1.5)for(let a=-12;a<12;a+=1.5){g.fillStyle=m(R()<.5?'#ffffff':'#6a7a8a',.05+.13*R());g.fillRect(x(a)+2,y(b)+2,1.5*s-4,1.5*s-4)}}
+    if(k==='count'){const m=(q,t)=>'#'+mixc(v.sur,q,t).getHexString();for(let i=0;i<9;i++)box(-12,-19+i*4,12,-17+i*4,m('#ffffff',.05));g.fillStyle=m('#ffffff',.5);g.textAlign='center';g.textBaseline='middle';g.font=`400 ${1.5*s}px "Passion One","Arial Black",sans-serif`;for(const q of[-7.0,7.0])for(let i=0;i<8;i++)g.fillText(String(i+1),x(q),y(-9.8+i*2.8))}
     if(k==='cobble'){const m=(q,t)=>'#'+mixc(v.sur,q,t).getHexString();g.fillStyle=m('#4a3a28',.35);g.fillRect(0,0,w,h);const u=1.6;for(let b=-1;b<24;b++)for(let a=-1;a<9;a++)for(let q=0;q<5;q++){const n=5+q*2;for(let i=0;i<n;i++){const t=Math.PI*(i+.5)/n,X0=(a+(b%2)*.5)*3.2-12+1.6,Y0=b*u-19+u,e=.28+q*.34;g.save();g.translate(x(X0+Math.cos(t)*e),y(Y0-Math.sin(t)*e));g.rotate(-t);g.fillStyle=m(R()<.5?'#fff6e0':'#8a7050',.34*R());g.fillRect(-.14*s,-.13*s,.28*s,.26*s);g.restore()}}}
     if(k==='deck'){for(let i=0;i<60;i++){const a=i*.4-12;box(a,-19,a+.385,17,'#'+mixc(v.sur,i%3?'#fff1d8':'#7a4f2c',.06+.16*R()).getHexString());for(let j=0;j<4;j++){g.globalAlpha=.35;box(a,-19+R()*36,a+.385,-19+R()*.03,'#6b4526');const z=-19+j*9+R()*8;box(a,z,a+.385,z+.05,'#6b4526');g.globalAlpha=1}}}
     if(k==='flag'){for(let i=0;i<30;i++)for(let j=0;j<44;j++)box(-12+i*.8+(j%2)*.4+.025,-19+j*.82+.025,-12+i*.8+(j%2)*.4+.775,-19+j*.82+.795,'#'+mixc(v.sur,R()<.5?'#ffffff':v.alt2,.35*R()).getHexString())}
@@ -133,6 +137,8 @@ const LOUD={style:'loud',n:null,skinV:'#c98357'},KIT={
  roof:{you:{high:1,sockBand:'#ff4f9a',short:'#2a2f6e',trim:'#ff4f9a'},opp:{...LOUD,a:'#5b35c9',b:'#ff4f9a',c:'#ffd23f',t:'#19c3d6',leaf:'#3a1f96',short:'#ffffff',trim:'#ff4f9a'}},
  cliff:{you:{high:1,sockBand:'#2f6fc0',short:'#2f6fc0',trim:'#ffffff'},opp:{...LOUD,a:'#ffffff',b:'#ffd92e',c:'#2f6fc0',t:'#2f6fc0',leaf:'#5fa04e',short:'#2f6fc0',trim:'#ffd92e'}},
  lagoon:{you:{high:1,sockBand:'#ff8a4a',short:'#14708c',trim:'#ff8a4a'},opp:{...LOUD,a:'#ff8a4a',b:'#fff0c4',c:'#38b8b0',t:'#14708c',leaf:'#d8642a',short:'#fff0c4',trim:'#14708c'}},
+ bath:{you:{high:1,sockBand:'#4fb79c',short:'#ffffff',trim:'#2a4f9a'},opp:{...LOUD,a:'#2a4f9a',b:'#ffffff',c:'#8fd0c0',t:'#c0503a',leaf:'#1d3a78',short:'#ffffff',trim:'#2a4f9a'}},
+ river:{you:{high:1,sockBand:'#ff6f9f',short:'#ffffff',trim:'#5a4a8a'},opp:{...LOUD,a:'#5a4a8a',b:'#ffb9c8',c:'#ffffff',t:'#3fae7a',leaf:'#3f3270',short:'#ffffff',trim:'#ff6f9f'}},
  neon:{you:{high:1,sockBand:'#36e4ff',short:'#1b1c4a',trim:'#36e4ff'},opp:{...LOUD,a:'#1b1c4a',b:'#ff3fb4',c:'#36e4ff',t:'#ffe14a',leaf:'#4a2ab0',short:'#ff3fb4',trim:'#ffe14a'}},
  plaza:{you:{high:1,sockBand:'#c8322b',short:'#ffffff',trim:'#2f7d6a'},opp:{...LOUD,a:'#c8322b',b:'#ffd23f',c:'#fff4e0',t:'#2f7d6a',leaf:'#8f1f22',short:'#fff4e0',trim:'#2f7d6a'}},
  ny:{you:{high:1,sockBand:'#ffd400',short:'#141c42',trim:'#ffd400',sock:'#ffffff'},opp:{...LOUD,a:'#ff6a3d',b:'#ffe14d',c:'#ffffff',t:'#5b35c9',leaf:'#d63f7a',short:'#1d2347',trim:'#ffe14d'}}};
@@ -438,7 +444,7 @@ async function start(art,canvasEl,w,h,k,tm){
   sky0();await breath();mats();fanMat=crowdMat();post=makePost();fixed();await breath();
   fit(w,h);await breath();ven=k;time=tm;build(k,tm);await breath();
   waveMesh(null);haloAt(null,null);skids();single();ren.setRenderTarget(rt);try{await Promise.race([ren.compileAsync(scene,cam),new Promise(r=>setTimeout(r,5000))])}finally{ren.setRenderTarget(null)}warm();await breath();
-  ready=true;{const L=['chip','lobbo','nova','ace'];(async()=>{await new Promise(r=>setTimeout(r,2500));for(const id of L)await need([id]).catch(()=>{})})()}
+  ready=true;{const L=['chip','lobbo','nova','ace','hana','dasi'];(async()=>{await new Promise(r=>setTimeout(r,2500));for(const id of L)await need([id]).catch(()=>{})})()}
 }
 // the phone took the graphics away for a moment and gave them back
 function revive(){redraw();sky0();fit(W,H,true);setTimeout(redraw,700)}

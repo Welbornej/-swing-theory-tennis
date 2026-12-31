@@ -125,7 +125,7 @@ function land(s,o){                          // spread of landing spots
   // a short angle is hard to make from the middle of the court. Pulled wide, going back across, it opens right up
   const tight=clamp((8-o.ty)/3.6,0,1)*clamp((Math.abs(o.tx)-1)/2,0,1),open=o.tx*s.bx<0?clamp((Math.abs(s.bx)-1)/2.4,0,1):0;if(sp!=='slice')k*=1+(ph==='att'?.5:1)*TUNE.aim.tight*M.tight*tight*(1-.85*open);else k*=1+.5*tight*(1-.7*open);
   if(sp==='power')k*=1.2-.4*(o.adv||0);if(o.wd)k*=1+TUNE.top.wild*o.wd;if(o.fit)k*=1-TUNE.height.steady[SP3(sp)]*o.fit;
-  if(st==='lobbo'&&ph==='def')k*=.82;if(st==='lobbo'&&sp==='slice')k*=.9;if(st==='nova'&&(ang||Math.abs(o.tx)>2.4&&o.ty<8))k*=.80;if(st==='ace'&&(sp==='flat'||sp==='power'))k*=.80;if(st==='chip'&&s.by<10.4)k*=.86;
+  if(st==='lobbo'&&ph==='def')k*=.82;if(st==='lobbo'&&sp==='slice')k*=.9;if(st==='nova'&&(ang||Math.abs(o.tx)>2.4&&o.ty<8))k*=.80;if(st==='ace'&&(sp==='flat'||sp==='power'))k*=.80;if(st==='chip'&&s.by<10.4)k*=.86;if(st==='hana'&&ph!=='att'&&sp!=='power')k*=.92;if(st==='dasi'&&sp==='top')k*=.87;
   const c=room(s,o),low=clamp((.75-(s.h??1))/.4,0,1)*(sp==='slice'?0:1);
   return{sx:.70*k,sy:.98*k*(ang?.85:1),net:clamp(cdf((TUNE.aim.net-.30*(1-M.aid)+.16*low-c)/(sp==='flat'||sp==='power'?.17+.09*s.d:.20+.10*s.d)),0,.8),room:c};
 }

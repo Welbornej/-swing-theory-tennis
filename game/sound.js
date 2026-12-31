@@ -25,7 +25,7 @@ function wake(){try{if(!a){if(navigator.audioSession)navigator.audioSession.type
 /* ---------- the soundtracks ----------
    Everybody has their own, in three layers cut to the same length: beat (drums and bass), tune and heat (joins on big points and in long rallies).
    They all share one tempo and one clock, so when the lead changes the music swaps on the beat. All that's loaded is the two people on court */
-const SONGS=['chip','lobbo','nova','ace'],STEM=['beat','tune','heat'],LOOP=32*4*60/124,HALF=2*60/124,
+const SONGS=['chip','lobbo','nova','ace','hana','dasi'],STEM=['beat','tune','heat'],LOOP=32*4*60/124,HALF=2*60/124,
   // how loud: beat, tune, heat, and how open it sounds. While the ball is live it's only drums and bass
   LV={menu:[.20,.20,0,16000],live:[.150,0,0,16000],big:[.165,0,.10,16000],gap:[.165,.165,0,16000],biggap:[.17,.16,.07,16000],show:[.15,.12,0,16000],tense:[.05,0,0,700],off:[0,0,0,2600]};
 // music and voices wait until the court is in, so they never slow down the first point
@@ -43,7 +43,7 @@ const halt_=q=>{for(const s of STEM)if(q[s]?.src){const{src,g}=q[s];g.gain.setTa
 function trim(){for(const k in th)if(!cast.includes(k)&&k!==cur){halt_(th[k]);delete th[k]}}
 /* ---------- the place and the people ---------- */
 // how each court's crowd behaves: yelling, clapping, whistling through fingers, and how much they talk
-const FANS={beach:[.8,.7,.35,1],lagoon:[.7,.8,.2,.8],neon:[1.15,.8,.6,1.3],roof:[.95,.8,.45,1],cliff:[.5,1,.1,.7],plaza:[.8,.9,.2,1.2],melb:[.85,1,.3,1],paris:[.42,1.1,.06,.6],wimb:[.14,1.15,0,.45],ny:[1.1,1,.5,1.3]},fans=()=>FANS[court]||FANS.beach;
+const FANS={bath:[.30,1.05,.05,.6],river:[.55,.8,.12,.45],beach:[.8,.7,.35,1],lagoon:[.7,.8,.2,.8],neon:[1.15,.8,.6,1.3],roof:[.95,.8,.45,1],cliff:[.5,1,.1,.7],plaza:[.8,.9,.2,1.2],melb:[.85,1,.3,1],paris:[.42,1.1,.06,.6],wimb:[.14,1.15,0,.45],ny:[1.1,1,.5,1.3]},fans=()=>FANS[court]||FANS.beach;
 let oohAt=0,court='',bed=null,bedG=null,bedOf='',murG=null,low=false;
 function ground(){if(!a||!gate||!court||bedOf===court)return;const c=bedOf=court;grab(`c-${c}.mp3`).then(b=>dec(b,32000,2)).then(b=>{if(court!==c)return;const o=bed,og=bedG,s=a.createBufferSource(),g=a.createGain();s.buffer=b;s.loop=true;s.loopStart=.3;s.loopEnd=20.3;g.gain.value=0;s.connect(g).connect(lane('crowd'));s.start(0,.3+Math.random()*19);bed=s;bedG=g;if(o){og.gain.setTargetAtTime(0,a.currentTime,.3);setTimeout(()=>{try{o.stop()}catch{}og.disconnect()},1600)}amb.gain.setTargetAtTime(0,a.currentTime,.3);crowdLevel()}).catch(()=>{if(bedOf===c)bedOf=''})}
 function crowdLevel(){if(!a)return;const live=['live','big','tense','show'].includes(lvl),t=a.currentTime;bedG?.gain.setTargetAtTime(low?.025:live?.085:lvl==='menu'?.15:.13,t,low?.12:.5);
@@ -103,7 +103,7 @@ return{wake,VO,
   line(who,k,v=.9,when=0){voices();const L=Object.keys(VO).filter(q=>q.replace(/\d+$/,'')===who+'_'+k);if(L.length)speak(L[Math.floor(Math.random()*L.length)],v,when)},
   voices,
   ready(){if(smp('ready',{v:.42}))return;[0,4,7,12].forEach((q,i)=>tone(st(659,q),st(659,q),.10,i===3?.5:.12,'triangle',i*.07));hiss(6200,.05,.02,.4,1,.2)},
-  sig(who){({chip(){hiss(900,.5,.08,1.1,.4);hiss(2600,.25,.2,.9,.5);bend([180,420,260],.7,.12,'sine')},lobbo(){[0,4,7,11,14].forEach((q,i)=>tone(st(523,q),st(523,q),.09,.5,'sine',i*.09));bend([300,900],.7,.08,'sine')},nova(){for(const q of[0,4,7,12])tone(st(330,q),st(330,q),.07,.7,'sawtooth');hiss(5200,.12,.004,.8,.5);tone(120,45,.6,.2,'sine')},ace(){CUE.rocket()}})[who]?.()},
+  sig(who){({chip(){hiss(900,.5,.08,1.1,.4);hiss(2600,.25,.2,.9,.5);bend([180,420,260],.7,.12,'sine')},lobbo(){[0,4,7,11,14].forEach((q,i)=>tone(st(523,q),st(523,q),.09,.5,'sine',i*.09));bend([300,900],.7,.08,'sine')},nova(){for(const q of[0,4,7,12])tone(st(330,q),st(330,q),.07,.7,'sawtooth');hiss(5200,.12,.004,.8,.5);tone(120,45,.6,.2,'sine')},ace(){CUE.rocket()},hana(){for(const w of[0,.24])tone(150,62,.55,.14,'sine',w);[0,7,12].forEach((q,i)=>tone(st(440,q),st(440,q),.07,.8,'sine',.30+i*.10))},dasi(){[0,3,7,10,12,15,19,24].forEach((q,i)=>tone(st(330,q),st(330,q),.055,.18,'sawtooth',i*.06));hiss(5200,.10,.3,.4,.6)}})[who]?.()},
   // locked in: two heartbeats and a rise if it's you, a low growl if it's him
   lock(me){if(smp(me?'lock':'hislock',{v:.62}))return;tone(74,42,.6,.17,'sine');tone(68,40,.42,.17,'sine',.2);if(me){[0,7,12,19].forEach((q,i)=>tone(st(294,q),st(294,q),.075,i===3?.7:.16,'triangle',.42+i*.085));hiss(5200,.05,.25,.5,1,.42)}else{bend([110,92,78],.8,.12,'sawtooth',.4,4,9);tone(82,82,.10,.7,'triangle',.4)}},
   // the silly noises. The recorded ones win, and a tumble gets a laugh
@@ -165,7 +165,7 @@ return{wake,VO,
   // out of breath, late in a long rally
   puff(v=1,far=0){smp('puff',{v:(far?.05:.13)*v,far,when:.28,dull:2400})},
   // the star shot comes down
-  land(who){smp('l_'+who,{v:.62})},
+  land(who){smp('l_'+({hana:'lobbo',dasi:'nova'}[who]||who),{v:.62})},
   sweet(){tone(1320,1760,.09,.12,'sine',.01);tone(880,1180,.07,.1,'sine')},
   go(){tone(988,1480,.1,.09,'sine')},
   tick(){tone(880,660,.06,.05,'sine')}};

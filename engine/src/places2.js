@@ -275,3 +275,5 @@ export const FAR={
  lagoon(g,w,h,v,Y,tm){const b=v.sky[tm][1],n=tm==='night'?'#121840':'#3f7f6a';for(const[x,rx,t,k]of[[.40,.020,17,.62],[.44,.016,11,.52],[.485,.022,21,.68],[.53,.014,9,.5],[.575,.024,25,.72],[.62,.018,14,.58],[.35,.024,22,.6],[.66,.022,20,.66]])hill(g,w,Y,x,rx,t,mix2(b,n,k),.34,.16)},
  cliff(g,w,h,v,Y,tm){const b=v.sky[tm][1],n=tm==='night'?'#141a44':'#7a5a6a';hill(g,w,Y,.60,.10,8,mix2(b,n,.5),.45,.12);hill(g,w,Y,.49,.035,4,mix2(b,n,.72),.6,.2)}
 };
+
+export{tube,disc,ring,glow,bulbs,dye,bush,at,lounger,table,cup,seat,pot,letters,rope,rock};

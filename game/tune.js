@@ -10,7 +10,7 @@ const TUNE={
   soft:{sit:.12,aid:.40,legs:.95,start:.24,v:6.1,react:.20,miss:.02,un:.12,wit:.1,d:0,pace:.80,att:-.17,touch:-1},
   /* How each of them likes to play. att: how easy a ball has to be before he attacks it. err: how much he misses. def: how well he digs.
      ang, line, lob, slice, net: how much he likes each of those. v: extra pace. drop: his drop shot, 1 to 5. It decides how often he tries one and how good it is */
-  ways:{lobbo:{drop:5,att:.13,err:.72,def:.6,ang:.7,line:.6,lob:1.9,slice:.45,net:.12,v:-1},nova:{drop:3,att:.34,err:.67,def:.85,ang:2,line:1,lob:.4,slice:.12,net:.25,v:0},ace:{drop:1,att:.38,err:1.42,def:1.25,ang:.6,line:1.9,lob:.3,slice:.05,net:.2,v:1.6},chip:{drop:3,att:.36,err:.80,def:1,ang:.9,line:1,lob:.7,slice:.35,net:.85,v:0}},
+  ways:{lobbo:{drop:5,att:.13,err:.72,def:.6,ang:.7,line:.6,lob:1.9,slice:.45,net:.12,v:-1},nova:{drop:3,att:.34,err:.67,def:.85,ang:2,line:1,lob:.4,slice:.12,net:.25,v:0},ace:{drop:1,att:.38,err:1.42,def:1.25,ang:.6,line:1.9,lob:.3,slice:.05,net:.2,v:1.6},chip:{drop:3,att:.36,err:.80,def:1,ang:.9,line:1,lob:.7,slice:.35,net:.85,v:0},hana:{drop:2,att:.20,err:.48,def:.58,ang:.7,line:.75,lob:1.0,slice:.28,net:.08,v:-.5},dasi:{drop:2,att:.33,err:.70,def:.90,ang:1.35,line:.8,lob:.5,slice:.05,net:.15,v:.6}},
   // the rally: where each phase begins, and what running does to your next ball. hot: from this fast, his ball rushes you
   rally:{defAt:.58,attAt:.24,runBase:.90,runK:.80,hisDefAt:.56,shortK:1.15,neuWin:.08,atkPace:33.2,passPace:28.5,comeIn:9.3,hot:30.5,tiredAt:10,press:.05,rash:.01,reset:1},
   // your legs
@@ -84,6 +84,6 @@ const TUNE={
   // the percentage shown after a point, by situation. k: how much the map's own rating counts. vs: what each strength of rival adds or takes off, from the easiest to the 7.0 game. size: how much smaller players add
   odds:{serve:-.12,def:.03,neu:0,att:-.2,net:-.35,k:.18,vs:[.95,.70,0,-.12,-.18],size:.2},
   // the star: great shots to fill it, and how often each special ends the point
-  star:{need:5,chip:.72,lobbo:.16,nova:.46,ace:.66}};
+  star:{need:5,chip:.72,lobbo:.16,nova:.46,ace:.66,hana:.50,dasi:.46}};
 const TUNE0=JSON.parse(JSON.stringify(TUNE));
 if(typeof module!=='undefined')module.exports={TUNE,TUNE0};

@@ -23,6 +23,8 @@ export const CROWD={
  roof:{tops:['#ff4f9a','#ffffff','#7a5cff','#19c3d6','#ffd23f','#2a2f6e'],hats:['#ff4f9a','#2a2f6e'],hat:.16},
  cliff:{tops:['#ffffff','#2f6fc0','#ffd92e','#ff9a6a','#e6f0fa','#d6337f'],hats:['#f7e6ba','#ffffff'],hat:.42},
  lagoon:{tops:['#ff8a4a','#ffffff','#38b8b0','#ffd23f','#ff6f59','#fff0c4'],hats:['#f4dca6','#ffffff','#38b8b0'],hat:.5},
+ bath:{tops:['#ffffff','#8fd0c0','#2a4f9a','#f0b46a','#ff9fb0','#c9d9e6'],hats:['#ffffff','#2a4f9a'],hat:.12},
+ river:{tops:['#ffffff','#ff9fc0','#b7a2ff','#3fae7a','#ffd98a','#8fb4e0'],hats:['#5a4a8a','#ffffff'],hat:.2},
  neon:{tops:['#ff3fb4','#36e4ff','#ffe14a','#8a5cff','#46e0b0','#ffffff'],hats:['#ff3fb4','#36e4ff'],hat:.14},
  plaza:{tops:['#ffffff','#c8322b','#2f7d6a','#f0b46a','#3a6ea5','#f6dca8'],hats:['#f7e6ba','#3a4668','#ffffff'],hat:.3},
  ny:{tops:['#ff7a45','#ffd400','#7a98e6','#ffffff','#e85d8a','#38c0a8'],hats:['#ff7a45','#2f5fb8','#ffffff'],hat:.28}};

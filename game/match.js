@@ -145,7 +145,7 @@ function backAt(k,o,out,pos){
 const PAST={side:.6,base:1,service:.85,center:.5},wideOf=(out,x,y)=>{out.x=Math.abs(x)>WIDE?Math.sign(x)*Math.max(Math.abs(x),WIDE+PAST.side):x;out.y=y>HALF?Math.max(y,HALF+PAST.base):y};
 // FAST: how far up the ball speed is, 0 to 1 at 7.0
 let MISS=.05,FAST=0,TUF=TUNE.lvl[0];const HIS={...LEGS},OPP0=JSON.parse(JSON.stringify(OPP));
-const STYLE={lobbo:{},nova:{wide:{sprint:.32,drift:.24,burst:.44},mid:{hold:.32,lean:.68},hisWeak:{lean:.45,leanline:.35,hold:.2}},ace:{after:{hunt:.5,hold:.25,net:.25},wide:{sprint:.56,drift:.14,burst:.3},mid:{hold:.68,lean:.32}},chip:{after:{hunt:.28,hold:.2,net:.52},yourWeak:{net:.88,back:.12},wide:{sprint:.5,drift:.3,burst:.2}}};
+const STYLE={lobbo:{},hana:{mid:{hold:.86,lean:.14},wide:{sprint:.30,drift:.52,burst:.18},hisWeak:{hold:.62,lean:.24,leanline:.14}},dasi:{mid:{hold:.55,lean:.45},wide:{sprint:.44,drift:.20,burst:.36}},nova:{wide:{sprint:.32,drift:.24,burst:.44},mid:{hold:.32,lean:.68},hisWeak:{lean:.45,leanline:.35,hold:.2}},ace:{after:{hunt:.5,hold:.25,net:.25},wide:{sprint:.56,drift:.14,burst:.3},mid:{hold:.68,lean:.32}},chip:{after:{hunt:.28,hold:.2,net:.52},yourWeak:{net:.88,back:.12},wide:{sprint:.5,drift:.3,burst:.2}}};
 /* How each of them likes to play. att: how easy a ball has to be before he attacks it. err: how much he misses. def: how well he digs.
    ang, line, lob, slice, net: how much he likes each of those. v: extra pace */
 const WAYS=TUNE.ways;
@@ -296,14 +296,15 @@ const mk=(k,o,out,n)=>(why,ux,uy,d,type,y0,T,x={})=>{
   return fix({...blank,dr:k.ph==='def'?(k.dr||0)+1:0,n:n??k.n+1,pt:k.pt,seed:k.seed,ratings:k.ratings,why,volley,smash,lobbed:!!x.lobbed,quick:x.quick||0,from:[hx,y0],land:x.Z||[ux*.85,air?uy:Math.max(1.2,uy-(why==='his'?2.1:x.lobbed?1.6:2.6))],top:x.top,his:x.his,el:x.el,v:x.v,cz:x.cz,cord:x.cord||null,h:x.h??(volley?1.1:1),T,move:type,path:path(type,hx,y0,T,cd,x.bias??-.3),you:[ux,uy],youFrom:x.from,wing,d:clamp(d+(smash||x.lobbed?0:TUF.d),0,.9)});
 };
 /* ---------- one special shot each, and only from the place that player is at home ----------
-   Chip: coming in or at the net. Lobbo: defending. Nova: pulled wide. Ace: an attacking ball from the back */
-const READY={chip:k=>!!(k.volley||k.smash||k.ph==='att'&&k.you[1]<10.8),lobbo:k=>k.ph==='def'&&!k.volley&&!k.smash,nova:k=>!k.volley&&!k.smash&&Math.abs(k.you[0])>2.1,ace:k=>k.ph==='att'&&!k.volley&&!k.smash};
+   Chip: coming in or at the net. Lobbo: defending. Nova: pulled wide. Ace: an attacking ball from the back. Hana: once the rally is three shots old. Dasi: a comfortable ball near the middle */
+const READY={chip:k=>!!(k.volley||k.smash||k.ph==='att'&&k.you[1]<10.8),lobbo:k=>k.ph==='def'&&!k.volley&&!k.smash,nova:k=>!k.volley&&!k.smash&&Math.abs(k.you[0])>2.1,ace:k=>k.ph==='att'&&!k.volley&&!k.smash,
+  hana:k=>!k.volley&&!k.smash&&k.n>=3,dasi:k=>k.ph!=='def'&&!k.volley&&!k.smash&&Math.abs(k.you[0])<=2.7};
 const ready=k=>k.why!=='toss'&&READY[MINE](k);
 // it always lands. Sometimes it ends the point, and otherwise he can only float one back
 function special(k,x,y,sure){
   const r=rng(k.seed*6151+NO(k.pt)*433+Math.round(k.n*71)),s=state(k),w=TUNE.star[MINE],side=x>.3?1:x<-.3?-1:s.ox>0?-1:1;
-  const Z={chip:[side*3.35,k.volley||k.smash?6.2:9.4],lobbo:[clamp(x,-2.4,2.4),10.6],nova:[side*3.72,4.6],ace:[side*3.4,10.4]}[MINE];
-  const o={...shape(k,Z[0],Z[1],MINE==='nova'||MINE==='lobbo'?'top':'power'),...(MINE==='lobbo'?{kind:'lob',sp:12}:MINE==='nova'?{kind:'angle',sp:16.5}:{}),tx:Z[0],ty:Z[1],spin:MINE==='lobbo'||MINE==='nova'?'top':'power',win:.97,pin:1,sig:true},a=S.after(s,{...o,rate:4},Z[0],Z[1]),out={x:Z[0],y:Z[1],ix:clamp(a.ix??Z[0]*1.4,-6.2,6.2),iy:MINE==='lobbo'?14.4:a.iy??12.6,slack:0,weak:false};
+  const Z={chip:[side*3.35,k.volley||k.smash?6.2:9.4],lobbo:[clamp(x,-2.4,2.4),10.6],nova:[side*3.72,4.6],ace:[side*3.4,10.4],hana:[side*3.45,9.9],dasi:[side*3.15,10.3]}[MINE],spins=MINE==='nova'||MINE==='lobbo'||MINE==='dasi';
+  const o={...shape(k,Z[0],Z[1],spins?'top':'power'),...(MINE==='lobbo'?{kind:'lob',sp:12}:MINE==='nova'?{kind:'angle',sp:16.5}:{}),tx:Z[0],ty:Z[1],spin:spins?'top':'power',win:.97,pin:1,sig:true},a=S.after(s,{...o,rate:4},Z[0],Z[1]),out={x:Z[0],y:Z[1],ix:clamp(a.ix??Z[0]*1.4,-6.2,6.2),iy:MINE==='lobbo'?14.4:a.iy??12.6,slack:0,weak:false};
   const m=Math.min(WIDE-Math.abs(Z[0]),HALF-Z[1]);if(sure||r()<w)return{o,res:{...out,...end('winner',m,'side'),sig:true}};
   out.he={c:.05,weak:false,hx:out.ix,ph:'def'};return{o,res:{...out,sig:true}};
 }
@@ -328,7 +329,7 @@ function spun(k,o,n,pos){
 // the star lesson: your first ball always comes back as one that suits your special shot
 function gem(k,o,pos){
   const base=mk(k,o,{ix:0}),out={x:clamp(o.tx,-3.7,3.7),y:clamp(o.ty,3,11),slack:.1,weak:false,ix:-3.4,iy:12.9,he:{c:.1,weak:false,hx:-3.4}};pos??=drift(k,o,out);const x={hx:-3.4,from:backAt(k,o,out,pos),h:1.1};
-  return{...out,next:MINE==='lobbo'?base('rally',3.2,13.0,.74,'drift',12.8,1.6,x):MINE==='nova'?base('his',3.3,11.7,.36,'drift',12.8,1.55,x):MINE==='ace'?base('his',.8,11.2,.1,'drift',12.8,1.5,{...x,his:'short'}):base('his',1.0,8.6,.10,'drift',12.8,1.5,{...x,his:'short'})}}
+  return{...out,next:MINE==='lobbo'?base('rally',3.2,13.0,.74,'drift',12.8,1.6,x):MINE==='nova'?base('his',3.3,11.7,.36,'drift',12.8,1.55,x):MINE==='ace'?base('his',.8,11.2,.1,'drift',12.8,1.5,{...x,his:'short'}):MINE==='hana'||MINE==='dasi'?base('his',.9,12.2,.3,'drift',12.8,1.6,x):base('his',1.0,8.6,.10,'drift',12.8,1.5,{...x,his:'short'})}}
 const LATE=k=>{                              // the clock ran out
   if(k.why==='toss'){const o={...options(k).find(o=>o.id==='M')};o.name='Rushed serve';o.how='';o.late=true;return o}
   const s=state(k),L=S.options(s),m=L.find(o=>o.id==='M'),o={id:'Z',dir:0,kind:'late',name:'Late block',how:'',tx:0,ty:7,sp:15,net:.08,sx:1.3,line:false,rate:3,late:true};
