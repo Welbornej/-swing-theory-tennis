@@ -1,5 +1,5 @@
 # Builds the iPhone app on a Mac GitHub lends out for free, signs it and sends it to TestFlight, for the account's owner only.
-# Ticking the box when it's started by hand also fills in the App Store page, Game Center and a testers' link that anyone can open.
+# Started by hand, boxes let it fill in the App Store page and Game Center too, or make a testers' link that anyone can open.
 # It never sends the app to Apple for review. That's a button a person presses in App Store Connect.
 # Needs three secrets in this project's settings: ASC_KEY_ID, ASC_ISSUER_ID and ASC_KEY (the text inside the .p8 file).
 # Runs only when started by hand here, or when the appstore branch is pushed. Nobody else's copy of this project can see the secrets.
@@ -8,9 +8,17 @@ on:
   workflow_dispatch:
     inputs:
       page:
-        description: Also fill in the App Store page, Game Center and the public testers' link
+        description: Also fill in the App Store page and Game Center
         type: boolean
         default: false
+      testers:
+        description: Also make the public testers' link that anyone can open
+        type: boolean
+        default: false
+      build:
+        description: Make and send a new build. Untick to only fill in the page
+        type: boolean
+        default: true
   push:
     branches: [appstore]
 permissions:
@@ -54,22 +62,29 @@ jobs:
           v/bin/python tools/appstore.py bundle 2>&1 | tee -a out/send.txt
           v/bin/python tools/appstore.py app 2>&1 | tee -a out/send.txt
       - name: Pack it
+        if: github.event_name == 'push' || inputs.build
         run: |
           set -o pipefail
           (cd app && npm ci && npx cap sync ios) > out/sync.txt 2>&1
           python3 tools/ios-build.py archive $((100 + GITHUB_RUN_NUMBER)) 2>&1 | tee -a out/send.txt
       - name: Sign it and send it to TestFlight
+        if: github.event_name == 'push' || inputs.build
         run: |
           set -o pipefail
           python3 tools/ios-build.py upload "$TEAM_ID" 2>&1 | tee -a out/send.txt
       - name: Put it on the owner's phone
+        if: github.event_name == 'push' || inputs.build
         run: |
           v/bin/python tools/appstore.py me 2>&1 | tee -a out/send.txt
           v/bin/python tools/appstore.py built $((100 + GITHUB_RUN_NUMBER)) 2>&1 | tee -a out/send.txt
       - name: Fill in the App Store page
         if: always() && steps.reg.outcome == 'success' && inputs.page
         run: |
-          for w in listing gamecenter testers; do v/bin/python tools/appstore.py $w 2>&1 | tee -a out/send.txt; done
+          for w in listing gamecenter; do v/bin/python tools/appstore.py $w 2>&1 | tee -a out/send.txt; done
+      - name: Make the public testers' link
+        if: always() && steps.reg.outcome == 'success' && inputs.testers
+        run: |
+          v/bin/python tools/appstore.py testers 2>&1 | tee -a out/send.txt
       - name: Hand the results back
         if: always()
         run: |

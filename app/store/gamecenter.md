@@ -10,7 +10,7 @@ Open the app in App Store Connect, then **Services > Game Center**. The IDs have
 
 The app sends a level of 3.5 as 35, and the one decimal place turns it back into 3.5.
 
-## Achievements (1,000 points at most, these add up to 700)
+## Achievements (1,000 points at most, these add up to 850)
 Pictures are in `awards/`, named by ID. None are hidden, and each can be earned once.
 
 | Name | ID | Points | Before | After |
@@ -20,7 +20,9 @@ Pictures are in `awards/`, named by ID. None are hidden, and each can be earned 
 | No Encore | `beat.nova` | 50 | Beat Nova at her place. | You beat Nova at her place. |
 | Beach Closed | `beat.chip` | 50 | Beat Chip on the beach. | You beat Chip on the beach. |
 | Launch Aborted | `beat.ace` | 75 | Beat Ace on his roof. | You beat Ace on his roof. |
-| All Twelve | `all.stars` | 100 | Win all 12 stars. | You won all 12 stars. |
+| Quiet Win | `beat.hana` | 75 | Beat Hana at the Bathhouse. | You beat Hana at the Bathhouse. |
+| From the Top | `beat.dasi` | 75 | Beat Dasi at Riverside. | You beat Dasi at Riverside. |
+| All Eighteen | `all.stars` | 100 | Win all 18 stars. | You won all 18 stars. |
 | Club Player | `level.3` | 50 | Reach level 3.0. | You reached level 3.0. |
 | Team Captain | `level.4` | 75 | Reach level 4.0. | You reached level 4.0. |
 | Ringer | `level.5` | 100 | Reach level 5.0. | You reached level 5.0. |
