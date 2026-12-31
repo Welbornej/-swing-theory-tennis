@@ -81,7 +81,7 @@ jobs:
       - name: Fill in the App Store page
         if: always() && steps.reg.outcome == 'success' && inputs.page
         run: |
-          for w in listing gamecenter; do v/bin/python tools/appstore.py $w 2>&1 | tee -a out/send.txt; done
+          for w in listing gamecenter pick state_; do v/bin/python tools/appstore.py $w 2>&1 | tee -a out/send.txt; done
       - name: Make the public testers' link
         if: always() && steps.reg.outcome == 'success' && inputs.testers
         run: |

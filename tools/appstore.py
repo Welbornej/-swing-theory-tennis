@@ -3,6 +3,8 @@
 #   appstore.py app          says whether the app exists there yet. Apple only lets a person create it
 #   appstore.py listing      words, pictures, category, age answers, price, countries, notes for the reviewer
 #   appstore.py gamecenter   leaderboards and awards
+#   appstore.py pick         puts the newest finished build on the version
+#   appstore.py state_       what the App Store page still needs
 #   appstore.py me           a TestFlight group with only the account's owner in it, so new builds go to his own phone
 #   appstore.py built 101    waits for Apple to finish going through that build
 #   appstore.py testers      a TestFlight group for friends and family with a link anyone can open
@@ -44,7 +46,7 @@ def change(t,i,attrs=None,v='v1',**r):
 problems=[]
 def step(name,f,*a):                      # one refusal shouldn't stop the rest
     try:r=f(*a);print('  done:',name);return r
-    except No as e:problems.append(name);print('  NOT done:',name,'|',e);return None
+    except No as e:problems.append(name);print('  NOT done:',name,'|',str(e)[:600]);return None
 def upload(t,path,**r):                   # Apple hands back a list of places to put the pieces
     b=open(path,'rb').read();d=make(t,{'fileName':os.path.basename(path),'fileSize':len(b)},**r)
     for o in d['attributes']['uploadOperations']:
@@ -90,12 +92,36 @@ def free(aid):
     p=next(x for x in get(f'/v1/apps/{aid}/appPricePoints',**{'filter[territory]':'USA','limit':200}) if float(x['attributes']['customerPrice'])==0)
     make('appPriceSchedules',inc=[{'type':'appPrices','id':'${free}','relationships':rel(appPricePoint=('appPricePoints',p['id']))}],app=('apps',aid),baseTerritory=('territories','USA'),manualPrices=[('appPrices','${free}')])
 def places(aid):
-    T=L['territories'];make('appAvailabilities',{'availableInNewTerritories':False},v='v2',inc=[{'type':'territoryAvailabilities','id':'${%s}'%t,'attributes':{'available':True},'relationships':rel(territory=('territories',t))} for t in T],app=('apps',aid),territoryAvailabilities=[('territoryAvailabilities','${%s}'%t) for t in T])
+    T=L['territories']
+    try:have=get(f'/v1/apps/{aid}/appAvailabilityV2')
+    except No:have=None
+    if have:                              # already chosen by hand. Say what's on and leave it alone
+        on=[];path=f"/v2/appAvailabilities/{have['id']}/territoryAvailabilities?include=territory&limit=200"
+        while path:d=send('GET',path);on+=[x['relationships']['territory']['data']['id'] for x in d['data'] if x['attributes'].get('available')];path=d.get('links',{}).get('next')
+        print('  can be downloaded in:',', '.join(sorted(on))[:200] or 'nowhere yet');return
+    make('appAvailabilities',{'availableInNewTerritories':False},v='v2',inc=[{'type':'territoryAvailabilities','id':'${%s}'%t,'attributes':{'available':True},'relationships':rel(territory=('territories',t))} for t in T],app=('apps',aid),territoryAvailabilities=[('territoryAvailabilities','${%s}'%t) for t in T])
 def notes(v):
     a={'notes':L['reviewNotes'],'demoAccountRequired':False}
     try:d=get(f"/v1/appStoreVersions/{v['id']}/appStoreReviewDetail")
     except No:d=None
+    if d and not d['attributes'].get('contactPhone'):raise No("the reviewer's contact has to be typed in App Store Connect first: name, phone and email")
     change('appStoreReviewDetails',d['id'],a) if d else make('appStoreReviewDetails',a,appStoreVersion=('appStoreVersions',v['id']))
+def pick():                               # puts the newest build that's ready on the version
+    A=app();v=version(A);b=next((x for x in get('/v1/builds',**{'filter[app]':A['id'],'sort':'-uploadedDate','limit':10}) or [] if x['attributes']['processingState']=='VALID' and not x['attributes'].get('expired')),None)
+    if not b:print('  no build is ready');return
+    step(f"build {b['attributes']['version']} on version {v['attributes']['versionString']}",lambda:send('PATCH',f"/v1/appStoreVersions/{v['id']}/relationships/build",{'data':{'type':'builds','id':b['id']}}) or 1)
+def state_():                             # what's there now, with nothing private in it
+    A=app();v=version(A);print('  version',v['attributes']['versionString'],state(v),v['attributes'].get('releaseType'));print('  third-party content:',A['attributes'].get('contentRightsDeclaration') or 'not answered yet')
+    try:b=get(f"/v1/appStoreVersions/{v['id']}/build")
+    except No:b=None
+    print('  build:',b['attributes']['version'] if b else 'none')
+    try:d=get(f"/v1/appStoreVersions/{v['id']}/appStoreReviewDetail")
+    except No:d=None
+    a=(d or {}).get('attributes',{});print("  reviewer's contact:",'filled in' if all(a.get(k) for k in('contactFirstName','contactLastName','contactPhone','contactEmail')) else 'not filled in yet');print('  notes for the reviewer:','up to date' if a.get('notes')==L['reviewNotes'] else 'older words')
+    for l in get(f"/v1/appStoreVersions/{v['id']}/appStoreVersionLocalizations"):
+        for s in get(f"/v1/appStoreVersionLocalizations/{l['id']}/appScreenshotSets"):P=get(f"/v1/appScreenshotSets/{s['id']}/appScreenshots",limit=50);print('  pictures',s['attributes']['screenshotDisplayType'],len(P),sorted({(p['attributes'].get('assetDeliveryState') or {}).get('state') for p in P}))
+    G=get(f"/v1/apps/{A['id']}/gameCenterDetail")
+    for k in('gameCenterLeaderboards','gameCenterAchievements'):X=get(f"/v1/gameCenterDetails/{G['id']}/{k}",limit=200);print(' ',k,len(X),X[0]['attributes'] if X else '')
 # ---------- Game Center ----------
 def table(head):                          # reads the tables in gamecenter.md, so there's one list to keep right
     t=open(B+'/app/store/gamecenter.md').read().split(head)[1].split('\n## ')[0];R=[[c.strip().strip('`') for c in l.strip().strip('|').split('|')] for l in t.splitlines() if l.startswith('|')];return R[2:]
@@ -111,9 +137,14 @@ def gamecenter():
     for name,i,kind,fmt,_,rng in table('## Leaderboards'):
         if i in have:print('  already there:',name);continue
         lo,hi=rng.split(' to ');a={'referenceName':name,'vendorIdentifier':i,'submissionType':'BEST_SCORE','scoreSortType':'DESC','defaultFormatter':'DECIMAL_POINT_1_PLACE' if 'Decimal' in fmt else 'INTEGER','scoreRangeStart':lo,'scoreRangeEnd':hi}
-        if 'Recurring' in kind:t=datetime.datetime.now(datetime.timezone.utc)+datetime.timedelta(days=1);a.update({'recurrenceStartDate':t.strftime('%Y-%m-%dT05:00:00Z'),'recurrenceDuration':'P1D','recurrenceRule':'FREQ=DAILY;INTERVAL=1'})
+        if 'Recurring' in kind:t=datetime.datetime.now(datetime.timezone.utc)+datetime.timedelta(days=1);a.update({'recurrenceStartDate':t.strftime('%Y-%m-%dT05:00:00Z'),'recurrenceDuration':'PT24H','recurrenceRule':'FREQ=DAILY;INTERVAL=1'})
         def go():
-            b=make('gameCenterLeaderboards',a,gameCenterDetail=('gameCenterDetails',did));make('gameCenterLeaderboardLocalizations',{'locale':'en-US','name':name},gameCenterLeaderboard=('gameCenterLeaderboards',b['id']));make('gameCenterLeaderboardReleases',gameCenterDetail=('gameCenterDetails',did),gameCenterLeaderboard=('gameCenterLeaderboards',b['id']))
+            for n,D_ in enumerate(('PT24H','P1DT0H','PT1440M') if 'recurrenceDuration' in a else (None,)):      # one day, however Apple likes it written
+                if D_:a['recurrenceDuration']=D_
+                try:b=make('gameCenterLeaderboards',a,gameCenterDetail=('gameCenterDetails',did));break
+                except No as e:
+                    if not D_ or n==2 or 'Duration' not in str(e):raise
+            make('gameCenterLeaderboardLocalizations',{'locale':'en-US','name':name},gameCenterLeaderboard=('gameCenterLeaderboards',b['id']));make('gameCenterLeaderboardReleases',gameCenterDetail=('gameCenterDetails',did),gameCenterLeaderboard=('gameCenterLeaderboards',b['id']))
         step('leaderboard '+name,go)
     have={x['attributes']['vendorIdentifier']:x for x in get(f'/v1/gameCenterDetails/{did}/gameCenterAchievements',limit=200)}
     for name,i,pts,before,after in table('## Achievements'):
@@ -154,6 +185,6 @@ if __name__=='__main__':
             if not app():sys.exit('The app isn\'t in App Store Connect yet. Create it there first: Apps, the plus button, New App.')
             print('the app is there')
         else:
-            print(what);globals()[what]()
+            print(what.strip('_'));globals()[what]()
             if problems:print('Still to sort out:',', '.join(problems))
     except No as e:sys.exit(f'Apple said no: {e}')
