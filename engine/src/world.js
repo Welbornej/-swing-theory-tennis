@@ -10,6 +10,7 @@ import{CHIP,LOBBO,CAST,CROWD,PLAYERS}from'./cast.js';
 import{EMOTE,META,SHOOT}from'./emotes.js';import{META2}from'./emotes2.js';import'./props2.js';Object.assign(META,META2);
 import{FX}from'./fx.js';
 import{BENCH,body,lay,hold,Props,BZ,crown}from'./bench.js';
+import{club}from'./side.js';
 import{prize,PRIZES}from'./prizes.js';import{farSky,skyOf}from'./places.js';import{ALT,FAR}from'./places2.js';import{ALT3,FAR3}from'./places3.js';
 const V3=T.Vector3,D=5.485,Q=4.115,L=11.885,X=6.4;
 // height and width of each player next to the others. Chip's the tall one, Lobbo's short and solid
@@ -363,6 +364,13 @@ function reset(){bi=0;for(const m of hud.blobs)m.visible=false;hud.mark.visible=
 const cupOf=k=>{if(!PRIZES.includes(k))return hud.cup;const L=hud.prizes??={};if(!L[k]){L[k]=prize(k,hud.ball.material);L[k].visible=false;scene.add(L[k])}return L[k]};
 // the shot map's pictures, one for each size, refilled for every new map
 const mapPics={};function mapPic(C,w,h){let t=mapPics[w+'x'+h];if(!t){t=mapPics[w+'x'+h]=new T.DataTexture(new Uint8Array(w*h*4),w,h,T.RGBAFormat);t.colorSpace=T.SRGBColorSpace;t.magFilter=t.minFilter=T.LinearFilter}if(C)t.image.data.set(C);t.needsUpdate=true;return t}
+/* Breaks happen at the side of the court, by the net post, looking across it. The bench scenes are built facing the camera, so the place turns round them instead:
+   SPOT is where the bench stands on the real court, somewhere clear of carts, lamps and hammocks, and the camera ends up on the court, looking at the sideline with the seats behind it.
+   In a short, wide picture (the break screen on a phone) the camera looks a little lower, so the sideline is in it.
+   set is another place to sit: 'hard', 'clay' or 'green' are club courts with a canopy over the bench (side.js) */
+const SPOT={all:[-7.2,-3.4],neon:[6.9,6.6],beach:[7.2,-4.6],plaza:[7.2,3.4],lagoon:[7.2,3.4]},clubs={};
+function aside(on,set){const q=on&&!set,[X,Y]=SPOT[env.k]||SPOT.all,e=Math.sign(X);for(const g of[env.g,hud.net]){g.rotation.y=q?e*Math.PI/2:0;g.position.set(q?-e*Y:0,0,q?BZ+Math.abs(X):0);g.visible=!(on&&set)}if(on&&set&&!clubs[set])scene.add(clubs[set]=club(set,MAT.shoe,std));for(const k in clubs)clubs[k].visible=on&&k===set;
+  for(const p of[...cast.judges||[],...cast.kids||[]])p.root.visible=!on;if(cast.ump){cast.ump.root.visible=!on||q&&e<0;if(q&&e<0){cast.ump.place(.1+Y,2.12-.5*1.2+.03,BZ-X-7.62,1.2,1.2-Math.PI/2);cast.ump.pose({pose:'sit',t:U.t.value,lookX:0})}}}
 function draw(o,T0,dt=.016){
   if(!ready)return;sized(o.bench||o.view==='home'||o.cut==='rv'?1:playK);reset();hud.emfx=[];hud.cup.visible=hud.stand.visible=false;for(const k in hud.prizes)hud.prizes[k].visible=false;
   const sh=o.shoot!=null?SHOOT[o.shoot%SHOOT.length](o.st||0):null;if(sh){o.you={x:-1.32,y:10.1,face:.10,em:sh.y,shot:o.shoot};o.opp={x:1.40,y:9.35,face:-.10,em:sh.o,shot:o.shoot}}let bs=null;
@@ -374,7 +382,7 @@ function draw(o,T0,dt=.016){
   const look=b?b.clone():new V3(0,1,0);U.ball.value.lerp(look,.35);
   if(o.opp)hero(cast.opp,o.opp,T0,false,b,dt);else cast.opp.root.visible=false;
   if(o.you)hero(cast.you,o.you,T0+3,true,b,dt);else cast.you.root.visible=false;
-  if(bs)lay(hud.props,bs,cast,bs.none?[]:[['bench',0,0,[0,0,0],0,1],['racket',0,0,[-2.02,.02,.30],[-.42,.1,-.10],1.05],['racket',0,0,[2.04,.02,.30],[-.42,-.1,.10],1.12]]);
+  if(bs)lay(hud.props,bs,cast,bs.none?[]:[...(o.bench.set?[]:[['bench',0,0,[0,0,0],0,1]]),['racket',0,0,[-2.02,.02,.30],[-.42,.1,-.10],1.05],['racket',0,0,[2.04,.02,.30],[-.42,-.1,.10],1.12]]);
   if(sh){const c=sh.cup,g=cupOf(o.prize);g.visible=true;g.rotation.set(0,c.turn||0,c.tilt||0);
     if(c.floor){hud.stand.visible=true;hud.stand.position.set(c.floor[0],0,c.floor[2]);g.position.set(c.floor[0],.68,c.floor[2]);g.scale.setScalar(1.55);blobAt(c.floor[0],c.floor[2],1.7)}
     else{const p=c.on==='y'?cast.you:cast.opp;p.root.updateMatrixWorld();const w=p.world(new V3(...c.p));g.position.copy(w);g.scale.setScalar(p.root.scale.y*.98)}
@@ -383,7 +391,7 @@ function draw(o,T0,dt=.016){
   // a posed picture of a miss: the ball sits right on the rim, on the side that's easiest to see
   if(o.rim&&o.opp&&cast.opp.rkT){const p=cast.opp,k=p.rkT;p.root.updateMatrixWorld(true);const m=k.localToWorld(new V3(0,.385,0)),s=k.getWorldScale(new V3).x,bd=new V3(o.opp.x,m.y,o.opp.y),out=m.clone().sub(bd).setY(0).normalize().multiplyScalar(.8).add(new V3(0,.75,.25));let best=null,v=-9;for(let i=0;i<48;i++){const a=i/48*6.2832,e=k.localToWorld(new V3(Math.cos(a)*.176,.385+Math.sin(a)*.208,0)),d=e.clone().sub(m).normalize(),q=d.dot(out);if(q>v&&Math.sin(a)>-.35){v=q;best=[e,d]}}
     b=best[0].clone().addScaledVector(best[1],.155*.80);hud.rim=[p.head.localToWorld(new V3(0,crown(p.c)+.05,0)),b.clone(),m,out];const c=best[0].clone().addScaledVector(best[1],.34);hud.emfx.push([[['star',c.x,c.y,c.z-.16,.52,'#fff3a0',.3],['star',c.x,c.y,c.z-.22,.72,'#ff9a2e',.75],...[0,1,2,3,4,5].map(i=>['glow',c.x+Math.cos(i*1.05+.4)*.62,c.y+Math.sin(i*1.05+.4)*.62,c.z-.1,.05,'#fff3a0',0])],0,0,0,1])}
-  officials(o,T0,b||look);
+  if(!bs)officials(o,T0,b||look);aside(!!bs,o.bench?.set);
   ballAt(b,.155,o.spin,dt,o.ball);if(b)blobAt(b.x,b.z,.62,b.y*.5);
   if(o.trail&&o.trail.length>2&&b)streak(o.trail.map(q=>[q[0],q[2]+GB,q[1]]),A.trailCol||'#f2ff6a');
   if(o.sig){const e=[sigFx(o.sig,b),0,0,0,1];e.sig=1;hud.emfx.push(e)}
@@ -405,7 +413,7 @@ function draw(o,T0,dt=.016){
   {const n=o.you&&!o.fin?S((8.6-o.you.y)/4.6):hud.nt||0,e=n*n*(3-2*n);hud.nt=hud.fresh||hud.nt==null?e:lerp(hud.nt,e,1-Math.exp(-dt*2.4))}
   const nt=hud.nt,B0=o.low?base1:base,C0=o.low?close1:close0,pos=B0.pos.clone().lerp(C0.pos,nt),lk=B0.look.clone().lerp(C0.look,nt);let roll=0,side3=false,fov=lerp(B0.fov,C0.fov,nt),foc=pos.length(),rg=24,am=.0045,vg=.24,bar=0;
   if(o.view==='home'){const a=o.still?0:Math.sin(T0*.22);const f=W/H,far=f>1.15?16.9:f>.8?17.7:18.9;pos.set(a*1.0,1.25,far);lk.set(0,f>1.15?1.92:f>.8?1.98:2.15,8);fov=f>1.15?28:f>.8?29.5:31;if(sh){const up=o.logo?1:0;fov=(f>1.15?29:f>.9?33:f>.75?36:39)+up*3;lk.y=(f>1.15?1.98+up*.62:2.12+up*.44);if(!up){const top=id=>(TOPS[id]||2.5)*SIZE[id][0],h=S(Math.max(1.5*top(whoId),1.53*top(rivId))-3.55,0,.9);fov+=h*10;lk.y+=h*.40}if(!up&&sh.cup.on==='y'){lk.y+=.42;fov+=3.5}}foc=pos.z-(o.fz??10.9);rg=1.7;am=.011;vg=.34}
-  else if(bs){const f=W/H,top=bs.B.top||(bs.none||bs.yAt&&!bs.oAt?3.55:3.25),hh=(top+.12)/2,hw=bs.wide?2.75:2.32,d=9.4,a=o.still?0:Math.sin(T0*.25)*.35;pos.set(a,1.75,BZ+d);lk.set(0,hh-.12,BZ);fov=2*Math.atan(Math.max(hh,hw/f)/d)*57.2958;foc=d;rg=2.3;am=.0085;vg=.30}
+  else if(bs){const f=W/H,top=bs.B.top||(bs.none||bs.yAt&&!bs.oAt?3.55:3.25),dn=o.bench.set?0:.3*S((f-.8)/.25),hh=(top+.12)/2+dn*1.25,hw=typeof bs.wide==='number'?bs.wide:bs.wide?2.75:2.32,d=9.4,a=(o.still?0:Math.sin(T0*.25)*.35)+(o.bench.ax||0);pos.set(a,o.bench.set?2.75:1.75,BZ+d);lk.set(0,hh-.12-2*dn,BZ);fov=2*Math.atan(Math.max(hh,hw/f)/d)*57.2958;foc=d;rg=2.3;am=.0085;vg=.30}
   else if(o.view==='cheer'){const e=1-Math.pow(1-S(o.vt/.9),3),y0=o.star==='opp'?o.opp:o.you,sp=o.star==='opp'?cast.opp:cast.you,y={x:y0.x+(sp.em&&!sp.em.tip&&sp.em.mv?(sp.root.position.x-y0.x)*.7:0),y:y0.y},big=(o.star==='opp'?1.14:1.05)*Math.max(1,.35+.65*((o.star==='opp'?cast.opp:cast.you).c.tall||1))*KZ,nar=W/H<.9,a=lerp(-.45,.1,e)+Math.sin(o.vt*.7)*.06,d=lerp(nar?13:11,nar?7.7:6.6,e)*big;pos.set(y.x+Math.sin(a)*d,lerp(3.6,1.7,e)*KZ,y.y+Math.cos(a)*d);lk.set(y.x*.96,lerp(1.8,nar?1.95:2.2,e)*big,y.y);fov=nar?38:33;foc=pos.distanceTo(new V3(y.x,1.6,y.y));rg=1.6;am=.012*e+.003;vg=.36}
   else if(o.fin){                                // push in on wherever the point is being decided
     const F=o.fin,w=F.w,q=new V3(F.at[0],Math.max(.1,F.at[2]),F.at[1]),to=new V3(q.x+Math.sin(F.az)*F.d,q.y+F.h,q.z+Math.cos(F.az)*F.d);to.y=Math.max(.75,to.y);pos.lerp(to,w);pos.y+=Math.sin(w*Math.PI)*1.2;lk.lerp(q,S(w*1.25));fov=lerp(fov,W/H<.9?42:36,w);foc=lerp(foc,pos.distanceTo(q),S(w*1.6));rg=lerp(24,1.5,S(w*1.1));am=lerp(.0045,.0125,w);vg=lerp(.24,.42,w);bar=.05*w;side3=Math.abs(F.az)>.6&&w>.3}
@@ -415,7 +423,7 @@ function draw(o,T0,dt=.016){
   if(o.cam?.w>0){const c=o.cam,w=S(c.w),e=w*w*(3-2*w),l=new V3(...c.l);pos.lerp(new V3(...c.p),e);pos.y+=Math.sin(e*Math.PI)*.8;lk.lerp(l,e);fov=lerp(fov,c.f,e);foc=lerp(foc,pos.distanceTo(l),e);rg=lerp(rg,c.rg||9,e);if(c.am!=null)am=lerp(am,c.am,e);if(c.bar!=null)bar=lerp(bar,c.bar,e);if(c.vg!=null)vg=lerp(vg,c.vg,e);roll=(c.r||0)*e;if(e>.25)side3=true}
   if(o.lock)vg=lerp(vg,.62,o.lock.a);
   if(o.view==='cheer'){if(hud.star!==o.star||!hud.from){hud.star=o.star;hud.from=hud.last}if(hud.from&&o.vt<.8){const q=S(o.vt/.8),e=q*q*(3-2*q),f=hud.from;pos.lerpVectors(f.pos,pos.clone(),e);pos.y+=Math.sin(e*Math.PI)*S(f.pos.distanceTo(pos)/10)*2.4;lk.lerpVectors(f.lk,lk.clone(),e);fov=lerp(f.fov,fov,e);foc=pos.distanceTo(lk)}}else{hud.from=null;hud.star=null}
-  hud.last={pos:pos.clone(),lk:lk.clone(),fov};env.sg.visible=W/H>1.05||side3||(o.view==='cheer'&&o.vt<.5&&hud.side3);if(o.view!=='cheer')hud.side3=side3;
+  hud.last={pos:pos.clone(),lk:lk.clone(),fov};env.sg.visible=!!bs||W/H>1.05||side3||(o.view==='cheer'&&o.vt<.5&&hud.side3);if(o.view!=='cheer')hud.side3=side3;
   if(o.view==='cheer'&&o.star==='opp'&&pos.z>-1&&o.vt<8)hud.net.visible=false;      // nothing between you and Lobbo's big moment
   if(o.view==='cheer'||o.cut==='rv'){const e=(o.star==='opp'?cast.opp:cast.you).em;hud.low=lerp(hud.low||0,e?.low||0,1-Math.exp(-dt*5));if(hud.low>.01){lk.y-=hud.low*(W/H<.9?.95:1.45)*KZ;pos.y-=hud.low*.25*KZ}hud.high=lerp(hud.high||0,e?.high||0,1-Math.exp(-dt*7));if(hud.high>.01){lk.y+=hud.high*1.05*KZ;pos.y+=hud.high*.30*KZ}{const q=o.star==='opp'?o.opp:o.you,R=META[q?.emote]?.room||0,s0=(o.star==='opp'?cast.opp:cast.you).root.scale.y/((e?.sq?.[1])||1),hw=Math.tan(fov/114.592)*pos.distanceTo(lk)*W/H/s0,w=Math.max(0,R/hw-1);hud.wide=lerp(hud.wide||0,w,o.vt<.1||hud.fresh?1:1-Math.exp(-dt*6));if(hud.wide>.01)fov=Math.min(66,2*Math.atan(Math.tan(fov/114.592)*(1+hud.wide))*57.296)}if(e?.shake&&!o.still)o.shake=Math.max(o.shake||0,e.shake)}else hud.low=hud.high=hud.wide=0;
   if(o.shake){pos.x+=(Math.random()-.5)*o.shake;pos.y+=(Math.random()-.5)*o.shake}
@@ -476,5 +484,6 @@ function pace(ms,rest=true){if(!ready||ms>400)return;q0||=quality;if(want>=0&&re
   hold();if(slow>first*.94){gave=true;go(0)}}                                                       // nothing helped, so it wasn't the picture
 const shade=()=>{const n=EASE[lv][1];ren.shadowMap.autoUpdate=n<2;if(n>1&&(tick%n===0||hud.fresh||swapped))ren.shadowMap.needsUpdate=true;swapped=false};
 const headAt=w=>{const p=w==='y'?cast.you:cast.opp,q=p.head.localToWorld(new V3(0,crown(p.c)+.05,0));return P(q.x,q.z,q.y)};
+if(typeof window!=='undefined')window.__BENCH=BENCH;
 const SCENES=Object.fromEntries(Object.entries(BENCH).map(([k,b])=>[k,{len:b.len,say:b.say,flash:b.flash}]));
 window.World={slide:k=>SLIDE[k],who,rival,need,loaded:(...a)=>a.every(has3),headAt,SCENES,EMOTES:META,SHOTS:SHOOT.length,start,revive,fit,set,draw,take,P,unP,pace,get ready(){return ready},get info(){return{...ren.info.render,mem:ren.info.memory}},ren:()=>ren,get q(){return quality},get ease(){return lv},get plain(){return plainer},set plain(v){plainer=v;looked=0;fit(W,H,true)},shot:()=>gl.toDataURL('image/jpeg',.86),size,get SY(){return SY},get SO(){return SO},spot,palm,go,plan,out,up,still,serveFeet,poof(x,y,n=9,sp=1){puff(x,.08,y,n,A.v.puff||'#ffffff',sp,.07)},get cast(){return cast},get cam(){return cam},get ball(){return hud.ball}};
