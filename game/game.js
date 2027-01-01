@@ -35,7 +35,7 @@ const HUE={green:'purple',red:'black',Green:'Purple',Red:'Black'},hue=t=>st.cb?S
 const paint2=()=>{M.tint(st.cb);TONES[st.cb?1:0].forEach((c,i)=>TONE[i]=c)},recolor=()=>{st.cb=st.cb?0:1;paint2();if(g.k&&g.map&&mapOn())g.mapper=chart(g.k);save()};
 const key4=()=>`<span class="key4">${[[3,'Great shot'],[2,'Safe'],[1,'Risky'],[0,'Usually misses']].map(([i,t])=>`<span><i style="background:rgb(${M.TINT[i]})"></i>${t}</span>`).join('')}</span>`,cbBtn=()=>`<button class="quiet" data-cb="1">${st.cb?'Back to the usual colors':'Colors hard to tell apart?'}<small>${st.cb?'The map is set for color blindness':'Set the map for color blindness'}</small></button>`;
 const buzz=p=>{try{window.Native?Native.buzz(p):navigator.vibrate?.(p)}catch{}};
-const BUILD='2026-12-30z',LINK=/*LINK*/'https://claude.ai/artifact/4eupfkP8733wBUug9ropDo';
+const BUILD='2026-12-31a',LINK=/*LINK*/'https://claude.ai/artifact/4eupfkP8733wBUug9ropDo';
 const starsOf=id=>st.stars[id]|0,total=()=>TOUR.reduce((a,s)=>a+starsOf(s.id),0),need2=k=>BONUS.find(b=>b[1]===k)?.[0]||0;
 const has=k=>k==='chip'||k==='beach'||(k in CREW?starsOf(k)>0:TOUR.some(s=>s.ven===k)?starsOf(TOUR.find(s=>s.ven===k).id)>0:total()>=need2(k));
 const opened=i=>i===0||starsOf(TOUR[i].id)>0||starsOf(TOUR[i-1].id)>0,stop1=()=>TOUR.find((s,i)=>opened(i)&&!starsOf(s.id))||TOUR.reduce((a,b)=>starsOf(b.id)<starsOf(a.id)?b:a);
@@ -612,7 +612,7 @@ function think(ms){if(!g.mapper&&(g.best||!g.solver)||g.ask<.02)return;const t0=
 function step(dt){
   if(drill()){if(g.hold>0){g.hold-=dt;return}if(drillStep())return}
   const ph=g.phase;if(LAB){if(g.done)return;if(g.hold>0){g.hold-=dt;dt=0}}if(ph==='in'||ph==='out')dt*=TUNE.clock.tempo*(1+TUNE.fast.tempo*M.fast());if((ph==='in'||ph==='aim')&&!g.pick)g.ask+=DT;if(g.sig&&!calm){if((ph==='in')&&g.pick&&g.hitIn<.22)dt*=.42;else if((ph==='out'||ph==='fin')&&g.t<.34)dt*=lerp(.28,1,sm(.12,.34,g.t))}
-  if(match)camStep();if(g.auto>0&&(ph==='final'||ph==='result'))autoStep();if(['in','out','fin'].includes(ph))scrape(ph);
+  if(match)camStep();if(g.auto>0&&['final','result','home'].includes(ph))autoStep();if(['in','out','fin'].includes(ph))scrape(ph);
   if(ph==='intro'||ph==='toss')preFeed(g.k);
   if(ph==='intro'){if(starUp())fill();g.t+=dt;if(g.t>(lesson()?2.4:match.news||match.c1?3:match.lock?(st.lockN|0)<3?2.6:2:train()?match.gate?3.6:3:set()?match.pts[0]+match.pts[1]?$('odds').hidden?1:1.4:1.6:1.9)){call('');oddsOff();g.t=0;if(g.k.why==='toss')openBall(g.k);else g.phase='toss'}}
   else if(ph==='toss'){g.t+=dt*(train()?.85:1);if(g.t>1.5)openBall(g.k)}
@@ -891,7 +891,7 @@ const big=(a,t,s)=>`<button class="go" data-a="${a}">${t}${s?`<small>${s}</small
 const eq=R=>SHOTS.every(([k])=>R[k]===st.ratings[k]),styleName=()=>Object.keys(STYLES).find(s=>eq(STYLES[s]))||'Your own';
 function side(){
   if(LAB){document.body.dataset.ph='play';return}
-  const el=$('side'),ph=g.phase;$('pause').hidden=!resting();repUI();if(Rep.on){el.innerHTML=repHTML();el.hidden=false;el.scrollTop=0;sz='';return resize()}document.body.dataset.ph=ph==='home'?'home':ph==='result'||ph==='final'?'panel':'play';$('home').hidden=ph==='home';chipName();if(ph!=='final')g.auto=0;
+  const el=$('side'),ph=g.phase;$('pause').hidden=!resting();repUI();if(Rep.on){el.innerHTML=repHTML();el.hidden=false;el.scrollTop=0;sz='';return resize()}document.body.dataset.ph=ph==='home'?'home':ph==='result'||ph==='final'?'panel':'play';$('home').hidden=ph==='home';chipName();if(ph!=='final'&&ph!=='home')g.auto=0;
   if(ph==='result')el.innerHTML=say(resultHTML());else if(ph==='final')el.innerHTML=say(finalHTML());else if(ph==='home')el.innerHTML=say(homeHTML());
   else{el.hidden=narrow();const p=PT();el.innerHTML=say(`<p class="sub">${where()}</p><h2>${p.title}</h2><p>${p.stake}</p><div class="how">${steps3()}</div>`);return}
   el.hidden=false;el.scrollTop=0;sz='';resize();
@@ -917,10 +917,14 @@ const liveBy=({games:G,pts:P})=>!(G[0]+G[1])?`First game, ${P[0]===P[1]?TENS[P[0
 const goNext=(q=nextUp())=>/"quiz"/.test(q.at)?pick(q):gated('set',{riv:q.id})&&q.id?`<button class="go" data-open="offer" data-arg="career">${q.t}<small>${Art.V[homeOf(q.id)].name}. Part of the full game</small></button>`:/data-open/.test(q.at)?appCard():`${founderNow()?founderCard():''}<button class="go" ${q.at} data-auto="1"><span class="fuse"></span><span>${q.t}</span><small>${q.s}</small></button><p class="note auto">Starts on its own. Tap anywhere to stay here.</p>`;
 // between games it's a shorter wait, and the button counts down
 const NEXT=9;
+// somebody new who just looks at the front page: the practice point starts by itself. Any tap or key before then stops the timer for good, and it never comes back when you go Home
+const HELLO=10;let touched=false;
+function hello(){if(LAB||touched||st.taught||g.phase!=='home'||$('sheet').open||ticket())return;autoOn(HELLO)}
 function autoOn(sec){const b=$('side').querySelector('[data-auto]');if(!b)return;g.auto=g.auto0=sec;b.classList.add('run');b.style.setProperty('--p',0)}
-function autoOff(){if(!(g.auto>0))return;g.auto=0;const b=$('side').querySelector('[data-auto]');b?.classList.remove('run');const n=b?.querySelector('.cnt');if(n)n.textContent='';$('side').querySelector('.auto')?.remove();sz='';resize()}
-function autoStep(){const b=$('side').querySelector('[data-auto]');if(!b||$('sheet').open)return autoOff();{const n=Math.ceil(g.auto);g.auto-=DT;const q=Math.ceil(g.auto);if(q<n&&q>0&&q<=3)Snd.play('three',{v:.30,rate:q===1?1.335:1})}b.classList.add('run');b.style.setProperty('--p',clamp(1-g.auto/g.auto0,0,1));{const n=b.querySelector('.cnt'),q=`. Starts in ${Math.max(1,Math.ceil(g.auto))}`;if(n&&n.textContent!==q)n.textContent=q}if(g.auto<=0){g.auto=0;const m=match;b.click();if(match&&match!==m)match.auto=1}}
-for(const e of['pointerdown','keydown'])document.addEventListener(e,x=>{if(g.auto>0&&!x.target.closest?.('[data-auto],[data-feel]'))autoOff()},true);
+function autoOff(){if(!(g.auto>0))return;g.auto=0;const b=$('side').querySelector('[data-auto]');b?.classList.remove('run');const n=b?.querySelector('.cnt');if(n)n.textContent=n.dataset.off||'';$('side').querySelector('.auto')?.remove();sz='';resize()}
+// it goes by the real clock, so ten seconds is ten seconds on a slow phone too
+function autoStep(){const b=$('side').querySelector('[data-auto]');if(!b||$('sheet').open)return autoOff();{const n=Math.ceil(g.auto),w=performance.now();g.auto-=Math.min(.5,Math.max(DT,(w-(g.autoT||w))/1000));g.autoT=w;const q=Math.ceil(g.auto);if(q<n&&q>0&&q<=3)Snd.play('three',{v:.30,rate:q===1?1.335:1})}b.classList.add('run');b.style.setProperty('--p',clamp(1-g.auto/g.auto0,0,1));{const n=b.querySelector('.cnt'),q=`${n?.dataset.off?'':'. '}Starts in ${Math.max(1,Math.ceil(g.auto))}`;if(n&&n.textContent!==q)n.textContent=q}if(g.auto<=0){g.auto=0;const m=match;b.click();if(match&&match!==m&&!lesson())match.auto=1}}
+for(const e of['pointerdown','keydown'])document.addEventListener(e,x=>{touched=true;if(g.auto>0&&!x.target.closest?.('[data-auto],[data-feel]'))autoOff()},true);
 /* ---------- the one thing to do next, for the Home Screen ---------- */
 function suggest(){
   const d=today(),L=st.live,n=fresh(),s=stop1(),c=CREW[s.id].name,k=starsOf(s.id);
@@ -1051,10 +1055,10 @@ function tipsHTML(i){const K=Object.keys(TIPT),k=K[i%K.length],L=Talk.TIPS.filte
 // challenges
 function duelHTML(c){const d=c&&Duel.read(c);return d?`<h2>You've been challenged</h2><div class="face"><img class="v" src="img/${homeOf(d.riv)}.jpg" alt="" width="300" height="200"><img class="p" src="img/p-${d.riv}.png" alt="" width="222" height="252"></div><p class="lead">Your friend ${d.fin[0]>d.fin[1]?'beat':'lost to'} ${CREW[d.riv].name} <strong>${d.fin[0]>d.fin[1]?sc(d.fin):`${d.fin[1]}-${d.fin[0]}`}</strong> with a shot score of <strong>${d.score}</strong>. You get the same tiebreak, from the first serve.</p><button class="go" data-duel="${Duel.code(d)}">Play it</button>`
   :`<h2>Play a friend</h2><p class="lead">Finish a tiebreak, then send your code. Your friend plays the same rival on the same court and tries to beat your score.</p><label class="code"><span>Got a code? Type it here</span><input id="code" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="40" placeholder="C27QP-15341" ${c?`value="${esc(c)}"`:''}></label><p class="note" id="codeMsg" role="status">${c?'That code didn\'t work. Check it and try again.':''}</p><button class="go" data-code="1">Take the challenge</button>`}
-const pick=(q,l='Play this next')=>`<button class="go rec" ${q.at}><i class="pick">${l}</i><span>${q.t}</span><small>${q.s}</small></button>`;
+const pick=(q,l='Play this next',own)=>`<button class="go rec" ${q.at}${own?' data-auto="1"':''}>${own?'<span class="fuse"></span>':''}<i class="pick${own?' cnt':''}"${own?` data-off="${l}"`:''}>${l}</i><span>${q.t}</span><small>${q.s}</small></button>`;
 function homeHTML(){
   const d=today(),L=st.live;
-  if(!st.taught)return`${narrow()?'<p class="lead">Aim where it\'s green, get back into position, and attack when you get a short ball.</p>':`<h2>How to play</h2><div class="how" style="margin-bottom:10px">${steps3()}</div>`}${pick({at:'data-a="learn"',t:'Start playing',s:'A practice point, three spins, then your first match.'},'Start here')}<button class="quiet" data-open="name">Played before? Open your game</button>`;
+  if(!st.taught)return`${narrow()?'<p class="lead">Aim where it\'s green, get back into position, and attack when you get a short ball.</p>':`<h2>How to play</h2><div class="how" style="margin-bottom:10px">${steps3()}</div>`}${pick({at:'data-a="learn"',t:'Start playing',s:'A practice point, three spins, then your first match.'},'Start here',true)}<button class="quiet" data-open="name">Played before? Open your game</button>`;
   if(!st.coached)return`<p class="lead">See what the three spins do, then play your first match.</p>${pick({at:'data-a="spins"',t:'See what spin does',s:'Three shots, about 30 seconds.'},'Do this next')}${LOCKS}${qt('learn','Do the first point again')}`;
   // one suggestion, and everything else underneath it
   const q=suggest(),w=d&&d.fin[0]>d.fin[1],more=(freeSite()?[['day',d?qt('share','Challenge a friend',`You ${w?`won today ${sc(d.fin)}`:`lost today ${d.fin[1]}-${d.fin[0]}`}`):qt('daily','Today\'s tiebreak','')],['train',qt('train','Coached points','Five, start to finish')],['spins',qt('spins','Three spins','What each flick does')]]:[['day',d?qt('share','Challenge a friend',`You ${w?`won today ${sc(d.fin)}`:`lost today ${d.fin[1]}-${d.fin[0]}`}`):qt('daily','Today\'s tiebreak',`First to 5 against ${CREW[ofDay(DAY).riv].name}`)],['map',`<button class="quiet" data-open="tour">World tour<small>${total()?`${total()} of ${3*TOUR.length} stars`:'Six rivals'}</small></button>`],['cup',`<button class="quiet" data-open="cups">Tournaments<small>${trophies()?`${trophies()} ${trophies()===1?'trophy':'trophies'}`:wk().on?'Weekend Cup is on':'Five trophies'}</small></button>`],['drill',`<button class="quiet" data-open="drills">Practice<small>${(w=>w?'Fix your '+WK[w]:'Drills and escapes')(weakOf(st.agg))}</small></button>`]]).filter(x=>x[0]!==q.id).slice(0,4);
@@ -1190,7 +1194,7 @@ function load3(){
   $('again').hidden=true;const add=()=>new Promise((ok,no)=>{if(window.World)return ok();const s=document.createElement('script');s.src='world.js'+(tries++?'?'+tries:'');s.onload=ok;s.onerror=()=>no(Error('court download failed'));document.head.append(s)});
   add().then(()=>document.fonts?.load('400 40px "Passion One"').catch(()=>{})).then(()=>{dress();return World.start(Art,$('gl'),$('stage').clientWidth,cv.clientHeight,st.ven,HOMETIME)}).then(()=>{
     $('gl').addEventListener('webglcontextlost',e=>{e.preventDefault();lost=setTimeout(broken,2500)});$('gl').addEventListener('webglcontextrestored',()=>{clearTimeout(lost);$('again').hidden=true;wait('');$('poster').classList.add('off');World.revive()});
-    ready3=Math.round(performance.now()/100)/10;Art.use3(World);sz='';resize();wait('');Snd.open();if(want){const m=want;want=null;m.mode?newMatch(m.mode,m.old):newMatch(m)}}).catch(e=>{console.error(e);broken()})}
+    ready3=Math.round(performance.now()/100)/10;Art.use3(World);sz='';resize();wait('');Snd.open();if(want){const m=want;want=null;m.mode?newMatch(m.mode,m.old):newMatch(m)}else hello()}).catch(e=>{console.error(e);broken()})}
 let lost;
 $('again').onclick=()=>{if(P3())return location.reload();if(tries>1&&window.World)return location.reload();wait('Walking out onto court');load3()};
 function venue(v){st.ven=v;save();Art.set(v);theme()}
@@ -1200,6 +1204,8 @@ const SPK='<path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z" fill="currentColor"/>',NO
 const muteUI=()=>{icon('mute',SPK+'<path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/>',SPK+'<path d="m16 9.5 5 5m0-5-5 5"/>',st.mute,'sounds');icon('music',NOTE,NOTE+'<path d="M3 3l18 18"/>',!st.music,'music');Snd.mixer(st.mix||{});Snd.set(!st.mute);Snd.music(st.music)};
 $('mute').onclick=()=>{st.mute=!st.mute;Snd.wake();muteUI();if(!st.mute)Snd.play('on',{v:.4});save()};$('music').onclick=()=>{st.music=!st.music;Snd.wake();Snd.play(st.music?'on':'off',{v:.4});muteUI();save()};
 addEventListener('pointerdown',()=>{if(!halted())Snd.wake()},{passive:true});
+// a phone only lets sound start as the finger lifts. That matters when the first point started by itself and nobody has tapped a button yet
+for(const e of['pointerup','touchend'])addEventListener(e,()=>{if(match&&!halted()&&Snd.dozing)Snd.wake()},{passive:true,capture:true});
 // a soft tap under every menu button. The sound and music buttons have their own
 addEventListener('click',e=>{const b=e.target.closest?.('button');if(b&&!b.disabled&&!['mute','music','sig'].includes(b.id)&&!b.closest('#pvl'))Snd.play('tap',{v:.15})},true);document.addEventListener('visibilitychange',()=>Snd.sleep(document.hidden||halted()&&open!=='mix'));
 const pauseHTML=()=>`<h2>Paused</h2><p class="lead">${set()?liveBy(match):where()}. ${said||(tie()?'The clock is stopped too.':'Take your time.')}</p><button class="go" data-done="1">Keep playing</button><div class="two"><button class="quiet" data-z="music">Music<small>${st.music?'On':'Off'}</small></button><button class="quiet" data-z="mute">Sounds<small>${st.mute?'Off':'On'}</small></button></div><button class="quiet" data-open="mix">Sound mixer<small>${Mixer.say()}</small></button>${lesson()||!st.coached?'':`<button class="quiet" data-open="level">Change your level<small>${lvAt(st.elo.r)} now. Starts with your next match</small></button>`}<button class="quiet" data-z="home">Go home<small>${cup()?'Your place in the draw is saved':set()&&!tie()&&!esc_()?st.live?'Your match is saved':'No points to save yet':'This one starts over next time'}</small></button>`;
@@ -1222,6 +1228,6 @@ function boot(){
   const m={learn:'lesson',daily:'daily',train:'train',spins:'spins'}[window.early];if(m&&!st.coached)newMatch(m);else wait('');
   {const c=location.hash.slice(1),pk=pickOf(c);if(pk){newMatch('drill',{id:pk.id,ball:pk.n});return}if(Duel.read(c)&&st.coached)sheet('duel',c);else if(Duel.read(c)){st.duel=c;save()}}
 }
-window.__roo={Rep,Snd,thumb,near3,party,become,mapSee,mapA,talk,chart,labBall,call,hint,wait,resize,nudge,muteUI,save,feed,open:openBall,phase,get mv(){return g.mv},tick(d){DT=RT=d;T+=d;step(d)},P3,get g(){return g},get match(){return match},st,press,drag,release,swing,quick,target,aimAt,emoteFor,swDown,swUp,swMove,hisOwn,CREW,TOUR,Duel,ofDay,has,sigArm,mapOn,headed,sheet,startQuiz,setLevel,ASKS,playOn,PK,left,ui,newMatch,step,paint,startPoint,venue,home,result,choose,moving,Gate,owns,gated,suggest,nextUp,shopOpen,drillBall,judge,cupHTML,cupsHTML,bracket,enter,cardFile,shareCard,pickOf,playCup,setup,wk,power,side,setPoint,setScore,finishMatch};
+window.__roo={hello(){touched=false;hello()},Rep,Snd,thumb,near3,party,become,mapSee,mapA,talk,chart,labBall,call,hint,wait,resize,nudge,muteUI,save,feed,open:openBall,phase,get mv(){return g.mv},tick(d){DT=RT=d;T+=d;step(d)},P3,get g(){return g},get match(){return match},st,press,drag,release,swing,quick,target,aimAt,emoteFor,swDown,swUp,swMove,hisOwn,CREW,TOUR,Duel,ofDay,has,sigArm,mapOn,headed,sheet,startQuiz,setLevel,ASKS,playOn,PK,left,ui,newMatch,step,paint,startPoint,venue,home,result,choose,moving,Gate,owns,gated,suggest,nextUp,shopOpen,drillBall,judge,cupHTML,cupsHTML,bracket,enter,cardFile,shareCard,pickOf,playCup,setup,wk,power,side,setPoint,setScore,finishMatch};
 boot();
 })();

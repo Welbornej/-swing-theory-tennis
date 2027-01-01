@@ -89,6 +89,7 @@ final class Play: XCTestCase {
     func test01_NewPlayer() {
         app.launch(); let s = until(150) { self.yes($0, "ready") }; check(s != nil, "The court loads", "\(num(state(), "n")) \(s.map { "\($0["size"] ?? "")" } ?? "")"); sleepFor(3); shot("01-first-open")
         note("  buttons: " + buttons(state()).map { $0.0 }.joined(separator: " | "))
+        check(until(40) { self.str($0, "mode") == "lesson" } != nil, "Left alone, the first point starts by itself", brief(state())); sleepFor(2); shot("01b-by-itself"); tap("Home"); check(until(10) { self.str($0, "phase") == "home" } != nil, "Home from there"); sleepFor(1)
         check(tap("Played before? Open your game"), "Played before can be tapped"); check(until(8) { self.yes($0, "sheet") } != nil, "It asks for a name")
         tap("First name"); let b = buttons(state()).first { $0.3 == "nm" }; if let b = b { at(b.1, b.2).tap() }; sleepFor(1.5)
         let up = app.keyboards.firstMatch.waitForExistence(timeout: 6); check(up, "The keyboard comes up"); shot("02-name-keyboard")

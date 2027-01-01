@@ -2,7 +2,8 @@
    While a point is being played this keeps everything the court was told to draw, frame by frame, and every sound. Playing it back is
    drawing the same frames again, without the pauses where the ball was waiting for you, and with the whole celebration at the end.
    The video is made on the phone, only when it's asked for, and nothing is sent anywhere. It isn't filmed as it plays: the frames are drawn and squeezed
-   one after another as fast as the phone can go, so a 15 second video takes a few seconds. H is what it needs from the game */
+   one after another as fast as the phone can go, so a 15 second video takes a few seconds. What you watch meanwhile is still the replay at normal speed:
+   the court holds two takes (World.take), and the one on the screen is always drawn last. H is what it needs from the game */
 function Replay(H){
   const CAP=17,CARD=1.7,LONG=15,HEAR=['hit','lead','step','bounce','net','frame','cord','slide','land','ooh','puff','umpIn','line','cheer','groan','beat','sig','cue'];
   let cur=null,last=null,best=null,on=null,pre=[],wasT=0,wasK=null;
@@ -38,25 +39,28 @@ function Replay(H){
   function stop(){if(!on)return;stopRec(true);const w=on.was;on=null;Snd.quiet();if(Art.id!==w.ven)Art.set(w.ven);Art.set(null,w.time);H.back();H.show()}
   // a framed picture is its own celebration: it just stays up while the card comes in
   const D=c=>c.pic?.7:c.dance.len,L=c=>D(c)+CARD,full=c=>c.len+L(c);
-  function cheer(c,t){                                              // whoever won it, all the way through this time
+  function cheer(c,t,k){                                              // whoever won it, all the way through this time
     const O=c.end.opp,Y=c.end.you,u=Math.min(1,Math.max(0,t/.5)),turn=Math.PI+(.12-Math.PI)*(u*u*(3-2*u)),w=c.won,dn=(o,who)=>({...o,mo:null,pose:'joy',emote:c.dance.k,et:t});
-    return{view:'cheer',star:w?'you':'opp',vt:t,ball:null,off:{joy:w},cheer:w?1:.5,cut:on.k,
+    return{view:'cheer',star:w?'you':'opp',vt:t,ball:null,off:{joy:w},cheer:w?1:.5,cut:k,
       opp:w?{...O,mo:null,pose:'despair',brow:-.9,eyes:1.25,face:0}:dn({...O,face:0}),you:w?dn({...Y,face:turn}):{...Y,mo:null,face:turn,pose:'slump'}}
   }
   function tick(dt,T){
-    if(on.mk)return;const c=on.clip;if(on.hold)dt=0;if(on.wait>0){on.wait--;dt=0}
-    draw(dt,T,true);
+    const c=on.clip,mk=on.mk;
+    // a video is being made behind it. The replay goes by the real clock, so it stays at normal speed however busy the phone is
+    if(mk){const n=performance.now();dt=Math.min(.3,(n-(mk.at||n))/1000);mk.at=n}
+    if(on.hold)dt=0;if(on.wait>0){on.wait--;dt=0}
+    if(mk)World.take(0);try{draw(on,dt,T,true,!!mk)}finally{if(mk)World.take(1)}
     // the old way, for phones that can't squeeze pictures themselves: film it while it plays. It starts once there's a picture to film
     if(on.want&&on.slow&&!on.wait&&!on.rec&&!on.fin&&!on.blob&&!on.fail&&on.t===0)startRec();
     if(on.rec)film();if(on.rec&&on.t>=full(c))stopRec();if(!on.over&&on.t>=full(c)){on.over=1;H.show()}else if(on.rec&&(on.shown||0)+.5<on.t){on.shown=on.t;H.progress(Math.min(99,Math.round(100*on.t/full(c))))}
   }
   const party=c=>{Snd.cheer(c.won?1.4:.7);Snd.play('logo',{v:.5,when:D(c)+.05});if(c.dance.tune&&!c.pic)Snd.tune(c.dance.tune,c.dance.len+CARD);Snd.line(c.won?c.who:c.riv,'w',.9,.3)};
-  // moves the replay on by dt and draws it
-  function draw(dt,T,loud){
-    const c=on.clip;on.t+=dt;const t=on.t;while(on.si<c.S.length&&c.S[on.si][0]<=t){const[,k,a]=c.S[on.si++];k==='poof'?World.poof(...a):loud&&Snd[k](...a)}
-    let s;if(t<c.len){while(on.i<c.F.length-1&&c.F[on.i+1].t-c.t0<=t)on.i++;const f=c.F[on.i];Art.trailCol=f.c;s={...f.s,you:f.s.you&&{...f.s.you},opp:f.s.opp&&{...f.s.opp},cut:on.k,still:false}}
-    else{const u=t-c.len;if(!on.party){on.party=1;if(loud)party(c)}while(!c.pic&&on.ci<c.dance.cues.length&&u>=c.dance.cues[on.ci][0]){const q=c.dance.cues[on.ci++][1];if(loud)Snd.cue(q)}s=c.pic?{...c.end,framed:[(c.end.framed?.[0]??2.7)+u,c.pic,c.end.framed?.[2]||'#e6f034']}:cheer(c,u)}
-    if(loud)Snd.level('show');Art.clear();if(!s.framed)World.draw(loud?s:{...s,brisk:true},T,dt||.016);paper(c,t,s);
+  // moves a take on by dt and draws it: the one you're watching (loud), or the one for the video
+  function draw(q,dt,T,loud,brisk=!loud){
+    const c=q.clip;q.t+=dt;const t=q.t;while(q.si<c.S.length&&c.S[q.si][0]<=t){const[,k,a]=c.S[q.si++];k==='poof'?World.poof(...a):loud&&Snd[k](...a)}
+    let s;if(t<c.len){while(q.i<c.F.length-1&&c.F[q.i+1].t-c.t0<=t)q.i++;const f=c.F[q.i];Art.trailCol=f.c;s={...f.s,you:f.s.you&&{...f.s.you},opp:f.s.opp&&{...f.s.opp},cut:q.k,still:false}}
+    else{const u=t-c.len;if(!q.party){q.party=1;if(loud)party(c)}while(!c.pic&&q.ci<c.dance.cues.length&&u>=c.dance.cues[q.ci][0]){const z=c.dance.cues[q.ci++][1];if(loud)Snd.cue(z)}s=c.pic?{...c.end,framed:[(c.end.framed?.[0]??2.7)+u,c.pic,c.end.framed?.[2]||'#e6f034']}:cheer(c,u,q.k)}
+    if(loud)Snd.level('show');Art.clear();if(!s.framed)World.draw(brisk?{...s,brisk:true}:s,T,dt||.016);paper(c,t,s);
   }
   // the writing on top: who's playing, what the point was worth, and a card at the end
   function paper(c,t,s){
@@ -95,28 +99,30 @@ function Replay(H){
   const way0=()=>{try{return Math.min(WAYS.length-1,+localStorage.vidWay||0)}catch{return 0}};
   async function make(way=way0(),tries=0){
     const me=on,c=me.clip,job=me.mk={dead:false,pct:0},t0=performance.now(),dead=()=>job.dead||on!==me,all=full(c),from=all<=LONG?0:c.M.find(m=>all-m<=LONG)??c.M.at(-1)??0,len=all-from;let v=null,snd=null,bad=null,again=0;
-    Snd.quiet();H.show();
+    // it was already over: play it again from the top, so there's something to watch
+    if(me.over){Snd.quiet();Object.assign(me,{t:0,i:0,si:0,ci:0,party:0,over:0,k:'rep'+(++n)})}H.show();
     try{
       const gl=H.gl(),e=q=>Math.max(2,Math.round(q/2)*2),k=Math.min(1,1280/Math.max(gl.width,gl.height)),w=e(gl.width*k),h=e(gl.height*k),q=await pick(w,h,way);if(!q)throw Error('no way to squeeze it');if(dead())return;
       const cv=document.createElement('canvas');cv.width=w;cv.height=h;const x=cv.getContext('2d',{alpha:false}),L=[];let conf=null;
       v=new VideoEncoder({output(p,m){const d=new Uint8Array(p.byteLength);p.copyTo(d);if(m?.decoderConfig?.description)conf=m.decoderConfig;L.push({d,ts:p.timestamp,key:p.type==='key'})},error(z){bad=z}});v.configure(q);
       snd=me.silent?Promise.resolve(null):within(sound(c,from,len),9000,'on sound').catch(z=>{console.warn('no sound',z);return null});
-      Object.assign(me,{t:from,i:0,si:0,ci:0,party:0,over:0,k:'rep'+(++n)});while(me.si<c.S.length&&c.S[me.si][0]<from)me.si++;
-      const T0=performance.now()/1000%1000;for(let i=0;i<2;i++){draw(0,T0,false);await later();if(dead())return}
+      const film={clip:c,t:from,i:0,si:0,ci:0,k:'rep'+(++n)};while(film.si<c.S.length&&c.S[film.si][0]<from)film.si++;
+      const T0=performance.now()/1000%1000;World.take(1);for(let i=0;i<2;i++){draw(film,0,T0,false);await later();if(dead())return}
       let ti=0,N=0,rate=RATES[0],mark=performance.now(),slice=mark,lastKey=-9;const s0=mark;
       while(ti<len-1e-4){
-        draw(N?1/rate:0,T0+ti,false);x.drawImage(gl,0,0,w,h);x.drawImage(H.cv(),0,0,w,h);
-        const f=new VideoFrame(cv,{timestamp:Math.round(ti*1e6),duration:Math.round(1e6/rate)}),key=ti-lastKey>=2;if(key)lastKey=ti;v.encode(f,{keyFrame:key});f.close();N++;ti=me.t-from+1/rate;
+        draw(film,N?1/rate:0,T0+ti,false);x.drawImage(gl,0,0,w,h);x.drawImage(H.cv(),0,0,w,h);
+        const f=new VideoFrame(cv,{timestamp:Math.round(ti*1e6),duration:Math.round(1e6/rate)}),key=ti-lastKey>=2;if(key)lastKey=ti;v.encode(f,{keyFrame:key});f.close();N++;ti=film.t-from+1/rate;
         // how is it going? Behind means fewer pictures a second from here on
         if(N===12)mark=performance.now();else if(N%12===0){const now=performance.now(),each=(now-mark)/12,left=BUDGET*1000-(now-s0);mark=now;rate=RATES.find(z=>(len-ti)*z*each<=Math.max(1,left)*(z>rate?.8:1))??RATES.at(-1);job.each=each}
-        if(bad)throw bad;if(performance.now()-slice>28||v.encodeQueueSize>8){const p=Math.min(99,Math.round(100*ti/len));if(p>=job.pct+4){job.pct=p;H.progress(p)}let w0=performance.now(),n0=L.length+'/'+v.encodeQueueSize;do{await later();const n1=L.length+'/'+v.encodeQueueSize;if(n1!==n0){n0=n1;w0=performance.now()}else if(performance.now()-w0>1300)throw Error('stuck after '+N)}while(v.encodeQueueSize>5&&!dead()&&!bad);if(dead())return;slice=performance.now()}
+        // the replay on the screen gets its turn after every few of these. A slow phone does more in between, or the video would never be done
+        if(bad)throw bad;if(performance.now()-slice>Math.max(28,Math.min(90,(job.each||0)*2))||v.encodeQueueSize>8){const p=Math.min(99,Math.round(100*ti/len));if(p>=job.pct+4){job.pct=p;H.progress(p)}let w0=performance.now(),n0=L.length+'/'+v.encodeQueueSize;do{await later();const n1=L.length+'/'+v.encodeQueueSize;if(n1!==n0){n0=n1;w0=performance.now()}else if(performance.now()-w0>1300)throw Error('stuck after '+N)}while(v.encodeQueueSize>5&&!dead()&&!bad);if(dead())return;slice=performance.now()}
       }
       await within(v.flush(),5000,'at the end');const s=await snd;if(dead())return;if(bad||!L.length||!conf)throw bad||Error('nothing came out');
       const D0=conf.description,b=Mp4.make({w,h,avcC:new Uint8Array(D0.buffer?D0.buffer.slice(D0.byteOffset,D0.byteOffset+D0.byteLength):D0),color:conf.colorSpace,L,end:len*1e6},s);
       const good=await plays(b);if(dead())return;if(!good)throw Error("it won't open");
       try{localStorage.vidWay=way}catch{}me.blob=b;me.made={way,secs:+((performance.now()-t0)/1000).toFixed(1),len:+len.toFixed(1),pics:N,rate:Math.round(N/len),each:+(job.each||0).toFixed(1),sound:s?.kind||'none',mb:+(b.size/1e6).toFixed(1),w,h};H.note('fast '+JSON.stringify(me.made));return true;
     }catch(z){console.warn('fast video failed',z);if(!dead()){if(/stuck/.test(z?.message)&&tries<WAYS.length-1)again=1;else me.slow=1;H.note('fast failed: way '+way+', '+String(z?.message||z).slice(0,80));if(!again)return false}}
-    finally{try{if(v&&v.state!=='closed')v.close()}catch{}if(me.mk===job)me.mk=null}
+    finally{try{if(v&&v.state!=='closed')v.close()}catch{}if(me.mk===job){me.mk=null;World.take(0,true)}}
     if(again)return make((way+1)%WAYS.length,tries+1)
   }
   const kind=()=>{const M=window.MediaRecorder;if(!M?.isTypeSupported)return M?'':null;return['video/mp4;codecs=avc1.4D401F,mp4a.40.2','video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'].find(t=>M.isTypeSupported(t))??null},can=()=>kind()!=null&&!!HTMLCanvasElement.prototype.captureStream;
@@ -143,7 +149,7 @@ function Replay(H){
   const film=()=>{const n=performance.now();if(n-drawn<30)return;drawn=n;try{ctx.drawImage(H.gl(),0,0,film2.width,film2.height);ctx.drawImage(H.cv(),0,0,film2.width,film2.height)}catch{}};
   const quit=R=>{try{R.r.state!=='inactive'&&R.r.stop()}catch{R.end('error')}};
   function stopRec(drop){
-    const me=on;if(drop&&me?.mk){me.mk.dead=true;me.mk=null}const R=me?.rec||me?.fin;if(!R)return;me.rec=null;if(drop){R.drop=true;quit(R);return R.end('dropped')}if(me.fin)return;me.fin=R;
+    const me=on;if(drop&&me?.mk){me.mk.dead=true;me.mk=null;World.take(0,true)}const R=me?.rec||me?.fin;if(!R)return;me.rec=null;if(drop){R.drop=true;quit(R);return R.end('dropped')}if(me.fin)return;me.fin=R;
     const at=(ms,f)=>R.timers.push(setTimeout(f,ms));at(ASK,()=>{try{R.r.state==='recording'&&R.r.requestData()}catch{}});at(TAIL,()=>quit(R));at(TAIL+WAIT,()=>R.end('pieces'))
   }
   // does it really open? Better to find out here than in somebody's messages
@@ -154,7 +160,7 @@ function Replay(H){
     if(!on)play('last');const me=on;if(!me||me.mk||me.rec||me.fin||me.fail)return;
     if(!me.blob){
       if(fast()&&!me.slow){const ok=await make();if(on!==me||ok===undefined)return;      // undefined: it was stopped, by leaving the app or watching again
-        if(ok){me.hold=1;H.show();await give(me,true);if(on!==me)return;me.hold=0;const b=me.blob,q=me.say,m=me.made;play('same');on.blob=b;on.say=q;on.made=m;return H.show()}}
+        if(ok){me.hold=1;H.show();await give(me,true);if(on!==me)return;me.hold=0;return H.show()}}      // it picks up where it was once the share sheet closes
       if(on!==me)return;if(!can()){me.fail=1;return H.show()}play('same',true);on.slow=1;return H.show()}
     await give(me)
   }
@@ -169,5 +175,5 @@ function Replay(H){
   // the dance they really did, once it starts
   const dance=d=>{if(last&&!on)last.dance=d};
   return{dance,begin,fresh,see,poof,end,has,two,play,stop,save,tick,can,get on(){return on},get last(){return last},get best(){return best},len:()=>on?full(on.clip):0,
-    state:()=>!on?null:{ready:!!on.blob,making:!on.blob&&!on.fail&&!!(on.mk||on.rec||on.fin||on.want),fail:!!on.fail||!fast()&&!can(),pct:on.mk?on.mk.pct:Math.min(99,Math.round(100*on.t/full(on.clip))),made:on.made||null,over:!!on.over,want:on.want,say:on.say,best:on.clip===best}};
+    state:()=>!on?null:{ready:!!on.blob,making:!on.blob&&!on.fail&&!!(on.mk||on.rec||on.fin||on.want),fail:!!on.fail||!fast()&&!can(),pct:on.mk?on.mk.pct:Math.min(99,Math.round(100*on.t/full(on.clip))),made:on.made||null,over:!!on.over&&!on.mk,want:on.want,say:on.say,best:on.clip===best}};
 }

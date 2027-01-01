@@ -19,6 +19,9 @@ const dec=(b,rate,ch)=>{let c=a;try{c=new(window.OfflineAudioContext||window.web
 // The iPhone app hands over its own mp3 files with no status at all (0, not 200), so what counts is whether the file is really there.
 // If it came back empty, asking for it as a range gets a proper answer
 const grab=async f=>{for(const o of[{},{headers:{Range:'bytes=0-'}}])try{const r=await fetch(f,o);if(r.ok||!r.status){const b=await r.arrayBuffer();if(b.byteLength>999)return b}}catch{}throw Error(f)};
+// a sound nobody can hear yet is dropped, not saved up. Otherwise a point that started by itself would play all its sounds at once on the first tap
+let hand=-1e9;for(const e of['pointerdown','pointerup','click','keydown'])addEventListener(e,q=>{if(q.isTrusted)hand=performance.now()},{capture:true,passive:true});
+const deaf=()=>a.state==='suspended'&&performance.now()-hand>700;
 // a guest in your ears: other people's music keeps playing, and the silent switch works
 function wake(){try{if(!a){if(navigator.audioSession)navigator.audioSession.type='ambient';a=new(window.AudioContext||window.webkitAudioContext)();master=a.createGain();master.gain.value=on?.9:0;lim=a.createDynamicsCompressor();lim.threshold.value=-7;lim.knee.value=5;lim.ratio.value=8;lim.attack.value=.002;lim.release.value=.12;master.connect(lim);lim.connect(a.destination);noise=a.createBuffer(1,a.sampleRate*2,a.sampleRate);const d=noise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
   const s=a.createBufferSource();s.buffer=noise;s.loop=true;const f=a.createBiquadFilter();f.type='bandpass';f.frequency.value=520;f.Q.value=.5;amb=a.createGain();amb.gain.value=.018;s.connect(f).connect(amb).connect(lane('crowd'));s.start()}a.resume?.();if(gate)fill();if(on)setTimeout(voices,900)}catch{}}
@@ -53,17 +56,17 @@ function crowdLevel(){if(!a)return;const live=['live','big','tense','show'].incl
 function pack(n){const p=PACK[n];if(p.buf||p.try||!a||!Object.keys(p.at).length)return Promise.resolve();p.try=1;return grab(n+'.mp3').then(b=>dec(b,p.rate,p.ch)).then(b=>{const d=b.getChannelData(0),m=Math.min(d.length,b.sampleRate*.3);let i=0;while(i<m&&Math.abs(d[i])<.45)i++;p.off=i<m?i/b.sampleRate-.1:0;p.buf=b;crowdLevel()}).catch(()=>{setTimeout(()=>{p.try=0},15000)})}
 function fill(){pack('sfx').then(()=>pack('more')).then(()=>{ground();songs();return pack('crowd')})}
 // plays one recorded sound. x is where on court it happened, far is the other end, from skips into it, dull muffles it. Never the same take twice in a row
-function smp(k,{v=1,x=0,far=0,rate=1,when=0,from=0,dull=0}={}){if(!a||!on)return true;const L=KIND[k]||(AT[k]?[k]:null);if(!L)return false;let i=Math.floor(Math.random()*L.length);const p=AT[L[i]][2];if(!p.buf)return false;if(L.length>1&&i===lastOf[k])i=(i+1)%L.length;lastOf[k]=i;
+function smp(k,{v=1,x=0,far=0,rate=1,when=0,from=0,dull=0}={}){if(!a||!on||deaf())return true;const L=KIND[k]||(AT[k]?[k]:null);if(!L)return false;let i=Math.floor(Math.random()*L.length);const p=AT[L[i]][2];if(!p.buf)return false;if(L.length>1&&i===lastOf[k])i=(i+1)%L.length;lastOf[k]=i;
   const q=AT[L[i]],s=a.createBufferSource(),g=a.createGain(),t=a.currentTime+when;s.buffer=p.buf;s.playbackRate.value=rate*(L.length>1?.975+Math.random()*.05:1);g.gain.value=v;let o=s;if(far||dull){const f=a.createBiquadFilter();f.type='lowpass';f.frequency.value=dull||3400;f.Q.value=.4;o=o.connect(f)}o=o.connect(g);if(x&&a.createStereoPanner){const c=a.createStereoPanner();c.pan.value=Math.max(-.45,Math.min(.45,x*.075));o=o.connect(c)}o.connect(bus||lane(laneOf(k,p)));s.start(t,p.off+q[0]+from+.1,Math.max(.01,q[1]-from));return true}
 // spoken lines. The umpire comes through an old loudspeaker, one line at a time
 function voices(){if(vBuf||vTry||!a||!gate)return;vTry=1;grab('voices.mp3').then(b=>dec(b,24000,1)).then(b=>{vBuf=b}).catch(()=>{setTimeout(()=>{vTry=0},20000)})}
-function speak(k,v,when,out){const q=VO[k];if(!q||!vBuf||!a||!on)return 0;const t=Math.max(a.currentTime+when,a.currentTime),s=a.createBufferSource(),g=a.createGain();s.buffer=vBuf;g.gain.value=v;s.connect(g).connect(out||lane('talk'));s.start(t,q[0],q[1]+.05);return q[1]}
+function speak(k,v,when,out){const q=VO[k];if(!q||!vBuf||!a||!on||deaf())return 0;const t=Math.max(a.currentTime+when,a.currentTime),s=a.createBufferSource(),g=a.createGain();s.buffer=vBuf;g.gain.value=v;s.connect(g).connect(out||lane('talk'));s.start(t,q[0],q[1]+.05);return q[1]}
 function pa(){if(uBus)return uBus;const i=a.createGain(),h=a.createBiquadFilter(),l=a.createBiquadFilter(),d=a.createDelay(.3),e=a.createGain();h.type='highpass';h.frequency.value=380;l.type='lowpass';l.frequency.value=3900;d.delayTime.value=.13;e.gain.value=.17;i.connect(h).connect(l).connect(lane('talk'));l.connect(d).connect(e).connect(lane('talk'));return uBus=i}
 const env=(g,t,v,at,dec)=>{g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+at);g.gain.exponentialRampToValueAtTime(.0001,t+at+dec)};
-function tone(f0,f1,v,dec,type='triangle',when=0){if(!a||!on)return;const t=a.currentTime+when,o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+dec);env(g,t,v,.004,dec);o.connect(g).connect(bus||lane(cx));o.start(t);o.stop(t+dec+.05)}
-function hiss(freq,v,at,dec,q=.8,when=0){if(!a||!on)return;const t=a.currentTime+when,s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();s.buffer=noise;s.loop=true;f.type='bandpass';f.frequency.value=freq;f.Q.value=q;env(g,t,v,at,dec);s.connect(f).connect(g).connect(bus||lane(cx));s.start(t,Math.random());s.stop(t+at+dec+.05)}
+function tone(f0,f1,v,dec,type='triangle',when=0){if(!a||!on||deaf())return;const t=a.currentTime+when,o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+dec);env(g,t,v,.004,dec);o.connect(g).connect(bus||lane(cx));o.start(t);o.stop(t+dec+.05)}
+function hiss(freq,v,at,dec,q=.8,when=0){if(!a||!on||deaf())return;const t=a.currentTime+when,s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();s.buffer=noise;s.loop=true;f.type='bandpass';f.frequency.value=freq;f.Q.value=q;env(g,t,v,at,dec);s.connect(f).connect(g).connect(bus||lane(cx));s.start(t,Math.random());s.stop(t+at+dec+.05)}
 // a voice that bends and wobbles, for the silly noises
-function bend(fs,dur,v,type='triangle',when=0,wob=0,hz=6,cut=0){if(!a||!on)return;const t=a.currentTime+when,o=a.createOscillator(),g=a.createGain();o.type=type;fs.forEach((f,i)=>i?o.frequency.linearRampToValueAtTime(f,t+dur*i/(fs.length-1)):o.frequency.setValueAtTime(f,t));
+function bend(fs,dur,v,type='triangle',when=0,wob=0,hz=6,cut=0){if(!a||!on||deaf())return;const t=a.currentTime+when,o=a.createOscillator(),g=a.createGain();o.type=type;fs.forEach((f,i)=>i?o.frequency.linearRampToValueAtTime(f,t+dur*i/(fs.length-1)):o.frequency.setValueAtTime(f,t));
   if(wob){const l=a.createOscillator(),q=a.createGain();l.frequency.value=hz;q.gain.setValueAtTime(wob,t);if(cut)q.gain.exponentialRampToValueAtTime(1,t+dur);l.connect(q).connect(o.frequency);l.start(t);l.stop(t+dur+.05)}
   g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+Math.min(.04,dur*.2));g.gain.setValueAtTime(v,t+dur*.6);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g).connect(bus||lane(cx));o.start(t);o.stop(t+dur+.05)}
 const st=(b,n)=>b*Math.pow(2,n/12),BT=1/2.2;
@@ -129,6 +132,7 @@ return{wake,VO,
       for(const[t,play]of L){vt=Math.max(0,t);try{play()}catch(e){console.warn(e)}}
     }finally{[a,master,bus,show,showEnd,uFree,uBus,oohAt,lanes]=was}
     return new Promise((y,n)=>{oc.oncomplete=e=>y(e.renderedBuffer);const p=oc.startRendering();p?.then?.(y,n)})},
+  get dozing(){return a?.state==='suspended'},
   sleep(v){if(a)v?a.suspend?.():a.resume?.()},
   // starts a dance tune of so many seconds. quiet() ends it if you skip ahead
   tune(k,secs){if(!a||!on||!TUNE[k])return;this.quiet();show=a.createGain();show.gain.value=.85;show.connect(lane('music'));showEnd=a.currentTime+secs+.2;bus=show;try{TUNE[k](Math.round(secs/BT))}finally{bus=null}},
