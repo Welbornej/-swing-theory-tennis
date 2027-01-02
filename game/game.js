@@ -36,7 +36,7 @@ const HUE={green:'purple',red:'black',Green:'Purple',Red:'Black'},hue=t=>st.cb?S
 const paint2=()=>{M.tint(st.cb);TONES[st.cb?1:0].forEach((c,i)=>TONE[i]=c)},recolor=()=>{st.cb=st.cb?0:1;paint2();if(g.k&&g.map&&mapOn())g.mapper=chart(g.k);save()};
 const key4=()=>`<span class="key4">${[[3,'Great shot'],[2,'Safe'],[1,'Risky'],[0,'Usually misses']].map(([i,t])=>`<span><i style="background:rgb(${M.TINT[i]})"></i>${t}</span>`).join('')}</span>`,cbBtn=()=>`<button class="quiet" data-cb="1">${st.cb?'Back to the usual colors':'Colors hard to tell apart?'}<small>${st.cb?'The map is set for color blindness':'Set the map for color blindness'}</small></button>`;
 const buzz=p=>{try{window.Native?Native.buzz(p):navigator.vibrate?.(p)}catch{}};
-const BUILD='2027-01-02a',LINK=/*LINK*/'https://claude.ai/artifact/4eupfkP8733wBUug9ropDo';
+const BUILD='2027-01-02b',LINK=/*LINK*/'https://claude.ai/artifact/4eupfkP8733wBUug9ropDo';
 const starsOf=id=>st.stars[id]|0,total=()=>TOUR.reduce((a,s)=>a+starsOf(s.id),0),need2=k=>BONUS.find(b=>b[1]===k)?.[0]||0;
 const has=k=>k==='chip'||k==='beach'||(k in CREW?starsOf(k)>0:TOUR.some(s=>s.ven===k)?starsOf(TOUR.find(s=>s.ven===k).id)>0:total()>=need2(k));
 const opened=i=>i===0||starsOf(TOUR[i].id)>0||starsOf(TOUR[i-1].id)>0,stop1=()=>TOUR.find((s,i)=>opened(i)&&!starsOf(s.id))||TOUR.reduce((a,b)=>starsOf(b.id)<starsOf(a.id)?b:a);
@@ -219,7 +219,7 @@ function startPoint(i){
   Phys.surface(SURFS[Art.id]||'hard');moveWait(g.k);
   if(match.c1&&!match.n)call('First match','Coach is with you for the first game.');else if(match.news==='alone')call('You\'ve got this','Coach takes a seat now, and comes back if you lose three in a row.');else if(match.lock){call(...lockSay());Snd.lock(match.lock===1);buzz(match.lock===1?[12,60,12,60,30]:[30])}else if(match.thinned&&!match.c1){match.thinned=0;st.thinN=(st.thinN|0)+1;call('Just the great shots','You\'re picking well, so the map only shows the best spots now.')}else if(match.news==='on')call('Coach is back','Three in a row got away. Let\'s read him together.');else if(match.news==='off')call('You\'ve got this','Two in a row. Coach takes a seat.');else if(match.gate&&i===0)call('Coach time','Green on his side is a great shot. Red usually misses.');else if(match.swapd&&!match.n){call(`${match.swapd} steps in`,'Nobody plays themselves.');match.swapd=''}else if((cup()||esc_())&&!match.n)call(cup()?Cups.ROUND[match.rd]:match.e.name,cup()?`${match.cupN}. ${Cups.get(match.cup,match.wk).rule}.`:say2(match.e.say,match.riv));else call(p.title,p.stake);
   side();bug();ui();sz='';resize();Snd.hush(false);
-  match.big=set()&&/point/i.test(p.title||'');umpScore();if(!match.hi&&!lesson()){match.hi=1;Snd.line(set()&&Math.random()<.5?match.riv:st.who,'go',.85,set()?tb()?2.3:2.2:.3)}
+  match.big=set()&&/point/i.test(p.title||'');umpScore();if(!match.hi&&!lesson()){match.hi=1;Snd.hello(set()?match.riv:'',st.who,set()?tb()?2.3:2.2:.3)}
 }
 // the lab can start from any ball at all: a serve, a return, or the middle of a rally
 function labBall(c,k){
@@ -386,7 +386,7 @@ function launch(tau){
   g.ts=Ts/g.Tc;g.chase=chase({...s,by:a[1]},r,o);call('');Snd.hush(!!r.end&&!r.he);g.evT=g.keyT=null;g.hopped=false;
   g.fin=g.mvIn=g.yp=null;const he=!!r.he&&!r.fault;if(he){g.pos=g.fate=null;g.asked=false;g.dest=M.backAt(k,o,r,M.drift(k,o,r));g.need=lesson()&&!spins()&&g.log.length===2;g.held=false;if(spins())spinMeasure()}
   if((r.end&&!he)||r.fault){g.phase='fin';g.rate=1;g.fin=finale();g.beat=0;g.evi=0;g.cam=0}else g.phase='out';moveOut(tau);ui();
-  if(r.end!=='frame')Snd.hit(tone_(o,k,r));if(!g.sig&&!lesson()&&Math.random()<(o.spin==='power'||k.smash?1:k.why==='toss'?.6:(g.big?.5:.24)+.06*g.log.length))Snd.line(st.who,'g',Math.min(.85,.5+.05*g.log.length));if(g.sig){call(SIG[st.who].name+'!',SIG[st.who].line,!StarCam.on);if(StarCam.on)$('call').className='in star';Snd.sig(st.who);Snd.line(st.who,'x',1,.05)}if(g.log.at(-1).late){call('Too slow!','Pick a spot sooner.',true);g.tl=T;Snd.play('late',{v:.34})}const n=g.log.length;if(n>=5&&set())Snd.puff(Math.min(1.6,.7+.15*(n-5)));if(n>=4&&g.big&&!g.sig&&set())Snd.ooh(.45)
+  if(r.end!=='frame')Snd.hit(tone_(o,k,r));if(!g.sig&&!lesson()&&Math.random()<(o.spin==='power'||k.smash?1:k.why==='toss'?.6:(g.big?.5:.24)+.06*g.log.length))Snd.line(st.who,o.spin==='power'||k.smash?'G':'g',Math.min(.85,.5+.05*g.log.length));if(g.sig){call(SIG[st.who].name+'!',SIG[st.who].line,!StarCam.on);if(StarCam.on)$('call').className='in star';Snd.sig(st.who);Snd.line(st.who,'x',1,.05)}if(g.log.at(-1).late){call('Too slow!','Pick a spot sooner.',true);g.tl=T;Snd.play('late',{v:.34})}const n=g.log.length;if(n>=5&&set())Snd.puff(Math.min(1.6,.7+.15*(n-5)),0,st.who);if(n>=4&&g.big&&!g.sig&&set())Snd.ooh(.45)
 }
 const chased=t=>at(g.chase,Math.max(0,t)*g.ts);
 /* ---------- where both players go, and when they swing ---------- */
@@ -541,8 +541,8 @@ function emoteFor(who,win,open=true,still,quick){
 const emLen=(k,most)=>k==='smash'||World.EMOTES?.[k]?.by||k==='worm'?World.EMOTES[k].len:Math.min(most,World.EMOTES?.[k]?.len||2.4);
 // the words for whichever player is dancing right now
 const emo=(k,et,win,o)=>k in OLD?{...o,mo:null,pose:k,brow:win?(k==='flex'?.3:0):k==='tantrum'?1:-.9,eyes:win?1.05:k==='tantrum'?.8:1.25}:{...o,mo:null,pose:win?'joy':'slump',emote:k,et};
-function emStart(e){e.on=true;if((e.who==='you')===!!g.won&&World.EMOTES?.[e.k]?.win)Rep.dance(danceAs(e.k));if(!lesson()&&(e.t0===0||e.len>0)&&Math.random()<.85){const w=e.who==='you'?g.won:!g.won;Snd.line(e.who==='you'?st.who:riv(),w&&Math.random()<.16?'h':w?'w':'l',.9,e.t0?.15:.75)}const m=World.EMOTES?.[e.k];if(m?.tune)Snd.tune(m.tune,e.len+.3);e.i=0}
-function emCues(e,t){const q=World.EMOTES?.[e.k]?.cues;while(q&&e.i<q.length&&t>=q[e.i][0])Snd.cue(q[e.i++][1]);if(e.k==='smash'&&t>2.45&&!e.said){e.said=true;Snd.ump('abuse');call('Racket abuse!',`Warning, ${CREW[e.who==='opp'?riv():st.who].sir}`)}}
+function emStart(e){e.on=true;if((e.who==='you')===!!g.won&&World.EMOTES?.[e.k]?.win)Rep.dance(danceAs(e.k));if(!lesson()&&(e.t0===0||e.len>0)&&Math.random()<.85&&!Snd.acts(e.who==='you'?st.who:riv(),World.EMOTES?.[e.k]?.cues)){const w=e.who==='you'?g.won:!g.won;Snd.line(e.who==='you'?st.who:riv(),w&&Math.random()<.16?'h':w?'w':'l',.9,e.t0?.15:.75)}const m=World.EMOTES?.[e.k];if(m?.tune)Snd.tune(m.tune,e.len+.3);e.i=0}
+function emCues(e,t){const q=World.EMOTES?.[e.k]?.cues;while(q&&e.i<q.length&&t>=q[e.i][0])Snd.cue(q[e.i++][1],e.who==='opp'?riv():st.who);if(e.k==='smash'&&t>2.45&&!e.said){e.said=true;Snd.ump('abuse');call('Racket abuse!',`Warning, ${CREW[e.who==='opp'?riv():st.who].sir}`)}}
 // new players get a dance after every point. As the rating climbs they fade out, until only a finished game earns one
 // Ordinary misses get one half as often, and a short one
 const party=()=>clamp((1200-st.elo.r)/150,0,1)*(g.fin?.big===false?.5:1);
@@ -581,6 +581,9 @@ function jotEnd(){const m=match,c=m?.rec;if(!c||c.over)return;c.over=1;c.r1=Math
 function result(){Snd.quiet();if(lesson()&&!spins()){st.taught=true;save();if(!st.coached)return newMatch('train')}if(train()&&match.gate){st.step=match.pt+1;save()}if(set()&&match.over)return finishMatch();if(set()&&!match.game)return startPoint(match.n);if(match?.rec)Folks.log(match.rec);g.phase='result';call('');side();bug();ui();if(set())autoOn(NEXT)}
 function finishMatch(){
   jotEnd();  g={phase:'final'};if(train()&&match.gate){st.coached=true;st.step=0;match.opened=true}const d=match.done.filter(Boolean),avg=a=>Math.round(a.reduce((x,y)=>x+y,0)/Math.max(1,a.length));if(!set()){match.score=avg(d.map(b=>b.avg));match.won=d.filter(x=>x.won).length}else{match.score=avg(match.av);match.won=match.games[0]>match.games[1]?5:0}
+  // the winner has a word, then the loser does
+  if(!lesson()&&!spins()&&!drill()&&!train()){const w=match.won>2,[A,B]=w?[st.who,riv()]:[riv(),st.who],d=Snd.last(A,'W',.95,1.1);Snd.last(B,'L',.95,d?1.4+d:1.6)}
+ 
   if(match.mode==='set'&&match.stop)st.hot=match.won<3?0:match.fin?st.hot|0:Math.min(3,(st.hot|0)+1);
   earn();if(match.unlock)World.who(match.unlock[2]);if(cup())cupRound();if(esc_())escEnd();
   if(match.mode==='daily'&&st.daily?.day!==DAY){const y=new Date(now0);y.setDate(y.getDate()-1);const Y=y.getFullYear()*1e4+(y.getMonth()+1)*100+y.getDate();st.days=(st.days|0)+1;st.streak={day:DAY,n:st.streak?.day===Y?st.streak.n+1:1};match.day1=1;st.daily={day:DAY,score:match.score,won:match.won,fin:match.fin,riv:match.riv,lvl:match.lvl,foe:match.foe};match.first1=true}
@@ -729,7 +732,7 @@ function graded(){if(g.pow!=null&&T-g.pow<.8){const o=g.o||g.pick;Art.pop('Power
 function paint(){
   const ph=g.phase,k=g.k;$('clock').style.transform='scaleX(0)';if(ph==='final'&&match.prize)return champPaint();
   if(ph==='final'&&match.unlock)return revealPaint();
-  if(ph==='final'&&(g.ft=(g.ft||0)+DT)>(set()?7:9)&&!calm)return benchPaint();
+  if(ph==='final'&&(g.ft=(g.ft||0)+DT)>(set()?10:9)&&!calm)return benchPaint();
   if(ph==='final'&&(set()||drill()))return scene({view:'home',prize:cup()?match.cup:null,shoot:cup()?match.won>2?2:3:drill()?match.pass?4:0:match.won>2?1:3,st:g.st=(g.st??1)+DT,cheer:.8,still:calm,ball:null});
   if(ph==='final'){const w=match.won>2,e=g.fe??=(()=>{const a=emoteFor('opp',!w,true,true),b=emoteFor('you',w,true,true),win=w?b:a,tn=World.EMOTES?.[win]?.tune;if(tn)Snd.tune(tn,5);if(!w)setTimeout(()=>Snd.cue('womp'),250);return{a,b:{who:w?'opp':'you',k:w?a:b,i:0,said:true},you:b,t0:T}})(),t=T-e.t0;
     return scene({view:'home',cheer:.7,still:calm,opp:emo(e.a,t,!w,{x:1.36,y:9.0,look:0,face:-.14,mvk:.3}),you:emo(e.you,t,w,{x:narrow()?-1.14:-1.32,y:10.1,face:.16,mvk:.3}),ball:null,off:{joy:w}})}
@@ -780,17 +783,21 @@ function paint(){
   }
 }
 /* ---------- between games they rest, eat, nap and argue ---------- */
-let deck=[];
+const LINES=/*LN*/{};let deck=[];
 function deal(){if(!deck.length){deck=Object.keys(World.SCENES);for(let i=deck.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]]}if(deck[0]===g.last)deck.push(deck.shift())}return deck.shift()}
 const CUES={duck:[[1.6,'quack'],[5.4,'quack']],birds:[[1.2,'coo'],[5.6,'coo']],cards:[[.8,'cards'],[5.2,'cards']],scarf:[[.6,'needles'],[3.2,'needles'],[5.9,'needles']],dance:[[.7,'boomtss'],[3.4,'boomtss'],[6.1,'boomtss']],tea:[[.9,'pour'],[4.6,'slurp']],pasta:[[1.4,'slurp'],[4.8,'slurp']],gum:[[6.7,'pop']],juggle:[[6,'bonk']],selfie:[[2.35,'click'],[5.65,'click']],cone:[[4.4,'plop']],fishing:[[4.6,'splash']],nap:[[6.2,'boing']],bee:[[.3,'buzz'],[4.7,'buzz']],banana:[[1.8,'bite'],[4.0,'bite'],[6.6,'plop']]};
 function benchPaint(){
   if(!World.SCENES)return g.phase==='result'?tapePaint():null;
   if(!g.bench)g.bench={k:deal(),t:0,i:0};const b=g.bench,S1=World.SCENES[b.k];b.t+=calm?0:DT;const L=S1.len;
-  if(b.t>=2*L){g.last=b.k;g.bench=null;return benchPaint()}      // twice through, then the next one
-  const t=calm?S1.say[0][0]+1:b.t%L,n=Math.floor(b.t/L),q=CUES[b.k];if(q&&!calm)while(b.i<q.length*(n+1)&&t>=q[b.i%q.length][0]&&Math.floor(b.i/q.length)===n)Snd.cue(q[b.i++%q.length][1]);
+  // each of them says their own line (LINES, written in tools/sound/script.py). A bubble stays as long as the voice does, and the last one gets to finish
+  const who=w=>w==='y'?st.who:riv(),V=S1.say,D=V.map(([,,w],i)=>Snd.long(who(w),'b_'+b.k,i)),at=i=>V[i]?.[0]??L;
+  // R is when each line really starts, and when it's all over. Long lines slow the scene down a little, so the picture and the talk stay together
+  const R=b.R??=V.reduce((r,_,i)=>[...r,r[i]+Math.max(at(i+1)-at(i),D[i]+(V[i+1]?.2:.45))],[at(0)]),pace=T=>{let i=V.length-1;while(i>=0&&T<R[i])i--;return i<0?T:at(i)+(T-R[i])/(R[i+1]-R[i])*(at(i+1)-at(i))};
+  if(b.t>=R.at(-1)){g.last=b.k;g.bench=null;return benchPaint()}
+  const t=calm?S1.say[0][0]+1:Math.min(pace(b.t),L-.02),q=CUES[b.k];if(q&&!calm)while(b.i<q.length&&t>=q[b.i][0])Snd.cue(q[b.i++][1]);
   scene({view:'bench',bench:{k:b.k,t},cheer:.12,still:calm,ball:null,cut:'b'+b.k});
-  S1.say.forEach(([a,,w],i)=>{const id=n*10+i;if(t>=a&&t<a+.3&&b.said!==id){b.said=id;Snd.line(w==='y'?st.who:riv(),'m',.8)}});      // no words: they mumble
-  for(const[a,z,w,x]of S1.say)if(t>=a&&t<z){const p=World.headAt(w);Art.bubble(x,p[0],p[1],w==='y'?-1:1,clamp((t-a)/.18,0,1)*(1-clamp((t-z+.12)/.12,0,1)))}
+  V.forEach(([a,z,w,x],i)=>{const T0=calm?t:b.t,d=z-a;a=calm?a:R[i];if(T0<a)return;if(!calm&&T0<a+.4&&!(b.said>=i)){b.said=i;Snd.talk(who(w),'b_'+b.k,i)}
+    z=Math.min(a+Math.max(d,D[i]+.15),calm?99:R[i+1]);if(T0<z){x=LINES[b.k]?.[i]?.[ROSTER.indexOf(who(w))]||x;const t=T0,p=World.headAt(w);Art.bubble(x,p[0],p[1],w==='y'?-1:1,clamp((t-a)/.18,0,1)*(1-clamp((t-z+.12)/.12,0,1)))}});
   for(const f of S1.flash||[])if(t>f&&t<f+.3){const c=Art.c,[W,H]=Art.size();c.save();c.globalAlpha=.8*(1-(t-f)/.3)**2;c.fillStyle='#fff';c.fillRect(0,0,W,H);c.restore()}
 }
 // somebody new walks out, or somewhere new opens

@@ -59,7 +59,7 @@ function Replay(H){
   function draw(q,dt,T,loud,brisk=!loud){
     const c=q.clip;q.t+=dt;const t=q.t;while(q.si<c.S.length&&c.S[q.si][0]<=t){const[,k,a]=c.S[q.si++];k==='poof'?World.poof(...a):loud&&Snd[k](...a)}
     let s;if(t<c.len){while(q.i<c.F.length-1&&c.F[q.i+1].t-c.t0<=t)q.i++;const f=c.F[q.i];Art.trailCol=f.c;s={...f.s,you:f.s.you&&{...f.s.you},opp:f.s.opp&&{...f.s.opp},cut:q.k,still:false}}
-    else{const u=t-c.len;if(!q.party){q.party=1;if(loud)party(c)}while(!c.pic&&q.ci<c.dance.cues.length&&u>=c.dance.cues[q.ci][0]){const z=c.dance.cues[q.ci++][1];if(loud)Snd.cue(z)}s=c.pic?{...c.end,framed:[(c.end.framed?.[0]??2.7)+u,c.pic,c.end.framed?.[2]||'#e6f034']}:cheer(c,u,q.k)}
+    else{const u=t-c.len;if(!q.party){q.party=1;if(loud)party(c)}while(!c.pic&&q.ci<c.dance.cues.length&&u>=c.dance.cues[q.ci][0]){const z=c.dance.cues[q.ci++][1];if(loud)Snd.cue(z,c.won?c.who:c.riv)}s=c.pic?{...c.end,framed:[(c.end.framed?.[0]??2.7)+u,c.pic,c.end.framed?.[2]||'#e6f034']}:cheer(c,u,q.k)}
     if(loud)Snd.level('show');Art.clear();if(!s.framed)World.draw(brisk?{...s,brisk:true}:s,T,dt||.016);paper(c,t,s);
   }
   // the writing on top: who's playing, what the point was worth, and a card at the end
@@ -83,7 +83,7 @@ function Replay(H){
   const pickS=async()=>{if(window.AudioEncoder)for(const[codec,kind]of[['mp4a.40.2','aac'],['opus','opus']]){const q={codec,sampleRate:48000,numberOfChannels:2,bitrate:128e3};try{if((await AudioEncoder.isConfigSupported(q)).supported)return{kind,q}}catch{}}return/iPhone|iPad|Macintosh/.test(navigator.userAgent)?{kind:'pcm'}:null};
   async function sound(c,from,len){
     const k=await pickS();if(!k)return null;const rate=k.kind==='pcm'?32000:48000,L=c.S.filter(q=>q[1]!=='poof'&&q[0]>=from).map(([t,n,a])=>[t-from,()=>Snd[n](...a)]),P=c.len-from,tune=c.dance.tune&&!c.pic;
-    L.push([P,()=>party(c)]);if(!c.pic)for(const[t,q]of c.dance.cues)if(t<D(c)+CARD)L.push([P+t,()=>Snd.cue(q)]);L.sort((a,b)=>a[0]-b[0]);
+    L.push([P,()=>party(c)]);if(!c.pic)for(const[t,q]of c.dance.cues)if(t<D(c)+CARD)L.push([P+t,()=>Snd.cue(q,c.won?c.who:c.riv)]);L.sort((a,b)=>a[0]-b[0]);
     const b=await Snd.mix(len,rate,L,tune?P:0,tune?P+c.dance.len+CARD+.2:0);if(!b)return null;const l=b.getChannelData(0),r=b.getChannelData(1),n=l.length;
     if(k.kind==='pcm'){const o=new Int16Array(n),v=x=>Math.max(-1,Math.min(1,x))*32767;for(let i=0;i<n;i++)o[i]=v((l[i]+r[i])/2);const out=[];for(let i=0;i<n;i+=rate)out.push({d:new Uint8Array(o.buffer,i*2,Math.min(rate,n-i)*2),n:Math.min(rate,n-i)});return{kind:'pcm',rate,ch:1,L:out}}
     const out=[];let desc=null,bad=null;const e=new AudioEncoder({output(q,m){const d=new Uint8Array(q.byteLength);q.copyTo(d);const w=m?.decoderConfig?.description;if(w)desc=new Uint8Array(w.buffer?w.buffer.slice(w.byteOffset,w.byteOffset+w.byteLength):w);out.push({d,n:k.kind==='aac'?1024:Math.round((q.duration||20000)*rate/1e6)})},error(x){bad=x}});

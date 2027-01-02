@@ -5,6 +5,12 @@ let cap=null,a,master,noise,amb,on=true,bus=null,show=null,showEnd=0,mOn=true,vB
 const VO=/*VO*/{};
 // three packs of recorded sounds, and where each one sits: the tennis (tools/sound/make.py), the crowd (place.py) and the big and small moments (extras.py). A name that ends in < leads into a hit
 const PACK={sfx:{rate:44100,ch:1,at:/*SX*/{}},crowd:{rate:24000,ch:2,at:/*CR*/{}},more:{rate:32000,ch:1,at:/*MO*/{}}},AT={},KIND={};
+// what the six players say, made by tools/sound/talk.py. TK[who][kind] lists where each line sits in v-<who>.mp3, and for how long. Only the people on court are loaded
+// kinds: hi_<you> a greeting, go hello, g and G swings, x star shot, w and l a point won and lost, h a laugh, p worn out, W and L the whole match, b_<scene> a break, falls, sulk, sleepy
+const TK=/*TK*/{},BAG={};let talkers=[],busy={},sayEnd=0,puffAt_=0,hiT=0;
+for(const w in TK){const at={};for(const k in TK[w])TK[w][k].forEach((q,i)=>{at[w+'_'+k+'abcdef'[i]]=q});PACK['v-'+w]={rate:24000,ch:1,at,say:1}}
+// silly noises that the player says out loud instead
+const VCUE={yelp:['falls',0],uhoh:['falls',1],fall:['falls',2],hmph:['sulk',0],grumble:['sulk',1],waah:['sulk',2],yawn:['sleepy',0],huh:['sleepy',1],hmm:['sleepy',2]};
 for(const n in PACK)for(const k in PACK[n].at)AT[k]=[...PACK[n].at[k],PACK[n]];for(const k in AT)if(!k.endsWith('<'))(KIND[/[a-f]$/.test(k)&&AT[k.slice(0,-1)+'a']?k.slice(0,-1):k]??=[]).push(k);
 /* ---------- the mixing desk ----------
    Six faders, 0 to 100. 70 is how the game was mixed: below that it falls away, above it there's a little more to give. Every sound goes through one of them on its way out */
@@ -12,7 +18,7 @@ const DESK=['music','ball','feet','crowd','talk','fun'],NORMAL=70,amp=p=>p<=NORM
 let vols={},lanes={},cx='fun',meters=null;
 const lane=c=>{if(!lanes[c]){const g=lanes[c]=a.createGain();g.gain.value=gain(c);g.connect(master)}return lanes[c]},as=(c,f)=>{const was=cx;cx=c;try{return f()}finally{cx=was}};
 // which fader a recorded sound belongs to: shoes, breathing, people, and the ball for the rest of the tennis
-const laneOf=(k,p)=>p===PACK.sfx?/^[fs]_/.test(k)?'feet':'ball':p===PACK.crowd?/^puff/.test(k)?'talk':'crowd':'fun';
+const laneOf=(k,p)=>p.say?'talk':p===PACK.sfx?/^[fs]_/.test(k)?'feet':'ball':p===PACK.crowd?/^puff/.test(k)?'talk':'crowd':'fun';
 let lim=null;const lastOf={},FEET={clay:.74,sand:.58,grass:.6,wood:.8},SKID={hard:.6,clay:.88,sand:.8,grass:.85,wood:.8};
 // decodes at a lower rate where it can, which keeps phones from running out of memory
 const dec=(b,rate,ch)=>{let c=a;try{c=new(window.OfflineAudioContext||window.webkitOfflineAudioContext)(ch,1,rate)}catch{}return new Promise((y,n)=>{const p=c.decodeAudioData(b,y,n);p?.catch?.(()=>{})})};
@@ -43,7 +49,7 @@ function lead(k){nxt=k=song(k);if(cur===k||!th[k]?.beat?.src)return;const n=a.cu
 function level(k){lvl=k;if(!a||!cur)return;const dancing=show&&a.currentTime<showEnd,id=k+long+dancing;if(id===said)return;said=id;const L=LV[dancing?'off':k]||LV.live,now=Math.max(a.currentTime,swapAt);
   for(const n in th)STEM.forEach((s,i)=>{const q=th[n][s];if(!q?.g)return;const v=n!==cur?0:L[i]+(i===2&&!dancing&&k!=='menu'&&k!=='tense'?long*.022:0);if(q.v===v)return;q.g.gain.setTargetAtTime(v,now,now===swapAt?.02:dancing?.05:v>q.v?.14:.28);q.v=v});mFilt.frequency.setTargetAtTime(L[3],a.currentTime,.2);crowdLevel()}
 const halt_=q=>{for(const s of STEM)if(q[s]?.src){const{src,g}=q[s];g.gain.setTargetAtTime(0,a.currentTime,.08);setTimeout(()=>{try{src.stop()}catch{}g.disconnect()},500);q[s].src=q[s].g=null}};
-function trim(){for(const k in th)if(!cast.includes(k)&&k!==cur){halt_(th[k]);delete th[k]}}
+function trim(){for(const k in th)if(!cast.includes(k)&&k!==cur){halt_(th[k]);delete th[k]}for(const w in TK)if(!talkers.includes(w)&&PACK['v-'+w].buf){PACK['v-'+w].buf=null;PACK['v-'+w].try=0}}
 /* ---------- the place and the people ---------- */
 // how each court's crowd behaves: yelling, clapping, whistling through fingers, and how much they talk
 const FANS={bath:[.30,1.05,.05,.6],river:[.55,.8,.12,.45],beach:[.8,.7,.35,1],lagoon:[.7,.8,.2,.8],neon:[1.15,.8,.6,1.3],roof:[.95,.8,.45,1],cliff:[.5,1,.1,.7],plaza:[.8,.9,.2,1.2],melb:[.85,1,.3,1],paris:[.42,1.1,.06,.6],wimb:[.14,1.15,0,.45],ny:[1.1,1,.5,1.3]},fans=()=>FANS[court]||FANS.beach;
@@ -54,10 +60,15 @@ function crowdLevel(){if(!a)return;const live=['live','big','tense','show'].incl
   murG?.gain.setTargetAtTime((low?.012:live?.045+long*.022:lvl==='menu'?.05:.20)*fans()[3],t,low?.12:live?.6:.35)}
 // a pack starts with a click that says where it really begins, because phones trim mp3s differently
 function pack(n){const p=PACK[n];if(p.buf||p.try||!a||!Object.keys(p.at).length)return Promise.resolve();p.try=1;return grab(n+'.mp3').then(b=>dec(b,p.rate,p.ch)).then(b=>{const d=b.getChannelData(0),m=Math.min(d.length,b.sampleRate*.3);let i=0;while(i<m&&Math.abs(d[i])<.45)i++;p.off=i<m?i/b.sampleRate-.1:0;p.buf=b;crowdLevel()}).catch(()=>{setTimeout(()=>{p.try=0},15000)})}
-function fill(){pack('sfx').then(()=>pack('more')).then(()=>{ground();songs();return pack('crowd')})}
+const folk=()=>Promise.all(talkers.map(w=>pack('v-'+w))),canSay=w=>!!(TK[w]&&PACK['v-'+w].buf);
+function fill(){pack('sfx').then(folk).then(()=>pack('more')).then(()=>{ground();songs();return pack('crowd')})}
 // plays one recorded sound. x is where on court it happened, far is the other end, from skips into it, dull muffles it. Never the same take twice in a row
 function smp(k,{v=1,x=0,far=0,rate=1,when=0,from=0,dull=0}={}){if(!a||!on||deaf())return true;const L=KIND[k]||(AT[k]?[k]:null);if(!L)return false;let i=Math.floor(Math.random()*L.length);const p=AT[L[i]][2];if(!p.buf)return false;if(L.length>1&&i===lastOf[k])i=(i+1)%L.length;lastOf[k]=i;
-  const q=AT[L[i]],s=a.createBufferSource(),g=a.createGain(),t=a.currentTime+when;s.buffer=p.buf;s.playbackRate.value=rate*(L.length>1?.975+Math.random()*.05:1);g.gain.value=v;let o=s;if(far||dull){const f=a.createBiquadFilter();f.type='lowpass';f.frequency.value=dull||3400;f.Q.value=.4;o=o.connect(f)}o=o.connect(g);if(x&&a.createStereoPanner){const c=a.createStereoPanner();c.pan.value=Math.max(-.45,Math.min(.45,x*.075));o=o.connect(c)}o.connect(bus||lane(laneOf(k,p)));s.start(t,p.off+q[0]+from+.1,Math.max(.01,q[1]-from));return true}
+  const q=AT[L[i]],s=a.createBufferSource(),g=a.createGain(),t=a.currentTime+when;s.buffer=p.buf;s.playbackRate.value=rate*(L.length>1&&!p.say?.975+Math.random()*.05:1);g.gain.value=v;let o=s;if(far||dull){const f=a.createBiquadFilter();f.type='lowpass';f.frequency.value=dull||3400;f.Q.value=.4;o=o.connect(f)}o=o.connect(g);if(x&&a.createStereoPanner){const c=a.createStereoPanner();c.pan.value=Math.max(-.45,Math.min(.45,x*.075));o=o.connect(c)}o.connect(bus||lane(laneOf(k,p)));s.start(t,p.off+q[0]+from+.1,Math.max(.01,q[1]-from));return true}
+// one player's line, and how many seconds it takes. Nobody talks over themselves, and nothing comes around again until the rest of that kind has had a turn. i picks a certain one
+function say(w,k,{v=.9,when=0,i=-1}={}){const L=TK[w]?.[k];if(!L||!a||!on||deaf()||!canSay(w))return 0;const t=a.currentTime+when,yell=k==='g'||k==='G';if(t<(busy[w]||0))return 0;
+  if(i<0){const id=w+k;let b=BAG[id];if(!b?.length){b=BAG[id]=[...L.keys()];for(let n=b.length-1;n>0;n--){const j=Math.floor(Math.random()*(n+1));[b[n],b[j]]=[b[j],b[n]]}if(b.length>1&&b[b.length-1]===lastOf[id])b.unshift(b.pop())}i=lastOf[id]=b.pop()}
+  if(!L[i])return 0;smp(w+'_'+k+'abcdef'[i],{v,when});const d=L[i][1];if(!yell){busy[w]=t+d+.1;sayEnd=Math.max(sayEnd,t+d)}return d}
 // spoken lines. The umpire comes through an old loudspeaker, one line at a time
 function voices(){if(vBuf||vTry||!a||!gate)return;vTry=1;grab('voices.mp3').then(b=>dec(b,24000,1)).then(b=>{vBuf=b}).catch(()=>{setTimeout(()=>{vTry=0},20000)})}
 function speak(k,v,when,out){const q=VO[k];if(!q||!vBuf||!a||!on||deaf())return 0;const t=Math.max(a.currentTime+when,a.currentTime),s=a.createBufferSource(),g=a.createGain();s.buffer=vBuf;g.gain.value=v;s.connect(g).connect(out||lane('talk'));s.start(t,q[0],q[1]+.05);return q[1]}
@@ -101,21 +112,26 @@ return{wake,VO,
   // everything you hear, as a track for the replay video
   tap(){if(!a?.createMediaStreamDestination||a.state!=='running')return null;if(!cap){cap=a.createMediaStreamDestination();lim.connect(cap);mOut?.connect(cap)}return cap.stream},open(){if(gate)return;gate=true;if(a){fill();if(on)setTimeout(voices,1500)}},
   // ump('t21','n_chip') says one after the other. Anything that would come out too late is dropped
-  ump(...L){this.umpIn(0,...L)},umpIn(w,...L){voices();if(!vBuf||!a||!on)return;let t=Math.max(a.currentTime+w,uFree);if(t-a.currentTime>w+1.6)return;for(const k of L)if(VO[k]){speak(k,.95,t-a.currentTime,pa());t+=VO[k][1]+.05}uFree=t+.1},
-  // one of a player's own lines: w won, l lost, g grunt, x special, h laugh, go hello
-  line(who,k,v=.9,when=0){voices();const L=Object.keys(VO).filter(q=>q.replace(/\d+$/,'')===who+'_'+k);if(L.length)speak(L[Math.floor(Math.random()*L.length)],v,when)},
+  ump(...L){this.umpIn(0,...L)},umpIn(w,...L){voices();if(!vBuf||!a||!on)return;let t=Math.max(a.currentTime+w,uFree,Math.min(sayEnd+.05,a.currentTime+w+1.3));if(t-a.currentTime>w+1.6)return;      // he lets a player finish, within reason
+    for(const k of L)if(VO[k]){speak(k,.95,t-a.currentTime,pa());t+=VO[k][1]+.05}uFree=t+.1},
+  // one of a player's own lines. The kinds are listed at TK. talk() says a certain one, long() is how many seconds it takes, and last() waits until the umpire and everybody else are done
+  line(who,k,v=.9,when=0){return say(who,k,{v,when})},talk(who,k,i,v=.9){return say(who,k,{v,i})},long:(who,k,i=0)=>TK[who]?.[k]?.[i]?.[1]||0,last(who,k,v=.95,when=0){if(!a)return 0;const t=a.currentTime;return say(who,k,{v,when:Math.max(when,uFree-t+.15,sayEnd-t+.3)})},
+  // the start of a match: he greets you by name, and you answer. It waits for the voices to arrive, but not once the ball is live
+  hello(r,m,when=0){let n=0;clearInterval(hiT);hiT=setInterval(()=>{if(++n>28||n>2&&lvl==='live'){clearInterval(hiT);return}if(!a||[r,m].some(w=>TK[w]&&!canSay(w)))return;clearInterval(hiT);const w=Math.max(0,when-n*.25),d=r?say(r,'hi_'+m,{when:w}):0;say(m,'go',{when:w+(d?d+.3:0)})},250)},
+  // does this celebration or meltdown have words of its own?
+  acts:(who,q)=>canSay(who)&&!!q?.some(c=>VCUE[c[1]]),
   voices,
   ready(){if(smp('ready',{v:.42}))return;[0,4,7,12].forEach((q,i)=>tone(st(659,q),st(659,q),.10,i===3?.5:.12,'triangle',i*.07));hiss(6200,.05,.02,.4,1,.2)},
   sig(who){({chip(){hiss(900,.5,.08,1.1,.4);hiss(2600,.25,.2,.9,.5);bend([180,420,260],.7,.12,'sine')},lobbo(){[0,4,7,11,14].forEach((q,i)=>tone(st(523,q),st(523,q),.09,.5,'sine',i*.09));bend([300,900],.7,.08,'sine')},nova(){for(const q of[0,4,7,12])tone(st(330,q),st(330,q),.07,.7,'sawtooth');hiss(5200,.12,.004,.8,.5);tone(120,45,.6,.2,'sine')},ace(){CUE.rocket()},hana(){for(const w of[0,.24])tone(150,62,.55,.14,'sine',w);[0,7,12].forEach((q,i)=>tone(st(440,q),st(440,q),.07,.8,'sine',.30+i*.10))},dasi(){[0,3,7,10,12,15,19,24].forEach((q,i)=>tone(st(330,q),st(330,q),.055,.18,'sawtooth',i*.06));hiss(5200,.10,.3,.4,.6)}})[who]?.()},
   // locked in: two heartbeats and a rise if it's you, a low growl if it's him
   lock(me){if(smp(me?'lock':'hislock',{v:.62}))return;tone(74,42,.6,.17,'sine');tone(68,40,.42,.17,'sine',.2);if(me){[0,7,12,19].forEach((q,i)=>tone(st(294,q),st(294,q),.075,i===3?.7:.16,'triangle',.42+i*.085));hiss(5200,.05,.25,.5,1,.42)}else{bend([110,92,78],.8,.12,'sawtooth',.4,4,9);tone(82,82,.10,.7,'triangle',.4)}},
   // the silly noises. The recorded ones win, and a tumble gets a laugh
-  cue(k){if(k in NEWCUE?smp(NEWCUE[k][0],{v:NEWCUE[k][1]}):false);else CUE[k]?.();if((k==='fall'||k==='yelp'||k==='splat')&&Math.random()<.7)smp('laugh',{v:.26,when:.45});if(k==='smash')smp('gasp',{v:.42,when:.05})},
+  cue(k,who){const s=VCUE[k];if(s&&canSay(who)){say(who,s[0],{i:s[1],v:.9});if(k==='fall')as('fun',()=>CUE.fall())}else if(k in NEWCUE?smp(NEWCUE[k][0],{v:NEWCUE[k][1]}):false);else CUE[k]?.();if((k==='fall'||k==='yelp'||k==='splat')&&Math.random()<.7)smp('laugh',{v:.26,when:.45});if(k==='smash')smp('gasp',{v:.42,when:.05})},
   // any of the recorded moments by name: 'trophy', 'late', 'star2'
   play(k,o){return smp(k,{v:.6,...o})},
   music(v){mOn=v;if(v)songs();else for(const k in th)halt_(th[k]);if(v){said='';level(lvl)}},level,song:lead,
   // who is on court, so their music is ready, and where
-  cast(...L){cast=[...new Set(L.map(song))];songs();if(!cur||!cast.includes(cur))lead(cast[0]);setTimeout(trim,4000)},place(c){court=c;ground();crowdLevel()},
+  cast(...L){cast=[...new Set(L.map(song))];talkers=[...new Set(L)].filter(w=>TK[w]);if(a&&gate)folk();songs();if(!cur||!cast.includes(cur))lead(cast[0]);setTimeout(trim,4000)},place(c){court=c;ground();crowdLevel()},
   // n shots into the rally: the music and the crowd build from the fourth
   rally(n){const v=Math.max(0,Math.min(5,n-3));if(v!==long){long=v;level(lvl)}},
   // for the tests: is the music really going, and did the voices arrive?
@@ -123,14 +139,14 @@ return{wake,VO,
   /* The sound for a video, all of it at once instead of as it happens. For a moment every noise is pointed at a silent mixer whose clock says whatever time is wanted, then everything goes back.
      L: [when, what to play], in order. quietFrom/quietTo: a dance has its own tune, so the music steps aside */
   mix(len,rate,L,quietFrom,quietTo){
-    const OC=window.OfflineAudioContext||window.webkitOfflineAudioContext;if(!a||!OC)return Promise.resolve(null);const oc=new OC(2,Math.ceil(len*rate),rate),was=[a,master,bus,show,showEnd,uFree,uBus,oohAt,lanes];let vt=0;
+    const OC=window.OfflineAudioContext||window.webkitOfflineAudioContext;if(!a||!OC)return Promise.resolve(null);const oc=new OC(2,Math.ceil(len*rate),rate),was=[a,master,bus,show,showEnd,uFree,uBus,oohAt,lanes,busy,sayEnd,puffAt_];let vt=0;
     const mk=k=>(...q)=>oc[k](...q),fake={get currentTime(){return vt},sampleRate:rate,destination:oc.destination,state:'running'};for(const k of['createGain','createOscillator','createBiquadFilter','createBufferSource','createDelay'])fake[k]=mk(k);
-    try{a=fake;bus=show=uBus=null;uFree=oohAt=0;const out=oc.createGain();out.gain.setValueAtTime(1,Math.max(0,len-.35));out.gain.linearRampToValueAtTime(0,len);out.connect(oc.destination);fake.destination=out;master=oc.createGain();master.gain.value=on?.9:0;master.connect(out);lanes={};
+    try{a=fake;bus=show=uBus=null;uFree=oohAt=sayEnd=puffAt_=0;busy={};const out=oc.createGain();out.gain.setValueAtTime(1,Math.max(0,len-.35));out.gain.linearRampToValueAtTime(0,len);out.connect(oc.destination);fake.destination=out;master=oc.createGain();master.gain.value=on?.9:0;master.connect(out);lanes={};
       const loop=(b,from,to,v)=>{const s=oc.createBufferSource(),g=oc.createGain();s.buffer=b;s.loop=true;s.loopStart=from;s.loopEnd=to;g.gain.setValueAtTime(v,0);s.connect(g);s.start(0,from);return g};
       if(bed?.buffer)loop(bed.buffer,.3,20.3,.10).connect(lane('crowd'));
       if(mOn)['beat','tune'].forEach((k,i)=>{const b=th[cur]?.[k]?.buf,V=LV.show[i]*gain('music');if(!b)return;const v=loop(b,.4,.4+LOOP,V);if(quietTo>quietFrom){v.gain.setTargetAtTime(0,quietFrom,.05);v.gain.setTargetAtTime(V,quietTo,.35)}v.connect(out)});
       for(const[t,play]of L){vt=Math.max(0,t);try{play()}catch(e){console.warn(e)}}
-    }finally{[a,master,bus,show,showEnd,uFree,uBus,oohAt,lanes]=was}
+    }finally{[a,master,bus,show,showEnd,uFree,uBus,oohAt,lanes,busy,sayEnd,puffAt_]=was}
     return new Promise((y,n)=>{oc.oncomplete=e=>y(e.renderedBuffer);const p=oc.startRendering();p?.then?.(y,n)})},
   get dozing(){return a?.state==='suspended'},
   sleep(v){if(a)v?a.suspend?.():a.resume?.()},
@@ -167,7 +183,7 @@ return{wake,VO,
   groan(good){const[y,c]=fans();if(!smp('aww',{v:.30*(.45+.55*y)})){as('crowd',()=>{hiss(420,.15,.14,.9,.9);tone(230,150,.05,.7,'sawtooth')});return}if(good)smp('soft',{v:.5*c,when:.35})},
   ooh(v=1){if(!a||a.currentTime<oohAt)return;oohAt=a.currentTime+(v<.6?9:3);smp('ooh',{v:.30*v*(.5+.5*fans()[0])})},gasp(v=1){smp('gasp',{v:.40*v})},
   // out of breath, late in a long rally
-  puff(v=1,far=0){smp('puff',{v:(far?.05:.13)*v,far,when:.28,dull:2400})},
+  puff(v=1,far=0,who=''){if(canSay(who)){if(a.currentTime>puffAt_&&say(who,'p',{v:.5*Math.min(1.3,v),when:.4}))puffAt_=a.currentTime+14;return}smp('puff',{v:(far?.05:.13)*v,far,when:.28,dull:2400})},
   // the star shot comes down
   land(who){smp('l_'+({hana:'lobbo',dasi:'nova'}[who]||who),{v:.62})},
   sweet(){tone(1320,1760,.09,.12,'sine',.01);tone(880,1180,.07,.1,'sine')},
