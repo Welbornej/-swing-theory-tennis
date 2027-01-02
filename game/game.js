@@ -36,7 +36,7 @@ const HUE={green:'purple',red:'black',Green:'Purple',Red:'Black'},hue=t=>st.cb?S
 const paint2=()=>{M.tint(st.cb);TONES[st.cb?1:0].forEach((c,i)=>TONE[i]=c)},recolor=()=>{st.cb=st.cb?0:1;paint2();if(g.k&&g.map&&mapOn())g.mapper=chart(g.k);save()};
 const key4=()=>`<span class="key4">${[[3,'Great shot'],[2,'Safe'],[1,'Risky'],[0,'Usually misses']].map(([i,t])=>`<span><i style="background:rgb(${M.TINT[i]})"></i>${t}</span>`).join('')}</span>`,cbBtn=()=>`<button class="quiet" data-cb="1">${st.cb?'Back to the usual colors':'Colors hard to tell apart?'}<small>${st.cb?'The map is set for color blindness':'Set the map for color blindness'}</small></button>`;
 const buzz=p=>{try{window.Native?Native.buzz(p):navigator.vibrate?.(p)}catch{}};
-const BUILD='2027-01-02f',LINK=/*LINK*/'https://claude.ai/artifact/4eupfkP8733wBUug9ropDo';
+const BUILD='2027-01-02g',LINK=/*LINK*/'https://claude.ai/artifact/4eupfkP8733wBUug9ropDo';
 const starsOf=id=>st.stars[id]|0,total=()=>TOUR.reduce((a,s)=>a+starsOf(s.id),0),need2=k=>BONUS.find(b=>b[1]===k)?.[0]||0;
 const has=k=>k==='chip'||k==='beach'||(k in CREW?starsOf(k)>0:TOUR.some(s=>s.ven===k)?starsOf(TOUR.find(s=>s.ven===k).id)>0:total()>=need2(k));
 const opened=i=>i===0||starsOf(TOUR[i].id)>0||starsOf(TOUR[i-1].id)>0,stop1=()=>TOUR.find((s,i)=>opened(i)&&!starsOf(s.id))||TOUR.reduce((a,b)=>starsOf(b.id)<starsOf(a.id)?b:a);
@@ -603,8 +603,8 @@ const onSide=matchMedia('(orientation:landscape) and (max-height:480px) and (poi
 const resting=()=>!!match&&!LAB&&!Rep.on&&!['home','final','result'].includes(g.phase),halted=()=>$('sheet').open&&resting();
 let heldAt='';
 function frame(n){requestAnimationFrame(frame);if(onSide.matches&&!LAB){last=n;return}if(halted()){last=n;if(heldAt!==sz){heldAt=sz;DT=RT=0;try{paint()}catch(e){console.error(e)}}return}heldAt=sz;const raw=n-last;let dt=Math.min(.05,raw/1000||0);last=n;RT=dt;if(StarCam.on&&!Rep.on)dt*=StarCam.speed(g);DT=dt;T+=dt;if(!P3())return;if(Rep.on){try{Rep.tick(dt,T);bad=0}catch(e){console.error(e);if(++bad>3){bad=0;Rep.stop()}}return}if(raw&&raw<400){const go=['in','out','fin'].includes(g.phase);if(go){msA=msA?lerp(msA,raw,.02):raw;msN++;if(raw>25)msL++}if(match&&(go||['intro','toss','aim','fault'].includes(g.phase)))World.pace(raw,!go)}step(dt);if(!Mixer.on){tunes();Snd.level(ph0())}try{paint();bad=0;if(poster>0&&!--poster)$('poster').classList.add('off')}catch(e){if(!bad++)console.error(e);if(bad===40)broken()}}
-// what the music does: the whole song all match long, a little lower while the ball is live. The levels are LV in sound.js
-const ph0=()=>{const p=g.phase,big=set()&&match.big;return['home','final','result'].includes(p)?'menu':p==='fin'&&g.slow>.3?'tense':['in','out','fin','toss','aim','fault'].includes(p)?big?'big':'live':big?'biggap':'gap'};
+// what the music does: the whole song all match long. Medium low in a rally, up on points that matter and between points, nearly gone under a conversation. The levels are LV in sound.js
+const ph0=()=>{const p=g.phase,big=set()&&match.big||!!g.sig&&!!g.res;return['home','final','result'].includes(p)?'menu':p==='fin'&&g.slow>.3?'tense':['in','out','fin','toss','aim','fault'].includes(p)?big?'big':'live':big?'biggap':'gap'};
 // whose soundtrack: whoever is ahead. A match opens with his, because you're the visitor, and level scores leave it with whoever had it. Everywhere else it's yours
 function tunes(){if(LAB||Rep.on)return;const m=match;let k=st.who;if(m&&set()&&g.phase!=='home'){const a=m.games||[0,0],b=m.pts||[0,0],d=(a[0]-a[1])*100+(m.over?0:b[0]-b[1]);if(d)m.lead=d>0?1:2;k=(m.lead??=2)===1?st.who:m.riv}if(k!==songNow)Snd.song(songNow=k);Snd.rally(['in','out','fin'].includes(g.phase)&&!lesson()?2*(g.log?.length||0):0)}
 let songNow='';
@@ -796,7 +796,7 @@ function benchPaint(){
   if(!World.SCENES)return g.phase==='result'?tapePaint():null;
   if(!g.bench)g.bench={k:deal(),t:0,i:0};const b=g.bench,S1=World.SCENES[b.k],L=S1.len;
   // each of them says their own line (LINES, written in tools/sound/script.py). A bubble stays as long as the voice does, and the last one gets to finish
-  const who=w=>w==='y'?st.who:riv(),V=S1.say,D=V.map(([,,w],i)=>Snd.long(who(w),'b_'+b.k,i)),at=i=>V[i]?.[0]??L;
+  const who=w=>w==='y'?st.who:riv(),V=S1.say,D=V.map(([,,w],i)=>Snd.long(who(w),'b_'+b.k,i)),at=i=>V[i]?.[0]??L;if(!calm&&D.some(Boolean))Snd.hold(st.who,riv());
   // R is when each line really starts, and when it's all over. Long lines slow the scene down a little, so the picture and the talk stay together
   const R=b.R??=V.reduce((r,_,i)=>[...r,r[i]+Math.max(at(i+1)-at(i),D[i]+(V[i+1]?.2:.45))],[at(0)]),pace=T=>{let i=V.length-1;while(i>=0&&T<R[i])i--;return i<0?T:at(i)+(T-R[i])/(R[i+1]-R[i])*(at(i+1)-at(i))};
   // if somebody is still talking when the next line is due, the scene waits for them

@@ -35,8 +35,10 @@ function wake(){try{if(!a){if(navigator.audioSession)navigator.audioSession.type
    Everybody has their own, in three layers cut to the same length: beat (drums and bass), tune and heat (joins on big points and in long rallies).
    They all share one tempo and one clock, so when the lead changes the music swaps on the beat. All that's loaded is the two people on court */
 const SONGS=['chip','lobbo','nova','ace','hana','dasi'],STEM=['beat','tune','heat'],LOOP=32*4*60/124,HALF=2*60/124,
-  // how loud: beat, tune, heat, and how open it sounds. The whole song plays all match long: a touch lower while the ball is live, fuller on big points, muffled but still there in match point slow motion
-  LV={menu:[.20,.20,0,16000],live:[.16,.14,0,16000],big:[.17,.145,.09,16000],gap:[.165,.165,0,16000],biggap:[.17,.165,.09,16000],show:[.15,.12,0,16000],tense:[.13,.115,0,1800],off:[0,0,0,2600]};
+  // how loud: beat, tune, heat, and how open it sounds. The whole song plays all match long, at four heights: talk (under a conversation, just barely there), live (an ordinary rally, medium low), big and tense (a point that matters), and gap (between points, up)
+  LV={menu:[.19,.19,0,16000],live:[.086,.074,0,16000],big:[.125,.11,.065,16000],gap:[.145,.145,0,16000],biggap:[.165,.16,.085,16000],show:[.115,.10,0,16000],tense:[.145,.13,.08,16000],talk:[.058,.046,0,16000],off:[0,0,0,2600]},
+  // evens out the songs, so nobody's is louder than the rest
+  TRIM={lobbo:1.18,nova:.92,dasi:.93};
 // music and voices wait until the court is in, so they never slow down the first point
 let gate=typeof LAB!=='undefined'&&LAB,th={},cast=['chip'],cur='',nxt='chip',t0=0,swapAt=0,lvl='menu',long=0,said='',mOut=null,mFilt=null,mHit=null;
 const song=k=>SONGS.includes(k)?k:'chip';
@@ -46,8 +48,8 @@ function roll(k,s){const q=th[k]?.[s];if(!q||q.src||!mOn||!a)return;if(!mOut){mO
   if(!t0)t0=a.currentTime+.05;const w=Math.max(a.currentTime+.05,t0),b=a.createBufferSource(),g=a.createGain();b.buffer=q.buf;b.loop=true;b.loopStart=.4;b.loopEnd=.4+LOOP;g.gain.value=0;b.connect(g).connect(mFilt);b.start(w,.4+(w-t0)%LOOP);q.src=b;q.g=g;q.v=0;if(s==='beat')lead(nxt);said='';level(lvl)}
 // whose music it should be. It changes on the next strong beat, once it has arrived
 function lead(k){nxt=k=song(k);if(cur===k||!th[k]?.beat?.src)return;const n=a.currentTime+.03;swapAt=cur?t0+Math.ceil((n-t0)/HALF)*HALF:n;cur=k;said='';level(lvl);setTimeout(trim,4000)}
-function level(k){if((k==='live'||k==='big')&&lvl!=='live'&&lvl!=='big')unsaid();lvl=k;if(!a||!cur)return;const dancing=show&&a.currentTime<showEnd,id=k+long+dancing;if(id===said)return;said=id;const L=LV[dancing?'off':k]||LV.live,now=Math.max(a.currentTime,swapAt);
-  for(const n in th)STEM.forEach((s,i)=>{const q=th[n][s];if(!q?.g)return;const v=n!==cur?0:L[i]+(i===2&&!dancing&&k!=='menu'&&k!=='tense'?long*.022:0);if(q.v===v)return;q.g.gain.setTargetAtTime(v,now,now===swapAt?.02:dancing?.05:v>q.v?.14:.28);q.v=v});mFilt.frequency.setTargetAtTime(L[3],a.currentTime,.2);crowdLevel()}
+function level(k){if((k==='live'||k==='big')&&lvl!=='live'&&lvl!=='big')unsaid();if(k!=='off'&&chatting())k='talk';const was=lvl;lvl=k;if(!a||!cur)return;const dancing=show&&a.currentTime<showEnd,id=k+long+dancing;if(id===said)return;said=id;const L=LV[dancing?'off':k]||LV.live,now=Math.max(a.currentTime,swapAt);
+  for(const n in th)STEM.forEach((s,i)=>{const q=th[n][s];if(!q?.g)return;const v=n!==cur?0:(TRIM[n]||1)*(k==='live'||k==='big'?L[i]*(1+.06*long)+(i===2?long*.016:0):L[i]);if(q.v===v)return;q.g.gain.setTargetAtTime(v,now,now===swapAt?.02:dancing?.05:k==='talk'?.15:was==='talk'?.55:v>q.v?.20:.35);q.v=v});mFilt.frequency.setTargetAtTime(L[3],a.currentTime,.2);crowdLevel()}
 const halt_=q=>{for(const s of STEM)if(q[s]?.src){const{src,g}=q[s];g.gain.setTargetAtTime(0,a.currentTime,.08);setTimeout(()=>{try{src.stop()}catch{}g.disconnect()},500);q[s].src=q[s].g=null}};
 function trim(){for(const k in th)if(!cast.includes(k)&&k!==cur){halt_(th[k]);delete th[k]}for(const w in TK)if(!talkers.includes(w)&&PACK['v-'+w].buf){PACK['v-'+w].buf=null;PACK['v-'+w].try=0}}
 /* ---------- the place and the people ---------- */
@@ -55,7 +57,7 @@ function trim(){for(const k in th)if(!cast.includes(k)&&k!==cur){halt_(th[k]);de
 const FANS={bath:[.30,1.05,.05,.6],river:[.55,.8,.12,.45],beach:[.8,.7,.35,1],lagoon:[.7,.8,.2,.8],neon:[1.15,.8,.6,1.3],roof:[.95,.8,.45,1],cliff:[.5,1,.1,.7],plaza:[.8,.9,.2,1.2],melb:[.85,1,.3,1],paris:[.42,1.1,.06,.6],wimb:[.14,1.15,0,.45],ny:[1.1,1,.5,1.3]},fans=()=>FANS[court]||FANS.beach;
 let oohAt=0,court='',bed=null,bedG=null,bedOf='',murG=null,low=false;
 function ground(){if(!a||!gate||!court||bedOf===court)return;const c=bedOf=court;grab(`c-${c}.mp3`).then(b=>dec(b,32000,2)).then(b=>{if(court!==c)return;const o=bed,og=bedG,s=a.createBufferSource(),g=a.createGain();s.buffer=b;s.loop=true;s.loopStart=.3;s.loopEnd=20.3;g.gain.value=0;s.connect(g).connect(lane('crowd'));s.start(0,.3+Math.random()*19);bed=s;bedG=g;if(o){og.gain.setTargetAtTime(0,a.currentTime,.3);setTimeout(()=>{try{o.stop()}catch{}og.disconnect()},1600)}amb.gain.setTargetAtTime(0,a.currentTime,.3);crowdLevel()}).catch(()=>{if(bedOf===c)bedOf=''})}
-function crowdLevel(){if(!a)return;const live=['live','big','tense','show'].includes(lvl),t=a.currentTime;bedG?.gain.setTargetAtTime(low?.025:live?.085:lvl==='menu'?.15:.13,t,low?.12:.5);
+function crowdLevel(){if(!a)return;const live=['live','big','tense','show','talk'].includes(lvl),t=a.currentTime;bedG?.gain.setTargetAtTime(low?.025:live?.085:lvl==='menu'?.15:.13,t,low?.12:.5);
   if(!murG&&PACK.crowd.buf&&AT.murmur){const q=AT.murmur,s=a.createBufferSource();murG=a.createGain();murG.gain.value=0;s.buffer=PACK.crowd.buf;s.loop=true;s.loopStart=PACK.crowd.off+q[0]+.1;s.loopEnd=s.loopStart+q[1];s.connect(murG).connect(lane('crowd'));s.start(0,s.loopStart+Math.random()*9)}
   murG?.gain.setTargetAtTime((low?.012:live?.045+long*.022:lvl==='menu'?.05:.20)*fans()[3],t,low?.12:live?.6:.35)}
 // a pack starts with a click that says where it really begins, because phones trim mp3s differently
@@ -70,17 +72,22 @@ function smp(k,{v=1,x=0,far=0,rate=1,when=0,from=0,dull=0,to=99}={}){if(!a||!on|
 const FREE={g:1,G:1,h:1,x:1,falls:1,sleepy:1};let said_=[];
 // the soonest a line of d seconds may start, or -1 if that's too late
 const turn=(when,wait)=>{const t=a.currentTime+when,s=Math.max(t,floor?floor+.14:0);return s-t>wait?-1:s};
-// the music steps back a little while somebody talks
+// A conversation: the greetings, the breaks and the last words. The music drops under all of it and comes back once they're done, not between the lines. Anything else anybody
+// says (a shout after a point, the umpire) is over in a second, so the music only steps back for that line
+const SCENE=/^(b_|hi_|go$|W$|L$)/;let holdTo=0;
+const chatting=()=>{if(!a||a.state!=='running')return false;const n=a.currentTime;return n<holdTo||said_.some(o=>o.c&&n>o.t-.35&&n<o.t+o.d+.7)};
 // the song gives way for a blink as the ball is struck, so the racket stays on top of it
 const give=far=>{if(!mHit||mHit.context!==a)return;const t=a.currentTime;mHit.gain.cancelScheduledValues(t);mHit.gain.setTargetAtTime(far?.84:.68,t,.006);mHit.gain.setTargetAtTime(1,t+.1,.11)};
-const under=(t,d)=>{if(!mDuck||bus)return;mDuck.gain.setTargetAtTime(.55,t,.07);mDuck.gain.setTargetAtTime(1,t+d,.22)};
+const under=(t,d)=>{if(!mDuck||bus)return;mDuck.gain.setTargetAtTime(chatting()?.85:.48,t-.05,.06);mDuck.gain.setTargetAtTime(1,t+d,.3)};
+// a dance has its own tune, and that steps back too
+const TUNEV=.6,hushTune=(t,d)=>{show.gain.setTargetAtTime(TUNEV*.3,Math.max(a.currentTime,t-.05),.05);if(t+d<showEnd-.6)show.gain.setTargetAtTime(TUNEV,t+d,.25)};
 // one player's line, and how many seconds from now until it's over (0 if it wasn't said). Nothing comes around again until the rest of that kind has had a turn. i picks a certain one
 function say(w,k,{v=.9,when=0,i=-1,wait=1}={}){const L=TK[w]?.[k],p=PACK['v-'+w];if(!L||!a||!on||deaf()||!canSay(w))return 0;const free=FREE[k],now=a.currentTime;let t=now+when;if(free){if(t<(busy[w]||0))return 0}else if((t=turn(Math.max(when,(busy[w]||0)-now),wait))<0)return 0;
   if(i<0){const id=w+k;let b=BAG[id];if(!b?.length){b=BAG[id]=[...L.keys()];for(let n=b.length-1;n>0;n--){const j=Math.floor(Math.random()*(n+1));[b[n],b[j]]=[b[j],b[n]]}if(b.length>1&&b[b.length-1]===lastOf[id])b.unshift(b.pop())}i=lastOf[id]=b.pop()}
   const q=L[i];if(!q)return 0;const s=a.createBufferSource(),g=a.createGain(),d=q[1];s.buffer=p.buf;g.gain.value=v;s.connect(g).connect(lane('talk'));s.start(t,p.off+q[0]+.1,d);
-  busy[w]=t+d+(k==='g'||k==='G'?0:.1);if(!free||k==='x'){floor=Math.max(floor,t+d);under(t,d);said_=said_.filter(o=>o.t+o.d>now);said_.push({s,g,t,d})}return t+d-now}
+  busy[w]=t+d+(k==='g'||k==='G'?0:.1);if(!free||k==='x'){floor=Math.max(floor,t+d);const c=SCENE.test(k);if(!c||mDuck&&mDuck.context!==a)under(t,d);if(show)hushTune(t,d);said_=said_.filter(o=>o.t+o.d+1>now);said_.push({s,g,t,d,c})}return t+d-now}
 // takes back what nobody has started saying yet. all: whoever is talking trails off too, because the scene is over
-function unsaid(all){if(!a)return;const now=a.currentTime;floor=0;for(const o of said_){if(o.t>now+.03){try{o.s.stop()}catch{}}else if(all){o.g.gain.setTargetAtTime(0,now,.07);try{o.s.stop(now+.4)}catch{}}else floor=Math.max(floor,o.t+o.d)}said_=said_.filter(o=>o.t<=now+.03&&!all);mDuck?.gain.cancelScheduledValues(now);mDuck?.gain.setTargetAtTime(1,Math.max(now,floor),.2)}
+function unsaid(all){if(!a)return;const now=a.currentTime;floor=0;holdTo=0;for(const o of said_){if(o.t>now+.03){try{o.s.stop()}catch{}}else if(all){o.g.gain.setTargetAtTime(0,now,.07);try{o.s.stop(now+.4)}catch{}}else floor=Math.max(floor,o.t+o.d)}said_=said_.filter(o=>o.t<=now+.03&&!all);mDuck?.gain.cancelScheduledValues(now);mDuck?.gain.setTargetAtTime(1,Math.max(now,floor),.2)}
 // spoken lines. The umpire comes through an old loudspeaker, one line at a time
 function voices(){if(vBuf||vTry||!a||!gate)return;vTry=1;grab('voices.mp3').then(b=>dec(b,24000,1)).then(b=>{vBuf=b}).catch(()=>{setTimeout(()=>{vTry=0},20000)})}
 function speak(k,v,when,out){const q=VO[k];if(!q||!vBuf||!a||!on||deaf())return 0;const t=Math.max(a.currentTime+when,a.currentTime),s=a.createBufferSource(),g=a.createGain();s.buffer=vBuf;g.gain.value=v;s.connect(g).connect(out||lane('talk'));s.start(t,q[0],q[1]+.05);return q[1]}
@@ -126,7 +133,8 @@ return{wake,VO,
   // ump('t21','n_chip') says one after the other. Anything that would come out too late is dropped
   ump(...L){this.umpIn(0,...L)},umpIn(w,...L){voices();L=L.filter(k=>VO[k]);if(!vBuf||!a||!on||deaf()||!L.length)return;const d=L.reduce((n,k)=>n+VO[k][1]+.05,0);let t=turn(w,w?2.6:1.3);if(t<0)return;floor=t+d;under(t,d);for(const k of L){speak(k,.95,t-a.currentTime,pa());t+=VO[k][1]+.05}},
   // one of a player's own lines. The kinds are listed at TK. talk() says a certain one, long() is how many seconds it takes, and last() waits until the umpire and everybody else are done
-  line(who,k,v=.9,when=0){return say(who,k,{v,when})},talk(who,k,i,v=.9){return say(who,k,{v,i,wait:.5})},long:(who,k,i=0)=>TK[who]?.[k]?.[i]?.[1]||0,last(who,k,v=.95,when=0){return say(who,k,{v,when,wait:9})},talking:()=>!!a&&a.state==='running'&&floor>a.currentTime-.1,unsaid,
+  line(who,k,v=.9,when=0){return say(who,k,{v,when})},talk(who,k,i,v=.9){return say(who,k,{v,i,wait:.5})},long:(who,k,i=0)=>TK[who]?.[k]?.[i]?.[1]||0,last(who,k,v=.95,when=0){return say(who,k,{v,when,wait:9})},// a scene with talking in it asks for this on every frame, so the music stays down from the first word to the last
+  hold(...who){if(a&&on&&gain('talk')>.02&&who.some(canSay))holdTo=a.currentTime+.5},talking:()=>!!a&&a.state==='running'&&floor>a.currentTime-.1,unsaid,
   // the start of a match: he greets you by name, and you answer. It waits for the voices to arrive, but not once the ball is live
   hello(r,m,when=0){let n=0;clearInterval(hiT);hiT=setInterval(()=>{if(++n>28||n>2&&lvl==='live'){clearInterval(hiT);return}if(!a||[r,m].some(w=>TK[w]&&!canSay(w)))return;clearInterval(hiT);const w=Math.max(0,when-n*.25);if(r)say(r,'hi_'+m,{when:w,wait:5});say(m,'go',{when:w+.2,wait:9})},250)},
   // does this celebration or meltdown have words of its own?
@@ -152,17 +160,17 @@ return{wake,VO,
   mix(len,rate,L,quietFrom,quietTo){
     const OC=window.OfflineAudioContext||window.webkitOfflineAudioContext;if(!a||!OC)return Promise.resolve(null);const oc=new OC(2,Math.ceil(len*rate),rate),was=[a,master,bus,show,showEnd,uBus,oohAt,lanes,busy,floor,said_,mDuck,puffAt_];let vt=0;
     const mk=k=>(...q)=>oc[k](...q),fake={get currentTime(){return vt},sampleRate:rate,destination:oc.destination,state:'running'};for(const k of['createGain','createOscillator','createBiquadFilter','createBufferSource','createDelay'])fake[k]=mk(k);
-    try{a=fake;bus=show=uBus=null;oohAt=floor=puffAt_=0;busy={};said_=[];mDuck=null;const out=oc.createGain();out.gain.setValueAtTime(1,Math.max(0,len-.35));out.gain.linearRampToValueAtTime(0,len);out.connect(oc.destination);fake.destination=out;master=oc.createGain();master.gain.value=on?.9:0;master.connect(out);lanes={};
+    try{a=fake;bus=show=uBus=null;oohAt=floor=puffAt_=0;busy={};said_=[];mDuck=oc.createGain();const out=oc.createGain();out.gain.setValueAtTime(1,Math.max(0,len-.35));out.gain.linearRampToValueAtTime(0,len);out.connect(oc.destination);fake.destination=out;master=oc.createGain();master.gain.value=on?.9:0;master.connect(out);lanes={};
       const loop=(b,from,to,v)=>{const s=oc.createBufferSource(),g=oc.createGain();s.buffer=b;s.loop=true;s.loopStart=from;s.loopEnd=to;g.gain.setValueAtTime(v,0);s.connect(g);s.start(0,from);return g};
       if(bed?.buffer)loop(bed.buffer,.3,20.3,.10).connect(lane('crowd'));
-      if(mOn)['beat','tune'].forEach((k,i)=>{const b=th[cur]?.[k]?.buf,V=LV.show[i]*gain('music');if(!b)return;const v=loop(b,.4,.4+LOOP,V);if(quietTo>quietFrom){v.gain.setTargetAtTime(0,quietFrom,.05);v.gain.setTargetAtTime(V,quietTo,.35)}v.connect(out)});
+      if(mOn)['beat','tune'].forEach((k,i)=>{const b=th[cur]?.[k]?.buf,V=LV.show[i]*gain('music')*(TRIM[cur]||1);if(!b)return;const v=loop(b,.4,.4+LOOP,V);if(quietTo>quietFrom){v.gain.setTargetAtTime(0,quietFrom,.05);v.gain.setTargetAtTime(V,quietTo,.35)}v.connect(mDuck)});mDuck.connect(out);
       for(const[t,play]of L){vt=Math.max(0,t);try{play()}catch(e){console.warn(e)}}
     }finally{[a,master,bus,show,showEnd,uBus,oohAt,lanes,busy,floor,said_,mDuck,puffAt_]=was}
     return new Promise((y,n)=>{oc.oncomplete=e=>y(e.renderedBuffer);const p=oc.startRendering();p?.then?.(y,n)})},
   get dozing(){return a?.state==='suspended'},
   sleep(v){if(a)v?a.suspend?.():a.resume?.()},
   // starts a dance tune of so many seconds. quiet() ends it if you skip ahead
-  tune(k,secs){if(!a||!on||!TUNE[k])return;this.quiet();show=a.createGain();show.gain.value=.85;show.connect(lane('music'));showEnd=a.currentTime+secs+.2;bus=show;try{const q=AT['d_'+k]?'d_'+k:'t_'+k,n=AT[q]?.[1];if(n&&PACK.more.buf){for(let t=0;t<secs;t+=n)smp(q,{when:t,to:Math.min(n,secs-t+.1)});show.gain.setTargetAtTime(0,a.currentTime+secs-.12,.06)}else TUNE[k](Math.round(secs/BT))}finally{bus=null}},
+  tune(k,secs){if(!a||!on||!TUNE[k])return;this.quiet();show=a.createGain();show.gain.value=TUNEV;show.connect(lane('music'));showEnd=a.currentTime+secs+.2;bus=show;try{const q=AT['d_'+k]?'d_'+k:'t_'+k,n=AT[q]?.[1];if(n&&PACK.more.buf){for(let t=0;t<secs;t+=n)smp(q,{when:t,to:Math.min(n,secs-t+.1)});show.gain.setTargetAtTime(0,a.currentTime+secs-.12,.06);for(const o of said_)if(o.t+o.d>a.currentTime)hushTune(o.t,o.d)}else TUNE[k](Math.round(secs/BT))}finally{bus=null}},
   quiet(){if(show){const s=show;show=null;s.gain.setTargetAtTime(0,a.currentTime,.05);setTimeout(()=>s.disconnect(),500)}},
   // the faders. mix({music:40}) sets some of them, mix() reads them, and peaks() says how loud each one is right now for the little lights
   desk:DESK,NORMAL,mixer(o){if(o){vols={...o};if(a){for(const c in lanes)lanes[c].gain.setTargetAtTime(gain(c),a.currentTime,.02);mOut?.gain.setTargetAtTime(gain('music'),a.currentTime,.02)}}return Object.fromEntries(DESK.map(c=>[c,vols[c]??NORMAL]))},
