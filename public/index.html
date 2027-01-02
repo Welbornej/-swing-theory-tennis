@@ -1702,14 +1702,14 @@ function wake(){try{if(!a){if(navigator.audioSession)navigator.audioSession.type
    Everybody has their own, in three layers cut to the same length: beat (drums and bass), tune and heat (joins on big points and in long rallies).
    They all share one tempo and one clock, so when the lead changes the music swaps on the beat. All that's loaded is the two people on court */
 const SONGS=['chip','lobbo','nova','ace','hana','dasi'],STEM=['beat','tune','heat'],LOOP=32*4*60/124,HALF=2*60/124,
-  // how loud: beat, tune, heat, and how open it sounds. While the ball is live it's only drums and bass
-  LV={menu:[.20,.20,0,16000],live:[.150,0,0,16000],big:[.165,0,.10,16000],gap:[.165,.165,0,16000],biggap:[.17,.16,.07,16000],show:[.15,.12,0,16000],tense:[.05,0,0,700],off:[0,0,0,2600]};
+  // how loud: beat, tune, heat, and how open it sounds. The whole song plays all match long: a touch lower while the ball is live, fuller on big points, muffled but still there in match point slow motion
+  LV={menu:[.20,.20,0,16000],live:[.16,.14,0,16000],big:[.17,.145,.09,16000],gap:[.165,.165,0,16000],biggap:[.17,.165,.09,16000],show:[.15,.12,0,16000],tense:[.13,.115,0,1800],off:[0,0,0,2600]};
 // music and voices wait until the court is in, so they never slow down the first point
-let gate=typeof LAB!=='undefined'&&LAB,th={},cast=['chip'],cur='',nxt='chip',t0=0,swapAt=0,lvl='menu',long=0,said='',mOut=null,mFilt=null;
+let gate=typeof LAB!=='undefined'&&LAB,th={},cast=['chip'],cur='',nxt='chip',t0=0,swapAt=0,lvl='menu',long=0,said='',mOut=null,mFilt=null,mHit=null;
 const song=k=>SONGS.includes(k)?k:'chip';
 function songs(){if(!a||!mOn||!gate)return;for(const k of cast)if(!th[k]){const q=th[k]={};(async()=>{for(const s of STEM){const b=await dec(await grab(`m-${k}-${s}.mp3`),s==='heat'?24000:32000,s==='heat'?1:2);if(th[k]!==q)return;q[s]={buf:b};roll(k,s)}})().catch(()=>setTimeout(()=>{if(th[k]===q&&!q.beat)delete th[k]},15000))}else for(const s of STEM)roll(k,s)}
 // starts a layer in silence, in step with everything already going
-function roll(k,s){const q=th[k]?.[s];if(!q||q.src||!mOn||!a)return;if(!mOut){mOut=a.createGain();mOut.gain.value=gain('music');mFilt=a.createBiquadFilter();mFilt.type='lowpass';mFilt.frequency.value=16000;mFilt.Q.value=.3;mDuck=a.createGain();mFilt.connect(mDuck).connect(mOut).connect(a.destination);if(cap)mOut.connect(cap)}
+function roll(k,s){const q=th[k]?.[s];if(!q||q.src||!mOn||!a)return;if(!mOut){mOut=a.createGain();mOut.gain.value=gain('music');mFilt=a.createBiquadFilter();mFilt.type='lowpass';mFilt.frequency.value=16000;mFilt.Q.value=.3;mDuck=a.createGain();mHit=a.createGain();mFilt.connect(mDuck).connect(mHit).connect(mOut).connect(a.destination);if(cap)mOut.connect(cap)}
   if(!t0)t0=a.currentTime+.05;const w=Math.max(a.currentTime+.05,t0),b=a.createBufferSource(),g=a.createGain();b.buffer=q.buf;b.loop=true;b.loopStart=.4;b.loopEnd=.4+LOOP;g.gain.value=0;b.connect(g).connect(mFilt);b.start(w,.4+(w-t0)%LOOP);q.src=b;q.g=g;q.v=0;if(s==='beat')lead(nxt);said='';level(lvl)}
 // whose music it should be. It changes on the next strong beat, once it has arrived
 function lead(k){nxt=k=song(k);if(cur===k||!th[k]?.beat?.src)return;const n=a.currentTime+.03;swapAt=cur?t0+Math.ceil((n-t0)/HALF)*HALF:n;cur=k;said='';level(lvl);setTimeout(trim,4000)}
@@ -1738,6 +1738,8 @@ const FREE={g:1,G:1,h:1,x:1,falls:1,sleepy:1};let said_=[];
 // the soonest a line of d seconds may start, or -1 if that's too late
 const turn=(when,wait)=>{const t=a.currentTime+when,s=Math.max(t,floor?floor+.14:0);return s-t>wait?-1:s};
 // the music steps back a little while somebody talks
+// the song gives way for a blink as the ball is struck, so the racket stays on top of it
+const give=far=>{if(!mHit||mHit.context!==a)return;const t=a.currentTime;mHit.gain.cancelScheduledValues(t);mHit.gain.setTargetAtTime(far?.84:.68,t,.006);mHit.gain.setTargetAtTime(1,t+.1,.11)};
 const under=(t,d)=>{if(!mDuck||bus)return;mDuck.gain.setTargetAtTime(.55,t,.07);mDuck.gain.setTargetAtTime(1,t+d,.22)};
 // one player's line, and how many seconds from now until it's over (0 if it wasn't said). Nothing comes around again until the rest of that kind has had a turn. i picks a certain one
 function say(w,k,{v=.9,when=0,i=-1,wait=1}={}){const L=TK[w]?.[k],p=PACK['v-'+w];if(!L||!a||!on||deaf()||!canSay(w))return 0;const free=FREE[k],now=a.currentTime;let t=now+when;if(free){if(t<(busy[w]||0))return 0}else if((t=turn(Math.max(when,(busy[w]||0)-now),wait))<0)return 0;
@@ -1834,7 +1836,7 @@ return{wake,VO,
   peaks(){if(!a)return{};if(!meters){meters={};for(const c of DESK){const n=meters[c]=a.createAnalyser();n.fftSize=512;lane(c).connect(n)}}if(mOut&&!meters.on){mOut.connect(meters.music);meters.on=1}const d=new Uint8Array(512),r={};for(const c of DESK){meters[c].getByteTimeDomainData(d);let m=0;for(const v of d)m=Math.max(m,Math.abs(v-128));r[c]=m/128}return r},
   set(v){on=v;if(master)master.gain.value=v?.9:0},
   // o: s the spin, q how good it was (0 weak to 3 great), k the kind of shot, x where, far if he hit it, n great shots in a row
-  hit(o=1){if(typeof o==='number')o={s:'flat',q:o>1.5?3:2,far:o===1?1:0};const{s='flat',q=2,k='',x=0,far=0,n=0,mute=0}=o,v=(far?.40:.86)*(k==='serve'||k==='smash'?1.04:1);
+  hit(o=1){if(typeof o==='number')o={s:'flat',q:o>1.5?3:2,far:o===1?1:0};const{s='flat',q=2,k='',x=0,far=0,n=0,mute=0}=o,v=(far?.40:.86)*(k==='serve'||k==='smash'?1.04:1);if(!mute&&!bus)give(far);
     const w=q&&(k==='serve'||k==='smash'&&q>1||k==='drop'||k==='lob')?k:k==='volley'&&(q===1||q===2)?(s==='slice'?'vols':'volf'):s+q;
     if(!smp(w,{v,x,far})){const p=far?.95:1+q*.12;as('ball',()=>{tone(420*p,150,.42,.09);hiss(1900*p,.22,.002,.05,1.2)});return}
     if(w==='serve'&&s!=='flat')smp(s+'1',{v:v*.4,x,far});
@@ -2128,7 +2130,7 @@ const HUE={green:'purple',red:'black',Green:'Purple',Red:'Black'},hue=t=>st.cb?S
 const paint2=()=>{M.tint(st.cb);TONES[st.cb?1:0].forEach((c,i)=>TONE[i]=c)},recolor=()=>{st.cb=st.cb?0:1;paint2();if(g.k&&g.map&&mapOn())g.mapper=chart(g.k);save()};
 const key4=()=>`<span class="key4">${[[3,'Great shot'],[2,'Safe'],[1,'Risky'],[0,'Usually misses']].map(([i,t])=>`<span><i style="background:rgb(${M.TINT[i]})"></i>${t}</span>`).join('')}</span>`,cbBtn=()=>`<button class="quiet" data-cb="1">${st.cb?'Back to the usual colors':'Colors hard to tell apart?'}<small>${st.cb?'The map is set for color blindness':'Set the map for color blindness'}</small></button>`;
 const buzz=p=>{try{window.Native?Native.buzz(p):navigator.vibrate?.(p)}catch{}};
-const BUILD='2027-01-02d',LINK=location.origin+'/';
+const BUILD='2027-01-02e',LINK=location.origin+'/';
 const starsOf=id=>st.stars[id]|0,total=()=>TOUR.reduce((a,s)=>a+starsOf(s.id),0),need2=k=>BONUS.find(b=>b[1]===k)?.[0]||0;
 const has=k=>k==='chip'||k==='beach'||(k in CREW?starsOf(k)>0:TOUR.some(s=>s.ven===k)?starsOf(TOUR.find(s=>s.ven===k).id)>0:total()>=need2(k));
 const opened=i=>i===0||starsOf(TOUR[i].id)>0||starsOf(TOUR[i-1].id)>0,stop1=()=>TOUR.find((s,i)=>opened(i)&&!starsOf(s.id))||TOUR.reduce((a,b)=>starsOf(b.id)<starsOf(a.id)?b:a);
@@ -2690,7 +2692,7 @@ const onSide=matchMedia('(orientation:landscape) and (max-height:480px) and (poi
 const resting=()=>!!match&&!LAB&&!Rep.on&&!['home','final','result'].includes(g.phase),halted=()=>$('sheet').open&&resting();
 let heldAt='';
 function frame(n){requestAnimationFrame(frame);if(onSide.matches&&!LAB){last=n;return}if(halted()){last=n;if(heldAt!==sz){heldAt=sz;DT=RT=0;try{paint()}catch(e){console.error(e)}}return}heldAt=sz;const raw=n-last;let dt=Math.min(.05,raw/1000||0);last=n;RT=dt;if(StarCam.on&&!Rep.on)dt*=StarCam.speed(g);DT=dt;T+=dt;if(!P3())return;if(Rep.on){try{Rep.tick(dt,T);bad=0}catch(e){console.error(e);if(++bad>3){bad=0;Rep.stop()}}return}if(raw&&raw<400){const go=['in','out','fin'].includes(g.phase);if(go){msA=msA?lerp(msA,raw,.02):raw;msN++;if(raw>25)msL++}if(match&&(go||['intro','toss','aim','fault'].includes(g.phase)))World.pace(raw,!go)}step(dt);if(!Mixer.on){tunes();Snd.level(ph0())}try{paint();bad=0;if(poster>0&&!--poster)$('poster').classList.add('off')}catch(e){if(!bad++)console.error(e);if(bad===40)broken()}}
-// what the music does: drums and bass while the ball is live, the whole tune between points
+// what the music does: the whole song all match long, a little lower while the ball is live. The levels are LV in sound.js
 const ph0=()=>{const p=g.phase,big=set()&&match.big;return['home','final','result'].includes(p)?'menu':p==='fin'&&g.slow>.3?'tense':['in','out','fin','toss','aim','fault'].includes(p)?big?'big':'live':big?'biggap':'gap'};
 // whose soundtrack: whoever is ahead. A match opens with his, because you're the visitor, and level scores leave it with whoever had it. Everywhere else it's yours
 function tunes(){if(LAB||Rep.on)return;const m=match;let k=st.who;if(m&&set()&&g.phase!=='home'){const a=m.games||[0,0],b=m.pts||[0,0],d=(a[0]-a[1])*100+(m.over?0:b[0]-b[1]);if(d)m.lead=d>0?1:2;k=(m.lead??=2)===1?st.who:m.riv}if(k!==songNow)Snd.song(songNow=k);Snd.rally(['in','out','fin'].includes(g.phase)&&!lesson()?2*(g.log?.length||0):0)}
