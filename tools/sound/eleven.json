@@ -1,6 +1,9 @@
 {
  "chip": {
-  "voice": "A man in his late twenties, American, a California surfer and lifeguard. Bright, sunny tenor with a little rasp and a grin in every word. Lazy beach drawl, long stretched vowels, and sentences that float up at the end. Endlessly optimistic, goofy and friendly, and loud in a good way. Performed with big cartoon energy, like a lead in an animated family film. Clean, dry studio recording, no music, no background noise.",
+  "name": "Chip Chargewell",
+  "voices": [
+   "A man in his late twenties, American, a California surfer and lifeguard. Bright, sunny tenor with a little rasp and a grin in every word. Lazy beach drawl, long stretched vowels, and sentences that float up at the end. Endlessly optimistic, goofy and friendly, and loud in a good way. Performed with big cartoon energy, like a lead in an animated family film. Clean, dry studio recording, no music, no background noise."
+  ],
   "sample": "[excited] Yeeew! Aaalright, here we go! [laughs] Dude, I totally had that one. [effort grunt] Hah! [shouts] Riiiptide! [disappointed] Aww, maaan. Wipeout. [cheerful] It's all good, though. I'm coming to the net anyway.",
   "lines": {
    "go": [
@@ -54,7 +57,10 @@
   }
  },
  "lobbo": {
-  "voice": "A man of about fifty, Italian. Low, warm, round baritone with a rich and musical Italian accent and softly rolled r sounds. Unhurried, charming and theatrical, a natural host who flirts with the whole room and is very proud of his hair. Smooth comic timing, affectionate and never mocking. Performed with big cartoon energy, like a lead in an animated family film. Clean, dry studio recording, no music, no background noise.",
+  "name": "Lobbo Topspinelli",
+  "voices": [
+   "A man of about fifty, Italian. Low, warm, round baritone with a rich and musical Italian accent and softly rolled r sounds. Unhurried, charming and theatrical, a natural host who flirts with the whole room and is very proud of his hair. Smooth comic timing, affectionate and never mocking. Performed with big cartoon energy, like a lead in an animated family film. Clean, dry studio recording, no music, no background noise."
+  ],
   "sample": "[warmly] Ahhh, buonasera! Prego, prego. [effort grunt] Op-la! [chuckles] Ohh, bellissimo. [dramatic] Mamma mia, my hair! [singing] To the moooon! [satisfied] You see? No hurry. The ball, she always comes back to Lobbo.",
   "lines": {
    "go": [
@@ -108,7 +114,10 @@
   }
  },
  "nova": {
-  "voice": "A woman in her mid twenties, American, a pop star on a stadium tour. Bright, glossy and powerful voice with crisp consonants and a half-sung delivery. Confident, glamorous, playful and a little bit of a diva. She always sounds like the spotlight just found her. Performed with big cartoon energy, like a lead in an animated family film. Clean, dry studio recording, no music, no background noise.",
+  "name": "Nova Encore",
+  "voices": [
+   "A woman in her mid twenties, American, a pop star on a stadium tour. Bright, glossy and powerful voice with crisp consonants and a half-sung delivery. Confident, glamorous, playful and a little bit of a diva. She always sounds like the spotlight just found her. Performed with big cartoon energy, like a lead in an animated family film. Clean, dry studio recording, no music, no background noise."
+  ],
   "sample": "[projecting] Hellooo, everybody! One, two... check, check! [effort grunt] Hah! [singing] Encooore! [laughs] Oh my gosh, thank you, goodnight! [annoyed] Ugh, seriously? Cut the music. [playful] Okay, okay. One more time, from the cheap seats.",
   "lines": {
    "go": [
@@ -162,7 +171,10 @@
   }
  },
  "ace": {
-  "voice": "A man in his early twenties, Swedish. Light, soft, slightly high tenor with a gentle sing-song Swedish accent. Careful and precise, then suddenly overjoyed. A wide-eyed young inventor who finds everything wonderful, including his own failures. Sweet, curious and a little breathless. Performed with big cartoon energy, like a lead in an animated family film. Clean, dry studio recording, no music, no background noise.",
+  "name": "Ace Launchpad",
+  "voices": [
+   "A man in his early twenties, Swedish. Light, soft, slightly high tenor with a gentle sing-song Swedish accent. Careful and precise, then suddenly overjoyed. A wide-eyed young inventor who finds everything wonderful, including his own failures. Sweet, curious and a little breathless. Performed with big cartoon energy, like a lead in an animated family film. Clean, dry studio recording, no music, no background noise."
+  ],
   "sample": "[whispers] Tre, två, ett... [excited] hej! Okay, okay, systems good. [effort grunt] Hopp! [shouts] Lift-off! [amazed] It worked? It worked! [giggles] Oj, oj, oj... something is on fire. [thoughtful] Hmm. Interesting. Back to the notebook.",
   "lines": {
    "go": [
@@ -216,8 +228,13 @@
   }
  },
  "hana": {
-  "voice": "A Japanese woman, twenty-four years old, speaking English with a light, natural Japanese accent. Very soft, airy and low in volume, close to a whisper, with an even, unhurried rhythm. Shy, polite and dry-humored, calm on the surface, with rare bursts of surprising power. A grown woman, gentle and clear. Performed with big cartoon energy, like a lead in an animated family film. Clean, dry studio recording, no music, no background noise.",
-  "sample": "[shyly] えっと... hi. [softly] うん。 Okay. [sudden powerful shout] えいっ! [embarrassed] Ah. Sorry. Sorry, sorry. [whispers] Echo... echo... echo. [quiet laugh] ふふふ。 [calm] Please hit hard. I like hard. Soft ones make me think.",
+  "name": "Miko Rally",
+  "voices": [
+   "A Japanese woman in her mid twenties speaking English with a light, natural Japanese accent. Wholesome, innocent, fun and friendly. Clean, clear, fully voiced tone with bright, crisp speech at a normal talking volume. Never breathy, whispery or sultry. Small, sweet, clear voice. Careful and respectful, with little polite pauses, then honest delight when something goes well. Shy the way a new student is on the first day. Performed with big cartoon energy, like a lead in an animated family film. Clean, dry studio recording, no music, no background noise.",
+   "A Japanese woman in her mid twenties speaking English with a light, natural Japanese accent. Wholesome, innocent, fun and friendly. Clean, clear, fully voiced tone with bright, crisp speech at a normal talking volume. Never breathy, whispery or sultry. Cheerful, bouncy voice, a little higher and quicker. Giggles easily, gets flustered, apologizes a lot and is clearly having the best day of her life. Playful and silly. Performed with big cartoon energy, like a lead in an animated family film. Clean, dry studio recording, no music, no background noise.",
+   "A Japanese woman in her mid twenties speaking English with a light, natural Japanese accent. Wholesome, innocent, fun and friendly. Clean, clear, fully voiced tone with bright, crisp speech at a normal talking volume. Never breathy, whispery or sultry. Slightly lower, plain and crisp voice. Very earnest, very polite and completely serious, which makes her funny by accident. Calm and steady, with a sudden proud smile. Performed with big cartoon energy, like a lead in an animated family film. Clean, dry studio recording, no music, no background noise."
+  ],
+  "sample": "[shy, polite] えっと... hello! I'm Miko Rally. Nice to meet you! [sudden mighty shout] えいっ! [flustered] Oh! Sorry! Are you okay? [giggles] ふふっ! [cheerful] That was fun. One more game, please?",
   "lines": {
    "go": [
     "[very shy] えっと... hi.",
@@ -238,13 +255,13 @@
     "[sudden huge shout] やああっ!"
    ],
    "x": [
-    "[whispers, fading] Echo... echo... echo...",
+    "[playful, calling down a tunnel, softer each time] Echo! Echo! Echo!",
     "[calm, spooky] コン、コン。"
    ],
    "w": [
     "[surprised, then embarrassed] あっ! ...あ。",
     "[small happy yes] うん!",
-    "[quiet squeal] いいいーっ!",
+    "[happy little cheer] やったー!",
     "[sincere] Sorry!"
    ],
    "h": [
@@ -255,27 +272,32 @@
     "[flat, small] あ。",
     "[quiet groan] うーん...",
     "[apologizing faster and faster] Sorry. Sorry, sorry.",
-    "[long airy sigh] はあ..."
+    "[small disappointed sigh] あーあ。"
    ],
    "m": [
     "[curious, then agreeing] うん? うん。",
-    "[whispering to a cat] ねえ、ねえ、ねえ。",
+    "[calling a cat, friendly] ねえ、ねえ、ねえ!",
     "[humming a tune] Mm-mm-mm-mm.",
     "[hesitating] あ... えっと... うん。"
    ],
    "p": [
-    "[tiny quick breaths] はっ... はっ... はっ...",
-    "[out of breath, quiet] はあ... okay."
+    "[puffing like a tired cartoon runner] ふう、ふう、ふう!",
+    "[catching her breath, cheerful] ふう! Okay!"
    ]
   }
  },
  "dasi": {
-  "voice": "A Korean woman, twenty-three years old, speaking English with a light, natural Korean accent. Bright, crisp and quick, with bouncy, even rhythm and a lift at the end of each phrase. A tireless pop performer with endless warmth and energy, always counting the beat. A grown woman, polished and cheerful. Performed with big cartoon energy, like a lead in an animated family film. Clean, dry studio recording, no music, no background noise.",
-  "sample": "[bright] Hello, hello, hello! Five, six, seven, eight! [effort grunt] 으쌰! [excited] 아싸! 대박! Let's goooo! [groans] 아이고... [determined] 다시. Again. [laughs] I have only rehearsed this nine thousand times. From the top!",
+  "name": "Kay Popp",
+  "voices": [
+   "A Korean woman in her mid twenties from Seoul who speaks English as a second language with a strong, unmistakable Korean accent: Korean rhythm, every syllable given equal weight, Korean vowels and consonants in every English word. A tireless, good-hearted K-pop performer. High, bright, bouncy voice with a huge smile in it. Bubbly and sparkling, the one who greets every fan by name. Performed with big cartoon energy, like a lead in an animated family film. Clean, dry studio recording, no music, no background noise.",
+   "A Korean woman in her mid twenties from Seoul who speaks English as a second language with a strong, unmistakable Korean accent: Korean rhythm, every syllable given equal weight, Korean vowels and consonants in every English word. A tireless, good-hearted K-pop performer. Lower, warm, rich voice. The confident leader of the group: cool, steady and a little bossy, like a favorite big sister. Performed with big cartoon energy, like a lead in an animated family film. Clean, dry studio recording, no music, no background noise.",
+   "A Korean woman in her mid twenties from Seoul who speaks English as a second language with a strong, unmistakable Korean accent: Korean rhythm, every syllable given equal weight, Korean vowels and consonants in every English word. A tireless, good-hearted K-pop performer. Crisp, punchy, slightly nasal voice, very fast. Cheeky and mischievous, the comedian of the group, always about to laugh. Performed with big cartoon energy, like a lead in an animated family film. Clean, dry studio recording, no music, no background noise."
+  ],
+  "sample": "[bright] Hello, hello! I am Kay Popp! [counting the beat] Five, six, seven, eight! [effort grunt] 으쌰! [thrilled] 아싸! 대박! [groans] 아이고... [determined] One more time. I practice this nine thousand times!",
   "lines": {
    "go": [
-    "[bright idol greeting] Hello, hello, hello!",
-    "[counting in a band] Five, six, seven, eight!"
+    "[strong Korean accent] [bright idol greeting] Hello, hello, hello!",
+    "[strong Korean accent] [counting in a band] Five, six, seven, eight!"
    ],
    "g": [
     "[short sharp effort] 하!",
@@ -292,23 +314,23 @@
     "[huge effort yell] 으쌰!"
    ],
    "x": [
-    "[shouting, big smile] From the TOP!",
-    "[building to a shout] 다시, 다시, 다시!"
+    "[strong Korean accent] [shouting, big smile] From the TOP!",
+    "[building to a shout] 한 번 더, 한 번 더, 한 번 더!"
    ],
    "w": [
     "[thrilled] 아싸!",
     "[amazed] 와아!",
     "[thrilled] 대박!",
-    "[cheering] Let’s goooo!"
+    "[strong Korean accent] [cheering] Let’s goooo!"
    ],
    "h": [
     "[bubbly laugh] 아하하하하!",
     "[laughing too hard to talk] 히히, 잠깐, 잠깐!"
    ],
    "l": [
-    "[groans, then resets] 아이고! ...다시.",
+    "[groans, then resets] 아이고! ...괜찮아!",
     "[pouting] 아니, 아니, 아니.",
-    "[pulling herself together] Okay. Okay, okay, okay.",
+    "[strong Korean accent] [pulling herself together] Okay. Okay, okay, okay.",
     "[frustrated, teeth closed] 으으으!"
    ],
    "m": [
@@ -319,7 +341,7 @@
    ],
    "p": [
     "[quick breaths in pairs] 하하, 하하...",
-    "[out of breath, thrilled] 휴... 하나 더, 하나 더."
+    "[out of breath, thrilled] 휴... 한 번 더, 한 번 더!"
    ]
   }
  },

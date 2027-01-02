@@ -33,23 +33,24 @@ def save(p,b):os.makedirs(os.path.dirname(f'{O}/{p}'),exist_ok=True);open(f'{O}/
 def load(p,d):
     try:return json.load(open(f'{O}/{p}'))
     except FileNotFoundError:return d
-def design(who):
+def design(who):   # each description gives three takes of one person, so a player with three descriptions has nine: 1 to 3 are the first person, and so on
     for w in who:
-        v=V[w];tag=hashlib.sha256((v['voice']+v['sample']).encode()).hexdigest()[:8];D=load('design.json',{})
-        if D.get(w,{}).get('tag')==tag:print(' ',w,'already has three');continue
-        spend(len(v['sample']))
-        try:r=call('POST','/v1/text-to-voice/design?output_format=mp3_44100_128',{'voice_description':v['voice'],'text':v['sample'],'model_id':'eleven_ttv_v4','guidance_scale':5,'seed':v.get('seed',7)})
-        except No as e:print('  NOT done:',w,'|',e);continue
+        v=V[w];D=load('design.json',{});old=D.get(w,{});tag=hashlib.sha256((v['voices'][0]+v['sample']).encode() if len(v['voices'])==1 else json.dumps([v['voices'],v['sample']]).encode()).hexdigest()[:8]
+        if old.get('tag')==tag:print(' ',v['name'],'already done');continue
         L=[]
-        for i,p in enumerate(r['previews']):save(f'design/{w}-{i+1}.mp3',base64.b64decode(p['audio_base_64']));L.append({'id':p['generated_voice_id'],'secs':round(p.get('duration_secs') or 0,1)})
-        D[w]={'tag':tag,'previews':L};save('design.json',json.dumps(D,indent=1).encode());print('  done:',w,len(L),'voices',[q['secs'] for q in L],'seconds')
+        for d,x in enumerate(v['voices']):
+            spend(len(v['sample']))
+            try:r=call('POST','/v1/text-to-voice/design?output_format=mp3_44100_128',{'voice_description':x,'text':v['sample'],'model_id':'eleven_ttv_v4','guidance_scale':5 if len(v['voices'])==1 else 7,'seed':7+d})
+            except No as e:print('  NOT done:',v['name'],d+1,'|',e);L=[];break
+            for p in r['previews']:save(f'design/{tag}/{w}-{len(L)+1}.mp3',base64.b64decode(p['audio_base_64']));L.append({'id':p['generated_voice_id'],'secs':round(p.get('duration_secs') or 0,1),'person':d+1})
+        if L:D[w]={'tag':tag,'previews':L};save('design.json',json.dumps(D,indent=1).encode());print('  done:',v['name'],len(L),'voices',[q['secs'] for q in L],'seconds')
 def make(who):
     P=json.load(open(H+'/picks.json')) if os.path.exists(H+'/picks.json') else {};S=load('voices.json',{});D=load('design.json',{})
     for w in who:
         if w not in P:print('  no voice chosen yet:',w);continue
         g=D[w]['previews'][P[w]-1]['id']
         if S.get(w,{}).get('from')!=g:
-            try:S[w]={'from':g,'id':call('POST','/v1/text-to-voice',{'voice_name':f'Swing Theory {w}','voice_description':V[w]['voice'],'generated_voice_id':g})['voice_id']};save('voices.json',json.dumps(S).encode())
+            try:S[w]={'from':g,'id':call('POST','/v1/text-to-voice',{'voice_name':f"{V[w]['name']} (Swing Theory)",'voice_description':V[w]['voices'][(P[w]-1)//3 if len(V[w]['voices'])>1 else 0],'generated_voice_id':g})['voice_id']};save('voices.json',json.dumps(S).encode())
             except No as e:print('  NOT saved:',w,'|',e);continue
         M=load('made.json',{});n=c=bad=0
         for k,L in list(V[w]['lines'].items())+[(f'all-{k}',L) for k,L in V['all']['lines'].items()]:
