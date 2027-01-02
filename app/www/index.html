@@ -53,7 +53,7 @@ main{max-width:1280px;margin:auto;display:grid;grid-template-columns:minmax(0,1f
 /* on the break screen: the score on the left, the replay buttons on the right */
 .hd{display:flex;align-items:flex-end;justify-content:space-between;gap:10px}.rvb{display:flex;gap:7px;flex:none}.rvb button{min-height:44px;padding:4px 13px 4px 9px;display:flex;align-items:center;gap:5px;font-size:17px;border-radius:22px;background:#10264a;color:#fff;box-shadow:none}.rvb svg{width:20px;height:20px}@media(max-width:350px){.rvb button{font-size:0;gap:0;padding:4px 11px}.rvb svg{width:22px;height:22px}}
 #call.soft{animation:soft .24s ease-out}@keyframes soft{from{transform:translateY(10px);opacity:0}}
-#intro{position:fixed;inset:0;z-index:95;background:#06091a;overflow:hidden;touch-action:none;cursor:pointer;-webkit-tap-highlight-color:transparent}#intro .film,#intro video{position:absolute;inset:0;width:100%;height:100%}#intro .film{background:#06091a}#intro video{object-fit:cover}#intro p{position:absolute;left:0;right:0;bottom:calc(16px + env(safe-area-inset-bottom));margin:0;text-align:center;font:600 15px/1 Figtree,system-ui,sans-serif;color:#fff;text-shadow:0 1px 6px #06091a;opacity:0;transition:opacity .5s}#intro p.on{opacity:.75}
+#intro{position:fixed;inset:0;z-index:95;background:#06091a;overflow:hidden;touch-action:none;cursor:pointer;-webkit-tap-highlight-color:transparent}#intro .film,#intro video,#intro canvas{position:absolute;inset:0;width:100%;height:100%}#intro .film{background:#06091a}#intro video,#intro canvas{object-fit:cover}#intro .ball{position:absolute;left:50%;top:50%;width:26px;height:26px;margin:-13px;border-radius:50%;background:radial-gradient(circle at 36% 30%,#f6ff8a,#dff02e 45%,#a9bd17);opacity:0;animation:wait .84s cubic-bezier(.3,0,.7,1) .5s infinite alternate}@keyframes wait{0%{opacity:.95;transform:translateY(16px) scale(1.08,.92)}100%{opacity:.95;transform:translateY(-34px)}}#intro p{position:absolute;left:0;right:0;bottom:calc(16px + env(safe-area-inset-bottom));margin:0;text-align:center;font:600 15px/1 Figtree,system-ui,sans-serif;color:#fff;text-shadow:0 1px 6px #06091a;opacity:0;transition:opacity .5s}#intro p.on{opacity:.75}
 #logo{inset:clamp(8px,2.4vh,22px) 0 auto}#logo,.logoT{position:absolute;text-align:center;pointer-events:none;font:400 clamp(40px,min(16vw,7.7vh),96px)/.86 "Passion One","Arial Narrow",sans-serif;color:#fff;-webkit-text-stroke:.15em #10264a;paint-order:stroke fill;text-shadow:0 .07em 0 #10264a}body:not([data-ph=home]) #logo{display:none}body[data-ph=home] #title{visibility:hidden}
 #sig{position:absolute;left:10px;bottom:20px;z-index:2;width:58px;height:58px;min-height:0;padding:0;border-radius:50%;background:conic-gradient(var(--c) calc(var(--v)*360deg),rgba(13,24,54,.62) 0);display:grid;place-items:center;touch-action:manipulation;box-shadow:0 0 0 2px rgba(255,255,255,.4)}#sig::before{content:"";position:absolute;inset:6px;border-radius:50%;background:#0d1836}#sig svg{position:relative;width:27px;height:27px;fill:rgba(255,255,255,.38)}#sig span{position:absolute;left:50%;bottom:calc(100% + 6px);transform:translateX(-50%);white-space:nowrap;font:400 17px/1 "Passion One","Arial Narrow",sans-serif;-webkit-text-stroke:.28em #0d1836;paint-order:stroke fill}#sig span:not(:empty){left:0;transform:none}#sig.full{box-shadow:0 0 0 2px #fff}#sig.sgo{animation:glow 1s ease-in-out infinite alternate}#sig.full svg{fill:var(--c)}#sig.armed::before{background:var(--c)}#sig.armed svg{fill:#0d1836}@keyframes glow{from{box-shadow:0 0 0 2px rgba(255,255,255,.7)}to{box-shadow:0 0 0 2px #fff,0 0 18px 8px var(--c);transform:scale(1.07)}}
 #repB{position:absolute;z-index:3;left:0;right:0;bottom:10px;display:flex;justify-content:center;gap:9px}#repB button{min-height:44px;padding:4px 15px 4px 10px;display:flex;align-items:center;gap:6px;font-size:19px;background:rgba(13,24,54,.86);border-radius:22px;box-shadow:0 0 0 2px rgba(255,255,255,.55)}#repB svg{width:22px;height:22px}.go:disabled{opacity:.72;cursor:default}#sig.kept{filter:grayscale(.8)}.two.three{grid-template-columns:repeat(3,minmax(0,1fr))}.two.three .quiet{font-size:18px;padding:8px 6px}video.out{padding:0;max-height:62vh}
@@ -1850,6 +1850,10 @@ return{wake,VO,
   // back from the background the phone sometimes says no the first time, so it keeps asking for a few seconds
   sleep(v){if(!a)return;clearTimeout(nudge_);if(v)return a.suspend?.();let n=0;const go=()=>{if(a.state==='running'||document.hidden)return;a.resume?.()?.catch?.(()=>{});if(n++<12)nudge_=setTimeout(go,120+90*n)};go()},
   // while the opening film plays the game itself keeps quiet. secs is how long it takes to come back up
+  // the opening film has its own sound, which goes straight out while the game is silent. start(clock) waits until the phone lets sound through, and joins in where the film is by then
+  get awake(){return a?.state==='running'},
+  film(b){wake();if(!a)return Promise.resolve(null);return dec(b,44100,2).then(buf=>{let s=null,g=null,live=0;const stop=(secs=.1)=>{live++;if(s){const q=s,t=a.currentTime;g.gain.setValueAtTime(1,t);g.gain.linearRampToValueAtTime(0,t+secs);setTimeout(()=>{try{q.stop()}catch{}},secs*1000+60);s=null}};
+    return{stop,start(at){stop(.02);const me=live,go=()=>{if(me!==live)return;if(a.state!=='running'){a.resume?.()?.catch?.(()=>{});return setTimeout(go,50)}const t=at();if(t>buf.duration-.3)return;s=a.createBufferSource();s.buffer=buf;g=a.createGain();s.connect(g).connect(a.destination);s.start(a.currentTime+.01,t+.01)};go()}}})},
   veil(v,secs=.8){veil=v?0:1;if(!a)return;const t=a.currentTime;for(const[g,x]of[[master,on?.9:0],[mOut,gain('music')]])if(g){g.gain.cancelScheduledValues(t);if(v)g.gain.setValueAtTime(0,t);else{g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(x,t+secs)}}},
   // starts a dance tune of so many seconds. quiet() ends it if you skip ahead
   tune(k,secs){if(!a||!on||!TUNE[k])return;this.quiet();show=a.createGain();show.gain.value=TUNEV;show.connect(lane('music'));showEnd=a.currentTime+secs+.2;bus=show;try{const q=AT['d_'+k]?'d_'+k:'t_'+k,n=AT[q]?.[1];if(n&&PACK.more.buf){for(let t=0;t<secs;t+=n)smp(q,{when:t,to:Math.min(n,secs-t+.1)});show.gain.setTargetAtTime(0,a.currentTime+secs-.12,.06);for(const o of said_)if(o.t+o.d>a.currentTime)hushTune(o.t,o.d)}else TUNE[k](Math.round(secs/BT))}finally{bus=null}},
@@ -2117,38 +2121,90 @@ function Replay(H){
 <script>
 /* ---------- the promo when the app opens ----------
    Ten short films in the style of a TV promo before a big match (app/intro, made in tools/intro). One plays when the iPhone app starts fresh, or when it comes back after half an hour away.
-   Come back sooner than that and you're right where you left off. The film covers the court while it loads, and ends on the name of the game, which flies to its place on the home screen.
-   A tap skips it. Not on the website: a browser won't play sound before the first tap */
+   Come back sooner than that and you're right where you left off. The film waits for the court to load behind it, and ends on the name of the game, which flies to its place on the home screen.
+   A tap skips it. Not on the website: a browser won't play sound before the first tap.
+   The first version used an ordinary video on the page. It played on Apple's simulator and never showed on a real iPhone. So the pictures now come straight from the phone's own decoder (the half of
+   WebCodecs that saved replays don't use) onto a canvas, and the sound goes out the way the game's does. An ordinary video is what's left if a phone has no such decoder. Intro.note says how it went, and it's saved with the phone's details */
 const Intro=(()=>{
 const ALL=['night','beach','rocket','sorry','again','clay','quiet','point','world','six'],BEAT=60/124,NAME=12*BEAT,OUT=14.3*BEAT,AWAY=30*60e3,$=i=>document.getElementById(i),B=$('intro');
-let on=false,wait=[],left=0,quiet=()=>false,end=()=>{};
+let on=false,wait=[],left=0,quiet=()=>false,end=()=>{},turn=()=>{},courtIn=false,court=[],cover=false,note=null;
 // every film comes up once before any of them comes back
-function next(){let L=[];try{L=JSON.parse(localStorage.promos||'[]').filter(n=>ALL.includes(n))}catch{}const last=L.last;if(!L.length){L=[...ALL];for(let i=L.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[L[i],L[j]]=[L[j],L[i]]}let w='';try{w=localStorage.promoWas}catch{}if(L[L.length-1]===w)L.unshift(L.pop())}const n=L.pop();try{localStorage.promos=JSON.stringify(L);localStorage.promoWas=n}catch{}return n}
-// the app hands over its own files without a length, and a video won't start from that, so it's read whole first
-const get=async f=>{for(const o of[{},{headers:{Range:'bytes=0-'}}])try{const b=await(await fetch(f,o)).arrayBuffer();if(b.byteLength>1e5)return URL.createObjectURL(new Blob([b],{type:'video/mp4'}))}catch{}throw Error(f)};
+function next(){let L=[];try{L=JSON.parse(localStorage.promos||'[]').filter(n=>ALL.includes(n))}catch{}if(!L.length){L=[...ALL];for(let i=L.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[L[i],L[j]]=[L[j],L[i]]}let w='';try{w=localStorage.promoWas}catch{}if(L[L.length-1]===w)L.unshift(L.pop())}const n=L.pop();try{localStorage.promos=JSON.stringify(L);localStorage.promoWas=n}catch{}return n}
+// the app hands over its own files without a status (0, not 200), so what counts is whether the file is really there
+const get=async(f,least)=>{for(const o of[{},{headers:{Range:'bytes=0-'}}])try{const b=await(await fetch(f,o)).arrayBuffer();if(b.byteLength>least)return b}catch{}throw Error('no file '+f)},
+  nap=ms=>new Promise(y=>setTimeout(y,ms)),within=(p,ms,what)=>{let t;return Promise.race([p,new Promise((_,n)=>{t=setTimeout(()=>n(Error(what)),ms)})]).finally(()=>clearTimeout(t))};
 const able=()=>!!window.Native&&!location.hash&&!matchMedia('(prefers-reduced-motion:reduce)').matches&&!window.early;
+// takes an mp4 apart: where each picture sits in the file, when it's shown, and what the decoder has to know first
+function apart(buf){
+  const d=new DataView(buf),u=new Uint8Array(buf),kids=(a,b)=>{const L=[];while(a+8<=b){const n=d.getUint32(a);if(n<8)break;L.push([String.fromCharCode(u[a+4],u[a+5],u[a+6],u[a+7]),a+8,a+n]);a+=n}return L},
+    find=(r,...p)=>{for(const k of p){r=r&&kids(r[1],r[2]).find(x=>x[0]===k)}return r},moov=find([0,0,buf.byteLength],'moov'),
+    tr=kids(moov[1],moov[2]).find(t=>{const h=t[0]==='trak'&&find(t,'mdia','hdlr');return h&&d.getUint32(h[1]+8)===0x76696465}),
+    stbl=find(tr,'mdia','minf','stbl'),box=k=>find(stbl,k),I=(k,i)=>d.getUint32(box(k)[1]+i),scale=d.getUint32(find(tr,'mdia','mdhd')[1]+12),
+    entry=kids(box('stsd')[1]+8,box('stsd')[2])[0],avcC=kids(entry[1]+78,entry[2]).find(x=>x[0]==='avcC'),el=find(tr,'edts','elst'),shift=el?Math.max(0,d.getInt32(el[1]+12)):0,
+    n=I('stsz',8),L=[];
+  for(let i=0;i<n;i++)L.push({size:I('stsz',4)||I('stsz',12+i*4),key:false});
+  // which chunk each one is in, and how far along
+  const C=I('stsc',4),chunks=I('stco',4);let s=0;for(let c=0,q=0;c<chunks;c++){while(q+1<C&&I('stsc',8+(q+1)*12)<=c+1)q++;let at=I('stco',8+c*4);for(let k=I('stsc',12+q*12);k-->0&&s<n;s++){L[s].at=at;at+=L[s].size}}
+  let t=0;s=0;for(let i=0;i<I('stts',4);i++)for(let k=I('stts',8+i*8);k-->0&&s<n;s++){L[s].ts=t;t+=I('stts',12+i*8)}
+  if(box('ctts')){s=0;for(let i=0;i<I('ctts',4);i++)for(let k=I('ctts',8+i*8);k-->0&&s<n;s++)L[s].ts+=d.getInt32(box('ctts')[1]+12+i*8)}
+  if(box('stss'))for(let i=0;i<I('stss',4);i++)L[I('stss',8+i*4)-1].key=true;else for(const q of L)q.key=true;
+  const h=i=>u[avcC[1]+i].toString(16).padStart(2,'0');
+  return{w:d.getUint16(entry[1]+24),h:d.getUint16(entry[1]+26),codec:'avc1.'+h(1)+h(2)+h(3),description:u.slice(avcC[1],avcC[2]),len:t/scale,L:L.map(q=>({type:q.key?'key':'delta',timestamp:Math.round((q.ts-shift)*1e6/scale),data:u.subarray(q.at,q.at+q.size)}))}}
+// the film as pictures on a canvas. Only a few are kept ready at a time, because each one takes two megabytes
+async function reel(buf){
+  if(!window.VideoDecoder)throw Error('no decoder');const m=apart(buf),base={codec:m.codec,codedWidth:m.w,codedHeight:m.h,description:m.description};let conf=null;
+  for(const o of[{},{hardwareAcceleration:'prefer-software'}]){try{if((await within(VideoDecoder.isConfigSupported({...base,...o}),900,'slow answer')).supported){conf={...base,...o};break}}catch{}}if(!conf)throw Error('cannot decode '+m.codec);
+  const c=document.createElement('canvas');c.width=m.w;c.height=m.h;const x=c.getContext('2d',{alpha:false}),Q=[];let v=null,i=0,out=0,bad=null,last=-1,drawn=0,dead=false,flushed=false;
+  const pump=()=>{if(dead||bad||v.state!=='configured')return;try{while(i<m.L.length&&Q.length<6&&i-out<9)v.decode(new EncodedVideoChunk(m.L[i++]));if(i>=m.L.length&&!flushed){flushed=true;v.flush().catch(()=>{})}}catch(e){bad=e}};
+  v=new VideoDecoder({output(f){out++;if(dead)return f.close();Q.push(f);Q.sort((a,b)=>a.timestamp-b.timestamp);pump()},error(e){bad=e}});v.configure(conf);pump();
+  const P={how:'canvas',el:c,len:m.len,get bad(){return bad},get drawn(){return drawn},
+    draw(t){const u=t*1e6+2e3;while(Q.length>1&&Q[1].timestamp<=u)Q.shift().close();const f=Q[0];if(f&&f.timestamp!==last&&(f.timestamp<=u||last<0)){last=f.timestamp;x.drawImage(f,0,0,m.w,m.h);drawn++}pump()},
+    stop(){dead=true;for(const f of Q)f.close();Q.length=0;try{if(v.state!=='closed')v.close()}catch{}}};
+  const t0=performance.now();while(!Q.length){if(bad){P.stop();throw Error('decoder: '+(bad.message||bad))}if(performance.now()-t0>2200){P.stop();throw Error('decoder says nothing')}await nap(15)}P.draw(0);return P}
+// an ordinary video, for a phone without a decoder. It keeps its own time and has its own sound
+async function plain(src,mute){
+  const v=document.createElement('video');for(const k of['playsinline','webkit-playsinline','disablepictureinpicture','disableremoteplayback'])v.setAttribute(k,'');v.preload='auto';v.muted=mute;v.src=src;B.querySelector('.film').append(v);
+  try{await within(v.play().catch(()=>{v.muted=true;return v.play()}),2600,'video says nothing')}catch(e){v.remove();throw e}
+  return{how:'video',el:v,own:true,get len(){return v.duration||8},get t(){return v.currentTime},get over(){return v.ended},get drawn(){return Math.round(v.currentTime*30)},draw(){},pause(){v.pause()},go(){v.play().catch(()=>{})},hush(){v.muted=true},stop(){v.pause();v.removeAttribute('src');v.load()}}}
 function play(name=next()){
-  if(on)return;on=true;B.hidden=false;B.innerHTML='<div class="film"><video playsinline webkit-playsinline disablepictureinpicture disableremoteplayback preload="auto"></video></div><p>Tap to skip</p>';B.setAttribute('role','button');B.setAttribute('aria-label','Opening film. Tap to skip');
-  const film=B.firstChild,v=film.firstChild,logo=$('logo'),home=()=>logo&&logo.getClientRects().length>0;let url='',title=null,big='',done=false,was=0,idle=0,raf=0;
-  if(navigator.audioSession)try{navigator.audioSession.type='ambient'}catch{}
-  Snd.veil(true);v.muted=quiet();
+  if(on)return;on=true;cover=false;note={name,how:'none'};B.hidden=false;B.innerHTML='<div class="film"></div><i class="ball"></i><p>Tap to skip</p>';B.setAttribute('role','button');B.setAttribute('aria-label','Opening film. Tap to skip');
+  const film=B.firstChild,logo=$('logo'),home=()=>logo&&logo.getClientRects().length>0,born=performance.now();let P=null,snd=null,T0=0,off=0,title=null,big='',done=false,was=0,idle=0,seen=0,raf=0,worst=0,url='';
+  Snd.veil(true);const clock=()=>P?.own?P.t:off?off:T0?Math.max(0,(performance.now()-T0)/1000):0,say=(k,v)=>{note[k]=v};
   // the name of the game: laid exactly over the one on the home screen, and only drawn bigger and further down. So at the end it just goes home
   const name_=()=>{if(title||!home())return;const r=logo.getBoundingClientRect();title=logo.cloneNode(true);title.removeAttribute('id');title.className='logoT';Object.assign(title.style,{left:r.left+'px',top:r.top+'px',width:r.width+'px',fontSize:getComputedStyle(logo).fontSize});B.append(title);logo.style.opacity=0;
     const q=document.createRange();q.selectNodeContents(title);const w=q.getBoundingClientRect().width||200,s=Math.min(2,innerWidth*.88/w),y=innerHeight*.215-(r.top+r.height/2);big=`translateY(${y}px) scale(${s})`;
     title.animate([{transform:`translateY(${y}px) scale(${s*1.9})`,opacity:0},{transform:big,opacity:1}],{duration:170,easing:'cubic-bezier(.2,.8,.3,1)'});title.style.transform=big};
-  // a film that hasn't moved for two and a half seconds of drawn frames isn't coming. Time when the phone was too busy to draw doesn't count
-  let at=-1;const look=n=>{if(done)return;const t=v.currentTime;idle=t===at?idle+Math.min(50,n-was||0):0;at=t;was=n;if(t>=NAME)name_();if(t>=OUT||v.ended)return end();if(idle>2500)return end(true);raf=requestAnimationFrame(look)};
-  end=(now)=>{if(done)return;done=true;cancelAnimationFrame(raf);const D=now?420:760,E='cubic-bezier(.3,.7,.2,1)',go=(e,k,o={})=>e?.animate?.(k,{duration:D,easing:E,fill:'backwards',...o});if(now)v.muted=true;
-    Snd.veil(false,now?.35:.9);if(!title&&!now&&home())name_();B.querySelector('p')?.remove();B.style.background='none';B.style.pointerEvents='none';
+  // no new picture for two and a half seconds of drawn frames means it isn't coming. Time when the phone was too busy to draw doesn't count
+  const look=n=>{if(done)return;const gap=n-was||0;was=n;if(!off){const t=clock();P.draw(t);if(gap<4e3)worst=Math.max(worst,gap);idle=P.drawn===seen?idle+Math.min(50,gap):0;seen=P.drawn;cover=t<OUT-.7;
+      if(t>=NAME)name_();if(t>=OUT||P.over){say('ok',1);return end()}if(P.bad||idle>2500){say('why',P.bad?'stopped: '+(P.bad.message||P.bad):'stuck at '+t.toFixed(1));return end(true)}}raf=requestAnimationFrame(look)};
+  // the app was covered for a moment, by a call or a message from the phone: it waits, and carries on. Longer than ten seconds and it's over
+  let hid=0;turn=h=>{if(done)return;if(h){hid=Date.now();if(T0||P?.own){off=clock()||.001;P.own?P.pause():(snd?.stop(.05))}}else if(hid){const gone=Date.now()-hid;hid=0;if(gone>1e4){say('why','left');return end(true)}if(off){const t=off;off=0;if(P.own)P.go();else{T0=performance.now()-t*1000;snd?.start(clock)}}}};
+  end=now=>{if(done)return;done=true;cover=false;cancelAnimationFrame(raf);say('at',+clock().toFixed(1));say('gap',Math.round(worst));const D=now?420:760,E='cubic-bezier(.3,.7,.2,1)',go=(e,k,o={})=>e?.animate?.(k,{duration:D,easing:E,fill:'backwards',...o});if(now){P?.hush?.();snd?.stop(.12)}
+    Snd.veil(false,now?.35:.9);if(!title&&!now&&home())name_();for(const e of B.querySelectorAll('p,.ball'))e.remove();B.style.background='none';B.style.pointerEvents='none';
     go(film,[{opacity:1,transform:'none'},{opacity:0,transform:'scale(1.05)'}]);film.style.opacity=0;
     if(title){go(title,[{transform:big},{transform:'none'}],{duration:D+60});title.style.transform='none'}
     go(document.querySelector('header'),[{opacity:0,transform:'translateY(-16px)'},{opacity:1,transform:'none'}],{delay:90});go($('side'),[{opacity:0,transform:'translateY(54px)'},{opacity:1,transform:'none'}],{delay:90});
-    setTimeout(()=>{logo&&(logo.style.opacity='');B.hidden=true;B.innerHTML='';B.style.cssText='';v.pause();v.removeAttribute('src');v.load();if(url)URL.revokeObjectURL(url);on=false;const L=wait;wait=[];for(const f of L)try{f()}catch(e){console.error(e)}},D+80)};
-  get(`intro/${name}.mp4`).then(u=>{if(done)return URL.revokeObjectURL(u);url=u;v.src=u;return v.play().catch(()=>{v.muted=true;return v.play()})}).then(()=>{if(!done)raf=requestAnimationFrame(look)}).catch(()=>end(true));
-  setTimeout(()=>B.querySelector('p')?.classList.add('on'),1400)}
-B?.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();end(true)});
-document.addEventListener('visibilitychange',()=>{if(document.hidden){left=Date.now();if(on)end(true)}else if(left&&Date.now()-left>AWAY&&able()&&!document.querySelector('dialog[open]'))play()});
-return{get on(){return on},ALL,play,able,start(mute){quiet=mute;if(able())play();else if(B)B.hidden=true},
+    // the last of the sound rings out over the home screen
+    setTimeout(()=>{logo&&(logo.style.opacity='');B.hidden=true;B.innerHTML='';B.style.cssText='';P?.stop();if(url)URL.revokeObjectURL(url);on=false;const L=wait;wait=[];for(const f of L)try{f()}catch(e){console.error(e)}},D+80)};
+  (async()=>{
+    const f=`intro/${name}`,mute=quiet();let buf=null;if(mute)say('mute',1);
+    const sound=mute?null:get(f+'.mp3',2e4).then(b=>Snd.film(b)).catch(e=>{say('snd',String(e?.message||e).slice(0,60));return null});
+    try{buf=await get(f+'.mp4',1e5);P=await reel(buf)}catch(e){say('why',String(e?.message||e).slice(0,90))}if(done)return P?.stop();
+    // the court loads first, so nothing holds the film up once it's going. But nobody waits longer than three seconds for it
+    if(!courtIn)await Promise.race([new Promise(y=>court.push(y)),nap(Math.max(0,3000-(performance.now()-born)))]);if(done)return P?.stop();
+    if(!P)for(const src of[f+'.mp4',()=>url=URL.createObjectURL(new Blob([buf],{type:'video/mp4'}))]){if(typeof src!=='string'&&!buf)continue;try{P=await plain(typeof src==='string'?src:src(),mute);if(typeof src!=='string')P.how='blob';break}catch(e){say('why2',String(e?.message||e).slice(0,90))}if(done)return}
+    if(done)return P?.stop();if(!P)return end(true);say('how',P.how);
+    if(!P.own){snd=await Promise.race([sound,nap(1200).then(()=>null)]);if(!snd)sound?.then(s=>{if(s&&!done&&!P.own){snd=s;if(T0&&!off)s.start(clock)}});
+      // sound gets a moment to wake up, so picture and sound start together. If it takes longer, it joins in where the film is
+      if(snd)for(let k=0;k<16&&!Snd.awake;k++)await nap(50);if(done)return P.stop();film.append(P.el)}
+    while(document.hidden&&!done)await nap(60);if(done)return P.stop();
+    B.querySelector('.ball')?.remove();say('wait',Math.round(performance.now()-born));if(!P.own){T0=performance.now();snd?.start(clock);say('loud',snd&&Snd.awake?1:0)}was=performance.now();raf=requestAnimationFrame(look);setTimeout(()=>B.querySelector('p')?.classList.add('on'),1400)
+  })().catch(e=>{say('why',String(e?.message||e).slice(0,90));end(true)})}
+B?.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(on&&note&&!note.ok)note.skip=1;end(true)});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){left=Date.now();turn(true)}else{if(on)return turn(false);if(left&&Date.now()-left>AWAY&&able()&&!document.querySelector('dialog[open]'))play()}});
+return{get on(){return on},get covers(){return cover},get note(){return note},ALL,play,able,start(mute){quiet=mute;if(able())play();else{if(window.Native)note={how:'skipped',why:location.hash?'link':window.early?'early tap':'less motion'};if(B)B.hidden=true}},
+  // the court is in, and has been drawn
+  ready(){courtIn=true;const L=court;court=[];for(const f of L)f()},
   // what has to wait until the film is over
   then(f){on?wait.push(f):f()}}})();
 
@@ -2192,7 +2248,7 @@ const HUE={green:'purple',red:'black',Green:'Purple',Red:'Black'},hue=t=>st.cb?S
 const paint2=()=>{M.tint(st.cb);TONES[st.cb?1:0].forEach((c,i)=>TONE[i]=c)},recolor=()=>{st.cb=st.cb?0:1;paint2();if(g.k&&g.map&&mapOn())g.mapper=chart(g.k);save()};
 const key4=()=>`<span class="key4">${[[3,'Great shot'],[2,'Safe'],[1,'Risky'],[0,'Usually misses']].map(([i,t])=>`<span><i style="background:rgb(${M.TINT[i]})"></i>${t}</span>`).join('')}</span>`,cbBtn=()=>`<button class="quiet" data-cb="1">${st.cb?'Back to the usual colors':'Colors hard to tell apart?'}<small>${st.cb?'The map is set for color blindness':'Set the map for color blindness'}</small></button>`;
 const buzz=p=>{try{window.Native?Native.buzz(p):navigator.vibrate?.(p)}catch{}};
-const BUILD='2027-01-02i',LINK="https://play.swingtheorytennis.workers.dev/";
+const BUILD='2027-01-02j',LINK="https://play.swingtheorytennis.workers.dev/";
 const starsOf=id=>st.stars[id]|0,total=()=>TOUR.reduce((a,s)=>a+starsOf(s.id),0),need2=k=>BONUS.find(b=>b[1]===k)?.[0]||0;
 const has=k=>k==='chip'||k==='beach'||(k in CREW?starsOf(k)>0:TOUR.some(s=>s.ven===k)?starsOf(TOUR.find(s=>s.ven===k).id)>0:total()>=need2(k));
 const opened=i=>i===0||starsOf(TOUR[i].id)>0||starsOf(TOUR[i-1].id)>0,stop1=()=>TOUR.find((s,i)=>opened(i)&&!starsOf(s.id))||TOUR.reduce((a,b)=>starsOf(b.id)<starsOf(a.id)?b:a);
@@ -2727,7 +2783,7 @@ function after(){
 }
 // where somebody was when they stopped, and what they were playing on. It's how we find the spots where people give up
 const device=()=>{const u=navigator.userAgent,v=r=>(r.exec(u)?.[1]||'').replace(/_/g,'.'),app=window.Native?'app':/Instagram|FBA[NV]|Snapchat|TikTok|musical_ly|Line\//.test(u)?'inside another app':/CriOS|Chrome/.test(u)?'Chrome':/FxiOS|Firefox/.test(u)?'Firefox':/Edg/.test(u)?'Edge':/Safari/.test(u)?'Safari':'other';
-  return{on:/iPhone/.test(u)?'iPhone '+v(/OS (\d+(?:_\d+)?)/):/iPad/.test(u)?'iPad '+v(/OS (\d+(?:_\d+)?)/):/Android/.test(u)?'Android '+v(/Android (\d+)/):/Mac/.test(u)?'Mac':/Windows/.test(u)?'Windows':'other',app,w:innerWidth,h:innerHeight,load:ready3,video:vidHow,...(window.World?.plain?{plain:World.plain}:{})}};
+  return{on:/iPhone/.test(u)?'iPhone '+v(/OS (\d+(?:_\d+)?)/):/iPad/.test(u)?'iPad '+v(/OS (\d+(?:_\d+)?)/):/Android/.test(u)?'Android '+v(/Android (\d+)/):/Mac/.test(u)?'Mac':/Windows/.test(u)?'Windows':'other',app,w:innerWidth,h:innerHeight,load:ready3,video:vidHow,...(Intro.note?{film:Intro.note}:{}),...(window.World?.plain?{plain:World.plain}:{})}};
 let ready3=null,msA=0,msN=0,msL=0,vidHow=null;
 const place=()=>match?.auto&&!match.rec&&!g.log?.length?'after a match, with the next one waiting':g.phase==='home'?$('sheet').open?'home, '+(open||'window'):'home':`${{lesson:'first lesson',spins:'spin lesson',train:'coached points',set:'tour match',daily:'daily tiebreak',duel:'friend challenge',cup:'tournament',clutch:'escape room',drill:'drill'}[match?.mode]||'game'}, ${g.phase==='final'?'finished':'point '+((set()?match.n:match?.pt|0)+1)}`;
 function gone(how){const r=match?.rec;if(r&&!r.over)r.left={how,point:r.pts.length+1,during:g.phase,sec:Math.round((Date.now()-r.at)/1000)}}
@@ -2759,7 +2815,7 @@ const onSide=matchMedia('(orientation:landscape) and (max-height:480px) and (poi
 // a point waits while a window is open over it. That's all the pause button does: it opens one
 const resting=()=>!!match&&!LAB&&!Rep.on&&!['home','final','result'].includes(g.phase),halted=()=>($('sheet').open||Intro.on)&&resting();
 let heldAt='';
-function frame(n){requestAnimationFrame(frame);if(onSide.matches&&!LAB){last=n;return}if(halted()){last=n;if(heldAt!==sz){heldAt=sz;DT=RT=0;try{paint()}catch(e){console.error(e)}}return}heldAt=sz;const raw=n-last;let dt=Math.min(.05,raw/1000||0);last=n;RT=dt;if(StarCam.on&&!Rep.on)dt*=StarCam.speed(g);DT=dt;T+=dt;if(!P3())return;if(Rep.on){try{Rep.tick(dt,T);bad=0}catch(e){console.error(e);if(++bad>3){bad=0;Rep.stop()}}return}if(raw&&raw<400){const go=['in','out','fin'].includes(g.phase);if(go){msA=msA?lerp(msA,raw,.02):raw;msN++;if(raw>25)msL++}if(match&&(go||['intro','toss','aim','fault'].includes(g.phase)))World.pace(raw,!go)}step(dt);if(!Mixer.on){tunes();Snd.level(ph0())}try{paint();bad=0;if(poster>0&&!--poster)$('poster').classList.add('off')}catch(e){if(!bad++)console.error(e);if(bad===40)broken()}}
+function frame(n){requestAnimationFrame(frame);if(onSide.matches&&!LAB){last=n;return}if(halted()){last=n;if(heldAt!==sz){heldAt=sz;DT=RT=0;try{paint()}catch(e){console.error(e)}}return}heldAt=sz;const raw=n-last;let dt=Math.min(.05,raw/1000||0);last=n;RT=dt;if(StarCam.on&&!Rep.on)dt*=StarCam.speed(g);DT=dt;T+=dt;if(!P3()||Intro.covers)return;if(Rep.on){try{Rep.tick(dt,T);bad=0}catch(e){console.error(e);if(++bad>3){bad=0;Rep.stop()}}return}if(raw&&raw<400){const go=['in','out','fin'].includes(g.phase);if(go){msA=msA?lerp(msA,raw,.02):raw;msN++;if(raw>25)msL++}if(match&&(go||['intro','toss','aim','fault'].includes(g.phase)))World.pace(raw,!go)}step(dt);if(!Mixer.on){tunes();Snd.level(ph0())}try{paint();bad=0;if(poster>0&&!--poster)$('poster').classList.add('off')}catch(e){if(!bad++)console.error(e);if(bad===40)broken()}}
 // what the music does: the whole song all match long. Medium low in a rally, up on points that matter and between points, nearly gone under a conversation. The levels are LV in sound.js
 const ph0=()=>{const p=g.phase,big=set()&&match.big||!!g.sig&&!!g.res;return['home','final'].includes(p)?'menu':p==='result'?'gap':p==='fin'&&g.slow>.3?'tense':['in','out','fin','toss','aim','fault'].includes(p)?big?'big':'live':big?'biggap':'gap'};
 // whose soundtrack: whoever is ahead. A match opens with his, because you're the visitor, and level scores leave it with whoever had it. Everywhere else it's yours
@@ -3370,12 +3426,12 @@ let tipT=0;const tipOn=()=>{const L=Talk.TIPS.filter(q=>q[0]!=='toss'),q=L[Math.
 const wait=t=>{const e=$('load'),was=e.hidden;e.hidden=!t;e.querySelector('span').textContent=t||'';if(!t||no3d){clearInterval(tipT);tipT=0;$('tipL').textContent=''}else if(!tipT){tipOn();tipT=setInterval(tipOn,4500)}};
 // some browsers have 3D switched off, and trying again won't change that
 const flat=()=>{try{const c=document.createElement('canvas');return!(c.getContext('webgl2'))}catch{return true}};
-let no3d=false;function broken(){const no=no3d=flat();$('load').classList.toggle('stop',no);$('again').hidden=no;wait(no?'This browser can\'t show 3D. Try Safari or Chrome.':'The court didn\'t load.');want=null;$('poster').classList.remove('off')}
+let no3d=false;function broken(){Intro.ready();const no=no3d=flat();$('load').classList.toggle('stop',no);$('again').hidden=no;wait(no?'This browser can\'t show 3D. Try Safari or Chrome.':'The court didn\'t load.');want=null;$('poster').classList.remove('off')}
 function load3(){
   $('again').hidden=true;const add=()=>new Promise((ok,no)=>{if(window.World)return ok();const s=document.createElement('script');s.src='world.js'+(tries++?'?'+tries:'');s.onload=ok;s.onerror=()=>no(Error('court download failed'));document.head.append(s)});
   add().then(()=>document.fonts?.load('400 40px "Passion One"').catch(()=>{})).then(()=>{dress();return World.start(Art,$('gl'),$('stage').clientWidth,cv.clientHeight,st.ven,HOMETIME)}).then(()=>{
     $('gl').addEventListener('webglcontextlost',e=>{e.preventDefault();lost=setTimeout(broken,2500)});$('gl').addEventListener('webglcontextrestored',()=>{clearTimeout(lost);$('again').hidden=true;wait('');$('poster').classList.add('off');World.revive()});
-    ready3=Math.round(performance.now()/100)/10;Art.use3(World);sz='';resize();wait('');Snd.open();if(want){const m=want;want=null;m.mode?newMatch(m.mode,m.old):newMatch(m)}else Intro.then(hello)}).catch(e=>{console.error(e);broken()})}
+    ready3=Math.round(performance.now()/100)/10;Art.use3(World);sz='';resize();wait('');Snd.open();if(want){const m=want;want=null;m.mode?newMatch(m.mode,m.old):newMatch(m)}else Intro.then(hello);requestAnimationFrame(()=>requestAnimationFrame(()=>requestAnimationFrame(()=>Intro.ready())))}).catch(e=>{console.error(e);broken()})}
 let lost;
 $('again').onclick=()=>{if(P3())return location.reload();if(tries>1&&window.World)return location.reload();wait('Walking out onto court');load3()};
 function venue(v){st.ven=v;save();Art.set(v);theme()}

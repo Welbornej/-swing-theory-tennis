@@ -171,6 +171,10 @@ return{wake,VO,
   // back from the background the phone sometimes says no the first time, so it keeps asking for a few seconds
   sleep(v){if(!a)return;clearTimeout(nudge_);if(v)return a.suspend?.();let n=0;const go=()=>{if(a.state==='running'||document.hidden)return;a.resume?.()?.catch?.(()=>{});if(n++<12)nudge_=setTimeout(go,120+90*n)};go()},
   // while the opening film plays the game itself keeps quiet. secs is how long it takes to come back up
+  // the opening film has its own sound, which goes straight out while the game is silent. start(clock) waits until the phone lets sound through, and joins in where the film is by then
+  get awake(){return a?.state==='running'},
+  film(b){wake();if(!a)return Promise.resolve(null);return dec(b,44100,2).then(buf=>{let s=null,g=null,live=0;const stop=(secs=.1)=>{live++;if(s){const q=s,t=a.currentTime;g.gain.setValueAtTime(1,t);g.gain.linearRampToValueAtTime(0,t+secs);setTimeout(()=>{try{q.stop()}catch{}},secs*1000+60);s=null}};
+    return{stop,start(at){stop(.02);const me=live,go=()=>{if(me!==live)return;if(a.state!=='running'){a.resume?.()?.catch?.(()=>{});return setTimeout(go,50)}const t=at();if(t>buf.duration-.3)return;s=a.createBufferSource();s.buffer=buf;g=a.createGain();s.connect(g).connect(a.destination);s.start(a.currentTime+.01,t+.01)};go()}}})},
   veil(v,secs=.8){veil=v?0:1;if(!a)return;const t=a.currentTime;for(const[g,x]of[[master,on?.9:0],[mOut,gain('music')]])if(g){g.gain.cancelScheduledValues(t);if(v)g.gain.setValueAtTime(0,t);else{g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(x,t+secs)}}},
   // starts a dance tune of so many seconds. quiet() ends it if you skip ahead
   tune(k,secs){if(!a||!on||!TUNE[k])return;this.quiet();show=a.createGain();show.gain.value=TUNEV;show.connect(lane('music'));showEnd=a.currentTime+secs+.2;bus=show;try{const q=AT['d_'+k]?'d_'+k:'t_'+k,n=AT[q]?.[1];if(n&&PACK.more.buf){for(let t=0;t<secs;t+=n)smp(q,{when:t,to:Math.min(n,secs-t+.1)});show.gain.setTargetAtTime(0,a.currentTime+secs-.12,.06);for(const o of said_)if(o.t+o.d>a.currentTime)hushTune(o.t,o.d)}else TUNE[k](Math.round(secs/BT))}finally{bus=null}},

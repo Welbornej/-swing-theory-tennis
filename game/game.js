@@ -36,7 +36,7 @@ const HUE={green:'purple',red:'black',Green:'Purple',Red:'Black'},hue=t=>st.cb?S
 const paint2=()=>{M.tint(st.cb);TONES[st.cb?1:0].forEach((c,i)=>TONE[i]=c)},recolor=()=>{st.cb=st.cb?0:1;paint2();if(g.k&&g.map&&mapOn())g.mapper=chart(g.k);save()};
 const key4=()=>`<span class="key4">${[[3,'Great shot'],[2,'Safe'],[1,'Risky'],[0,'Usually misses']].map(([i,t])=>`<span><i style="background:rgb(${M.TINT[i]})"></i>${t}</span>`).join('')}</span>`,cbBtn=()=>`<button class="quiet" data-cb="1">${st.cb?'Back to the usual colors':'Colors hard to tell apart?'}<small>${st.cb?'The map is set for color blindness':'Set the map for color blindness'}</small></button>`;
 const buzz=p=>{try{window.Native?Native.buzz(p):navigator.vibrate?.(p)}catch{}};
-const BUILD='2027-01-02i',LINK=/*LINK*/'https://claude.ai/artifact/4eupfkP8733wBUug9ropDo';
+const BUILD='2027-01-02j',LINK=/*LINK*/'https://claude.ai/artifact/4eupfkP8733wBUug9ropDo';
 const starsOf=id=>st.stars[id]|0,total=()=>TOUR.reduce((a,s)=>a+starsOf(s.id),0),need2=k=>BONUS.find(b=>b[1]===k)?.[0]||0;
 const has=k=>k==='chip'||k==='beach'||(k in CREW?starsOf(k)>0:TOUR.some(s=>s.ven===k)?starsOf(TOUR.find(s=>s.ven===k).id)>0:total()>=need2(k));
 const opened=i=>i===0||starsOf(TOUR[i].id)>0||starsOf(TOUR[i-1].id)>0,stop1=()=>TOUR.find((s,i)=>opened(i)&&!starsOf(s.id))||TOUR.reduce((a,b)=>starsOf(b.id)<starsOf(a.id)?b:a);
@@ -571,7 +571,7 @@ function after(){
 }
 // where somebody was when they stopped, and what they were playing on. It's how we find the spots where people give up
 const device=()=>{const u=navigator.userAgent,v=r=>(r.exec(u)?.[1]||'').replace(/_/g,'.'),app=window.Native?'app':/Instagram|FBA[NV]|Snapchat|TikTok|musical_ly|Line\//.test(u)?'inside another app':/CriOS|Chrome/.test(u)?'Chrome':/FxiOS|Firefox/.test(u)?'Firefox':/Edg/.test(u)?'Edge':/Safari/.test(u)?'Safari':'other';
-  return{on:/iPhone/.test(u)?'iPhone '+v(/OS (\d+(?:_\d+)?)/):/iPad/.test(u)?'iPad '+v(/OS (\d+(?:_\d+)?)/):/Android/.test(u)?'Android '+v(/Android (\d+)/):/Mac/.test(u)?'Mac':/Windows/.test(u)?'Windows':'other',app,w:innerWidth,h:innerHeight,load:ready3,video:vidHow,...(window.World?.plain?{plain:World.plain}:{})}};
+  return{on:/iPhone/.test(u)?'iPhone '+v(/OS (\d+(?:_\d+)?)/):/iPad/.test(u)?'iPad '+v(/OS (\d+(?:_\d+)?)/):/Android/.test(u)?'Android '+v(/Android (\d+)/):/Mac/.test(u)?'Mac':/Windows/.test(u)?'Windows':'other',app,w:innerWidth,h:innerHeight,load:ready3,video:vidHow,...(Intro.note?{film:Intro.note}:{}),...(window.World?.plain?{plain:World.plain}:{})}};
 let ready3=null,msA=0,msN=0,msL=0,vidHow=null;
 const place=()=>match?.auto&&!match.rec&&!g.log?.length?'after a match, with the next one waiting':g.phase==='home'?$('sheet').open?'home, '+(open||'window'):'home':`${{lesson:'first lesson',spins:'spin lesson',train:'coached points',set:'tour match',daily:'daily tiebreak',duel:'friend challenge',cup:'tournament',clutch:'escape room',drill:'drill'}[match?.mode]||'game'}, ${g.phase==='final'?'finished':'point '+((set()?match.n:match?.pt|0)+1)}`;
 function gone(how){const r=match?.rec;if(r&&!r.over)r.left={how,point:r.pts.length+1,during:g.phase,sec:Math.round((Date.now()-r.at)/1000)}}
@@ -603,7 +603,7 @@ const onSide=matchMedia('(orientation:landscape) and (max-height:480px) and (poi
 // a point waits while a window is open over it. That's all the pause button does: it opens one
 const resting=()=>!!match&&!LAB&&!Rep.on&&!['home','final','result'].includes(g.phase),halted=()=>($('sheet').open||Intro.on)&&resting();
 let heldAt='';
-function frame(n){requestAnimationFrame(frame);if(onSide.matches&&!LAB){last=n;return}if(halted()){last=n;if(heldAt!==sz){heldAt=sz;DT=RT=0;try{paint()}catch(e){console.error(e)}}return}heldAt=sz;const raw=n-last;let dt=Math.min(.05,raw/1000||0);last=n;RT=dt;if(StarCam.on&&!Rep.on)dt*=StarCam.speed(g);DT=dt;T+=dt;if(!P3())return;if(Rep.on){try{Rep.tick(dt,T);bad=0}catch(e){console.error(e);if(++bad>3){bad=0;Rep.stop()}}return}if(raw&&raw<400){const go=['in','out','fin'].includes(g.phase);if(go){msA=msA?lerp(msA,raw,.02):raw;msN++;if(raw>25)msL++}if(match&&(go||['intro','toss','aim','fault'].includes(g.phase)))World.pace(raw,!go)}step(dt);if(!Mixer.on){tunes();Snd.level(ph0())}try{paint();bad=0;if(poster>0&&!--poster)$('poster').classList.add('off')}catch(e){if(!bad++)console.error(e);if(bad===40)broken()}}
+function frame(n){requestAnimationFrame(frame);if(onSide.matches&&!LAB){last=n;return}if(halted()){last=n;if(heldAt!==sz){heldAt=sz;DT=RT=0;try{paint()}catch(e){console.error(e)}}return}heldAt=sz;const raw=n-last;let dt=Math.min(.05,raw/1000||0);last=n;RT=dt;if(StarCam.on&&!Rep.on)dt*=StarCam.speed(g);DT=dt;T+=dt;if(!P3()||Intro.covers)return;if(Rep.on){try{Rep.tick(dt,T);bad=0}catch(e){console.error(e);if(++bad>3){bad=0;Rep.stop()}}return}if(raw&&raw<400){const go=['in','out','fin'].includes(g.phase);if(go){msA=msA?lerp(msA,raw,.02):raw;msN++;if(raw>25)msL++}if(match&&(go||['intro','toss','aim','fault'].includes(g.phase)))World.pace(raw,!go)}step(dt);if(!Mixer.on){tunes();Snd.level(ph0())}try{paint();bad=0;if(poster>0&&!--poster)$('poster').classList.add('off')}catch(e){if(!bad++)console.error(e);if(bad===40)broken()}}
 // what the music does: the whole song all match long. Medium low in a rally, up on points that matter and between points, nearly gone under a conversation. The levels are LV in sound.js
 const ph0=()=>{const p=g.phase,big=set()&&match.big||!!g.sig&&!!g.res;return['home','final'].includes(p)?'menu':p==='result'?'gap':p==='fin'&&g.slow>.3?'tense':['in','out','fin','toss','aim','fault'].includes(p)?big?'big':'live':big?'biggap':'gap'};
 // whose soundtrack: whoever is ahead. A match opens with his, because you're the visitor, and level scores leave it with whoever had it. Everywhere else it's yours
@@ -1214,12 +1214,12 @@ let tipT=0;const tipOn=()=>{const L=Talk.TIPS.filter(q=>q[0]!=='toss'),q=L[Math.
 const wait=t=>{const e=$('load'),was=e.hidden;e.hidden=!t;e.querySelector('span').textContent=t||'';if(!t||no3d){clearInterval(tipT);tipT=0;$('tipL').textContent=''}else if(!tipT){tipOn();tipT=setInterval(tipOn,4500)}};
 // some browsers have 3D switched off, and trying again won't change that
 const flat=()=>{try{const c=document.createElement('canvas');return!(c.getContext('webgl2'))}catch{return true}};
-let no3d=false;function broken(){const no=no3d=flat();$('load').classList.toggle('stop',no);$('again').hidden=no;wait(no?'This browser can\'t show 3D. Try Safari or Chrome.':'The court didn\'t load.');want=null;$('poster').classList.remove('off')}
+let no3d=false;function broken(){Intro.ready();const no=no3d=flat();$('load').classList.toggle('stop',no);$('again').hidden=no;wait(no?'This browser can\'t show 3D. Try Safari or Chrome.':'The court didn\'t load.');want=null;$('poster').classList.remove('off')}
 function load3(){
   $('again').hidden=true;const add=()=>new Promise((ok,no)=>{if(window.World)return ok();const s=document.createElement('script');s.src='world.js'+(tries++?'?'+tries:'');s.onload=ok;s.onerror=()=>no(Error('court download failed'));document.head.append(s)});
   add().then(()=>document.fonts?.load('400 40px "Passion One"').catch(()=>{})).then(()=>{dress();return World.start(Art,$('gl'),$('stage').clientWidth,cv.clientHeight,st.ven,HOMETIME)}).then(()=>{
     $('gl').addEventListener('webglcontextlost',e=>{e.preventDefault();lost=setTimeout(broken,2500)});$('gl').addEventListener('webglcontextrestored',()=>{clearTimeout(lost);$('again').hidden=true;wait('');$('poster').classList.add('off');World.revive()});
-    ready3=Math.round(performance.now()/100)/10;Art.use3(World);sz='';resize();wait('');Snd.open();if(want){const m=want;want=null;m.mode?newMatch(m.mode,m.old):newMatch(m)}else Intro.then(hello)}).catch(e=>{console.error(e);broken()})}
+    ready3=Math.round(performance.now()/100)/10;Art.use3(World);sz='';resize();wait('');Snd.open();if(want){const m=want;want=null;m.mode?newMatch(m.mode,m.old):newMatch(m)}else Intro.then(hello);requestAnimationFrame(()=>requestAnimationFrame(()=>requestAnimationFrame(()=>Intro.ready())))}).catch(e=>{console.error(e);broken()})}
 let lost;
 $('again').onclick=()=>{if(P3())return location.reload();if(tries>1&&window.World)return location.reload();wait('Walking out onto court');load3()};
 function venue(v){st.ven=v;save();Art.set(v);theme()}
