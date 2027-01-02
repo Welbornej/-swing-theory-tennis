@@ -1,3 +1,14 @@
+(()=>{const T=window.__tl=[],t0=performance.now(),L=m=>{if(T.length<400)T.push(Math.round(performance.now()-t0)+' '+String(m).slice(0,220))};window.__L=L;
+L('start hidden='+document.hidden+' motion='+matchMedia('(prefers-reduced-motion:reduce)').matches+' hash='+location.hash+' '+navigator.userAgent);
+for(const e of['visibilitychange','pageshow','pagehide'])addEventListener(e,()=>L(e+' hidden='+document.hidden),true);
+const P=HTMLMediaElement.prototype,pl=P.play;P.play=function(){const v=this;L('play() '+(v.src||v.currentSrc).slice(0,60)+' muted='+v.muted+' net='+v.networkState+' ready='+v.readyState);
+ if(!v.__w){v.__w=1;for(const e of['loadstart','loadedmetadata','canplay','playing','pause','waiting','stalled','suspend','abort','emptied','ended','error'])v.addEventListener(e,()=>L('  video '+e+' t='+v.currentTime.toFixed(2)+(v.error?' code '+v.error.code+' '+v.error.message:'')))}
+ const r=pl.apply(v,arguments);r.then(()=>L('  play ok'),e=>L('  play refused: '+e.name+' '+e.message));return r};
+const f=window.fetch;window.fetch=async function(u,o){const s=String(u?.url||u);try{const r=await f.apply(this,arguments);if(/intro/.test(s))L('fetch '+s+' '+JSON.stringify(o||{})+' status='+r.status+' type='+r.type);return r}catch(e){if(/intro/.test(s))L('fetch failed '+s+' '+JSON.stringify(o||{})+' '+e);throw e}};
+document.addEventListener('DOMContentLoaded',()=>{const B=document.getElementById('intro');L('intro box hidden='+B.hidden+' native='+!!window.Native);new MutationObserver(()=>L('box hidden='+B.hidden+' kids='+B.children.length+' display='+getComputedStyle(B).display)).observe(B,{attributes:true,attributeFilter:['hidden'],childList:true})});
+for(const e of['pointerdown','touchstart'])addEventListener(e,()=>L(e),true);
+window.__try=(src,muted)=>new Promise(ok=>{const v=document.createElement('video');v.playsInline=true;v.muted=muted;v.style.cssText='position:fixed;left:0;top:0;width:120px;height:260px;z-index:9999';document.body.append(v);v.src=src;let r='';v.play().then(()=>r='play ok',e=>r='refused '+e.name+' '+e.message);setTimeout(()=>{ok(r+' t='+v.currentTime.toFixed(2)+' size='+v.videoWidth+'x'+v.videoHeight+(v.error?' code '+v.error.code+' '+v.error.message:''));v.remove()},3500)});
+})();
 // only in the test copy of the app: tells the tester what's on the screen and where, a few times a second. It never plays by itself unless asked
 (()=>{const S='http://127.0.0.1:9009',E=[];let ac=null,n=0,frames=0,f0=performance.now(),fps=0,last=null,busy=false,auto=null;
 const AC=window.AudioContext;if(AC)window.AudioContext=class extends AC{constructor(...a){super(...a);ac=this}};
