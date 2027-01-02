@@ -36,7 +36,7 @@ const HUE={green:'purple',red:'black',Green:'Purple',Red:'Black'},hue=t=>st.cb?S
 const paint2=()=>{M.tint(st.cb);TONES[st.cb?1:0].forEach((c,i)=>TONE[i]=c)},recolor=()=>{st.cb=st.cb?0:1;paint2();if(g.k&&g.map&&mapOn())g.mapper=chart(g.k);save()};
 const key4=()=>`<span class="key4">${[[3,'Great shot'],[2,'Safe'],[1,'Risky'],[0,'Usually misses']].map(([i,t])=>`<span><i style="background:rgb(${M.TINT[i]})"></i>${t}</span>`).join('')}</span>`,cbBtn=()=>`<button class="quiet" data-cb="1">${st.cb?'Back to the usual colors':'Colors hard to tell apart?'}<small>${st.cb?'The map is set for color blindness':'Set the map for color blindness'}</small></button>`;
 const buzz=p=>{try{window.Native?Native.buzz(p):navigator.vibrate?.(p)}catch{}};
-const BUILD='2027-01-02b',LINK=/*LINK*/'https://claude.ai/artifact/4eupfkP8733wBUug9ropDo';
+const BUILD='2027-01-02c',LINK=/*LINK*/'https://claude.ai/artifact/4eupfkP8733wBUug9ropDo';
 const starsOf=id=>st.stars[id]|0,total=()=>TOUR.reduce((a,s)=>a+starsOf(s.id),0),need2=k=>BONUS.find(b=>b[1]===k)?.[0]||0;
 const has=k=>k==='chip'||k==='beach'||(k in CREW?starsOf(k)>0:TOUR.some(s=>s.ven===k)?starsOf(TOUR.find(s=>s.ven===k).id)>0:total()>=need2(k));
 const opened=i=>i===0||starsOf(TOUR[i].id)>0||starsOf(TOUR[i-1].id)>0,stop1=()=>TOUR.find((s,i)=>opened(i)&&!starsOf(s.id))||TOUR.reduce((a,b)=>starsOf(b.id)<starsOf(a.id)?b:a);
@@ -589,7 +589,7 @@ function finishMatch(){
   if(match.mode==='daily'&&st.daily?.day!==DAY){const y=new Date(now0);y.setDate(y.getDate()-1);const Y=y.getFullYear()*1e4+(y.getMonth()+1)*100+y.getDate();st.days=(st.days|0)+1;st.streak={day:DAY,n:st.streak?.day===Y?st.streak.n+1:1};match.day1=1;st.daily={day:DAY,score:match.score,won:match.won,fin:match.fin,riv:match.riv,lvl:match.lvl,foe:match.foe};match.first1=true}
   save();rateMe();if(match.day1){rankMe();if(bell())ring()}if(set())brag();if(match.won>2&&!match.prize)Snd.cheer(1.5);if(match.unlock)Snd.play('unlock',{v:.6,when:.2});else if(cup()&&match.on)Snd.play('round',{v:.55,when:.5});else if(esc_()&&match.won>2)Snd.play('escape',{v:.6,when:.3});else if(match.day1)Snd.play('streak',{v:.5,when:.6});else if(set()&&match.won>2&&st.elo.r-match.elo0>8)Snd.play('up',{v:.42,when:1.3});call('');side();ui();bug();autoOn(match.unlock||$('side').querySelector('.feel')?16:11);
 }
-function home(){if(g.phase==='home')return;Rep.stop();gone('home');if(match?.rec)Folks.log(match.rec);Snd.quiet();Snd.hush(false);g={phase:'home'};match=null;if(guest){st.who=guest;guest=null}songNow='';Snd.cast(st.who);M.rival();dress();Art.set(st.ven,HOMETIME);Snd.place(st.ven);theme();call('');side();bug();ui();hint('')}
+function home(){if(g.phase==='home')return;Snd.unsaid(true);Rep.stop();gone('home');if(match?.rec)Folks.log(match.rec);Snd.quiet();Snd.hush(false);g={phase:'home'};match=null;if(guest){st.who=guest;guest=null}songNow='';Snd.cast(st.who);M.rival();dress();Art.set(st.ven,HOMETIME);Snd.place(st.ven);theme();call('');side();bug();ui();hint('')}
 Phys.scale(Phys.TALL);
 const HOMETIME='day',SHOOTT=3.6,ORDER=[0,5,2,3,4];
 /* ---------- clockwork ---------- */
@@ -788,15 +788,17 @@ function deal(){if(!deck.length){deck=Object.keys(World.SCENES);for(let i=deck.l
 const CUES={duck:[[1.6,'quack'],[5.4,'quack']],birds:[[1.2,'coo'],[5.6,'coo']],cards:[[.8,'cards'],[5.2,'cards']],scarf:[[.6,'needles'],[3.2,'needles'],[5.9,'needles']],dance:[[.7,'boomtss'],[3.4,'boomtss'],[6.1,'boomtss']],tea:[[.9,'pour'],[4.6,'slurp']],pasta:[[1.4,'slurp'],[4.8,'slurp']],gum:[[6.7,'pop']],juggle:[[6,'bonk']],selfie:[[2.35,'click'],[5.65,'click']],cone:[[4.4,'plop']],fishing:[[4.6,'splash']],nap:[[6.2,'boing']],bee:[[.3,'buzz'],[4.7,'buzz']],banana:[[1.8,'bite'],[4.0,'bite'],[6.6,'plop']]};
 function benchPaint(){
   if(!World.SCENES)return g.phase==='result'?tapePaint():null;
-  if(!g.bench)g.bench={k:deal(),t:0,i:0};const b=g.bench,S1=World.SCENES[b.k];b.t+=calm?0:DT;const L=S1.len;
+  if(!g.bench)g.bench={k:deal(),t:0,i:0};const b=g.bench,S1=World.SCENES[b.k],L=S1.len;
   // each of them says their own line (LINES, written in tools/sound/script.py). A bubble stays as long as the voice does, and the last one gets to finish
   const who=w=>w==='y'?st.who:riv(),V=S1.say,D=V.map(([,,w],i)=>Snd.long(who(w),'b_'+b.k,i)),at=i=>V[i]?.[0]??L;
   // R is when each line really starts, and when it's all over. Long lines slow the scene down a little, so the picture and the talk stay together
   const R=b.R??=V.reduce((r,_,i)=>[...r,r[i]+Math.max(at(i+1)-at(i),D[i]+(V[i+1]?.2:.45))],[at(0)]),pace=T=>{let i=V.length-1;while(i>=0&&T<R[i])i--;return i<0?T:at(i)+(T-R[i])/(R[i+1]-R[i])*(at(i+1)-at(i))};
+  // if somebody is still talking when the next line is due, the scene waits for them
+  const nx=(b.said??-1)+1;if(!calm&&!(nx<V.length&&b.t>=R[nx]-.02&&Snd.talking()&&(b.held=(b.held||0)+DT)<4))b.t+=DT;
   if(b.t>=R.at(-1)){g.last=b.k;g.bench=null;return benchPaint()}
   const t=calm?S1.say[0][0]+1:Math.min(pace(b.t),L-.02),q=CUES[b.k];if(q&&!calm)while(b.i<q.length&&t>=q[b.i][0])Snd.cue(q[b.i++][1]);
   scene({view:'bench',bench:{k:b.k,t},cheer:.12,still:calm,ball:null,cut:'b'+b.k});
-  V.forEach(([a,z,w,x],i)=>{const T0=calm?t:b.t,d=z-a;a=calm?a:R[i];if(T0<a)return;if(!calm&&T0<a+.4&&!(b.said>=i)){b.said=i;Snd.talk(who(w),'b_'+b.k,i)}
+  V.forEach(([a,z,w,x],i)=>{const T0=calm?t:b.t,d=z-a;a=calm?a:R[i];if(T0<a)return;if(!calm&&T0<R[i+1]-.2&&!(b.said>=i)){b.said=i;Snd.talk(who(w),'b_'+b.k,i)}
     z=Math.min(a+Math.max(d,D[i]+.15),calm?99:R[i+1]);if(T0<z){x=LINES[b.k]?.[i]?.[ROSTER.indexOf(who(w))]||x;const t=T0,p=World.headAt(w);Art.bubble(x,p[0],p[1],w==='y'?-1:1,clamp((t-a)/.18,0,1)*(1-clamp((t-z+.12)/.12,0,1)))}});
   for(const f of S1.flash||[])if(t>f&&t<f+.3){const c=Art.c,[W,H]=Art.size();c.save();c.globalAlpha=.8*(1-(t-f)/.3)**2;c.fillStyle='#fff';c.fillRect(0,0,W,H);c.restore()}
 }
