@@ -1,0 +1,15 @@
+{
+ "voice": "onwK4e9ZLuTAKqWW03F9", "model": "eleven_v4", "seed": 1, "set": {"stability": 0.4},
+ "lines": {
+  "point": "One point. One ball. One choice.",
+  "night": "Tonight. Nova. Kay Popp. One encore.",
+  "beach": "Two men who never sweat. Until now.",
+  "rocket": "Sixty-one rockets failed. His serve never has.",
+  "sorry": "Miko Rally would like to apologize... for what happens next.",
+  "again": "Five a.m. You slept. Kay Popp said, again.",
+  "clay": "On clay... there's nowhere to hide.",
+  "quiet": "Ladies and gentlemen. Quiet, please.",
+  "world": "Every court is different. The ball isn't.",
+  "six": "Six players. Six ways to beat you."
+ }
+}
