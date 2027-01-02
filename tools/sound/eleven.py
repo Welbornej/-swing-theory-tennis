@@ -123,6 +123,23 @@ def song(who):
                     if g and '..' not in g and len(z.read(i))<3e7:save(f'songs/{n}-{g}',z.read(i))
                 M['stems/'+n]=h;save('made.json',json.dumps(M).encode());print('  taken apart:',n,[os.path.basename(i) for i in z.namelist()],flush=True)
         except No as e:print('  NOT done:',n,'|',e,flush=True)
+# the announcer for the opening promos: one of ElevenLabs' own ready-made voices, lines in promo.json. eleven.py voices lists what there is, and costs nothing
+def voices():
+    for q in ('/v2/voices?page_size=100&voice_type=default','/v1/voices'):
+        try:
+            for v in call('GET',q)['voices']:
+                if v.get('category')=='premade' or 'default' in q:print('  ',v['voice_id'],v['name'],json.dumps(v.get('labels') or {}))
+            return
+        except No as e:print('  could not list them:',e)
+def promo(who):
+    X=json.load(open(H+'/promo.json'));M=load('made.json',{})
+    for n,t in X['lines'].items():
+        f=f'promo/{n}.mp3';h=hashlib.sha256(json.dumps([t,X['voice'],X['model'],X['set'],X.get('seed',1)]).encode()).hexdigest()[:8]
+        if M.get(f)==h or who and n not in who:continue
+        spend(len(t))
+        try:b,q=call('POST',f"/v1/text-to-speech/{X['voice']}?output_format=mp3_44100_128",{'text':t,'model_id':X['model'],'seed':X.get('seed',1),'voice_settings':X['set']},raw=True)
+        except No as e:print('  NOT done:',n,'|',e);continue
+        save(f,b);M[f]=h;save('made.json',json.dumps(M).encode());print('  done:',n,len(t),'letters, charged',q.get('character-cost'),flush=True)
 if __name__=='__main__':
     what=sys.argv[1];who=[w for w in sys.argv[2:]] or list(V)
     if not K:
@@ -132,6 +149,8 @@ if __name__=='__main__':
     elif what=='make':make(who)
     elif what=='extras':extras(sys.argv[2:])
     elif what=='fx':fx(sys.argv[2:])
+    elif what=='voices':voices()
+    elif what=='promo':promo(sys.argv[2:])
     elif what=='song':song(sys.argv[2:])
     elif what=='all':fx([]);song([])
     if what!='check':b=left();print('credits left:',b,'| this run used',a-b if None not in(a,b) else f'about {used}')

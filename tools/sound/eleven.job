@@ -1,2 +1,2 @@
-DO="fx m_trophy~ m_won~ m_womp~ t_boomtss~ l_chip~ l_nova~ aww~ t_smash~ s_wood~ t_kiss~ m_late~ t_thud~ m_rewind~"
-MOST=700
+DO="voices"
+MOST=1
