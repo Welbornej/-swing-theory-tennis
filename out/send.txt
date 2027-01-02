@@ -1,0 +1,20 @@
+the key looks right
+/Users/runner/work/-swing-theory-tennis/-swing-theory-tennis/tools/appstore.py:17: RemovedInPyjwt3Warning: Passing a key that is not a jwt.Key or PyJWK is deprecated and will raise TypeError in PyJWT 3. Use jwt.Key.load(key, algorithm), for an HMAC secret too, or a PyJWK.
+  if time.time()>_t[1]-60:_t[0]=jwt.encode({'iss':os.environ['ASC_ISSUER_ID'].strip(),'iat':int(time.time())-10,'exp':int(time.time())+1100,'aud':'appstoreconnect-v1'},open(os.environ['ASC_KEY_PATH']).read(),algorithm='ES256',headers={'kid':os.environ['ASC_KEY_ID'].strip(),'typ':'JWT'});_t[1]=time.time()+1100
+the app ID is registered
+/Users/runner/work/-swing-theory-tennis/-swing-theory-tennis/tools/appstore.py:17: RemovedInPyjwt3Warning: Passing a key that is not a jwt.Key or PyJWK is deprecated and will raise TypeError in PyJWT 3. Use jwt.Key.load(key, algorithm), for an HMAC secret too, or a PyJWK.
+  if time.time()>_t[1]-60:_t[0]=jwt.encode({'iss':os.environ['ASC_ISSUER_ID'].strip(),'iat':int(time.time())-10,'exp':int(time.time())+1100,'aud':'appstoreconnect-v1'},open(os.environ['ASC_KEY_PATH']).read(),algorithm='ES256',headers={'kid':os.environ['ASC_KEY_ID'].strip(),'typ':'JWT'});_t[1]=time.time()+1100
+the app is there
+** ARCHIVE SUCCEEDED **
+
+2027-01-02 20:58:19.945 xcodebuild[3669:15311] Progress 100%: Uploaded package is processing.
+Uploaded App
+** EXPORT SUCCEEDED **
+/Users/runner/work/-swing-theory-tennis/-swing-theory-tennis/tools/appstore.py:17: RemovedInPyjwt3Warning: Passing a key that is not a jwt.Key or PyJWK is deprecated and will raise TypeError in PyJWT 3. Use jwt.Key.load(key, algorithm), for an HMAC secret too, or a PyJWK.
+  if time.time()>_t[1]-60:_t[0]=jwt.encode({'iss':os.environ['ASC_ISSUER_ID'].strip(),'iat':int(time.time())-10,'exp':int(time.time())+1100,'aud':'appstoreconnect-v1'},open(os.environ['ASC_KEY_PATH']).read(),algorithm='ES256',headers={'kid':os.environ['ASC_KEY_ID'].strip(),'typ':'JWT'});_t[1]=time.time()+1100
+me
+  already in the group
+/Users/runner/work/-swing-theory-tennis/-swing-theory-tennis/tools/appstore.py:17: RemovedInPyjwt3Warning: Passing a key that is not a jwt.Key or PyJWK is deprecated and will raise TypeError in PyJWT 3. Use jwt.Key.load(key, algorithm), for an HMAC secret too, or a PyJWK.
+  if time.time()>_t[1]-60:_t[0]=jwt.encode({'iss':os.environ['ASC_ISSUER_ID'].strip(),'iat':int(time.time())-10,'exp':int(time.time())+1100,'aud':'appstoreconnect-v1'},open(os.environ['ASC_KEY_PATH']).read(),algorithm='ES256',headers={'kid':os.environ['ASC_KEY_ID'].strip(),'typ':'JWT'});_t[1]=time.time()+1100
+built
+  build 125: VALID
