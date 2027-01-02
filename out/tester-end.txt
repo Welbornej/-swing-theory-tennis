@@ -1,0 +1,52 @@
+Command line invocation:
+    /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/usr/bin/xcodebuild test-without-building "-only-testing:Hands/Play/test08_Intro" -project Tester.xcodeproj -scheme Hands -destination id=9C3DD454-C2AC-45BF-A7B6-D10EE8F5C3D9 -derivedDataPath ../../../dt
+
+2027-01-02 21:45:52.783 xcodebuild[46336:124972] [MT] IDESchemeActionDeviceRecord: versionAndBuild = 27.2 (24B91016s), error = invalidDigitCount(91016).
+2027-01-02 21:46:00.354204+0000 Hands-Runner[46556:125715] [Default] Running tests...
+    t =      nans Interface orientation changed to Portrait
+Test Suite 'Selected tests' started at 2027-01-02 21:46:14.133.
+Test Suite 'Hands.xctest' started at 2027-01-02 21:46:14.138.
+Test Suite 'Play' started at 2027-01-02 21:46:14.138.
+Test Case '-[Hands.Play test08_Intro]' started.
+    t =     0.03s Start Test at 2027-01-02 21:46:14.165
+    t =     0.76s Set Up
+    t =     0.76s Open app.swingtheory.tennis
+    t =     0.76s     Launch app.swingtheory.tennis
+    t =     1.42s         Setting up automation session
+objc[46556]: Class UIAccessibilityLoaderWebShared is implemented in both /private/var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.91016.19.Bv7Hrq/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebCore.axbundle/WebCore (0x1070e4310) and /private/var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.91016.19.Bv7Hrq/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebKit.axbundle/WebKit (0x1071ac398). This may cause spurious casting failures and mysterious crashes. One of the duplicates must be removed or renamed.
+    t =   114.46s Terminate app.swingtheory.tennis:47217
+    t =   118.55s Open app.swingtheory.tennis
+    t =   118.55s     Launch app.swingtheory.tennis
+    t =   119.00s         Setting up automation session
+2027-01-02 21:50:19.040290+0000 Hands-Runner[46556:127239] [Default] Task <66833B7A-6CB5-4222-A765-CF83B3E017BD>.<114> finished with error [-1001] Error Domain=NSURLErrorDomain Code=-1001 "The request timed out." UserInfo={_kCFStreamErrorCodeKey=-2102, NSUnderlyingError=0x1062fca80 {Error Domain=kCFErrorDomainCFNetwork Code=-1001 "(null)" UserInfo={_kCFStreamErrorCodeKey=-2102, _kCFStreamErrorDomainKey=4}}, _NSURLErrorFailingURLSessionTaskErrorKey=LocalDataTask <66833B7A-6CB5-4222-A765-CF83B3E017BD>.<114>, _NSURLErrorRelatedURLSessionTaskErrorKey=(
+    "LocalDataTask <66833B7A-6CB5-4222-A765-CF83B3E017BD>.<114>"
+), NSLocalizedDescription=The request timed out., NSErrorFailingURLStringKey=http://127.0.0.1:9009/shot?name=08-2-2, NSErrorFailingURLKey=http://127.0.0.1:9009/shot?name=08-2-2, _kCFStreamErrorDomainKey=4}
+    t =   323.03s Terminate app.swingtheory.tennis:48872
+    t =   325.52s Open app.swingtheory.tennis
+    t =   325.52s     Launch app.swingtheory.tennis
+    t =   327.68s         Setting up automation session
+    t =   387.49s Terminate app.swingtheory.tennis:51102
+    t =   391.68s Open app.swingtheory.tennis
+    t =   391.68s     Launch app.swingtheory.tennis
+    t =   393.02s         Setting up automation session
+    t =   433.41s Tear Down
+Test Case '-[Hands.Play test08_Intro]' passed (439.540 seconds).
+Test Suite 'Play' passed at 2027-01-02 21:53:33.712.
+	 Executed 1 test, with 0 failures (0 unexpected) in 439.540 (439.574) seconds
+Test Suite 'Hands.xctest' passed at 2027-01-02 21:53:33.722.
+	 Executed 1 test, with 0 failures (0 unexpected) in 439.540 (439.585) seconds
+Test Suite 'Selected tests' passed at 2027-01-02 21:53:33.723.
+	 Executed 1 test, with 0 failures (0 unexpected) in 439.540 (439.590) seconds
+2027-01-02 21:53:37.378 xcodebuild[46336:124972] [MT] IDESchemeActionDeviceRecord: versionAndBuild = 27.2 (24B91016s), error = invalidDigitCount(91016).
+2027-01-02 21:53:37.382 xcodebuild[46336:124972] [MT] IDESchemeActionDeviceRecord: versionAndBuild = 27.2 (24B91016s), error = invalidDigitCount(91016).
+2027-01-02 21:53:37.431 xcodebuild[46336:124972] [MT] IDESchemeActionDeviceRecord: versionAndBuild = 27.2 (24B91016s), error = invalidDigitCount(91016).
+2027-01-02 21:53:38.142 xcodebuild[46336:124972] [MT] IDETestOperationsObserverDebug: 467.025 elapsed -- Testing started completed.
+2027-01-02 21:53:38.142 xcodebuild[46336:124972] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2027-01-02 21:53:38.142 xcodebuild[46336:124972] [MT] IDETestOperationsObserverDebug: 467.025 sec, +467.025 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/runner/work/-swing-theory-tennis/-swing-theory-tennis/dt/Logs/Test/Test-Hands-2027.01.02_21-45-50-+0000.xcresult
+
+** TEST EXECUTE SUCCEEDED **
+
+Testing started

@@ -1,0 +1,4 @@
+Test Case '-[Hands.Play test08_Intro]' passed (439.540 seconds).
+	 Executed 1 test, with 0 failures (0 unexpected) in 439.540 (439.574) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 439.540 (439.585) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 439.540 (439.590) seconds

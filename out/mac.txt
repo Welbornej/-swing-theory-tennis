@@ -1,0 +1,9 @@
+Xcode 27.3
+Build version 27C47
+iPhone Duo iOS 27.2 | runtimes here: 27.0, 27.1, 27.2, 27.2
+Version: 2.49.1
+   2 /Users/runner/work/-swing-theory-tennis/-swing-theory-tennis/app/plugins/game-center/ios/Sources/GameCenterPlugin/GameCenterPlugin.swift:24:63: warning: 'weak' ownership of capture 'self' differs from implicitly-captured strong reference in outer scope [#ImplicitStrongCapture]
+   2    |                                                               |- warning: 'weak' ownership of capture 'self' differs from implicitly-captured strong reference in outer scope [#ImplicitStrongCapture]
+   1 ** BUILD SUCCEEDED **
+server 200
+load after 480s: { 7.90 104.55 191.18 }, memory System-wide memory free percentage: 47%

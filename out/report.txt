@@ -1,0 +1,14 @@
+    48s --- opening 1
+   138s PASS opening 1: the court loads
+   146s "\n7 start hidden=false motion=false hash= Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148\n1908 fetch intro/world.mp4 {} status=0 type=basic\n1928 play() blob:capacitor://localhost/908e916c-6920-475d-995d-df31ae086 muted=false net=3 ready=0\n2255 intro box hidden=false native=true\n2573   video waiting t=0.00\n2573   video loadstart t=0.00\n9852   video stalled t=0.00\n10043 pageshow hidden=false\n13624   video loadedmetadata t=0.00\n13896   video suspend t=0.00\n13896   video canplay t=0.00\n13896   video playing t=0.00\n13896   play ok"
+   157s --- opening 2
+   350s PASS opening 2: the court loads
+   354s "\n0 start hidden=false motion=false hash= Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148\n308 intro box hidden=false native=true\n347 fetch intro/six.mp4 {} status=0 type=basic\n349 play() blob:capacitor://localhost/0d3fda5f-a932-4164-a7cd-64700bd71 muted=false net=3 ready=0\n541   video waiting t=0.00\n541   video loadstart t=0.00\n3511   video loadedmetadata t=0.00\n3760   video suspend t=0.00\n3779 pageshow hidden=false\n3779   video canplay t=0.00\n3779   video playing t=0.00\n3779   play ok\n15413 box hidden=false kids=3 display=block\n16545 box hidden=false kids=2 display=block\n17401   video pause t=7.73\n17401   video ended t=7.73\n17405 box hidden=true kids=0 display=none\n17621   video abort t=0.00\n17621   video emptied t=0.00"
+   368s --- opening 3
+   417s PASS opening 3: the court loads
+   419s "\n1 start hidden=false motion=false hash= Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148\n731 fetch intro/again.mp4 {} status=0 type=basic\n738 play() blob:capacitor://localhost/5a3c3c65-7225-4c08-b673-a88482e1d muted=false net=3 ready=0\n830 intro box hidden=false native=true\n1007   video waiting t=0.00\n1114   video loadstart t=0.00\n2964   video loadedmetadata t=0.00\n3050   video suspend t=0.00\n3050   video canplay t=0.00\n3050   video playing t=0.00\n3050   play ok\n3051 pageshow hidden=false\n9639 box hidden=false kids=3 display=block\n10760 box hidden=false kids=2 display=block\n11601   video pause t=7.73\n11602   video ended t=7.73\n11607 box hidden=true kids=0 display=none\n11722   video abort t=0.00\n11722   video emptied t=0.00"
+   449s blob, sound: " t=0.00 size=0x0"
+   455s blob, muted: "play ok t=0.57 size=810x1754"
+   461s file, sound: "play ok t=0.00 size=810x1754"
+   465s file, muted: "play ok t=1.99 size=810x1754"
+   465s bytes: "0 basic 3809108 "
