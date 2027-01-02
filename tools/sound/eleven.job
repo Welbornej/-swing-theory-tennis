@@ -1,4 +1,3 @@
-DO="make chip hana"
-ONLY="go,g,G,w,p,falls,nap,bee"
+DO="make"
 TAKES=1
-MOST=1800
+MOST=23500

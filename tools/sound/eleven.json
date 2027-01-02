@@ -7,16 +7,16 @@
   "sample": "[excited] Yeeew! Aaalright, here we go! [laughs] Dude, I totally had that one. [effort grunt] Hah! [shouts] Riiiptide! [disappointed] Aww, maaan. Wipeout. [cheerful] It's all good, though. I'm coming to the net anyway.",
   "lines": {
    "go": [
-    "[joyful shout] Yeeeew!",
-    "[laid-back, excited] Aaalriiight, here we go!"
+    "[excited] Alright, here we go! Surf's up!",
+    "[sunny] Sun's out! Let's play!"
    ],
    "g": [
-    "[short effort grunt] Hah!",
-    "[short effort grunt] Hup!",
-    "[short effort grunt] Hoo!",
-    "[short effort grunt] Huh!",
-    "[strong effort grunt] Hyup!",
-    "[strong effort grunt] Hah!"
+    "[short grunt] Hah!",
+    "[short grunt] Hup!",
+    "[short grunt] Hoo!",
+    "[short grunt] Huh!",
+    "[short grunt] Hyup!",
+    "[short grunt] Hah!"
    ],
    "G": [
     "[huge effort yell] HAAH!",
@@ -29,30 +29,148 @@
     "[shouting, thrilled] RIPTIDE, baby!"
    ],
    "w": [
-    "[delighted shout] Wooo-hooo!",
-    "[delighted] Ohhh yeah!",
-    "[laughing] Yeah-heh-heh!",
-    "[delighted, surprised] Ha-HAAA!"
+    "[thrilled] Woo-hoo! Did you see that?",
+    "[thrilled] Oh yeah! Beach rules!",
+    "[proud] Saved it! Two hundred thirteen!",
+    "[laughing] Ha! I had no plan!",
+    "[happy] That's going on a postcard!",
+    "[joyful shout] Yeeeew!"
+   ],
+   "l": [
+    "[disappointed] Aw, man. Wipeout.",
+    "[impressed] Good one, dude! Seriously!",
+    "[sheepish] The sun was in my... everything.",
+    "[unconvincing] I'm fine! Totally fine!",
+    "[hopeful] Next one's mine. Probably.",
+    "[alarmed] Whoa, whoa... nope."
    ],
    "h": [
     "[goofy laugh] Heh heh heh heh!",
-    "[laughing hard] Hah hah hah, whoa!"
-   ],
-   "l": [
-    "[disappointed] Awww, maaan.",
-    "[alarmed, then flat] Whoa, whoa, whoa... nope.",
-    "[deflating raspberry] Pffffffff.",
-    "[groaning] Ohhhh, wipeout."
-   ],
-   "m": [
-    "[chatty gibberish] Shabba-dah bah, heh?",
-    "[agreeing] Mm-hm, mm-hm, fuh-shuh.",
-    "[dismissive gibberish] Nah nah nah, buh-dah-buh.",
-    "[curious gibberish] Ohhh, wah-wah-dooo?"
+    "[laughing hard] Ha ha ha, whoa!"
    ],
    "p": [
-    "[panting heavily] Hoo, hah, hoo, hah...",
-    "[out of breath] Whew... okay... okay..."
+    "[out of breath] Whew! Okay... okay.",
+    "[out of breath] Dude... so much running."
+   ],
+   "W": [
+    "[overjoyed] We won! I mean, I won! Group hug!",
+    "[overjoyed] Best day ever! Let's go again!"
+   ],
+   "L": [
+    "[warm] Good match, dude! You earned it!",
+    "[cheerful] Lost at sea! See you tomorrow!"
+   ],
+   "falls": [
+    "[startled] Whoa!",
+    "[worried] Uh-oh.",
+    "[falling, yelling] Wipeoooout!"
+   ],
+   "sulk": [
+    "[sulking] Hmph. Bummer.",
+    "[grumbling] Dumb ball. Dumb sun.",
+    "[fake crying] Waaah! My wave!"
+   ],
+   "sleepy": [
+    "[huge yawn] Yaaaawn.",
+    "[confused] Huh?",
+    "[thinking] Hmmmm."
+   ],
+   "hi_lobbo": [
+    "[pleading] Lobbo! No lobs today, okay? Please?"
+   ],
+   "hi_nova": [
+    "[thrilled] Nova! Big fan. Loud fan!"
+   ],
+   "hi_ace": [
+    "[curious] Ace! Did the rocket come down yet?"
+   ],
+   "hi_hana": [
+    "[warm] Miko! Don't say sorry. Not even once."
+   ],
+   "hi_dasi": [
+    "[proud] Kay! I stretched and everything!"
+   ],
+   "b_banana": [
+    "[happy] Dude. It's sunshine you can chew.",
+    "[focused] Shh. I'm reading about a seagull.",
+    "[breezy] And nobody slips on that. Probably."
+   ],
+   "b_pasta": [
+    "[happy] Carbs, bro. It's basically training.",
+    "[amazed] Whoa. You brought a whole table?",
+    "[stuffed] I regret nothing. Ask me in a minute."
+   ],
+   "b_nap": [
+    "[snoring, then mumbling asleep] Hhhhnk... five more waves...",
+    "[startled] Shark! Oh. Bench.",
+    "[groggy] Is it still summer?"
+   ],
+   "b_gum": [
+    "[chewing gum, proud] Check this out. Biggest bubble ever.",
+    "[amazed] Duuude! You're flying!",
+    "[dazed] Nailed it. Mostly."
+   ],
+   "b_duck": [
+    "[relaxed] This is Steve. He's a lifeguard.",
+    "[confused] Bro. You have a duck?",
+    "[fond] Zero rescues. Great attitude, though."
+   ],
+   "b_juggle": [
+    "[cheering] Yeah! Now do a coconut!",
+    "[breezy] Easy. You just don't think. Ever.",
+    "[hurt, laughing] Ow. Totally worth it."
+   ],
+   "b_cards": [
+    "[thinking] Got any... sharks?",
+    "[joking] Hey! Eyes on your own ocean.",
+    "[triumphant] Boom! Is that good? I forgot the rules."
+   ],
+   "b_tea": [
+    "[content] Hot leaf water. Nice.",
+    "[unsure] Should I be holding my pinky out?",
+    "[happy] I feel so fancy. Wanna race?"
+   ],
+   "b_scarf": [
+    "[worried] I don't know how to stop, dude.",
+    "[overheated] Bro, it's ninety degrees out here.",
+    "[cheerful] Almost done! Just, like, a mile left."
+   ],
+   "b_birds": [
+    "[gentle] Easy, little dudes. Snacks.",
+    "[panicking quietly] Is it on me? Is it on me?",
+    "[reassuring] Stay calm. I've saved bigger birds."
+   ],
+   "b_fishing": [
+    "[confused] Dude. That's a bucket.",
+    "[shouting, thrilled] I got one! It's huge!",
+    "[amused] Bro, that's a shoe. Nice shoe."
+   ],
+   "b_cone": [
+    "[blissful] Three scoops. One for each sunburn.",
+    "[horrified] Nooo! Wipeout!",
+    "[chilly, calm] Free ice cream. I'm not mad."
+   ],
+   "b_bee": [
+    "[screaming, running] Bee! Bee! Not cool, bee!",
+    "[calm] Be cool, man. It smells fear.",
+    "[screaming, running] I've met nicer sharks!"
+   ],
+   "b_selfie": [
+    "[cheerful] Squad pic! Say seagull!",
+    "[sad] Aw, man. I blinked.",
+    "[laughing] Blinked again! It's a gift."
+   ],
+   "b_dance": [
+    "[happy] I only know one move. This is it.",
+    "[exhausted] My legs are, like, soup now."
+   ],
+   "ad": [
+    "[sunny] I'm Chip Chargewell, and I am coming to the net!",
+    "[curious] Where would you hit this ball?",
+    "[grinning] Think you can beat me, dude? It's free!",
+    "[warm] Win with your brain. Then dance about it!",
+    "[big finish] Swing Theory Tennis!",
+    "[thrilled] Now on the App Store!"
    ]
   }
  },
@@ -64,52 +182,170 @@
   "sample": "[warmly] Ahhh, buonasera! Prego, prego. [effort grunt] Op-la! [chuckles] Ohh, bellissimo. [dramatic] Mamma mia, my hair! [singing] To the moooon! [satisfied] You see? No hurry. The ball, she always comes back to Lobbo.",
   "lines": {
    "go": [
-    "[warm welcome] Ahhh, buonasera!",
-    "[charming] Prego, prego!"
+    "[warm] Buonasera! I saved you the bad side.",
+    "[charming] Ready? I made no plans after this."
    ],
    "g": [
-    "[short light effort] Hop!",
-    "[short effort grunt] Ehh!",
-    "[short effort grunt] Hah!",
-    "[short light effort] Op-là!",
-    "[short effort grunt] Ehi!",
-    "[short light effort] Hop!"
+    "[short grunt] Hop!",
+    "[short grunt] Ehh!",
+    "[short grunt] Hah!",
+    "[short grunt] Op-là!",
+    "[short grunt] Ehi!",
+    "[short grunt] Hup!"
    ],
    "G": [
-    "[huge operatic effort yell] Oooh-LAH!",
+    "[huge effort yell] Oooh-LAH!",
     "[huge effort yell] EHHH-ya!",
     "[huge effort yell] Hooo-PAH!",
     "[huge effort yell] Mmm-BAH!"
    ],
    "x": [
-    "[singing, rising] Mooooonlobb!",
+    "[singing, rising] Mooooonlob!",
     "[singing, rising] To the MOOOON!"
    ],
    "w": [
-    "[admiring himself] Bellissimooo!",
-    "[deep delighted laugh] Ohhh-ho-ho-ho!",
-    "[blows a kiss] Mwah!",
-    "[triumphant] Eccolo!"
+    "[delighted] Bellissimo! I mean me.",
+    "[smug] Eccolo! Dessert is served.",
+    "[breezy] Ah, so easy. So pretty.",
+    "[smug] You may clap. I will wait.",
+    "[proud] Not even a hair moved.",
+    "[gracious] Grazie, grazie. No photos."
+   ],
+   "l": [
+    "[dramatic] Mamma mia. In my own club!",
+    "[outraged] Impossible. The wind!",
+    "[dignified] I let you have that one.",
+    "[pleading] No, no, no, no, no!",
+    "[suspicious] Somebody check that line.",
+    "[heartbroken] Ahhh. My beautiful point."
    ],
    "h": [
     "[slow belly laugh] Heh heh heh heh.",
     "[hearty laugh] Ohh-ho-ho-HO!"
    ],
-   "l": [
-    "[dramatic despair] Mamma miaaa...",
-    "[pleading] No, no, no, no, no!",
-    "[outraged] Impossibile!",
-    "[heartbroken] Ahhh, my haaair."
-   ],
-   "m": [
-    "[gossiping gibberish] Ba-dah-bee, ba-dah-boh, eh?",
-    "[agreeing] Mm, mm, mm, sì, sì.",
-    "[curious gibberish] Ah-la-loh-la-lah?",
-    "[dismissive] Pah! Feh, feh, feh."
-   ],
    "p": [
-    "[panting heavily] Haaah... haaah... mamma...",
-    "[out of breath] Phew, phew, phew."
+    "[out of breath] Phew... mamma mia.",
+    "[out of breath] I need a chair... and a fan."
+   ],
+   "W": [
+    "[satisfied] The kitchen is closed. Buonanotte!",
+    "[smug] I win. Drinks are on somebody else."
+   ],
+   "L": [
+    "[dignified] You win. I will say I let you.",
+    "[sulky, then proud] Fine. But my hair won."
+   ],
+   "falls": [
+    "[startled] Ehi!",
+    "[worried] Oh no.",
+    "[falling, yelling] Mamma miaaaa!"
+   ],
+   "sulk": [
+    "[sulking] Hmph. Basta.",
+    "[grumbling] Every time. Every single time.",
+    "[fake crying] Waaah! My hair!"
+   ],
+   "sleepy": [
+    "[huge yawn] Yaaaawn.",
+    "[confused] Huh?",
+    "[thinking] Hmmmm."
+   ],
+   "hi_chip": [
+    "[sly] Chip! Come to the net. I insist."
+   ],
+   "hi_nova": [
+    "[gracious] Nova! Your usual table. The sideline."
+   ],
+   "hi_ace": [
+    "[worried] Ace! Please, nothing that explodes."
+   ],
+   "hi_hana": [
+    "[charmed] Miko! So polite. I will lob you politely."
+   ],
+   "hi_dasi": [
+    "[calm] Kay! Slow down. It is only tennis."
+   ],
+   "b_banana": [
+    "[pleased] Mmm. Needs a little parmigiano.",
+    "[annoyed] Quiet. I am reading about my hair.",
+    "[smug] I leave the peel. As a tip."
+   ],
+   "b_pasta": [
+    "[delighted] Finally! A proper changeover.",
+    "[grave] No napkin? I will pray for your shirt.",
+    "[satisfied] Al dente. Like my second serve."
+   ],
+   "b_nap": [
+    "[snoring, then mumbling asleep] Hhhhnk... table for two...",
+    "[startled] My hair!",
+    "[groggy] Who turned on the sun?"
+   ],
+   "b_gum": [
+    "[chewing gum, smug] Watch closely. This is pure elegance.",
+    "[amazed] Bellissimo! A lob, with shoes!",
+    "[dazed] I meant to do that."
+   ],
+   "b_duck": [
+    "[relaxed] The duck gets the good table.",
+    "[offended] A bucket. At my tennis club.",
+    "[dry] He tips better than you."
+   ],
+   "b_juggle": [
+    "[applauding] Bravo! Now do it with plates!",
+    "[proud] I carried nine plates once. In the wind.",
+    "[outraged] Ow! Not the hair!"
+   ],
+   "b_cards": [
+    "[thinking] Hmm. The queen has nice hair.",
+    "[scolding] No, no. You look, you pay.",
+    "[smug] The house wins. I am the house."
+   ],
+   "b_tea": [
+    "[unimpressed] It is fine. It is not espresso.",
+    "[dignified] I slurp. It is a compliment.",
+    "[wistful] Now, a biscuit. Somebody. Anybody."
+   ],
+   "b_scarf": [
+    "[focused] My aunt taught me. Do not move.",
+    "[suffering] Wool. In July. I am a baked ziti.",
+    "[content] Now a matching one for the net."
+   ],
+   "b_birds": [
+    "[gracious] Prego, prego. Table for five.",
+    "[through gritted teeth] Not. The. Hair.",
+    "[deadpan] Congratulations. You are now a statue."
+   ],
+   "b_fishing": [
+    "[dry] And the catch of the day is... a bucket.",
+    "[shouting, thrilled] Dinner! Dinner is here!",
+    "[disgusted] That boot, I would send back."
+   ],
+   "b_cone": [
+    "[blissful] Gelato. I do not say ice cream.",
+    "[horrified] No! No, no! My gelato!",
+    "[furious, quiet] Strawberry. In. My. Hair."
+   ],
+   "b_bee": [
+    "[screaming, running] Away! I am not a flower!",
+    "[dry] Perhaps it is your cologne.",
+    "[screaming, running] Take the table! Take the whole club!"
+   ],
+   "b_selfie": [
+    "[vain] Only my good side. I have two.",
+    "[offended] Delete it. My eyes were closed.",
+    "[offended] Again! This phone is jealous."
+   ],
+   "b_dance": [
+    "[proud] At weddings, they pay me to stop.",
+    "[exhausted] Stop the music. My knees went home."
+   ],
+   "ad": [
+    "[charming] I am Lobbo Topspinelli. You may applaud.",
+    "[sly] Tell me, where would you hit this ball?",
+    "[teasing] You want to beat me? Please. It is free.",
+    "[smooth] Win with your brain. Then dance about it.",
+    "[grand] Swing Theory Tennis!",
+    "[gracious] Now on the App Store. Prego!"
    ]
   }
  },
@@ -121,16 +357,16 @@
   "sample": "[projecting] Hellooo, everybody! One, two... check, check! [effort grunt] Hah! [singing] Encooore! [laughs] Oh my gosh, thank you, goodnight! [annoyed] Ugh, seriously? Cut the music. [playful] Okay, okay. One more time, from the cheap seats.",
   "lines": {
    "go": [
-    "[to a whole stadium] Hellooooo, everybody!",
-    "[bored sound check] One, two... check, check!"
+    "[to a stadium] Hello, everybody! You're welcome!",
+    "[playful] Check, check. Is this on? It is now."
    ],
    "g": [
-    "[short effort grunt] Hah!",
-    "[short effort grunt] Yah!",
-    "[short bright effort] Hey!",
-    "[short effort grunt] Ah!",
-    "[short effort grunt] Hup!",
-    "[short bright effort] Yeah!"
+    "[short grunt] Hah!",
+    "[short grunt] Yah!",
+    "[short grunt] Hey!",
+    "[short grunt] Ah!",
+    "[short grunt] Hup!",
+    "[short grunt] Yeah!"
    ],
    "G": [
     "[huge effort yell] HEYYY-ah!",
@@ -143,30 +379,148 @@
     "[shouting to the crowd] One more time!"
    ],
    "w": [
-    "[sung run] Yeah-eah-eah-EAH!",
-    "[cheering] Wooooo!",
     "[to the crowd] Thank you, goodnight!",
-    "[blows kisses] Mwah, mwah!"
-   ],
-   "h": [
-    "[big stage laugh] Ah-hah-hah-HAH!",
-    "[giggles] Hee hee, oh my gosh."
+    "[thrilled] And the crowd goes wild!",
+    "[singing] That's the hook, baby!",
+    "[teasing] Again? Okay, encore!",
+    "[vain] Did everybody get that?",
+    "[cheering] Woo! Number one hit!"
    ],
    "l": [
-    "[annoyed] Ughhh, seriously?",
-    "[singing, falling] Nooo-oh-oh-oh...",
-    "[flat] Cut the music.",
-    "[huffs] Hmph!"
+    "[annoyed] Ugh! Seriously?",
+    "[flat] Cut the music. Cut it.",
+    "[breezy] That was the rehearsal.",
+    "[confused] Who's booing? Oh. Me.",
+    "[determined] Wrong key. Take two!",
+    "[grudging] Rude. But good."
    ],
-   "m": [
-    "[gossiping melody] La la lah, mm-mm-mm?",
-    "[disagreeing] Nuh-uh, nuh-uh, nuh-uh.",
-    "[bored gibberish] Blah blah dee blah.",
-    "[remembering gossip] Ooh! Ooh ooh ooh!"
+   "h": [
+    "[big stage laugh] Ah-ha-ha-HA!",
+    "[giggling] Hee hee, oh my gosh."
    ],
    "p": [
-    "[light quick panting] Hah, hah, hah...",
-    "[out of breath] Whew... water... water."
+    "[out of breath] Whew! Water... water!",
+    "[out of breath] This song is too long!"
+   ],
+   "W": [
+    "[to a stadium] Thank you! I'll be here forever!",
+    "[triumphant] Best show of the tour! Goodnight!"
+   ],
+   "L": [
+    "[breezy] Okay. That was the opening act.",
+    "[proud] You won. I was still the show."
+   ],
+   "falls": [
+    "[startled] Eek!",
+    "[worried] Oh no, no.",
+    "[falling, yelling] Not the faaaace!"
+   ],
+   "sulk": [
+    "[sulking] Hmph! Whatever.",
+    "[grumbling] I want a new racket. And a snack.",
+    "[fake crying] Waaah! My show!"
+   ],
+   "sleepy": [
+    "[huge yawn] Yaaaawn.",
+    "[confused] Huh?",
+    "[thinking] Hmmmm."
+   ],
+   "hi_chip": [
+    "[amused] Chip! You wore the sunburn again."
+   ],
+   "hi_lobbo": [
+    "[teasing] Lobbo! Love the hair. Mine's better."
+   ],
+   "hi_ace": [
+    "[warning] Ace! Do not blow up my stage."
+   ],
+   "hi_hana": [
+    "[cheerful] Miko! Louder, honey! Back row can't hear!"
+   ],
+   "hi_dasi": [
+    "[challenging] Kay! Cute routine. Watch mine."
+   ],
+   "b_banana": [
+    "[confident] Potassium. For the high notes.",
+    "[annoyed] Excuse me. I'm looking for my review.",
+    "[breezy] Somebody will get that. I have people."
+   ],
+   "b_pasta": [
+    "[determined] Ninety seconds. I can finish this.",
+    "[warning] One drop on my outfit and we're done.",
+    "[delighted] That deserves an encore. And bread."
+   ],
+   "b_nap": [
+    "[snoring, then mumbling asleep] Hhhhnk... no autographs...",
+    "[startled] I'm on! I'm on!",
+    "[groggy] Five more minutes."
+   ],
+   "b_gum": [
+    "[chewing gum, confident] Special effects budget? One gum.",
+    "[amazed] Okay, I need that for my tour!",
+    "[proud] Thank you! Goodnight!"
+   ],
+   "b_duck": [
+    "[relaxed] It's fine. The duck's on the list.",
+    "[offended] Why wasn't I offered a duck?",
+    "[dry] He sings better than my band."
+   ],
+   "b_juggle": [
+    "[impressed] Okay, circus. I see you.",
+    "[showy] Hold your applause. Okay, now clap.",
+    "[outraged] Ow! Who did my lighting?"
+   ],
+   "b_cards": [
+    "[thinking] Hmm. Which one's the star?",
+    "[scolding] No peeking. Front row costs extra.",
+    "[triumphant] Read it and weep. Then clap."
+   ],
+   "b_tea": [
+    "[elegant] It's for the voice. The pinky's for me.",
+    "[judging] That slurp was in B flat.",
+    "[calm] Okay. I'm calm. Where's my crown?"
+   ],
+   "b_scarf": [
+    "[businesslike] It's merch. You're the model.",
+    "[suffering] It's gorgeous. I'm melting.",
+    "[bossy] Now do a little spin for me."
+   ],
+   "b_birds": [
+    "[cooing] Hi, babies. One at a time.",
+    "[frozen] Nobody move. It's a hat.",
+    "[teasing] That's the best you've ever looked."
+   ],
+   "b_fishing": [
+    "[bored] So this is what no fans looks like.",
+    "[shouting, thrilled] Yes! Somebody film this!",
+    "[disgusted] Ew. It's not even designer."
+   ],
+   "b_cone": [
+    "[blissful] Triple scoop. I never go solo.",
+    "[horrified] My headliner!",
+    "[chilly, proud] Cold. But I can pull it off."
+   ],
+   "b_bee": [
+    "[screaming, running] No autographs! No autographs!",
+    "[amused] Ooh, good stage presence.",
+    "[screaming, running] Security! Security!"
+   ],
+   "b_selfie": [
+    "[posing] Chin down, eyes up, and... star!",
+    "[shocked] I blinked? I don't blink!",
+    "[offended] Okay, the phone is broken."
+   ],
+   "b_dance": [
+    "[showy] Follow me! Nobody can, but try!",
+    "[exhausted, proud] I'm not tired. This is a look."
+   ],
+   "ad": [
+    "[to a stadium] I'm Nova Encore! Yes, that Nova Encore!",
+    "[playful] Okay, where do you hit this one?",
+    "[daring] Think you can beat me? It's free. Cute.",
+    "[confident] Win with your brain. Then dance about it!",
+    "[singing] Swing Theory Tennis!",
+    "[thrilled] Now on the App Store!"
    ]
   }
  },
@@ -178,16 +532,16 @@
   "sample": "[whispers] Tre, två, ett... [excited] hej! Okay, okay, systems good. [effort grunt] Hopp! [shouts] Lift-off! [amazed] It worked? It worked! [giggles] Oj, oj, oj... something is on fire. [thoughtful] Hmm. Interesting. Back to the notebook.",
   "lines": {
    "go": [
-    "[whispered countdown, then excited] Tre, två, ett... hej!",
-    "[excited] Okay, okay, systems good!"
+    "[excited] Systems good. Mostly good. Go!",
+    "[excited] Okay! Nothing is on fire. Let's play!"
    ],
    "g": [
-    "[short light effort] Hopp!",
-    "[short effort grunt] Hah!",
-    "[short light effort] Hej!",
-    "[short effort grunt] Hup!",
-    "[short effort grunt] Ta!",
-    "[short effort grunt] Hoh!"
+    "[short grunt] Hopp!",
+    "[short grunt] Hah!",
+    "[short grunt] Hej!",
+    "[short grunt] Hup!",
+    "[short grunt] Ta!",
+    "[short grunt] Hoh!"
    ],
    "G": [
     "[huge effort yell] Hoooh-PAH!",
@@ -200,30 +554,148 @@
     "[excited countdown] Three, two, ONE!"
    ],
    "w": [
-    "[joyful, Swedish] Jaaaa!",
-    "[delighted] Ooooh, science!",
-    "[amazed] It worked? It WORKED!",
-    "[quick pleased inhale] Shhhwp!"
+    "[amazed] It worked? It worked!",
+    "[triumphant] Yes! Science!",
+    "[excited] Write that down! Write that down!",
+    "[relieved] Direct hit! Nobody hurt!",
+    "[thrilled] Ha! The math was right!",
+    "[joyful] Ja! Perfect landing!"
+   ],
+   "l": [
+    "[worried] Oj, oj, oj.",
+    "[thoughtful] Interesting. Bad, but interesting.",
+    "[sighs] Back to the notebook.",
+    "[confused] That was not in the simulation.",
+    "[upset] Nej, nej, nej!",
+    "[sheepish] Small explosion. Very small."
    ],
    "h": [
     "[high giggling] Hee hee hoo hoo!",
     "[giggling] Hehehe, whoops."
    ],
-   "l": [
-    "[worried, Swedish] Oj, oj, oj...",
-    "[worried, Swedish] Nej, nej, nej, nej!",
-    "[thoughtful] Hmmm. Interesting.",
-    "[sighs] Back to the notebook."
-   ],
-   "m": [
-    "[muttering] Mm, mm, plus, minus, mm.",
-    "[muttering sound effects] Psh, psh, psh... kaboom.",
-    "[muttering] Ooh, ah, ja ja ja.",
-    "[curious robot noises] Bee-doo, bee-doo?"
-   ],
    "p": [
-    "[slow deep breaths] Hoo... hoo... hoo...",
-    "[out of breath] Oj... oxygen... oj."
+    "[out of breath] Oj... I need more oxygen.",
+    "[out of breath] Engines... overheating."
+   ],
+   "W": [
+    "[overjoyed] Mission complete! Nobody exploded!",
+    "[overjoyed] It worked! All of it! Even me!"
+   ],
+   "L": [
+    "[wistful] Mission failed. Beautifully.",
+    "[bright] Excellent data. Terrible score."
+   ],
+   "falls": [
+    "[startled] Oj!",
+    "[worried] Uh-oh. Tilting.",
+    "[falling, yelling] Maydaaaay!"
+   ],
+   "sulk": [
+    "[sulking] Hmph. Physics.",
+    "[grumbling] Who designed this? Oh. Me.",
+    "[fake crying] Waaah! My rocket!"
+   ],
+   "sleepy": [
+    "[huge yawn] Yaaaawn.",
+    "[confused] Huh?",
+    "[thinking] Hmmmm."
+   ],
+   "hi_chip": [
+    "[proud] Chip! I predicted you. You run forward."
+   ],
+   "hi_lobbo": [
+    "[amazed] Lobbo! Your last lob is still in orbit!"
+   ],
+   "hi_nova": [
+    "[cheerful] Nova! I brought ear protection!"
+   ],
+   "hi_hana": [
+    "[curious] Miko! How are you so quiet?"
+   ],
+   "hi_dasi": [
+    "[excited] Kay! Five, six, seven, blast-off!"
+   ],
+   "b_banana": [
+    "[curious] Test banana number nine. Promising.",
+    "[polite] Please. I am at the science page.",
+    "[excited] Peel away! Stage one, separated."
+   ],
+   "b_pasta": [
+    "[amazed] The noodle-to-fork ratio is perfect.",
+    "[curious] Is that... regulation spaghetti?",
+    "[excited] Fuel tank full. Ready for launch!"
+   ],
+   "b_nap": [
+    "[snoring, then mumbling asleep] Hhhhnk... three... two... one...",
+    "[startled] Ignition! Oh. Hej.",
+    "[groggy] Did we win already?"
+   ],
+   "b_gum": [
+    "[chewing gum, serious] Bubble test sixty-three. Stand back.",
+    "[amazed] Lift-off! How? I need to know how!",
+    "[dazed] Good data. Bad knees."
+   ],
+   "b_duck": [
+    "[relaxed] Buoyancy check. The duck is go.",
+    "[curious] Is the duck... calibrated?",
+    "[wistful] He floats. I sink. We learn together."
+   ],
+   "b_juggle": [
+    "[amazed] Five orbits! All stable!",
+    "[nervous] It's only math. Fast, scary math.",
+    "[dazed] Ow. Found the fifth one."
+   ],
+   "b_cards": [
+    "[thinking] Calculating. Still calculating.",
+    "[scolding] Peeking ruins the experiment!",
+    "[triumphant] Checkmate! Wait. Wrong game."
+   ],
+   "b_tea": [
+    "[content] Temperature: exactly cozy.",
+    "[serious] Louder slurp, better cooling.",
+    "[dreamy] I can see the future. It has cookies."
+   ],
+   "b_scarf": [
+    "[puzzled] Nine meters. Is that still a scarf?",
+    "[overheated] My core temperature is... soup.",
+    "[excited] Phase two: sleeves!"
+   ],
+   "b_birds": [
+    "[quietly excited] Observe. They like crumbs.",
+    "[frozen] It has landed. Help.",
+    "[fascinated] Fascinating. It thinks you're a tree."
+   ],
+   "b_fishing": [
+    "[deadpan] There is no fish. I ran the numbers.",
+    "[shouting, thrilled] Contact! We have contact!",
+    "[deadpan] A boot. Size forty-four. Wet."
+   ],
+   "b_cone": [
+    "[excited] Three stages. Strawberry on the bottom.",
+    "[horrified] Separation! Too early!",
+    "[shivering] Brain freeze. From outside."
+   ],
+   "b_bee": [
+    "[screaming, running] It's locked on! It's locked on!",
+    "[interested] Keep running. I'm timing this.",
+    "[screaming, running] Evade! Evade! Evaaade!"
+   ],
+   "b_selfie": [
+    "[excited] Photo in three, two, one!",
+    "[disappointed] Error. My eyes were off.",
+    "[deadpan] Two tests. Two blinks."
+   ],
+   "b_dance": [
+    "[proud] I call this one The Malfunction.",
+    "[exhausted] Battery low. Battery very low."
+   ],
+   "ad": [
+    "[proud] I'm Ace Launchpad. Rocket sixty-two is almost ready!",
+    "[curious] Quick question. Where do you hit this ball?",
+    "[excited] Can you beat me? It's free! For science!",
+    "[excited] Win with your brain. Then dance about it!",
+    "[countdown, big finish] Swing Theory Tennis!",
+    "[thrilled] We have launched! On the App Store!"
    ]
   }
  },
@@ -237,52 +709,170 @@
   "sample": "[shy, polite] えっと... hello! I'm Miko Rally. Nice to meet you! [sudden mighty shout] えいっ! [flustered] Oh! Sorry! Are you okay? [giggles] ふふっ! [cheerful] That was fun. One more game, please?",
   "lines": {
    "go": [
-    "[very shy] えっと... hi.",
-    "[quiet pep talk] うん。 Okay."
+    "[shy, happy] えっと... hello! Let's have fun!",
+    "[nervous, cheerful] Please go easy! Or don't! Sorry!"
    ],
    "g": [
-    "[tiny effort through the nose] んっ!",
-    "[tiny sharp breath] っつ!",
-    "[tiny effort] はっ。",
-    "[short effort] えいっ!",
-    "[short effort] はっ!",
-    "[short effort] よっ!"
+    "[short grunt] えいっ!",
+    "[short grunt] よっ!",
+    "[short grunt] はいっ!",
+    "[short grunt] とうっ!",
+    "[short grunt] やっ!",
+    "[short grunt] それっ!"
    ],
    "G": [
-    "[sudden huge shout] はあっ!",
-    "[sudden huge shout] えいやあっ!",
-    "[sudden huge shout] それっ!",
-    "[sudden huge shout] やああっ!"
+    "[huge mighty shout] はあっ!",
+    "[huge mighty shout] えいやあっ!",
+    "[huge mighty shout] それえっ!",
+    "[huge mighty shout] やああっ!"
    ],
    "x": [
-    "[playful, calling down a tunnel, softer each time] Echo! Echo! Echo!",
-    "[calm, spooky] コン、コン。"
+    "[playful, calling down a tunnel] Echo! Echo! Echo!",
+    "[playful] Knock, knock!"
    ],
    "w": [
-    "[surprised, then embarrassed] あっ! ...あ。",
-    "[small happy yes] うん!",
-    "[happy little cheer] やったー!",
-    "[sincere] Sorry!"
-   ],
-   "h": [
-    "[stifled giggle] ふふふふ。",
-    "[laughing through closed lips] Mm-hm-hm-hm."
+    "[overjoyed, then embarrassed] やったー! Oh. Sorry!",
+    "[thrilled] I did it! Did you see?",
+    "[amazed] Wow! Was that me?",
+    "[giggling] Hee hee! That was fun!",
+    "[kind] Nice try! Really, really nice!",
+    "[polite, proud] Two knocks. Thank you!"
    ],
    "l": [
-    "[flat, small] あ。",
-    "[quiet groan] うーん...",
-    "[apologizing faster and faster] Sorry. Sorry, sorry.",
-    "[small disappointed sigh] あーあ。"
+    "[impressed] Oh! Good shot!",
+    "[confused] Sorry! Wait, that was you!",
+    "[cheerful] Ah, so close!",
+    "[admiring] Wow, you're really good!",
+    "[determined] Okay! I'll try harder!",
+    "[puzzled] Oops! Where did it go?"
    ],
-   "m": [
-    "[curious, then agreeing] うん? うん。",
-    "[calling a cat, friendly] ねえ、ねえ、ねえ!",
-    "[humming a tune] Mm-mm-mm-mm.",
-    "[hesitating] あ... えっと... うん。"
+   "h": [
+    "[giggling] ふふふっ!",
+    "[laughing brightly] Ha ha! That was silly!"
    ],
    "p": [
-    "[puffing like a tired cartoon runner] ふう、ふう、ふう!",
-    "[catching her breath, cheerful] ふう! Okay!"
+    "[cheerful] Phew! So fun!",
+    "[impressed] You're so fast! Wow!"
+   ],
+   "W": [
+    "[amazed, overjoyed] I won? I won! Thank you so much!",
+    "[overjoyed] That was so fun! Let's play again!"
+   ],
+   "L": [
+    "[sincere, happy] You were wonderful! Thank you!",
+    "[laughing] I lost! But I had so much fun!"
+   ],
+   "falls": [
+    "[startled] わっ!",
+    "[worried] Oh dear.",
+    "[falling, yelling] Sorryyyyy!"
+   ],
+   "sulk": [
+    "[pouting] Hmph. Sorry.",
+    "[talking to her racket, kind] It's okay, racket. We'll try again.",
+    "[fake crying] Waaah! So close!"
+   ],
+   "sleepy": [
+    "[huge yawn] Yaaaawn.",
+    "[confused] Huh?",
+    "[thinking] Hmmmm."
+   ],
+   "hi_chip": [
+    "[caring] Hello, Chip! Did you wear sunscreen?"
+   ],
+   "hi_lobbo": [
+    "[polite, amazed] Hello, Lobbo! Your hair is so tall!"
+   ],
+   "hi_nova": [
+    "[starstruck] Hello, Nova! I know all your songs!"
+   ],
+   "hi_ace": [
+    "[caring] Hello, Ace! Is the rocket okay?"
+   ],
+   "hi_dasi": [
+    "[happy] Hello, Kay! I practiced, too! A little!"
+   ],
+   "b_banana": [
+    "[shy] Sorry, is my chewing too loud?",
+    "[politely] Excuse me... I'm on the last comic.",
+    "[flustered] Oh no! I'll pick that up. Sorry!"
+   ],
+   "b_pasta": [
+    "[giggling] Sorry... it's all one noodle!",
+    "[impressed] Wow! Where is the kitchen?",
+    "[happy] So good! I forgot we were playing!"
+   ],
+   "b_nap": [
+    "[mumbling happily in her sleep] Good wall... nice wall...",
+    "[startled] I'm up! Sorry!",
+    "[sleepy] Is it my serve?"
+   ],
+   "b_gum": [
+    "[chewing gum, shy] Um... I'm actually quite good at this!",
+    "[delighted] Wow! Please wave to the birds!",
+    "[cheerful] Oh! I'm back! Hello!"
+   ],
+   "b_duck": [
+    "[happy] My duck says hello!",
+    "[polite] Hello, duck. Nice to meet you!",
+    "[admiring] He's so calm. I want to be like him!"
+   ],
+   "b_juggle": [
+    "[amazed] Amazing! How many hands is that?",
+    "[nervous] Please don't clap yet! I get nervous!",
+    "[dazed] Ow! Sorry, ball."
+   ],
+   "b_cards": [
+    "[thinking] Hmm. I have only nice cards.",
+    "[politely] Um, those are my cards. Hello!",
+    "[apologetic, happy] I think I won! I'm so sorry!"
+   ],
+   "b_tea": [
+    "[content] Mmm! This is a very good cup.",
+    "[earnest] Slurping is polite. I checked!",
+    "[hopeful] Can we stay here? No? Okay!"
+   ],
+   "b_scarf": [
+    "[sweet] I made it for you! It got long.",
+    "[polite, overheated] It's lovely! I'm very warm. Very.",
+    "[happy] Next, I'll make one for the wall!"
+   ],
+   "b_birds": [
+    "[polite] Good afternoon, everyone!",
+    "[frozen, polite] Hello? Sorry. I'm a person.",
+    "[delighted] It likes you! It's building a house!"
+   ],
+   "b_fishing": [
+    "[curious] Is there really a fish in there?",
+    "[shouting, thrilled] Oh! Hello! It's big!",
+    "[kind] Maybe somebody misses it!"
+   ],
+   "b_cone": [
+    "[thrilled] Three! I've never had three before!",
+    "[horrified] Oh no! I'm so, so sorry!",
+    "[kind, chilly] It's okay! It tastes nice!"
+   ],
+   "b_bee": [
+    "[shouting, running] Sorry! Sorry! Sorry, Mister Bee!",
+    "[cheerful] I think it only wants to play!",
+    "[shouting, running] I don't have any honey! I'm sorry!"
+   ],
+   "b_selfie": [
+    "[hopeful] May I take one? Is it okay?",
+    "[disappointed] Oh... I blinked! Sorry!",
+    "[giggling] Again! And I practiced!"
+   ],
+   "b_dance": [
+    "[giggling] I learned this from my cat!",
+    "[happy] This is fun! Am I doing it right?"
+   ],
+   "ad": [
+    "[shy, happy] Hello! I'm Miko Rally. Nice to meet you!",
+    "[curious] Um, where would you hit this ball?",
+    "[hopeful] Would you like to play me? It's free!",
+    "[cheerful] Win with your brain! Then dance about it!",
+    "[cheerful] Swing Theory Tennis!",
+    "[thrilled] We're on the App Store! Wow!"
    ]
   }
  },
@@ -296,16 +886,16 @@
   "sample": "[bright] Hello, hello! I am Kay Popp! [counting the beat] Five, six, seven, eight! [effort grunt] 으쌰! [thrilled] 아싸! 대박! [groans] 아이고... [determined] One more time. I practice this nine thousand times!",
   "lines": {
    "go": [
-    "[strong Korean accent] [bright idol greeting] Hello, hello, hello!",
-    "[strong Korean accent] [counting in a band] Five, six, seven, eight!"
+    "[Korean accent] [bright] Five, six, seven, eight! Let's go!",
+    "[Korean accent] [teasing] Hello, hello! Try to keep up!"
    ],
    "g": [
-    "[short sharp effort] 하!",
-    "[short sharp effort] 얍!",
-    "[short sharp effort] 헙!",
-    "[short strained effort] 읏!",
-    "[short sharp effort] 아!",
-    "[short bright effort] Hey!"
+    "[short grunt] 하!",
+    "[short grunt] 얍!",
+    "[short grunt] 헙!",
+    "[short grunt] 읏!",
+    "[short grunt] 아!",
+    "[short grunt] Hey!"
    ],
    "G": [
     "[huge effort yell] 으챠!",
@@ -314,128 +904,152 @@
     "[huge effort yell] 으쌰!"
    ],
    "x": [
-    "[strong Korean accent] [shouting, big smile] From the TOP!",
-    "[building to a shout] 한 번 더, 한 번 더, 한 번 더!"
+    "[Korean accent] [shouting] From the TOP!",
+    "[Korean accent] [building to a shout] Five, six, seven, EIGHT!"
    ],
    "w": [
-    "[thrilled] 아싸!",
-    "[amazed] 와아!",
-    "[thrilled] 대박!",
-    "[strong Korean accent] [cheering] Let’s goooo!"
+    "[Korean accent] [thrilled] 아싸! Too easy!",
+    "[Korean accent] [teasing] 대박! Did you blink?",
+    "[Korean accent] [showy] And... pose!",
+    "[Korean accent] [proud] Right on the beat!",
+    "[Korean accent] [laughing] Ha! I rehearsed that one!",
+    "[Korean accent] [excited] One more time! I liked that!"
+   ],
+   "l": [
+    "[Korean accent] [groaning, then determined] 아이고! From the top!",
+    "[Korean accent] [upset] No, no, no. I rehearsed this!",
+    "[Korean accent] [regrouping] Okay. Okay. Five, six...",
+    "[Korean accent] [arguing] That one doesn't count!",
+    "[Korean accent] [determined] Again! I said again!",
+    "[Korean accent] [annoyed] My foot was one count late!"
    ],
    "h": [
     "[bubbly laugh] 아하하하하!",
-    "[laughing too hard to talk] 히히, 잠깐, 잠깐!"
-   ],
-   "l": [
-    "[groans, then resets] 아이고! ...괜찮아!",
-    "[pouting] 아니, 아니, 아니.",
-    "[strong Korean accent] [pulling herself together] Okay. Okay, okay, okay.",
-    "[frustrated, teeth closed] 으으으!"
-   ],
-   "m": [
-    "[humming a beat] Da-da DUM, da-da DUM.",
-    "[beatboxing badly] Mm-chk, mm-chk, mm-chk.",
-    "[chatty] 네, 네, 네, 네?",
-    "[beatboxing] Tuh-tuh-tuh, hey!"
+    "[Korean accent] [laughing too hard] Hee hee, wait, wait!"
    ],
    "p": [
-    "[quick breaths in pairs] 하하, 하하...",
-    "[out of breath, thrilled] 휴... 한 번 더, 한 번 더!"
-   ]
-  }
- },
- "all": {
-  "lines": {
+    "[Korean accent] [energetic] Hoo! Good cardio!",
+    "[Korean accent] [stubborn] More! I am not tired!"
+   ],
+   "W": [
+    "[Korean accent] [triumphant] Winner! Nine years of rehearsal!",
+    "[Korean accent] [thrilled] 아싸! That's a wrap! Good work!"
+   ],
+   "L": [
+    "[Korean accent] [stubborn] You win. Tomorrow, five a.m. Again.",
+    "[Korean accent] [cheerful] Okay! Good show! Now, rematch!"
+   ],
    "falls": [
-    "[startled yelp] Ah!",
-    "[realizing] Uh-oh.",
-    "[long falling scream, fading] Aaaaaaaaaah!"
+    "[startled] 엄마야!",
+    "[Korean accent] [worried] Uh-oh. Uh-oh!",
+    "[falling, yelling] 아이고오오오!"
    ],
    "sulk": [
-    "[sulking] Hmph.",
-    "[grumbling] Grumble, grumble, grumble.",
-    "[fake crying] Waaaah-ha-haaa!"
+    "[Korean accent] [sulking] Hmph! Again.",
+    "[Korean accent] [grumbling] Left foot. It's always the left foot.",
+    "[Korean accent] [fake crying] Waaah! My count!"
    ],
    "sleepy": [
-    "[huge yawn] Yaaaaawn.",
-    "[snoring] Zzzz... shooo.",
+    "[huge yawn] Yaaaawn.",
     "[confused] Huh?",
     "[thinking] Hmmmm."
    ],
-   "banana": [
-    "[chewing happily] Nom nom nom.",
-    "[annoyed] Hmmph.",
-    "[delighted, mouth full] Mmmm!"
+   "hi_chip": [
+    "[Korean accent] [bossy] Chip! Wake up! It's already five a.m.!"
    ],
-   "pasta": [
-    "[long noisy slurp] Slurrrrrp!",
-    "[clears throat] Ahem.",
-    "[mouth full] Mmmph!"
+   "hi_lobbo": [
+    "[Korean accent] [teasing] Lobbo! Nice hair! Now run!"
    ],
-   "nap": [
-    "[snoring, then a snort] Zzzz... snrrk!",
-    "[startled awake] GAH!",
-    "[unimpressed] Hrmph."
+   "hi_nova": [
+    "[Korean accent] [challenging] Nova! One encore? I do nine thousand!"
    ],
-   "gum": [
-    "[chewing gum] Mmf, mmf, mmf.",
-    "[flying with joy] Wheeeeee!",
-    "[short effort] Hup!"
+   "hi_ace": [
+    "[Korean accent] [teasing] Ace! Your countdown is off the beat!"
    ],
-   "duck": [
-    "[imitating a duck] Quack quack.",
-    "[confused] Huh?",
-    "[imitating a long duck call] Quaaaack."
+   "hi_hana": [
+    "[Korean accent] [friendly, fierce] Miko! 화이팅! But I win, okay?"
    ],
-   "juggle": [
-    "[juggling] Hup hup hup!",
-    "[playful] Boing!",
-    "[hit in the stomach] Ooof!"
+   "b_banana": [
+    "[Korean accent] [cheerful] Banana break! Four counts per bite!",
+    "[Korean accent] [excited] Shh! My horoscope says I win!",
+    "[Korean accent] [proud] Ta-da! Now that is choreography!"
    ],
-   "cards": [
-    "[suspicious] Hmmmm.",
-    "[disapproving] Tsk, tsk.",
-    "[sneaky giggle] Eeheeheehee."
+   "b_pasta": [
+    "[Korean accent] [excited] Carbs first, then cardio! So smart!",
+    "[Korean accent] [shocked] You eat that, then you run? Crazy!",
+    "[Korean accent] [excited] Finished! Again! Who has more?"
    ],
-   "tea": [
-    "[polite small sip] Sssip.",
-    "[loud slurp] Sluuuuurp.",
-    "[blissful sigh] Aaaaah."
+   "b_nap": [
+    "[Korean accent] [snoring, then mumbling asleep] Hhhhnk... seven... eight... again...",
+    "[Korean accent] [startled] I'm awake, Coach!",
+    "[Korean accent] [groggy] I dreamed in counts."
    ],
-   "scarf": [
-    "[humming while knitting] Hmm hmm hmm.",
-    "[too hot, puffing] Pfffft, phew.",
-    "[triumphant humming] Hmm hmm HMM!"
+   "b_gum": [
+    "[Korean accent] [chewing gum, cheerful] Bubble in five, six, seven, eight!",
+    "[Korean accent] [amazed] So high! Hold the pose! Smile!",
+    "[Korean accent] [proud] Landing! Ten points!"
    ],
-   "birds": [
-    "[whispers] Shhhh.",
-    "[tiny squeak] Eeeep!",
-    "[imitating a pigeon] Coo, coo."
+   "b_duck": [
+    "[Korean accent] [relaxed] Foot spa! Duck is my manager!",
+    "[Korean accent] [shocked] Wait, wait. We can have ducks?",
+    "[Korean accent] [teasing] He says your footwork is late."
    ],
-   "fishing": [
-    "[bored] Hmph.",
-    "[screaming, pulled away] WAAAAAH!",
-    "[spits out water] Bleugh."
+   "b_juggle": [
+    "[Korean accent] [clapping along] On the beat! One, two, one, two!",
+    "[Korean accent] [puzzled] And one goes up... where did it go?",
+    "[Korean accent] [outraged] Ow! Off the beat!"
    ],
-   "cone": [
-    "[in love] Ooooh.",
-    "[horrified] Aaaack!",
-    "[cold, shivering] Mmm, brrrr."
+   "b_cards": [
+    "[Korean accent] [thinking] Hmm. Is eight good? I love eight.",
+    "[Korean accent] [scolding] 야! No peeking! I see you!",
+    "[Korean accent] [gloating] Winner! Winner! Victory dance!"
    ],
-   "bee": [
-    "[panicked scream] AAAAAAH!",
-    "[imitating a bee] Bzzz?",
-    "[high scream] EEEEEEK!"
+   "b_tea": [
+    "[Korean accent] [bossy] Tea! Two sips, then hold!",
+    "[Korean accent] [delighted] Mmm! My grandma approves!",
+    "[Korean accent] [intense] Relaxing is hard work! Again!"
    ],
-   "selfie": [
-    "[posing] Cheeeeese!",
-    "[polite] Awww.",
-    "[truly moved] AWWWWW!"
+   "b_scarf": [
+    "[Korean accent] [rhythmic] Knit, knit, purl, and turn!",
+    "[Korean accent] [overheated] So hot! I am a dumpling!",
+    "[Korean accent] [determined] One more row! Okay, nine thousand!"
    ],
-   "dance": [
-    "[beatboxing] Boom boom tss!",
-    "[exhausted] Huff, puff, wheeze."
+   "b_birds": [
+    "[Korean accent] [bossy] Line up! Small to tall!",
+    "[Korean accent] [panicking] Ah! Ah! Not rehearsed!",
+    "[Korean accent] [laughing] Smile! That's a great hat!"
+   ],
+   "b_fishing": [
+    "[Korean accent] [impatient] Hurry, hurry! We serve in thirty!",
+    "[Korean accent] [shouting, thrilled] Pull, pull, pull! Yes!",
+    "[Korean accent] [excited] One shoe? Find the other one!"
+   ],
+   "b_cone": [
+    "[Korean accent] [thrilled] One, two, three scoops! So happy!",
+    "[Korean accent] [horrified] 아이고! My scoops!",
+    "[Korean accent] [shivering] So cold! Cold, cold, cold!"
+   ],
+   "b_bee": [
+    "[Korean accent] [screaming, running] Why is it faster than me?",
+    "[Korean accent] [coaching] Good cardio! Knees up!",
+    "[Korean accent] [screaming, running] Timeout! Timeout! Bee, timeout!"
+   ],
+   "b_selfie": [
+    "[Korean accent] [cheerful] Everybody say kimchi!",
+    "[Korean accent] [annoyed] Ah! I blinked on eight!",
+    "[Korean accent] [annoyed] Again? One more! One more!"
+   ],
+   "b_dance": [
+    "[Korean accent] [bossy] Copy me! No, no, the other left!",
+    "[Korean accent] [teasing] Tired? We only did it ninety times!"
+   ],
+   "ad": [
+    "[Korean accent] [bright] I am Kay Popp! Remember the name! Two P's!",
+    "[Korean accent] [quick, teasing] Fast! Where do you hit this ball?",
+    "[Korean accent] [challenging] You want to beat me? It's free! Try!",
+    "[Korean accent] [energetic] Win with your brain! Then dance about it!",
+    "[Korean accent] [big finish] Swing Theory Tennis!",
+    "[Korean accent] [thrilled] Now on the App Store! 대박!"
    ]
   }
  }

@@ -3,7 +3,7 @@
 #   eleven.py design     three made-up voices for each player to choose from         [who ...]
 #   eleven.py make       saves the chosen voices (picks.json) and performs the lines  [who ...]
 # results go in out/. MOST is the most credits one run may use
-import base64,hashlib,json,os,sys,time,urllib.error,urllib.request
+import base64,concurrent.futures as cf,hashlib,json,os,sys,time,urllib.error,urllib.request
 H=os.path.dirname(os.path.abspath(__file__));O=os.environ.get('OUT','out');API=os.environ.get('ELEVEN_API','https://api.elevenlabs.io');K=os.environ.get('ELEVENLABS_API_KEY','').strip();MOST=int(os.environ.get('MOST','3000'));used=0
 V=json.load(open(H+'/eleven.json'))
 class No(Exception):pass
@@ -52,23 +52,25 @@ def make(who):
         if S.get(w,{}).get('from')!=g:
             try:S[w]={'from':g,'id':call('POST','/v1/text-to-voice',{'voice_name':f"{V[w]['name']} (Swing Theory)",'voice_description':V[w]['voices'][(P[w]-1)//3 if len(V[w]['voices'])>1 else 0],'generated_voice_id':g})['voice_id']};save('voices.json',json.dumps(S).encode())
             except No as e:print('  NOT saved:',w,'|',e);continue
-        M=load('made.json',{});n=c=bad=0
-        for k,L in list(V[w]['lines'].items())+[(f'all-{k}',L) for k,L in V['all']['lines'].items()]:
+        M=load('made.json',{});Q=[];n=c=bad=0
+        for k,L in V[w]['lines'].items():
             if os.environ.get('ONLY') and k not in os.environ['ONLY'].split(','):continue
             for i,t in enumerate(L):
-                for take in range(1 if k.startswith('all-') else int(os.environ.get('TAKES','2'))):
-                    f=f'lines/{w}/{k}{i}.{take}.mp3' if k!='G' else f'lines/{w}/big{i}.{take}.mp3';h=hashlib.sha256((g+t+str(take)).encode()).hexdigest()[:8]
-                    if M.get(f)==h:continue
-                    spend(len(t))
-                    try:b,_=call('POST',f"/v1/text-to-speech/{S[w]['id']}?output_format=mp3_44100_128",{'text':t,'model_id':'eleven_v4','seed':100+take,'voice_settings':{'stability':.3}},raw=True)
-                    except No as e:
-                        bad+=1
-                        if bad<4:print('  NOT done:',f,'|',e)
-                        continue
-                    save(f,b);M[f]=h;n+=1;c+=len(t)
-        save('made.json',json.dumps(M).encode());print('  done:',w,n,'noises, about',c,'credits',f'({bad} refused)' if bad else '')
+                for take in range(int(os.environ.get('FROM','0')),int(os.environ.get('FROM','0'))+int(os.environ.get('TAKES','1'))):
+                    f=f"lines/{w}/{'big' if k=='G' else k}{i}.{take}.mp3";h=hashlib.sha256((g+t+str(take)).encode()).hexdigest()[:8]
+                    if M.get(f)!=h:spend(len(t));Q.append((f,h,t,take))
+        def one(q):
+            try:return q,call('POST',f"/v1/text-to-speech/{S[w]['id']}?output_format=mp3_44100_128",{'text':q[2],'model_id':'eleven_v4','seed':100+q[3],'voice_settings':{'stability':.35}},raw=True)[0]
+            except No as e:return q,e
+        with cf.ThreadPoolExecutor(3) as X:
+            for (f,h,t,_),b in X.map(one,Q):
+                if isinstance(b,No):
+                    bad+=1
+                    if bad<4:print('  NOT done:',f,'|',b)
+                else:save(f,b);M[f]=h;n+=1;c+=len(t)
+        save('made.json',json.dumps(M).encode());print('  done:',V[w]['name'],n,'clips, about',c,'credits',f'({bad} refused)' if bad else '',flush=True)
 if __name__=='__main__':
-    what=sys.argv[1];who=[w for w in sys.argv[2:]] or [w for w in V if w!='all']
+    what=sys.argv[1];who=[w for w in sys.argv[2:]] or list(V)
     if not K:
         print('There is no key yet. Add it on GitHub: Settings, Secrets and variables, Actions, New repository secret, named ELEVENLABS_API_KEY.');sys.exit(0 if what=='check' else 1)
     a=left();print('credits left:',a)
