@@ -115,16 +115,16 @@
 "hold": 0.6
 },
 "cut": {
-"ask": "One very short slicing hiss of tennis strings cutting under a ball, airy knife-like swish, dry, no impact",
-"secs": 0.5,
+"ask": "Quick airy knife swish through the air",
+"secs": 0.7,
 "n": 4,
-"hold": 0.6
+"hold": 0.4
 },
 "swing": {
-"ask": "One tennis racket swinging very fast through the air, single short rising whoosh, dry, no hit",
-"secs": 0.6,
-"n": 5,
-"hold": 0.6
+"ask": "Fast whoosh of a tennis racket swinging through the air",
+"secs": 1,
+"n": 4,
+"hold": 0.4
 },
 "frame": {
 "ask": "A tennis ball hitting the hard frame of a racket, hollow plastic clack, one single hit, dry, no echo",
@@ -1038,17 +1038,17 @@
 "model": "eleven_text_to_sound_v3"
 },
 "cut~": {
-"ask": "One very short slicing hiss of tennis strings cutting under a ball, airy knife-like swish, dry, no impact",
-"secs": 0.5,
+"ask": "Quick airy knife swish through the air",
+"secs": 0.7,
 "n": 4,
-"hold": 0.6,
+"hold": 0.4,
 "model": "eleven_text_to_sound_v3"
 },
 "swing~": {
-"ask": "One tennis racket swinging very fast through the air, single short rising whoosh, dry, no hit",
-"secs": 0.6,
+"ask": "Fast whoosh of a tennis racket swinging through the air",
+"secs": 1,
 "n": 4,
-"hold": 0.6,
+"hold": 0.4,
 "model": "eleven_text_to_sound_v3"
 },
 "m_clock~": {

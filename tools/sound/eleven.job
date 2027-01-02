@@ -1,2 +1,2 @@
-DO="fx drop~ lob~ thunk~ brush~ cut~ swing~ m_clock~"
-MOST=300
+DO="all"
+MOST=7700
