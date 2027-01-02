@@ -1,0 +1,34 @@
+{
+ "t_hit2": {
+  "n": 2,
+  "secs": 0.8,
+  "ask": "Studio recording of one single tennis racket hitting a tennis ball, clean powerful groundstroke, deep hollow thump with a tight springy pop, dry, close, no echo, no crowd"
+ },
+ "t_hit3": {
+  "n": 2,
+  "secs": 0.8,
+  "model": "eleven_text_to_sound_v3",
+  "ask": "Studio recording of one single tennis racket hitting a tennis ball, clean powerful groundstroke, deep hollow thump with a tight springy pop, dry, close, no echo, no crowd"
+ },
+ "t_step": {
+  "n": 1,
+  "secs": 3,
+  "ask": "Tennis shoes running on a hard court, seven separate quick footsteps, soft rubber taps, dry, close, no voices"
+ },
+ "t_step3": {
+  "n": 1,
+  "secs": 3,
+  "model": "eleven_text_to_sound_v3",
+  "ask": "Tennis shoes running on a hard court, seven separate quick footsteps, soft rubber taps, dry, close, no voices"
+ },
+ "t_boing": {
+  "n": 1,
+  "secs": 1,
+  "ask": "Funny cartoon spring boing, big wobbly, single, no music"
+ },
+ "t_clap": {
+  "n": 1,
+  "secs": 3,
+  "ask": "Tennis crowd of a few hundred people clapping warmly after a good point, outdoor stadium, no whistles, fades out"
+ }
+}
