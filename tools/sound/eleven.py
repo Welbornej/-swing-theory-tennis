@@ -80,6 +80,49 @@ def extras(who):
         try:b,_=call('POST','/v1/music',{'prompt':x['ask'],'music_length_ms':int(x['secs']*1000),'model_id':'music_v2_5','force_instrumental':True},raw=True) if x['kind']=='music' else call('POST','/v1/sound-generation',{'text':x['ask'],'duration_seconds':x['secs'],'prompt_influence':.5,'model_id':'eleven_text_to_sound_v2'},raw=True)
         except No as e:print('  NOT done:',n,'|',e);continue
         save(f,b);M[f]=h;save('made.json',json.dumps(M).encode());print('  done:',n,len(b)//1024,'KB',flush=True)
+# every effect in fx.json: n takes of each, kept as fx/<name>.<take>.mp3
+def fx(who):
+    X=json.load(open(H+'/fx.json'));M=load('made.json',{});Q=[];T=[0,0]
+    for n,x in X.items():
+        if who and n not in who and n.split('_')[0]+'_*' not in who:continue
+        for take in range(x.get('n',1)):
+            f=f'fx/{n}.{take}.mp3';q={k:x[k] for k in('ask','secs','loop','model') if k in x};h=hashlib.sha256((json.dumps(q)+str(take)).encode()).hexdigest()[:8]
+            if M.get(f)!=h:spend(round(x['secs']*10));Q.append((f,h,x))
+    def one(q):
+        x=q[2]
+        try:return q,call('POST','/v1/sound-generation?output_format=mp3_44100_128',{'text':x['ask'],'duration_seconds':x['secs'],'prompt_influence':x.get('hold',.55),'loop':bool(x.get('loop')),'model_id':x.get('model','eleven_text_to_sound_v2')},raw=True)
+        except No as e:return q,e
+    bad=0
+    with cf.ThreadPoolExecutor(3) as P:
+        for (f,h,x),r in P.map(one,Q):
+            if isinstance(r,No):
+                bad+=1
+                if bad<5:print('  NOT done:',f,'|',r)
+                continue
+            save(f,r[0]);M[f]=h;T[0]+=1;T[1]+=int(r[1].get('character-cost') or 0)
+    save('made.json',json.dumps(M).encode());print('  done:',T[0],'effects, charged',T[1],f'({bad} refused)' if bad else '',flush=True)
+def form(path,name,blob,extra):
+    b='----swing'+hashlib.md5(blob).hexdigest();d=b''.join(f'--{b}\r\nContent-Disposition: form-data; name="{k}"\r\n\r\n{v}\r\n'.encode() for k,v in extra.items())+f'--{b}\r\nContent-Disposition: form-data; name="file"; filename="{name}"\r\nContent-Type: audio/mpeg\r\n\r\n'.encode()+blob+f'\r\n--{b}--\r\n'.encode()
+    try:
+        with urllib.request.urlopen(urllib.request.Request(API+path,method='POST',data=d,headers={'xi-api-key':K,'content-type':'multipart/form-data; boundary='+b}),timeout=600) as f:return f.read(),{k.lower():v for k,v in f.headers.items()}
+    except urllib.error.HTTPError as e:raise No(f'{e.code} stems: '+e.read().decode(errors='replace').replace(K,'[hidden]')[:300])
+# a song for each player in songs.json, then the same song taken apart into drums, bass and so on
+def song(who):
+    import io,zipfile
+    X=json.load(open(H+'/songs.json'));M=load('made.json',{})
+    for n,x in X.items():
+        if who and n not in who:continue
+        f=f'songs/{n}.mp3';h=hashlib.sha256(json.dumps(x).encode()).hexdigest()[:8]
+        try:
+            if M.get(f)!=h:
+                spend(round(x['secs']*15));b,q=call('POST','/v1/music',{'prompt':x['ask'],'music_length_ms':int(x['secs']*1000),'model_id':'music_v2_5','force_instrumental':True},raw=True);save(f,b);M[f]=h;M.pop('stems/'+n,None);save('made.json',json.dumps(M).encode());print('  done:',n,flush=True)
+            if not n.startswith('d-') and M.get('stems/'+n)!=h:
+                spend(300);b,q=form('/v1/music/stem-separation',n+'.mp3',open(f'{O}/{f}','rb').read(),{'stem_variation_id':'six_stems_v1'});z=zipfile.ZipFile(io.BytesIO(b))
+                for i in z.namelist():
+                    g=os.path.basename(i)
+                    if g and '..' not in g and len(z.read(i))<3e7:save(f'songs/{n}-{g}',z.read(i))
+                M['stems/'+n]=h;save('made.json',json.dumps(M).encode());print('  taken apart:',n,[os.path.basename(i) for i in z.namelist()],flush=True)
+        except No as e:print('  NOT done:',n,'|',e,flush=True)
 if __name__=='__main__':
     what=sys.argv[1];who=[w for w in sys.argv[2:]] or list(V)
     if not K:
@@ -88,4 +131,7 @@ if __name__=='__main__':
     if what=='design':design(who)
     elif what=='make':make(who)
     elif what=='extras':extras(sys.argv[2:])
+    elif what=='fx':fx(sys.argv[2:])
+    elif what=='song':song(sys.argv[2:])
+    elif what=='all':fx([]);song([])
     if what!='check':b=left();print('credits left:',b,'| this run used',a-b if None not in(a,b) else f'about {used}')

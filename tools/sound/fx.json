@@ -1,0 +1,1338 @@
+{
+"hit0": {
+"ask": "Studio recording of one single tennis racket hitting a tennis ball once. A weak mishit: thin, dull, tinny pat off the edge of the strings. Dry, very close microphone, no echo, no crowd, no music, one hit only.",
+"secs": 0.6,
+"n": 4,
+"hold": 0.6
+},
+"hit0~": {
+"ask": "Studio recording of one single tennis racket hitting a tennis ball once. A weak mishit: thin, dull, tinny pat off the edge of the strings. Dry, very close microphone, no echo, no crowd, no music, one hit only.",
+"secs": 0.6,
+"n": 4,
+"hold": 0.6,
+"model": "eleven_text_to_sound_v3"
+},
+"hit1": {
+"ask": "Studio recording of one single tennis racket hitting a tennis ball once. A light rally ball: clean small pop, medium soft. Dry, very close microphone, no echo, no crowd, no music, one hit only.",
+"secs": 0.6,
+"n": 5,
+"hold": 0.6
+},
+"hit1~": {
+"ask": "Studio recording of one single tennis racket hitting a tennis ball once. A light rally ball: clean small pop, medium soft. Dry, very close microphone, no echo, no crowd, no music, one hit only.",
+"secs": 0.6,
+"n": 5,
+"hold": 0.6,
+"model": "eleven_text_to_sound_v3"
+},
+"hit2": {
+"ask": "Studio recording of one single tennis racket hitting a tennis ball once. A strong clean groundstroke: full deep hollow thump with a tight springy pop. Dry, very close microphone, no echo, no crowd, no music, one hit only.",
+"secs": 0.7,
+"n": 6,
+"hold": 0.6
+},
+"hit2~": {
+"ask": "Studio recording of one single tennis racket hitting a tennis ball once. A strong clean groundstroke: full deep hollow thump with a tight springy pop. Dry, very close microphone, no echo, no crowd, no music, one hit only.",
+"secs": 0.7,
+"n": 6,
+"hold": 0.6,
+"model": "eleven_text_to_sound_v3"
+},
+"hit3": {
+"ask": "Studio recording of one single tennis racket hitting a tennis ball once. A massive perfect groundstroke: huge deep booming thump, explosive springy pop, thrilling and powerful. Dry, very close microphone, no echo, no crowd, no music, one hit only.",
+"secs": 0.8,
+"n": 5,
+"hold": 0.6
+},
+"hit3~": {
+"ask": "Studio recording of one single tennis racket hitting a tennis ball once. A massive perfect groundstroke: huge deep booming thump, explosive springy pop, thrilling and powerful. Dry, very close microphone, no echo, no crowd, no music, one hit only.",
+"secs": 0.8,
+"n": 5,
+"hold": 0.6,
+"model": "eleven_text_to_sound_v3"
+},
+"serve": {
+"ask": "Studio recording of one single tennis racket hitting a tennis ball once. A huge first serve: explosive crack with deep hollow boom. Dry, very close microphone, no echo, no crowd, no music, one hit only.",
+"secs": 0.9,
+"n": 4,
+"hold": 0.6
+},
+"serve~": {
+"ask": "Studio recording of one single tennis racket hitting a tennis ball once. A huge first serve: explosive crack with deep hollow boom. Dry, very close microphone, no echo, no crowd, no music, one hit only.",
+"secs": 0.9,
+"n": 4,
+"hold": 0.6,
+"model": "eleven_text_to_sound_v3"
+},
+"smash": {
+"ask": "Studio recording of one single tennis racket hitting a tennis ball once. An overhead smash: violent loud crack and deep thud. Dry, very close microphone, no echo, no crowd, no music, one hit only.",
+"secs": 0.9,
+"n": 4,
+"hold": 0.6
+},
+"smash~": {
+"ask": "Studio recording of one single tennis racket hitting a tennis ball once. An overhead smash: violent loud crack and deep thud. Dry, very close microphone, no echo, no crowd, no music, one hit only.",
+"secs": 0.9,
+"n": 4,
+"hold": 0.6,
+"model": "eleven_text_to_sound_v3"
+},
+"volley": {
+"ask": "Studio recording of one single tennis racket hitting a tennis ball once. A quick volley: short crisp punchy block. Dry, very close microphone, no echo, no crowd, no music, one hit only.",
+"secs": 0.6,
+"n": 4,
+"hold": 0.6
+},
+"volley~": {
+"ask": "Studio recording of one single tennis racket hitting a tennis ball once. A quick volley: short crisp punchy block. Dry, very close microphone, no echo, no crowd, no music, one hit only.",
+"secs": 0.6,
+"n": 4,
+"hold": 0.6,
+"model": "eleven_text_to_sound_v3"
+},
+"drop": {
+"ask": "Studio recording of one single tennis racket hitting a tennis ball once. A delicate drop shot: very soft, tiny, feathery touch on the strings. Dry, very close microphone, no echo, no crowd, no music, one hit only.",
+"secs": 0.5,
+"n": 4,
+"hold": 0.6
+},
+"lob": {
+"ask": "Studio recording of one single tennis racket hitting a tennis ball once. A lob: soft round hollow pong, gentle and high. Dry, very close microphone, no echo, no crowd, no music, one hit only.",
+"secs": 0.6,
+"n": 4,
+"hold": 0.6
+},
+"thunk": {
+"ask": "One single deep low thump, like a fist on a big padded drum, very short, dry, no ring, no echo",
+"secs": 0.6,
+"n": 4,
+"hold": 0.6
+},
+"brush": {
+"ask": "One very short fast zip of tennis strings brushing up the felt of a ball, scratchy swish, dry, no impact",
+"secs": 0.5,
+"n": 4,
+"hold": 0.6
+},
+"cut": {
+"ask": "Quick airy knife swish through the air",
+"secs": 0.7,
+"n": 4,
+"hold": 0.4
+},
+"swing": {
+"ask": "Fast whoosh of a tennis racket swinging through the air",
+"secs": 1,
+"n": 4,
+"hold": 0.4
+},
+"frame": {
+"ask": "A tennis ball hitting the hard frame of a racket, hollow plastic clack, one single hit, dry, no echo",
+"secs": 0.6,
+"n": 4,
+"hold": 0.6
+},
+"net": {
+"ask": "A tennis ball flying into a tennis net, soft rope slap and rustle, one time, dry, no echo",
+"secs": 0.8,
+"n": 4,
+"hold": 0.6
+},
+"cord": {
+"ask": "A tennis ball clipping the tight tape on top of a tennis net, sharp snap and wobble, one time, dry",
+"secs": 0.9,
+"n": 4,
+"hold": 0.6
+},
+"ring": {
+"ask": "Bright magical arcade power-up chime, one shimmering C major chord, glassy, rewarding, single hit, short tail",
+"secs": 1.2,
+"n": 4,
+"hold": 0.6
+},
+"b_hard": {
+"ask": "One tennis ball bouncing once on a hard tennis court, rubber tap, close, dry, no echo",
+"secs": 0.5,
+"n": 5,
+"hold": 0.6
+},
+"f_hard": {
+"ask": "Sneakers jogging on a hard tennis court, separate quick light footsteps, rubber, close, dry, no voices, no echo",
+"secs": 3,
+"n": 3,
+"hold": 0.55
+},
+"s_hard": {
+"ask": "One short sneaker squeak on a hard tennis court, sudden stop, dry, no echo",
+"secs": 0.9,
+"n": 5,
+"hold": 0.6
+},
+"b_clay": {
+"ask": "One tennis ball bouncing once on a soft clay tennis court with fine grit, gritty, crunchy tap, close, dry, no echo",
+"secs": 0.5,
+"n": 5,
+"hold": 0.6
+},
+"f_clay": {
+"ask": "Sneakers jogging on a soft clay tennis court with fine grit, separate quick light footsteps, gritty, crunchy, close, dry, no voices, no echo",
+"secs": 3,
+"n": 3,
+"hold": 0.55
+},
+"s_clay": {
+"ask": "One shoe sliding and scraping across a soft clay tennis court with fine grit, short gritty, crunchy scrape, dry, no echo",
+"secs": 0.9,
+"n": 5,
+"hold": 0.6
+},
+"b_sand": {
+"ask": "One tennis ball bouncing once on a soft beach sand, soft, sandy tap, close, dry, no echo",
+"secs": 0.5,
+"n": 5,
+"hold": 0.6
+},
+"f_sand": {
+"ask": "Sneakers jogging on a soft beach sand, separate quick light footsteps, soft, sandy, close, dry, no voices, no echo",
+"secs": 3,
+"n": 3,
+"hold": 0.55
+},
+"s_sand": {
+"ask": "One shoe sliding and scraping across a soft beach sand, short soft, sandy scrape, dry, no echo",
+"secs": 0.9,
+"n": 5,
+"hold": 0.6
+},
+"b_grass": {
+"ask": "One tennis ball bouncing once on a short grass lawn, soft, grassy tap, close, dry, no echo",
+"secs": 0.5,
+"n": 5,
+"hold": 0.6
+},
+"f_grass": {
+"ask": "Sneakers jogging on a short grass lawn, separate quick light footsteps, soft, grassy, close, dry, no voices, no echo",
+"secs": 3,
+"n": 3,
+"hold": 0.55
+},
+"s_grass": {
+"ask": "One shoe sliding and scraping across a short grass lawn, short soft, grassy scrape, dry, no echo",
+"secs": 0.9,
+"n": 5,
+"hold": 0.6
+},
+"b_wood": {
+"ask": "One tennis ball bouncing once on a hollow wooden deck, hollow wooden tap, close, dry, no echo",
+"secs": 0.5,
+"n": 5,
+"hold": 0.6
+},
+"f_wood": {
+"ask": "Sneakers jogging on a hollow wooden deck, separate quick light footsteps, hollow wooden, close, dry, no voices, no echo",
+"secs": 3,
+"n": 3,
+"hold": 0.55
+},
+"s_wood": {
+"ask": "One shoe sliding and scraping across a hollow wooden deck, short hollow wooden scrape, dry, no echo",
+"secs": 0.9,
+"n": 5,
+"hold": 0.6
+},
+"murmur": {
+"ask": "Outdoor tennis crowd of a few hundred happy people, quiet relaxed chatter and murmuring before the next point, no clapping, no clear words, no music",
+"secs": 11,
+"n": 1,
+"hold": 0.5,
+"loop": 1
+},
+"yell": {
+"ask": "Outdoor tennis crowd of a few hundred happy people, sudden joyful cheering and whooping after a great point, then settling",
+"secs": 3.5,
+"n": 3,
+"hold": 0.55
+},
+"roar": {
+"ask": "Outdoor tennis crowd of a few hundred happy people, gigantic roaring cheer after winning a championship point, wild, thrilled",
+"secs": 4.6,
+"n": 2,
+"hold": 0.55
+},
+"clap": {
+"ask": "Outdoor tennis crowd of a few hundred happy people, warm lively applause, clapping only, no whistles, fading at the end",
+"secs": 3,
+"n": 3,
+"hold": 0.55
+},
+"ovation": {
+"ask": "Outdoor tennis crowd of a few hundred happy people, standing ovation, huge applause and cheering, long and proud",
+"secs": 5,
+"n": 2,
+"hold": 0.55
+},
+"soft": {
+"ask": "Outdoor tennis crowd of a few hundred happy people, polite light applause, a few people clapping softly",
+"secs": 2,
+"n": 4,
+"hold": 0.55
+},
+"ooh": {
+"ask": "Outdoor tennis crowd of a few hundred happy people, everyone gasps a long amazed oooooh together at a close shot",
+"secs": 2,
+"n": 5,
+"hold": 0.55
+},
+"aww": {
+"ask": "Outdoor tennis crowd of a few hundred happy people, everyone sighs a sad disappointed awwww together, going down",
+"secs": 2,
+"n": 5,
+"hold": 0.55
+},
+"gasp": {
+"ask": "Outdoor tennis crowd of a few hundred happy people, one sudden sharp shocked gasp all together, then silence",
+"secs": 1,
+"n": 5,
+"hold": 0.55
+},
+"laugh": {
+"ask": "Outdoor tennis crowd of a few hundred happy people, a warm burst of friendly laughter",
+"secs": 2.3,
+"n": 4,
+"hold": 0.55
+},
+"whistle": {
+"ask": "One person far away in a sports crowd whistling loudly through their fingers, one happy wolf-free rising whistle, outdoors",
+"secs": 1.5,
+"n": 5,
+"hold": 0.55
+},
+"puff": {
+"ask": "One quick athletic breath out through the mouth, effort, short, dry",
+"secs": 0.5,
+"n": 4,
+"hold": 0.6
+},
+"c_beach": {
+"ask": "Sunny tropical beach, gentle waves rolling in, seagulls far away, soft breeze in palm trees, natural outdoor ambience, steady and calm, no music, no voices, no sudden loud sounds, seamless loop",
+"secs": 20,
+"n": 1,
+"hold": 0.45,
+"loop": 1
+},
+"c_lagoon": {
+"ask": "Hidden tropical lagoon, small waterfall trickling, exotic birds, light insects, water lapping, natural outdoor ambience, steady and calm, no music, no voices, no sudden loud sounds, seamless loop",
+"secs": 20,
+"n": 1,
+"hold": 0.45,
+"loop": 1
+},
+"c_neon": {
+"ask": "Futuristic neon city rooftop at night, soft electric hum of signs, distant flying traffic, light wind, natural outdoor ambience, steady and calm, no music, no voices, no sudden loud sounds, seamless loop",
+"secs": 20,
+"n": 1,
+"hold": 0.45,
+"loop": 1
+},
+"c_roof": {
+"ask": "City rooftop in the afternoon, distant traffic below, air conditioning hum, pigeons, wind, natural outdoor ambience, steady and calm, no music, no voices, no sudden loud sounds, seamless loop",
+"secs": 20,
+"n": 1,
+"hold": 0.45,
+"loop": 1
+},
+"c_cliff": {
+"ask": "Italian seaside cliff village, waves far below, warm wind, cicadas, a distant church bell once, natural outdoor ambience, steady and calm, no music, no voices, no sudden loud sounds, seamless loop",
+"secs": 20,
+"n": 1,
+"hold": 0.45,
+"loop": 1
+},
+"c_plaza": {
+"ask": "Old sunny European town square, splashing stone fountain, pigeons cooing, distant footsteps and cafe cups, natural outdoor ambience, steady and calm, no music, no voices, no sudden loud sounds, seamless loop",
+"secs": 20,
+"n": 1,
+"hold": 0.45,
+"loop": 1
+},
+"c_melb": {
+"ask": "Bright hot summer tennis park, warm breeze, magpies and parrots, distant sprinklers, natural outdoor ambience, steady and calm, no music, no voices, no sudden loud sounds, seamless loop",
+"secs": 20,
+"n": 1,
+"hold": 0.45,
+"loop": 1
+},
+"c_paris": {
+"ask": "Elegant spring garden tennis club, sparrows, light wind in chestnut trees, distant city, natural outdoor ambience, steady and calm, no music, no voices, no sudden loud sounds, seamless loop",
+"secs": 20,
+"n": 1,
+"hold": 0.45,
+"loop": 1
+},
+"c_wimb": {
+"ask": "Quiet green English garden lawn, blackbirds and wood pigeons, soft summer breeze, natural outdoor ambience, steady and calm, no music, no voices, no sudden loud sounds, seamless loop",
+"secs": 20,
+"n": 1,
+"hold": 0.45,
+"loop": 1
+},
+"c_ny": {
+"ask": "Big city park at night, distant traffic and sirens very far away, crickets, warm wind, natural outdoor ambience, steady and calm, no music, no voices, no sudden loud sounds, seamless loop",
+"secs": 20,
+"n": 1,
+"hold": 0.45,
+"loop": 1
+},
+"c_bath": {
+"ask": "Peaceful Japanese hot spring garden, bamboo water fountain knocking, trickling water, steam, soft crickets, natural outdoor ambience, steady and calm, no music, no voices, no sudden loud sounds, seamless loop",
+"secs": 20,
+"n": 1,
+"hold": 0.45,
+"loop": 1
+},
+"c_river": {
+"ask": "City riverside at five in the morning, calm water, far away first train, early birds, soft wind, natural outdoor ambience, steady and calm, no music, no voices, no sudden loud sounds, seamless loop",
+"secs": 20,
+"n": 1,
+"hold": 0.45,
+"loop": 1
+},
+"m_trophy": {
+"ask": "Triumphant championship trophy fanfare with brass, timpani, cymbal swell and sparkles, big proud ending. Polished, modern, joyful video game sound, C major, no voices.",
+"secs": 5.6,
+"n": 2,
+"hold": 0.55
+},
+"m_won": {
+"ask": "Happy match won fanfare, quick brass and bells rising to a bright final chord. Polished, modern, joyful video game sound, C major, no voices.",
+"secs": 3.2,
+"n": 2,
+"hold": 0.55
+},
+"m_round": {
+"ask": "Short brass and drum fanfare announcing the next tournament round. Polished, modern, joyful video game sound, C major, no voices.",
+"secs": 1.9,
+"n": 2,
+"hold": 0.55
+},
+"m_unlock": {
+"ask": "Magical treasure unlock, rising harp sparkle into a bright triumphant chord. Polished, modern, joyful video game sound, C major, no voices.",
+"secs": 3,
+"n": 2,
+"hold": 0.55
+},
+"m_ready": {
+"ask": "Friendly get ready jingle, four quick rising marimba and bell notes. Polished, modern, joyful video game sound, C major, no voices.",
+"secs": 1.4,
+"n": 2,
+"hold": 0.55
+},
+"m_star1": {
+"ask": "One bright star earned, sparkling bell note, first of three. Polished, modern, joyful video game sound, C major, no voices.",
+"secs": 1.2,
+"n": 2,
+"hold": 0.55
+},
+"m_star2": {
+"ask": "Second star earned, two sparkling bell notes, higher and brighter. Polished, modern, joyful video game sound, C major, no voices.",
+"secs": 1.2,
+"n": 2,
+"hold": 0.55
+},
+"m_star3": {
+"ask": "Third and final star earned, three sparkling bell notes, highest, with a little shimmer and cymbal. Polished, modern, joyful video game sound, C major, no voices.",
+"secs": 1.4,
+"n": 2,
+"hold": 0.55
+},
+"m_up": {
+"ask": "Level up, quick rising synth arpeggio with a sparkle. Polished, modern, joyful video game sound, C major, no voices.",
+"secs": 1.2,
+"n": 2,
+"hold": 0.55
+},
+"m_best": {
+"ask": "New personal best, short proud brass and bell sting. Polished, modern, joyful video game sound, C major, no voices.",
+"secs": 1.2,
+"n": 2,
+"hold": 0.55
+},
+"m_saved": {
+"ask": "Video saved, soft satisfying two-note success chime. Polished, modern, joyful video game sound, C major, no voices.",
+"secs": 1.2,
+"n": 2,
+"hold": 0.55
+},
+"m_rank": {
+"ask": "Ranking revealed, quick drum tick and bright ding. Polished, modern, joyful video game sound, C major, no voices.",
+"secs": 0.9,
+"n": 2,
+"hold": 0.55
+},
+"m_streak": {
+"ask": "Hot streak, whoosh of flame into a bright rising chime. Polished, modern, joyful video game sound, C major, no voices.",
+"secs": 1.4,
+"n": 2,
+"hold": 0.55
+},
+"m_logo": {
+"ask": "Logo sting for a cheerful tennis game: a deep springy tennis ball pop, then three catchy rising notes on marimba and brass. Polished, modern, joyful video game sound, C major, no voices.",
+"secs": 2.2,
+"n": 2,
+"hold": 0.55
+},
+"m_life": {
+"ask": "Extra life, warm two-note heart chime. Polished, modern, joyful video game sound, C major, no voices.",
+"secs": 0.8,
+"n": 2,
+"hold": 0.55
+},
+"m_escape": {
+"ask": "Narrow escape, quick rising strings and a relieved bright chord. Polished, modern, joyful video game sound, C major, no voices.",
+"secs": 1.8,
+"n": 2,
+"hold": 0.55
+},
+"m_womp": {
+"ask": "Sad trombone, four comical falling notes, womp womp womp wooomp, funny, no voices.",
+"secs": 2.6,
+"n": 2,
+"hold": 0.55
+},
+"m_over": {
+"ask": "Game over, short playful falling marimba notes, gentle, no voices.",
+"secs": 1.8,
+"n": 2,
+"hold": 0.55
+},
+"m_freeze": {
+"ask": "Time freezes: quick reverse swell into deep icy silence with a low sub drop, no music.",
+"secs": 1.4,
+"n": 2,
+"hold": 0.55
+},
+"m_race": {
+"ask": "A fireball ball racing past at incredible speed, roaring whoosh from far to near to gone, no music.",
+"secs": 1.6,
+"n": 2,
+"hold": 0.55
+},
+"m_step": {
+"ask": "A dramatic single low drum hit with a short shimmer, tension, no voices.",
+"secs": 0.9,
+"n": 2,
+"hold": 0.55
+},
+"m_lock": {
+"ask": "Two strong heartbeats, then a focused rising power hum with a bright glint, heroic, no voices.",
+"secs": 2,
+"n": 2,
+"hold": 0.55
+},
+"m_hislock": {
+"ask": "Two dark heartbeats, then a low menacing growl of a synth, villain focus, no voices.",
+"secs": 1.8,
+"n": 2,
+"hold": 0.55
+},
+"m_late": {
+"ask": "Too slow: short comical deflating buzzer, soft, no voices.",
+"secs": 0.9,
+"n": 2,
+"hold": 0.55
+},
+"m_dark": {
+"ask": "Stadium lights shutting off one by one, three heavy clunks and a power down hum, no voices.",
+"secs": 1.7,
+"n": 2,
+"hold": 0.55
+},
+"m_rewind": {
+"ask": "Fast tape rewind, quick chirpy whir, no music.",
+"secs": 1,
+"n": 2,
+"hold": 0.55
+},
+"m_clock": {
+"ask": "One single dry wooden clock tick, close, no echo",
+"secs": 0.5,
+"n": 2,
+"hold": 0.55
+},
+"m_three": {
+"ask": "One short countdown beep, warm, friendly, modern game, single note",
+"secs": 0.5,
+"n": 2,
+"hold": 0.55
+},
+"m_beat": {
+"ask": "One single deep human heartbeat, lub dub, close, warm, tense, no music",
+"secs": 0.9,
+"n": 2,
+"hold": 0.55
+},
+"m_spot": {
+"ask": "A soft glassy pick on a target. Tiny clean video game menu sound, soft, modern, very short, no voices.",
+"secs": 0.5,
+"n": 3,
+"hold": 0.6
+},
+"m_risk": {
+"ask": "A low cautious double blip. Tiny clean video game menu sound, soft, modern, very short, no voices.",
+"secs": 0.5,
+"n": 3,
+"hold": 0.6
+},
+"m_open": {
+"ask": "A soft upward pop, panel opening. Tiny clean video game menu sound, soft, modern, very short, no voices.",
+"secs": 0.5,
+"n": 3,
+"hold": 0.6
+},
+"m_close": {
+"ask": "A soft downward pop, panel closing. Tiny clean video game menu sound, soft, modern, very short, no voices.",
+"secs": 0.5,
+"n": 3,
+"hold": 0.6
+},
+"m_back": {
+"ask": "A soft low tap with a short swish. Tiny clean video game menu sound, soft, modern, very short, no voices.",
+"secs": 0.5,
+"n": 3,
+"hold": 0.6
+},
+"m_no": {
+"ask": "A gentle low wooden double knock that says not allowed. Tiny clean video game menu sound, soft, modern, very short, no voices.",
+"secs": 0.5,
+"n": 3,
+"hold": 0.6
+},
+"m_on": {
+"ask": "A tiny bright switch click going up. Tiny clean video game menu sound, soft, modern, very short, no voices.",
+"secs": 0.5,
+"n": 3,
+"hold": 0.6
+},
+"m_off": {
+"ask": "A tiny muted switch click going down. Tiny clean video game menu sound, soft, modern, very short, no voices.",
+"secs": 0.5,
+"n": 3,
+"hold": 0.6
+},
+"m_tap": {
+"ask": "A tiny soft rounded tap. Tiny clean video game menu sound, soft, modern, very short, no voices.",
+"secs": 0.5,
+"n": 3,
+"hold": 0.6
+},
+"m_odds": {
+"ask": "A quick soft shuffle of ticks ending on a light ding. Tiny clean video game menu sound, soft, modern, very short, no voices.",
+"secs": 0.5,
+"n": 3,
+"hold": 0.6
+},
+"m_tip": {
+"ask": "A single warm light-bulb ding. Tiny clean video game menu sound, soft, modern, very short, no voices.",
+"secs": 0.5,
+"n": 3,
+"hold": 0.6
+},
+"m_sweet": {
+"ask": "A tiny bright sparkle. Tiny clean video game menu sound, soft, modern, very short, no voices.",
+"secs": 0.5,
+"n": 3,
+"hold": 0.6
+},
+"m_go": {
+"ask": "A quick bright upward swoosh ping. Tiny clean video game menu sound, soft, modern, very short, no voices.",
+"secs": 0.5,
+"n": 3,
+"hold": 0.6
+},
+"l_chip": {
+"ask": "Surf guitar twang and a splashing wave, sunny, two seconds. Short character entrance sting, polished video game sound, no voices.",
+"secs": 2.4,
+"n": 2,
+"hold": 0.55
+},
+"sig_chip": {
+"ask": "A giant ocean wave rising and crashing with a heroic surf guitar slide. Epic but fun cartoon video game power move, no voices.",
+"secs": 2,
+"n": 2,
+"hold": 0.55
+},
+"l_lobbo": {
+"ask": "Charming mandolin flourish with a muted trumpet wink, suave. Short character entrance sting, polished video game sound, no voices.",
+"secs": 2.4,
+"n": 2,
+"hold": 0.55
+},
+"sig_lobbo": {
+"ask": "A tennis ball launched up to the moon: long dreamy rising glissando with twinkling stars. Epic but fun cartoon video game power move, no voices.",
+"secs": 2,
+"n": 2,
+"hold": 0.55
+},
+"l_nova": {
+"ask": "Glamorous synth stab with stadium reverb and a glittering cymbal. Short character entrance sting, polished video game sound, no voices.",
+"secs": 2.4,
+"n": 2,
+"hold": 0.55
+},
+"sig_nova": {
+"ask": "A giant concert explosion: power chord, pyro burst and crowd-sized reverb. Epic but fun cartoon video game power move, no voices.",
+"secs": 2,
+"n": 2,
+"hold": 0.55
+},
+"l_ace": {
+"ask": "Retro space laser zap with a funky brass stab. Short character entrance sting, polished video game sound, no voices.",
+"secs": 2.4,
+"n": 2,
+"hold": 0.55
+},
+"sig_ace": {
+"ask": "A rocket igniting and blasting off with a rising roar and sparkling trail. Epic but fun cartoon video game power move, no voices.",
+"secs": 2,
+"n": 2,
+"hold": 0.55
+},
+"l_hana": {
+"ask": "Gentle koto pluck run with a soft wind chime, sweet. Short character entrance sting, polished video game sound, no voices.",
+"secs": 2.4,
+"n": 2,
+"hold": 0.55
+},
+"sig_hana": {
+"ask": "Two deep wooden knocks, then a mystical shimmering echo that bounces away. Epic but fun cartoon video game power move, no voices.",
+"secs": 2,
+"n": 2,
+"hold": 0.55
+},
+"l_dasi": {
+"ask": "Punchy K-pop synth hit with snaps and a sparkle. Short character entrance sting, polished video game sound, no voices.",
+"secs": 2.4,
+"n": 2,
+"hold": 0.55
+},
+"sig_dasi": {
+"ask": "Lightning-fast rising pop synth run with snare roll into a bright explosive hit. Epic but fun cartoon video game power move, no voices.",
+"secs": 2,
+"n": 2,
+"hold": 0.55
+},
+"t_pop": {
+"ask": "Bubble gum bubble popping, loud cute pop. Cartoon sound effect, clean, dry, no voices, no background music.",
+"secs": 0.5,
+"n": 2,
+"hold": 0.55
+},
+"t_click": {
+"ask": "Camera shutter click, single, close. Cartoon sound effect, clean, dry, no voices, no background music.",
+"secs": 0.5,
+"n": 2,
+"hold": 0.55
+},
+"t_plop": {
+"ask": "Something soft dropping into thick liquid, one wet funny plop. Cartoon sound effect, clean, dry, no voices, no background music.",
+"secs": 0.6,
+"n": 2,
+"hold": 0.55
+},
+"t_splash": {
+"ask": "Small splash into a bucket of water, playful. Cartoon sound effect, clean, dry, no voices, no background music.",
+"secs": 1.1,
+"n": 2,
+"hold": 0.55
+},
+"t_buzz": {
+"ask": "One angry cartoon bee buzzing past the ear. Cartoon sound effect, clean, dry, no voices, no background music.",
+"secs": 1.5,
+"n": 2,
+"hold": 0.55
+},
+"t_whoosh": {
+"ask": "Quick clean cartoon whoosh. Cartoon sound effect, clean, dry, no voices, no background music.",
+"secs": 0.7,
+"n": 2,
+"hold": 0.55
+},
+"t_tada": {
+"ask": "Cheerful ta-da on trumpets with a cymbal tap. Cartoon video game sound effect, clean, no voices.",
+"secs": 1.3,
+"n": 2,
+"hold": 0.55
+},
+"t_kiss": {
+"ask": "One big cartoon kiss smack, mwah without voice. Cartoon sound effect, clean, dry, no voices, no background music.",
+"secs": 0.5,
+"n": 2,
+"hold": 0.55
+},
+"t_fall": {
+"ask": "Slide whistle falling down, comical. Cartoon sound effect, clean, dry, no voices, no background music.",
+"secs": 0.9,
+"n": 2,
+"hold": 0.55
+},
+"t_thud": {
+"ask": "Heavy body flopping on the ground, one soft cartoon thud. Cartoon sound effect, clean, dry, no voices, no background music.",
+"secs": 0.6,
+"n": 2,
+"hold": 0.55
+},
+"t_tap": {
+"ask": "One finger drumming tap on wood, soft. Cartoon sound effect, clean, dry, no voices, no background music.",
+"secs": 0.5,
+"n": 2,
+"hold": 0.55
+},
+"t_bonk": {
+"ask": "Hollow coconut bonk on the head, funny. Cartoon sound effect, clean, dry, no voices, no background music.",
+"secs": 0.6,
+"n": 2,
+"hold": 0.55
+},
+"t_peek": {
+"ask": "Two tiny curious marimba plinks going up. Cartoon sound effect, clean, dry, no voices, no background music.",
+"secs": 0.5,
+"n": 2,
+"hold": 0.55
+},
+"t_rain": {
+"ask": "Small personal rain cloud raining, light patter. Cartoon sound effect, clean, dry, no voices, no background music.",
+"secs": 2.5,
+"n": 2,
+"hold": 0.55
+},
+"t_zap": {
+"ask": "Cartoon electric shock zap, crackling. Cartoon sound effect, clean, dry, no voices, no background music.",
+"secs": 0.8,
+"n": 2,
+"hold": 0.55
+},
+"t_crack": {
+"ask": "Wooden stick snapping hard, one crack. Cartoon sound effect, clean, dry, no voices, no background music.",
+"secs": 0.7,
+"n": 2,
+"hold": 0.55
+},
+"t_smash": {
+"ask": "Tennis racket smashed on the ground, splintering crack with strings twanging. Cartoon sound effect, clean, dry, no voices, no background music.",
+"secs": 1.2,
+"n": 2,
+"hold": 0.55
+},
+"t_count": {
+"ask": "Three quick countdown beeps, friendly. Cartoon video game sound effect, clean, no voices.",
+"secs": 0.9,
+"n": 2,
+"hold": 0.55
+},
+"t_rocket": {
+"ask": "Toy rocket launching with a fizzing roar. Cartoon sound effect, clean, dry, no voices, no background music.",
+"secs": 2,
+"n": 2,
+"hold": 0.55
+},
+"t_ding": {
+"ask": "One clear bright bell ding. Cartoon sound effect, clean, dry, no voices, no background music.",
+"secs": 0.9,
+"n": 2,
+"hold": 0.55
+},
+"t_sputter": {
+"ask": "Tiny engine coughing and sputtering out, comical. Cartoon sound effect, clean, dry, no voices, no background music.",
+"secs": 1,
+"n": 2,
+"hold": 0.55
+},
+"t_boom": {
+"ask": "Big funny cartoon explosion with debris, deep and soft. Cartoon sound effect, clean, dry, no voices, no background music.",
+"secs": 1.6,
+"n": 2,
+"hold": 0.55
+},
+"t_climb": {
+"ask": "Eight quick rising xylophone notes, climbing stairs. Cartoon video game sound effect, clean, no voices.",
+"secs": 1.5,
+"n": 2,
+"hold": 0.55
+},
+"t_coins": {
+"ask": "Shower of gold coins falling and clinking. Cartoon sound effect, clean, dry, no voices, no background music.",
+"secs": 1.6,
+"n": 2,
+"hold": 0.55
+},
+"t_splat": {
+"ask": "Ripe tomato splatting on a face, wet. Cartoon sound effect, clean, dry, no voices, no background music.",
+"secs": 0.6,
+"n": 2,
+"hold": 0.55
+},
+"t_windy": {
+"ask": "Wind-up toy spring being wound, ratchet clicks speeding up. Cartoon sound effect, clean, dry, no voices, no background music.",
+"secs": 1.4,
+"n": 2,
+"hold": 0.55
+},
+"t_shutter": {
+"ask": "Phone camera selfie shutter, crisp. Cartoon sound effect, clean, dry, no voices, no background music.",
+"secs": 0.6,
+"n": 2,
+"hold": 0.55
+},
+"t_raspberry": {
+"ask": "Balloon letting out air and flying around, pfffft, funny. Cartoon sound effect, clean, dry, no voices, no background music.",
+"secs": 1.5,
+"n": 2,
+"hold": 0.55
+},
+"t_up1": {
+"ask": "Three tiny rising arcade notes. Cartoon video game sound effect, clean, no voices.",
+"secs": 0.5,
+"n": 2,
+"hold": 0.55
+},
+"t_up2": {
+"ask": "Three tiny rising arcade notes, higher. Cartoon video game sound effect, clean, no voices.",
+"secs": 0.5,
+"n": 2,
+"hold": 0.55
+},
+"t_up3": {
+"ask": "Five quick rising arcade notes with a shiny finish. Cartoon video game sound effect, clean, no voices.",
+"secs": 0.9,
+"n": 2,
+"hold": 0.55
+},
+"t_hurt": {
+"ask": "Short soft arcade hurt blip going down. Cartoon sound effect, clean, dry, no voices, no background music.",
+"secs": 0.5,
+"n": 2,
+"hold": 0.55
+},
+"t_poof": {
+"ask": "Magic smoke poof, soft puff with a tiny sparkle. Cartoon sound effect, clean, dry, no voices, no background music.",
+"secs": 0.8,
+"n": 2,
+"hold": 0.55
+},
+"t_creak": {
+"ask": "Old wooden bench creaking under weight, comical. Cartoon sound effect, clean, dry, no voices, no background music.",
+"secs": 1,
+"n": 2,
+"hold": 0.55
+},
+"t_pour": {
+"ask": "Tea pouring into a cup from a pot, close. Cartoon sound effect, clean, dry, no voices, no background music.",
+"secs": 1.2,
+"n": 2,
+"hold": 0.55
+},
+"t_slurp": {
+"ask": "Long funny slurp of noodles, no voice. Cartoon sound effect, clean, dry, no voices, no background music.",
+"secs": 0.9,
+"n": 2,
+"hold": 0.55
+},
+"t_fuse": {
+"ask": "Short fuse hissing and burning. Cartoon sound effect, clean, dry, no voices, no background music.",
+"secs": 0.7,
+"n": 2,
+"hold": 0.55
+},
+"t_bubbles": {
+"ask": "Bubbles gurgling up in a glass. Cartoon sound effect, clean, dry, no voices, no background music.",
+"secs": 1.2,
+"n": 2,
+"hold": 0.55
+},
+"t_crunch": {
+"ask": "Big crunchy bite of chocolate. Cartoon sound effect, clean, dry, no voices, no background music.",
+"secs": 0.6,
+"n": 2,
+"hold": 0.55
+},
+"t_boing": {
+"ask": "Big wobbly cartoon spring boing. Cartoon sound effect, clean, dry, no voices, no background music.",
+"secs": 1,
+"n": 2,
+"hold": 0.55
+},
+"t_quack": {
+"ask": "Rubber duck squeezed twice, squeaky. Cartoon sound effect, clean, dry, no voices, no background music.",
+"secs": 0.9,
+"n": 2,
+"hold": 0.55
+},
+"t_coo": {
+"ask": "Two pigeons cooing softly. Cartoon sound effect, clean, dry, no voices, no background music.",
+"secs": 2,
+"n": 2,
+"hold": 0.55
+},
+"t_cards": {
+"ask": "Quick shuffle of playing cards. Cartoon sound effect, clean, dry, no voices, no background music.",
+"secs": 1.2,
+"n": 2,
+"hold": 0.55
+},
+"t_needles": {
+"ask": "Knitting needles clicking quickly. Cartoon sound effect, clean, dry, no voices, no background music.",
+"secs": 1.3,
+"n": 2,
+"hold": 0.55
+},
+"t_boomtss": {
+"ask": "Dance beat of kick drum and hi-hat, boom tss boom tss. Cartoon video game sound effect, clean, no voices.",
+"secs": 1.3,
+"n": 2,
+"hold": 0.55
+},
+"t_bite": {
+"ask": "One soft bite of a banana. Cartoon sound effect, clean, dry, no voices, no background music.",
+"secs": 0.5,
+"n": 2,
+"hold": 0.55
+},
+"t_plane": {
+"ask": "Small propeller airplane flying around in loops, buzzing up and down, funny. Cartoon sound effect, clean, dry, no voices, no background music.",
+"secs": 3.5,
+"n": 2,
+"hold": 0.55
+},
+"t_tick": {
+"ask": "Silly mechanical robot toy walking, rhythmic ticks and ratchets. Cartoon sound effect, clean, dry, no voices, no background music.",
+"secs": 3.5,
+"n": 2,
+"hold": 0.55
+},
+"drop~": {
+"ask": "Studio recording of one single tennis racket hitting a tennis ball once. A delicate drop shot: very soft, tiny, feathery touch on the strings. Dry, very close microphone, no echo, no crowd, no music, one hit only.",
+"secs": 0.5,
+"n": 4,
+"hold": 0.6,
+"model": "eleven_text_to_sound_v3"
+},
+"lob~": {
+"ask": "Studio recording of one single tennis racket hitting a tennis ball once. A lob: soft round hollow pong, gentle and high. Dry, very close microphone, no echo, no crowd, no music, one hit only.",
+"secs": 0.6,
+"n": 4,
+"hold": 0.6,
+"model": "eleven_text_to_sound_v3"
+},
+"thunk~": {
+"ask": "One single deep low thump, like a fist on a big padded drum, very short, dry, no ring, no echo",
+"secs": 0.6,
+"n": 4,
+"hold": 0.6,
+"model": "eleven_text_to_sound_v3"
+},
+"brush~": {
+"ask": "One very short fast zip of tennis strings brushing up the felt of a ball, scratchy swish, dry, no impact",
+"secs": 0.5,
+"n": 4,
+"hold": 0.6,
+"model": "eleven_text_to_sound_v3"
+},
+"cut~": {
+"ask": "Quick airy knife swish through the air",
+"secs": 0.7,
+"n": 4,
+"hold": 0.4,
+"model": "eleven_text_to_sound_v3"
+},
+"swing~": {
+"ask": "Fast whoosh of a tennis racket swinging through the air",
+"secs": 1,
+"n": 4,
+"hold": 0.4,
+"model": "eleven_text_to_sound_v3"
+},
+"m_clock~": {
+"ask": "One single dry wooden clock tick, close, no echo",
+"secs": 0.5,
+"n": 2,
+"hold": 0.55,
+"model": "eleven_text_to_sound_v3"
+},
+"yell~": {
+"ask": "Crowd cheering and yelling at a tennis match",
+"secs": 3.5,
+"n": 3,
+"hold": 0.4,
+"model": "eleven_text_to_sound_v3"
+},
+"clap~": {
+"ask": "Audience applause, clapping",
+"secs": 3,
+"n": 2,
+"hold": 0.4,
+"model": "eleven_text_to_sound_v3"
+},
+"aww~": {
+"ask": "Crowd groaning in disappointment",
+"secs": 2,
+"n": 3,
+"hold": 0.4,
+"model": "eleven_text_to_sound_v3"
+},
+"puff~": {
+"ask": "Man exhaling sharply, one breath",
+"secs": 0.8,
+"n": 2,
+"hold": 0.4,
+"model": "eleven_text_to_sound_v3"
+},
+"t_smash~": {
+"ask": "Something breaks, crash and wooden debris",
+"secs": 1.5,
+"n": 2,
+"hold": 0.4,
+"model": "eleven_text_to_sound_v3"
+},
+"t_crack~": {
+"ask": "Wooden stick snapping, crack",
+"secs": 0.8,
+"n": 2,
+"hold": 0.4,
+"model": "eleven_text_to_sound_v3"
+},
+"t_raspberry~": {
+"ask": "Whoopee cushion, long raspberry",
+"secs": 1.5,
+"n": 2,
+"hold": 0.4,
+"model": "eleven_text_to_sound_v3"
+},
+"t_buzz~": {
+"ask": "Bee buzzing around",
+"secs": 1.5,
+"n": 2,
+"hold": 0.4,
+"model": "eleven_text_to_sound_v3"
+},
+"t_rain~": {
+"ask": "Rain falling",
+"secs": 2.5,
+"n": 2,
+"hold": 0.4,
+"model": "eleven_text_to_sound_v3"
+},
+"t_sputter~": {
+"ask": "Old car engine sputtering and dying",
+"secs": 1.5,
+"n": 2,
+"hold": 0.4,
+"model": "eleven_text_to_sound_v3"
+},
+"t_splat~": {
+"ask": "Wet splat, squish",
+"secs": 0.8,
+"n": 2,
+"hold": 0.4,
+"model": "eleven_text_to_sound_v3"
+},
+"t_kiss~": {
+"ask": "Kissing sound, mwah",
+"secs": 1,
+"n": 2,
+"hold": 0.4,
+"model": "eleven_text_to_sound_v3"
+},
+"t_zap~": {
+"ask": "Electric shock, electricity crackling",
+"secs": 1,
+"n": 2,
+"hold": 0.4,
+"model": "eleven_text_to_sound_v3"
+},
+"t_plane~": {
+"ask": "Small propeller airplane flying around",
+"secs": 3.5,
+"n": 2,
+"hold": 0.4,
+"model": "eleven_text_to_sound_v3"
+},
+"t_creak~": {
+"ask": "Old wood creaking",
+"secs": 1.2,
+"n": 2,
+"hold": 0.4,
+"model": "eleven_text_to_sound_v3"
+},
+"t_slurp~": {
+"ask": "Slurping noodles loudly",
+"secs": 1.2,
+"n": 2,
+"hold": 0.4,
+"model": "eleven_text_to_sound_v3"
+},
+"t_bite~": {
+"ask": "One bite of an apple, crunch and chew",
+"secs": 0.8,
+"n": 2,
+"hold": 0.4,
+"model": "eleven_text_to_sound_v3"
+},
+"t_cards~": {
+"ask": "Shuffling a deck of playing cards",
+"secs": 1.5,
+"n": 2,
+"hold": 0.4,
+"model": "eleven_text_to_sound_v3"
+},
+"t_thud~": {
+"ask": "Thud, heavy fall",
+"secs": 1,
+"n": 2,
+"hold": 0.4,
+"model": "eleven_text_to_sound_v3"
+},
+"t_shutter~": {
+"ask": "Camera shutter click",
+"secs": 0.7,
+"n": 2,
+"hold": 0.4,
+"model": "eleven_text_to_sound_v3"
+},
+"t_whoosh~": {
+"ask": "Fast swoosh, whoosh",
+"secs": 0.8,
+"n": 2,
+"hold": 0.4,
+"model": "eleven_text_to_sound_v3"
+},
+"t_fuse~": {
+"ask": "Fuse burning, sizzling sparks",
+"secs": 1,
+"n": 2,
+"hold": 0.4,
+"model": "eleven_text_to_sound_v3"
+},
+"t_poof~": {
+"ask": "Magic poof, puff of smoke",
+"secs": 1,
+"n": 2,
+"hold": 0.4,
+"model": "eleven_text_to_sound_v3"
+},
+"t_tick~": {
+"ask": "Wind-up clockwork toy walking, ratchet ticking",
+"secs": 3.5,
+"n": 2,
+"hold": 0.4,
+"model": "eleven_text_to_sound_v3"
+},
+"t_tada~": {
+"ask": "Trumpet fanfare, ta-da",
+"secs": 1.5,
+"n": 2,
+"hold": 0.4,
+"model": "eleven_text_to_sound_v3"
+},
+"m_rewind~": {
+"ask": "Fast rewind, tape squeal",
+"secs": 1,
+"n": 2,
+"hold": 0.4,
+"model": "eleven_text_to_sound_v3"
+},
+"m_late~": {
+"ask": "Game show wrong answer buzzer",
+"secs": 1,
+"n": 2,
+"hold": 0.4,
+"model": "eleven_text_to_sound_v3"
+},
+"s_clay~": {
+"ask": "Shoe scraping across gravel, one short scrape",
+"secs": 1,
+"n": 2,
+"hold": 0.4,
+"model": "eleven_text_to_sound_v3"
+},
+"s_wood~": {
+"ask": "Sneaker squeak on a wooden gym floor",
+"secs": 1,
+"n": 3,
+"hold": 0.4,
+"model": "eleven_text_to_sound_v3"
+},
+"c_neon~": {
+"ask": "City at night from a rooftop, distant traffic, electric hum",
+"secs": 20,
+"n": 1,
+"hold": 0.4,
+"model": "eleven_text_to_sound_v3",
+"loop": 1
+},
+"c_beach~": {
+"ask": "Ocean waves on a beach, seagulls",
+"secs": 20,
+"n": 1,
+"hold": 0.4,
+"model": "eleven_text_to_sound_v3",
+"loop": 1
+},
+"c_melb~": {
+"ask": "Birds singing in a sunny park, light breeze",
+"secs": 20,
+"n": 1,
+"hold": 0.4,
+"model": "eleven_text_to_sound_v3",
+"loop": 1
+},
+"c_plaza~": {
+"ask": "Water fountain splashing in a town square, pigeons",
+"secs": 20,
+"n": 1,
+"hold": 0.4,
+"model": "eleven_text_to_sound_v3",
+"loop": 1
+},
+"m_trophy~": {
+"ask": "Triumphant orchestral trumpet fanfare, victory",
+"secs": 5.5,
+"n": 2,
+"hold": 0.4,
+"model": "eleven_text_to_sound_v3"
+},
+"m_won~": {
+"ask": "Short happy victory trumpet fanfare",
+"secs": 3,
+"n": 2,
+"hold": 0.4,
+"model": "eleven_text_to_sound_v3"
+},
+"m_womp~": {
+"ask": "Sad trombone, womp womp womp",
+"secs": 3,
+"n": 2,
+"hold": 0.4,
+"model": "eleven_text_to_sound_v3"
+},
+"t_boomtss~": {
+"ask": "Beatbox drum beat, boom tss boom tss",
+"secs": 1.5,
+"n": 2,
+"hold": 0.4,
+"model": "eleven_text_to_sound_v3"
+},
+"l_chip~": {
+"ask": "Twangy surf guitar riff",
+"secs": 2.2,
+"n": 2,
+"hold": 0.4,
+"model": "eleven_text_to_sound_v3"
+},
+"l_nova~": {
+"ask": "Glamorous synthesizer hit with cymbal crash",
+"secs": 2,
+"n": 2,
+"hold": 0.4,
+"model": "eleven_text_to_sound_v3"
+}
+}

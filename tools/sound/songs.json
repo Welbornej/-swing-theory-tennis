@@ -1,0 +1,50 @@
+{
+ "chip": {
+  "secs": 78,
+  "ask": "Sunny surf rock for a cheerful beach tennis match in a cartoon video game, key of C major. Twangy spring-reverb electric guitar lead with a hooky, singable melody, bouncy bass, tight surf drums with tambourine and handclaps, a little organ. Instrumental, exactly 124 BPM, 4/4, strict steady tempo from start to finish. Full band playing the main groove from the very first beat. No intro, no build, no breakdown, no stop, no fade out, no outro. The same energy the whole way, made to loop in a video game. Clear separate parts: drums and bass hold the groove, one lead instrument plays a catchy tune."
+ },
+ "lobbo": {
+  "secs": 68,
+  "ask": "Charming Italian mambo for a suave tennis club owner in a cartoon video game, key of A minor. Lead: a witty, singable melody on mandolin and nylon guitar. Support: cheeky muted trumpets and trombone answering it. Rhythm: congas, timbales, guiro and a walking upright bass. Instrumental, exactly 124 BPM, 4/4, strict steady tempo from start to finish. The full band plays the main groove from the very first beat. No intro, no build, no breakdown, no stop, no fade out, no ending. The same energy the whole way, made to loop in a video game. Dry, punchy, modern mix with clearly separate parts."
+ },
+ "nova": {
+  "secs": 68,
+  "ask": "Stadium synth pop for a glamorous pop star tennis player in a cartoon video game, key of A minor. Lead: a huge, hooky synthesizer melody with sparkling arpeggios. Support: driving electric guitar chugs and power chords. Rhythm: big gated drums, claps and a pulsing synth bass. Instrumental, exactly 124 BPM, 4/4, strict steady tempo from start to finish. The full band plays the main groove from the very first beat. No intro, no build, no breakdown, no stop, no fade out, no ending. The same energy the whole way, made to loop in a video game. Dry, punchy, modern mix with clearly separate parts."
+ },
+ "ace": {
+  "secs": 68,
+  "ask": "Retro space funk for a goofy rocket inventor tennis player in a cartoon video game, key of C major. Lead: wah-wah guitar and a playful clavinet riff. Support: big bold brass section stabs and a wobbly theremin. Rhythm: tight funk drums, cowbell and a slapping bass. Instrumental, exactly 124 BPM, 4/4, strict steady tempo from start to finish. The full band plays the main groove from the very first beat. No intro, no build, no breakdown, no stop, no fade out, no ending. The same energy the whole way, made to loop in a video game. Dry, punchy, modern mix with clearly separate parts."
+ },
+ "hana": {
+  "secs": 68,
+  "ask": "Cozy, playful Japanese-inspired pop for a shy, sweet tennis player in a cartoon video game, key of A minor pentatonic. Lead: bright koto and marimba playing a gentle, catchy melody. Support: bamboo flute and soft strings answering it. Rhythm: light taiko, woodblocks, finger snaps and a round warm bass. Instrumental, exactly 124 BPM, 4/4, strict steady tempo from start to finish. The full band plays the main groove from the very first beat. No intro, no build, no breakdown, no stop, no fade out, no ending. The same energy the whole way, made to loop in a video game. Dry, punchy, modern mix with clearly separate parts."
+ },
+ "dasi": {
+  "secs": 68,
+  "ask": "Explosive K-pop dance track for a tireless pop performer playing tennis in a cartoon video game, key of C major. Lead: bright, bouncy synth pluck hook. Support: funky electric guitar licks and brass hits. Rhythm: punchy kick, snappy claps, crisp hi-hats and a big elastic synth bass. Instrumental, exactly 124 BPM, 4/4, strict steady tempo from start to finish. The full band plays the main groove from the very first beat. No intro, no build, no breakdown, no stop, no fade out, no ending. The same energy the whole way, made to loop in a video game. Dry, punchy, modern mix with clearly separate parts."
+ },
+ "d-rock": {
+  "secs": 9,
+  "ask": "Funny heroic air-guitar rock riff with big drums, key of C. Instrumental, exactly 132 BPM, 4/4, strict steady tempo. The groove starts on the very first beat with no intro and keeps going with no ending and no fade. Short silly victory dance in a cartoon video game."
+ },
+ "d-funk": {
+  "secs": 9,
+  "ask": "Goofy disco funk with slap bass, clavinet and claps, key of C. Instrumental, exactly 132 BPM, 4/4, strict steady tempo. The groove starts on the very first beat with no intro and keeps going with no ending and no fade. Short silly victory dance in a cartoon video game."
+ },
+ "d-robot": {
+  "secs": 9,
+  "ask": "Quirky robot dance, squelchy synths and vocoder-style blips, tight electronic drums, key of C. Instrumental, exactly 132 BPM, 4/4, strict steady tempo. The groove starts on the very first beat with no intro and keeps going with no ending and no fade. Short silly victory dance in a cartoon video game."
+ },
+ "d-cluck": {
+  "secs": 9,
+  "ask": "Silly chicken dance on banjo, tuba and clucking clarinet, key of C. Instrumental, exactly 132 BPM, 4/4, strict steady tempo. The groove starts on the very first beat with no intro and keeps going with no ending and no fade. Short silly victory dance in a cartoon video game."
+ },
+ "d-gallop": {
+  "secs": 9,
+  "ask": "Galloping cowboy pony ride, banjo, jaw harp, coconut hooves and whip cracks, key of C. Instrumental, exactly 132 BPM, 4/4, strict steady tempo. The groove starts on the very first beat with no intro and keeps going with no ending and no fade. Short silly victory dance in a cartoon video game."
+ },
+ "d-hula": {
+  "secs": 9,
+  "ask": "Sunny Hawaiian hula with ukulele, steel guitar and light shakers, key of C. Instrumental, exactly 132 BPM, 4/4, strict steady tempo. The groove starts on the very first beat with no intro and keeps going with no ending and no fade. Short silly victory dance in a cartoon video game."
+ }
+}
