@@ -81,14 +81,14 @@ tomato(t){                                         // the front row brought groc
   const H=[.55,1.0,1.42,1.95],X=[[-1.3,.05,1.42],[1.4,-.02,1.05],[-1.0,.10,1.18],[.35,0,2.20]],pr=[],fx=[];let hit=0;H.forEach((h,i)=>{const u=(t-h+.5)/.5,[a,x,y]=X[i];if(u>0&&u<1)pr.push(['tomato',0,[lerp(a,x,u),lerp(1.1,y+LIFT,u)+(i===3?1.9:.8)*4*u*(1-u)*.5,lerp(3.0,i===3?.02:.30,u)],[u*9,u*5,0],1]);if(t>h&&i<3){hit=max(hit,exp(-(t-h)*5));fx.push(...burst(t-h,x,y+LIFT,.28,12,.55,['#e8322c','#ff6a45','#c8231f'],'ball',.055,1.6));const q=t-h;fx.push(['ball',x,y+LIFT-.05*min(q,3),.245-(i===2?0:0),.085,'#e8322c',0],['ball',x+.05,y+LIFT-.07-.10*min(q,3),.24,.045,'#e8322c',0])}});
   const cv=sm(.35,.55,t)*(1-sm(1.55,1.8,t)),l=sm(1.95,2.05,t);if(l>.4)pr.push(['tomato','T',[0,.03,0],[.1,0,.15],1.15]);
   return{shake:hit>.7?.04:0,P:{py:.84-.10*cv-.05*l*exp(-max(0,t-1.95)*5),lean:.12*cv-.06*hit,roll:.10*hit,hp:.20*cv,hy:.30*cv*sin(t*5),R:mix([-.38,.95,.14],[-.16,1.46,.34],cv),L:mix([.38,.95,.14],[.18,1.40,.34],cv),rd:nm([.2,.9,-.1]),open:1,fR:[-.17,0,0],fL:[.20,.18*cv*max(0,sin(t*12)),.05]},rk:HID,mood:l>.5?'sad':'oh',brow:l>.5?-.6:-1,eyes:cv>.4?.3:l>.5?.8:1.3,browUp:.3,pr,fx}},
-/* ================= Hana Kabe ================= */
+/* ================= Miko Rally (hana) ================= */
 twoknocks(t){                                      // two knocks means better
   const k=sm(.1,.4,t)*(1-sm(1.25,1.5,t)),n=i=>exp(-pow((t-[.52,.88][i])/.05,2)),h=n(0)+n(1),b=sm(1.7,2.1,t)*(1-sm(2.6,2.95,t)),fx=[];for(const T0 of[.52,.88]){const s=t-T0;if(s>0&&s<.5)for(let i=0;i<7;i++){const a=i/7*TAU;fx.push(['glow',-.06+cos(a)*(.05+.34*s),1.42+LIFT+sin(a)*(.05+.34*s),.52,.026*(1-s*2),'#9ff5d8',0])}}
   return{P:{py:.875-.03*b,lean:.02+.34*b,hp:.18*b,R:mix([-.27,.93,.10],[-.07,1.40,.40+.09*h],k),L:[.27,.93,.10],rd:[0,1,0],open:0,fR:[-.09,0,0],fL:[.09,0,0]},rk:HID,mood:t>2.9?'smile':'set',eyes:b>.5?.1:1,browUp:.2+.7*sm(1.3,1.5,t)*(1-b),fx}},
 sorrybow(t){                                       // and two of the six were sorry
   const b=on(.25,1.55,t,.3),c=sm(1.75,2.15,t),w=.02*sin(t*7)*c;
   return{low:.22*c,P:{py:lerp(.87,.55,c),lean:.62*b+.20*c,hp:.34*b+.30*c,R:mix([-.24,.90,.10],[-.10+w,1.20,.34],c),L:mix([.24,.90,.10],[.10-w,1.20,.34],c),rd:[0,1,0],open:1,fR:[-.10,0,0],fL:[.10,0,0]},rk:HID,mood:'sad',eyes:b>.4?.1:c>.6?.45:1,brow:-.8,fx:[]}},
-/* ================= Go Dasi ================= */
+/* ================= Kay Popp (dasi) ================= */
 eightcount(t){                                     // five, six, seven, eight
   const u=t*B,n=floor(u)%8,f=fr(u),e=sm(0,.35,f),b=u*PI,s=sin(b),POSES=[[[-.62,1.30,.18],[.30,1.02,.22]],[[-.30,1.02,.22],[.62,1.30,.18]],[[-.52,1.86,.10],[.20,1.10,.32]],[[-.20,1.10,.32],[.52,1.86,.10]],[[-.18,1.50,.36],[.18,1.36,.38]],[[-.66,1.52,.05],[.66,1.52,.05]],[[-.28,.98,.10],[.34,1.98,.06]],[[-.28,.98,.10],[.34,2.02,.06]]],p=POSES[n],q=POSES[(n+7)%8],sd=n%2?1:-1;
   return{P:{py:.84-.05*abs(s)+(n>5?.02:0),px:.09*s*(n<6?1:.3),roll:-.09*s*(n<6?1:.3),lean:-.04,hy:.26*s,tw:.10*sd*e,hp:-.06,R:mix(q[0],p[0],e),L:mix(q[1],p[1],e),rd:nm([-.2,1,.1]),open:n>3?1:0,fR:[-.18-(n===2?.16*e:0),.10*max(0,-s)*(n<6?1:0),.03],fL:[.18+(n===3?.16*e:0),.10*max(0,s)*(n<6?1:0),.03],fpL:.4*max(0,s)||undefined,fpR:.4*max(0,-s)||undefined},rk:HID,mood:n>5?'wink':fr(t*.9)<.5?'joy':'smile',browUp:.4,fx:notes(t)}},

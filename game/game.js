@@ -22,20 +22,21 @@ if(!(st.elo?.r>0))st.elo=M.Elo.start();
 if(!st.cove){st.cove=1;st.ven='beach';st.who='chip'}
 if(!Art.V[st.ven])st.ven='beach';
 /* ---------- the players and courts you win ---------- */
+// Miko Rally's id is hana and Kay Popp's is dasi, from before they were renamed. Leave the ids alone: saved games, challenge codes and Game Center awards use them
 const CREW={
  chip:{name:'Chip',full:'Chip Chargewell',sir:'Mr. Chargewell',line:'212 rescues. Four were necessary.'},
  lobbo:{name:'Lobbo',full:'Lobbo Topspinelli',sir:'Mr. Topspinelli',line:'Learned to lob by moonlight. Owns the place now.',r:{sf:3,ss:4,sk:4,fc:4,fl:3,bc:4,bl:3,ang:3,vol:3,drop:5,lob:5}},
  nova:{name:'Nova',full:'Nova Encore',sir:'Ms. Encore',line:'Nobody booked her. She bought the building.',r:{sf:3,ss:3,sk:4,fc:5,fl:4,bc:4,bl:4,ang:5,vol:3,drop:3,lob:3}},
  ace:{name:'Ace',full:'Ace Launchpad',sir:'Mr. Launchpad',line:'Sixty-one rockets down. Feeling good about the next one.',r:{sf:5,ss:4,sk:4,fc:5,fl:5,bc:3,bl:3,ang:3,vol:3,drop:1,lob:2}},
- hana:{name:'Hana',full:'Hana Kabe',sir:'Ms. Kabe',line:'The wall finally entered a tournament.',r:{sf:2,ss:4,sk:3,fc:4,fl:4,bc:5,bl:4,ang:3,vol:3,drop:3,lob:4}},
- dasi:{name:'Dasi',full:'Go Dasi',sir:'Ms. Go',line:'Nine years of rehearsal. This is the show.',r:{sf:3,ss:4,sk:5,fc:5,fl:4,bc:4,bl:3,ang:4,vol:2,drop:2,lob:3}}};
+ hana:{name:'Miko',full:'Miko Rally',sir:'Ms. Rally',line:'The wall finally entered a tournament.',r:{sf:2,ss:4,sk:3,fc:4,fl:4,bc:5,bl:4,ang:3,vol:3,drop:3,lob:4}},
+ dasi:{name:'Kay',full:'Kay Popp',sir:'Ms. Popp',line:'Nine years of rehearsal. This is the show.',r:{sf:3,ss:4,sk:5,fc:5,fl:4,bc:4,bl:3,ang:4,vol:2,drop:2,lob:3}}};
 if(!st.stars||typeof st.stars!=='object')st.stars={};
 // a second set of map colors for anyone who can't tell red from green. The words change with them, everywhere but inside a tag
 const HUE={green:'purple',red:'black',Green:'Purple',Red:'Black'},hue=t=>st.cb?String(t).replace(/<[^>]*>|\b(?:[Gg]reen|[Rr]ed)\b/g,w=>HUE[w]||w):t;
 const paint2=()=>{M.tint(st.cb);TONES[st.cb?1:0].forEach((c,i)=>TONE[i]=c)},recolor=()=>{st.cb=st.cb?0:1;paint2();if(g.k&&g.map&&mapOn())g.mapper=chart(g.k);save()};
 const key4=()=>`<span class="key4">${[[3,'Great shot'],[2,'Safe'],[1,'Risky'],[0,'Usually misses']].map(([i,t])=>`<span><i style="background:rgb(${M.TINT[i]})"></i>${t}</span>`).join('')}</span>`,cbBtn=()=>`<button class="quiet" data-cb="1">${st.cb?'Back to the usual colors':'Colors hard to tell apart?'}<small>${st.cb?'The map is set for color blindness':'Set the map for color blindness'}</small></button>`;
 const buzz=p=>{try{window.Native?Native.buzz(p):navigator.vibrate?.(p)}catch{}};
-const BUILD='2027-01-01b',LINK=/*LINK*/'https://claude.ai/artifact/4eupfkP8733wBUug9ropDo';
+const BUILD='2027-01-02a',LINK=/*LINK*/'https://claude.ai/artifact/4eupfkP8733wBUug9ropDo';
 const starsOf=id=>st.stars[id]|0,total=()=>TOUR.reduce((a,s)=>a+starsOf(s.id),0),need2=k=>BONUS.find(b=>b[1]===k)?.[0]||0;
 const has=k=>k==='chip'||k==='beach'||(k in CREW?starsOf(k)>0:TOUR.some(s=>s.ven===k)?starsOf(TOUR.find(s=>s.ven===k).id)>0:total()>=need2(k));
 const opened=i=>i===0||starsOf(TOUR[i].id)>0||starsOf(TOUR[i-1].id)>0,stop1=()=>TOUR.find((s,i)=>opened(i)&&!starsOf(s.id))||TOUR.reduce((a,b)=>starsOf(b.id)<starsOf(a.id)?b:a);
@@ -1003,7 +1004,7 @@ function boardHTML(){const k=BK(arg),D=ladder[k];if(!D)boardOf(k).then(()=>{if(o
 function rankMe(){if(!Folks.site||!Folks.me)return;const m=match;ladder={};setTimeout(()=>boardOf('day').then(r=>{const L=r.top||[],q=L.find(p=>p.me)||r.mine;if(!q||match!==m)return;m.place=r.n>1?`${nth(q.place)} of ${r.n} today`:'First one in today';if(g.phase==='final'&&$('place')){$('place').textContent=m.place;Snd.play('rank',{v:.38})}}),700)}
 /* ---------- only in the iPhone app: a reminder at a time you pick, and Game Center ---------- */
 const bell=()=>{try{return/^\d\d:\d\d$/.test(localStorage.roosBell)?localStorage.roosBell:''}catch{return''}},clockOf=t=>{const[h,m]=t.split(':').map(Number);return`${h%12||12}:${String(m).padStart(2,'0')} ${h<12?'AM':'PM'}`};
-const RING={lobbo:'Lobbo is on court, fixing his hair.',nova:'Nova is on court, signing her own racket.',chip:'Chip is at the net already. Nobody has served.',ace:'Ace ran the numbers. He says you won\'t show up.',hana:'Hana is hitting against the wall. The wall looks tired.',dasi:'Dasi has been on court since five. She\'s counting.'};
+const RING={lobbo:'Lobbo is on court, fixing his hair.',nova:'Nova is on court, signing her own racket.',chip:'Chip is at the net already. Nobody has served.',ace:'Ace ran the numbers. He says you won\'t show up.',hana:'Miko is hitting against the wall. The wall looks tired.',dasi:'Kay has been on court since five. She\'s counting.'};
 // two weeks ahead, one for each day, and none for a day you've already played. Stop opening the game and they stop too
 async function ring(ask){if(!window.Native?.remind)return false;const t=bell(),L=[];if(t){const[h,m]=t.split(':').map(Number);for(let i=0;i<14;i++){const d=new Date;d.setDate(d.getDate()+i);d.setHours(h,m,0,0);const k=d.getFullYear()*1e4+(d.getMonth()+1)*100+d.getDate();if(d<Date.now()+6e4||k===DAY&&today())continue;L.push({at:+d,title:'Today\'s tiebreak is up',body:RING[ofDay(k).riv]})}}try{return await Native.remind(L,ask)}catch{return false}}
 const remindHTML=()=>`<h2>Daily reminder</h2><p class="lead">One a day, only when you haven't played today's tiebreak.</p><form class="code" id="bellF"><label for="bl"><span>What time?</span></label><input id="bl" type="time" required value="${bell()||'18:00'}"><p class="note" id="blMsg" role="status">${esc(said)}</p><button class="go" type="submit">${bell()?'Change the time':'Turn it on'}</button></form>${bell()?'<button class="quiet" data-n="bell0">Turn it off</button>':'<button class="quiet" data-done="1">Not now</button>'}`;

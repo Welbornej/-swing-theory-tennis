@@ -1,4 +1,4 @@
-// two more home courts: the wall Hana learned on, and the riverside where Dasi rehearses before the sun is up
+// two more home courts: the wall Miko learned on, and the riverside where Kay rehearses before the sun is up
 import * as T from 'three';
 import{S,lerp,rng,paint,flatUV,put,join,ball as orb,cap,loft,canvas}from'./geo.js';
 import{box,cone,parasol,flock,sea,sail,mix2}from'./places.js';

@@ -2,7 +2,7 @@
 const Lab=(()=>{
 const $=id=>document.getElementById(id),esc=t=>String(t??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),pc=v=>v==null?'':Math.round(v*100)+'%',cp=o=>JSON.parse(JSON.stringify(o));
 const keep={get(k,d){try{return JSON.parse(localStorage['lab_'+k])??d}catch{return d}},set(k,v){try{localStorage['lab_'+k]=JSON.stringify(v)}catch{}}};
-const WHO={chip:'Chip',lobbo:'Lobbo',nova:'Nova',ace:'Ace',hana:'Hana',dasi:'Dasi'},LV=['','Friendly','Serious','Legend'],PHN={toss:'Serve',def:'Defend',neu:'Neutral',att:'Attack'};
+const WHO={chip:'Chip',lobbo:'Lobbo',nova:'Nova',ace:'Ace',hana:'Miko',dasi:'Kay'},LV=['','Friendly','Serious','Legend'],PHN={toss:'Serve',def:'Defend',neu:'Neutral',att:'Attack'};
 const FROM={mix:'Whole points',serve:'Your serve',ret:'His serve',def:'Defending',neu:'Neutral rally',att:'Attacking',net:'You at the net',smash:'Overhead',pass:'Him at the net'};
 const HIS={cross:'Crosscourt',line:'Down the line',mid:'Deep middle',loop:'High loop',slice:'Low slice',angle:'Sharp angle',short:'Short ball',float:'Floater',pass:'Passing shot',lob:'Lob',high:'Moonball',body:'At your body',drop:'Drop shot',volley:'His volley',cord:'Net cord'};
 const FEEL=['Felt right','Too easy','Too hard','Unfair','Looked wrong'];

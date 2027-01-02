@@ -296,7 +296,7 @@ const mk=(k,o,out,n)=>(why,ux,uy,d,type,y0,T,x={})=>{
   return fix({...blank,dr:k.ph==='def'?(k.dr||0)+1:0,n:n??k.n+1,pt:k.pt,seed:k.seed,ratings:k.ratings,why,volley,smash,lobbed:!!x.lobbed,quick:x.quick||0,from:[hx,y0],land:x.Z||[ux*.85,air?uy:Math.max(1.2,uy-(why==='his'?2.1:x.lobbed?1.6:2.6))],top:x.top,his:x.his,el:x.el,v:x.v,cz:x.cz,cord:x.cord||null,h:x.h??(volley?1.1:1),T,move:type,path:path(type,hx,y0,T,cd,x.bias??-.3),you:[ux,uy],youFrom:x.from,wing,d:clamp(d+(smash||x.lobbed?0:TUF.d),0,.9)});
 };
 /* ---------- one special shot each, and only from the place that player is at home ----------
-   Chip: coming in or at the net. Lobbo: defending. Nova: pulled wide. Ace: an attacking ball from the back. Hana: once the rally is three shots old. Dasi: a comfortable ball near the middle */
+   Chip: coming in or at the net. Lobbo: defending. Nova: pulled wide. Ace: an attacking ball from the back. Miko: once the rally is three shots old. Kay: a comfortable ball near the middle */
 const READY={chip:k=>!!(k.volley||k.smash||k.ph==='att'&&k.you[1]<10.8),lobbo:k=>k.ph==='def'&&!k.volley&&!k.smash,nova:k=>!k.volley&&!k.smash&&Math.abs(k.you[0])>2.1,ace:k=>k.ph==='att'&&!k.volley&&!k.smash,
   hana:k=>!k.volley&&!k.smash&&k.n>=3,dasi:k=>k.ph!=='def'&&!k.volley&&!k.smash&&Math.abs(k.you[0])<=2.7};
 const ready=k=>k.why!=='toss'&&READY[MINE](k);

@@ -1,4 +1,4 @@
-# the soundtracks for Hana Kabe and Go Dasi, and the sound of their two courts. Every note and noise here is made from nothing: no samples, no libraries.
+# the soundtracks for Miko Rally (hana) and Kay Popp (dasi), and the sound of their two courts. Every note and noise here is made from nothing: no samples, no libraries.
 # usage: python3 tools/sound/two_more.py [hana dasi bath river]   writes game/m-<name>-beat|tune|heat.mp3 and game/c-<court>.mp3
 # Same tempo, length and layers as the other four (claude/sound-upgrade.md), so the game can swap from one to another on the beat
 import os,re,subprocess,sys
@@ -66,7 +66,7 @@ def rise(d,a,b):n=int(d*SR);x=nz(n);u=np.arange(n)/n;o=np.zeros(n);K=20;[o.__iad
 def duck(x,d=.5,rel=.17,on=(0,1,2,3)):t=np.arange(N)/SR/BEAT%4;g=np.ones(N);[g.__imul__(1-d*np.exp(-(((t-b)%4*BEAT)/rel)**2)) for b in on];return x*g
 CH=dict(F='F2 A3 C4 E4 G4',G='G2 B3 D4 E4 A4',Em='E2 G3 B3 D4 F#4',Am='A2 G3 B3 C4 E4',Dm='D2 F3 A3 C4 E4',E='E2 G#3 B3 D4 E4',C='C2 G3 B3 D4 E4',D='D2 F#3 A3 C#4 E4',Bm='B2 F#3 A3 D4 E4',Gm='G2 B3 D4 F#4 A4')
 ch=lambda c:[midi(q) for q in CH[c].split()]
-# ---- Hana: warm, dry and patient. Two knocks answer every phrase, and a plucked line that never raises its voice
+# ---- Miko: warm, dry and patient. Two knocks answer every phrase, and a plucked line that never raises its voice
 def hana():
     A='F G Em Am'.split()*2;B='Dm G Em Am F G E Am'.split();form=A+A+B+A;k=Tr(.80,0,.002);kn=Tr(.52,-.18,.002);sh=Tr(.20,.35);rm=Tr(.30,.15);bs=Tr(.62,0,.003);tk=Tr(.34,0,.003)
     for i,c in enumerate(form):
@@ -91,7 +91,7 @@ def hana():
         t2.hits(i*4,'X..x..x.X..x..xx' if i%4!=3 else 'X.x.x.x.X.xxxxxx',lambda:taiko(rng.choice([74,92]),190));cl.hits(i*4,'x...x...x...x...',lambda:knock(1500,12))
     heat=fx(ar.x,HighpassFilter(300),Reverb(room_size=.45,wet_level=.14,dry_level=.9))+fx(t2.x,Compressor(-14,3,4,80),Reverb(room_size=.5,wet_level=.15,dry_level=.92))+cl.x
     return beat,tune,heat
-# ---- Dasi: two-step and bright, with a chopped voice for a hook, and everything lands on the eighth count
+# ---- Kay: two-step and bright, with a chopped voice for a hook, and everything lands on the eighth count
 def dasi():
     A='C D Bm Em C D Em G'.split();B='Am D Bm Em C D C D'.split();form=A+A+B+A;k=Tr(.92,0,.001);sn=Tr(.50,.05,.002);sp=Tr(.34,-.12,.002);h=Tr(.20,.22,.002);o=Tr(.16,-.2,.002);bs=Tr(.66,0,.002);ri=Tr(.16)
     for i,c in enumerate(form):

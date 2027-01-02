@@ -20,8 +20,8 @@ Pictures are in `awards/`, named by ID. None are hidden, and each can be earned 
 | No Encore | `beat.nova` | 50 | Beat Nova at her place. | You beat Nova at her place. |
 | Beach Closed | `beat.chip` | 50 | Beat Chip on the beach. | You beat Chip on the beach. |
 | Launch Aborted | `beat.ace` | 75 | Beat Ace on his roof. | You beat Ace on his roof. |
-| Quiet Win | `beat.hana` | 75 | Beat Hana at the Bathhouse. | You beat Hana at the Bathhouse. |
-| From the Top | `beat.dasi` | 75 | Beat Dasi at Riverside. | You beat Dasi at Riverside. |
+| Quiet Win | `beat.hana` | 75 | Beat Miko at the Bathhouse. | You beat Miko at the Bathhouse. |
+| From the Top | `beat.dasi` | 75 | Beat Kay at Riverside. | You beat Kay at Riverside. |
 | All Eighteen | `all.stars` | 100 | Win all 18 stars. | You won all 18 stars. |
 | Club Player | `level.3` | 50 | Reach level 3.0. | You reached level 3.0. |
 | Team Captain | `level.4` | 75 | Reach level 4.0. | You reached level 4.0. |
