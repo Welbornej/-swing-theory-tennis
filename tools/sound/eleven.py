@@ -1,6 +1,7 @@
 # the players' voices, made from scratch by ElevenLabs. Runs on GitHub, which holds the key. Nothing here prints the key or anything about the account
 #   eleven.py check      is the key there, does it work, and how many credits are left
 #   eleven.py design     three made-up voices for each player to choose from         [who ...]
+#   eleven.py extras     music and effects for the videos                          [name ...]
 #   eleven.py make       saves the chosen voices (picks.json) and performs the lines  [who ...]
 # results go in out/. MOST is the most credits one run may use
 import base64,concurrent.futures as cf,hashlib,json,os,sys,time,urllib.error,urllib.request
@@ -69,6 +70,16 @@ def make(who):
                     if bad<4:print('  NOT done:',f,'|',b)
                 else:save(f,b);M[f]=h;n+=1;c+=len(t)
         save('made.json',json.dumps(M).encode());print('  done:',V[w]['name'],n,'clips, about',c,'credits',f'({bad} refused)' if bad else '',flush=True)
+# music and effects for the videos, listed in extras.json
+def extras(who):
+    X=json.load(open(H+'/extras.json'));M=load('made.json',{})
+    for n,x in X.items():
+        f=f'extras/{n}.mp3';h=hashlib.sha256(json.dumps(x).encode()).hexdigest()[:8]
+        if M.get(f)==h or who and n not in who:continue
+        spend(round(x['secs']*(15 if x['kind']=='music' else 40)))
+        try:b,_=call('POST','/v1/music',{'prompt':x['ask'],'music_length_ms':int(x['secs']*1000),'model_id':'music_v2_5','force_instrumental':True},raw=True) if x['kind']=='music' else call('POST','/v1/sound-generation',{'text':x['ask'],'duration_seconds':x['secs'],'prompt_influence':.5,'model_id':'eleven_text_to_sound_v2'},raw=True)
+        except No as e:print('  NOT done:',n,'|',e);continue
+        save(f,b);M[f]=h;save('made.json',json.dumps(M).encode());print('  done:',n,len(b)//1024,'KB',flush=True)
 if __name__=='__main__':
     what=sys.argv[1];who=[w for w in sys.argv[2:]] or list(V)
     if not K:
@@ -76,4 +87,5 @@ if __name__=='__main__':
     a=left();print('credits left:',a)
     if what=='design':design(who)
     elif what=='make':make(who)
+    elif what=='extras':extras(sys.argv[2:])
     if what!='check':b=left();print('credits left:',b,'| this run used',a-b if None not in(a,b) else f'about {used}')

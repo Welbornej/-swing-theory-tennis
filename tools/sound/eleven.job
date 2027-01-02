@@ -1,3 +1,2 @@
-DO="make"
-TAKES=1
-MOST=23500
+DO="extras"
+MOST=1600

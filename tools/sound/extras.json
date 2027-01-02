@@ -1,0 +1,37 @@
+{
+ "launch": {
+  "kind": "music",
+  "secs": 30,
+  "ask": "Launch trailer music for a funny, colorful cartoon tennis video game. Instrumental, 128 BPM, major key. Opens with two beats of bouncing tennis ball rhythm and claps, then a bright surf guitar riff, punchy brass stabs, bouncy bass and big drums. Builds at 15 seconds with a short breakdown and a snare roll, then a huge joyful hook, and ends on one clean, final hit at 30 seconds."
+ },
+ "quiz": {
+  "kind": "music",
+  "secs": 20,
+  "ask": "Background music for a short quiz video about where to hit a tennis ball. Instrumental, 110 BPM, playful and tense. Pizzicato strings, finger snaps, muted bass, a ticking clock feel, light percussion. Steady with no big changes, leaves space for a voice, and ends with a small rising flourish."
+ },
+ "funny": {
+  "kind": "music",
+  "secs": 20,
+  "ask": "Goofy background music for a funny cartoon sports clip. Instrumental, 116 BPM, tuba and clarinet with plucky ukulele, handclaps, and woodblock. Mischievous, light and silly, leaves space for voices, ends with a cheeky two-note button."
+ },
+ "whoosh": {
+  "kind": "fx",
+  "secs": 1.0,
+  "ask": "Fast clean cartoon whoosh transition, short, bright, no music"
+ },
+ "riser": {
+  "kind": "fx",
+  "secs": 2.0,
+  "ask": "Short upbeat riser building up to a punchy cinematic hit at the end, for a video game trailer"
+ },
+ "right": {
+  "kind": "fx",
+  "secs": 1.0,
+  "ask": "Bright cheerful correct answer chime, three quick rising bell notes, game show"
+ },
+ "wrong": {
+  "kind": "fx",
+  "secs": 1.0,
+  "ask": "Funny soft cartoon wrong answer buzzer, short, friendly"
+ }
+}
