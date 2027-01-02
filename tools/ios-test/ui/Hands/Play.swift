@@ -89,15 +89,12 @@ final class Play: XCTestCase {
     func test08_Intro() {
         for k in 1...3 {
             app.launch(); note("--- opening \(k)")
-            for i in 0..<8 { shot("08-\(k)-\(i)"); sleepFor(0.25) }
-            let s = until(90) { self.yes($0, "ready") }; check(s != nil, "opening \(k): the court loads")
-            sleepFor(2); note(js("return '\\n'+window.__tl.join('\\n')")); app.terminate(); sleepFor(1)
+            let t = until(150) { _ in self.js("return !!document.querySelector('#intro canvas,#intro video')||!Intro.on", 20).contains("true") }; if t == nil { note("  the film never started") }
+            for i in 0..<5 { shot("08-\(k)-\(i)") }
+            for _ in 0..<60 { if js("return Intro.on", 20).contains("false") { break }; sleepFor(0.5) }
+            sleepFor(1); shot("08-\(k)-after"); let n = js("return JSON.stringify(Intro.note)+' decoder='+!!window.VideoDecoder+' secure='+isSecureContext+' sound='+Snd.awake"); note(n); check(n.contains("ok") && n.contains("canvas"), "opening \(k): the film played to the end")
+            note(js("return '\\n'+window.__tl.join('\\n')")); app.terminate(); sleepFor(1)
         }
-        app.launch(); until(90) { self.yes($0, "ready") }; sleepFor(12)
-        let blob = "URL.createObjectURL(new Blob([await(await fetch('intro/night.mp4')).arrayBuffer()],{type:'video/mp4'}))"
-        note("blob, sound: " + js("return await __try(\(blob),false)", 25)); note("blob, muted: " + js("return await __try(\(blob),true)", 25))
-        note("file, sound: " + js("return await __try('intro/night.mp4',false)", 25)); note("file, muted: " + js("return await __try('intro/night.mp4',true)", 25))
-        note("bytes: " + js("const r=await fetch('intro/night.mp4');const b=await r.arrayBuffer();return [r.status,r.type,b.byteLength,r.headers.get('content-type')].join(' ')", 25))
     }
     func test01_NewPlayer() {
         app.launch(); let s = until(150) { self.yes($0, "ready") }; check(s != nil, "The court loads", "\(num(state(), "n")) \(s.map { "\($0["size"] ?? "")" } ?? "")"); sleepFor(3); shot("01-first-open")
