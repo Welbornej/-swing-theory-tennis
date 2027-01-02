@@ -1,0 +1,47 @@
+Command line invocation:
+    /Applications/Xcode_26.6.app/Contents/Developer/usr/bin/xcodebuild test-without-building "-only-testing:Hands/Play/test08_Intro" -project Tester.xcodeproj -scheme Hands -destination id=2F4061B2-28DF-45AC-8388-DD31E2F9FAFE -derivedDataPath ../../../dt
+
+--- xcodebuild: WARNING: Using the first of multiple matching destinations:
+{ platform:iOS Simulator, arch:arm64, id:2F4061B2-28DF-45AC-8388-DD31E2F9FAFE, OS:26.5, name:Test iPhone 17 Pro }
+{ platform:iOS Simulator, arch:x86_64, id:2F4061B2-28DF-45AC-8388-DD31E2F9FAFE, OS:26.5, name:Test iPhone 17 Pro }
+2027-01-02 21:38:17.998019+0000 Hands-Runner[37883:104264] [Default] Running tests...
+objc[37883]: Class UIAccessibilityLoaderWebShared is implemented in both /Library/Developer/CoreSimulator/Volumes/iOS_23F77/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebCore.axbundle/WebCore (0x107a90310) and /Library/Developer/CoreSimulator/Volumes/iOS_23F77/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebKit.axbundle/WebKit (0x106e18398). This may cause spurious casting failures and mysterious crashes. One of the duplicates must be removed or renamed.
+    t =      nans Interface orientation changed to Portrait
+Test Suite 'Selected tests' started at 2027-01-02 21:38:25.981.
+Test Suite 'Hands.xctest' started at 2027-01-02 21:38:25.982.
+Test Suite 'Play' started at 2027-01-02 21:38:25.983.
+Test Case '-[Hands.Play test08_Intro]' started.
+    t =     0.00s Start Test at 2027-01-02 21:38:25.984
+    t =     1.38s Set Up
+    t =     1.39s Open app.swingtheory.tennis
+    t =     1.39s     Launch app.swingtheory.tennis
+    t =     3.33s         Setting up automation session
+2027-01-02 21:40:27.209708+0000 Hands-Runner[37883:104818] [Default] Task <4F437D3A-1B4A-47BD-9A31-58D106BAAF38>.<3> finished with error [-1001] Error Domain=NSURLErrorDomain Code=-1001 "The request timed out." UserInfo={_kCFStreamErrorCodeKey=-2102, NSUnderlyingError=0x10603e130 {Error Domain=kCFErrorDomainCFNetwork Code=-1001 "(null)" UserInfo={_kCFStreamErrorCodeKey=-2102, _kCFStreamErrorDomainKey=4}}, _NSURLErrorFailingURLSessionTaskErrorKey=LocalDataTask <4F437D3A-1B4A-47BD-9A31-58D106BAAF38>.<3>, _NSURLErrorRelatedURLSessionTaskErrorKey=(
+    "LocalDataTask <4F437D3A-1B4A-47BD-9A31-58D106BAAF38>.<3>"
+), NSLocalizedDescription=The request timed out., NSErrorFailingURLStringKey=http://127.0.0.1:9009/shot?name=08-1-1, NSErrorFailingURLKey=http://127.0.0.1:9009/shot?name=08-1-1, _kCFStreamErrorDomainKey=4}
+2027-01-02 21:41:38.177472+0000 Hands-Runner[37883:104350] [Default] Task <2EB1ADA6-E04C-415A-AE9E-89C382ADF90B>.<4> finished with error [-1001] Error Domain=NSURLErrorDomain Code=-1001 "The request timed out." UserInfo={_kCFStreamErrorCodeKey=-2102, NSUnderlyingError=0x10603d6e0 {Error Domain=kCFErrorDomainCFNetwork Code=-1001 "(null)" UserInfo={_kCFStreamErrorCodeKey=-2102, _kCFStreamErrorDomainKey=4}}, _NSURLErrorFailingURLSessionTaskErrorKey=LocalDataTask <2EB1ADA6-E04C-415A-AE9E-89C382ADF90B>.<4>, _NSURLErrorRelatedURLSessionTaskErrorKey=(
+    "LocalDataTask <2EB1ADA6-E04C-415A-AE9E-89C382ADF90B>.<4>"
+), NSLocalizedDescription=The request timed out., NSErrorFailingURLStringKey=http://127.0.0.1:9009/shot?name=08-1-2, NSErrorFailingURLKey=http://127.0.0.1:9009/shot?name=08-1-2, _kCFStreamErrorDomainKey=4}
+2027-01-02 21:42:48.676190+0000 Hands-Runner[37883:104818] [Default] Task <93566718-6B0A-475A-8732-62A158284441>.<5> finished with error [-1001] Error Domain=NSURLErrorDomain Code=-1001 "The request timed out." UserInfo={_kCFStreamErrorCodeKey=-2102, NSUnderlyingError=0x10603c8a0 {Error Domain=kCFErrorDomainCFNetwork Code=-1001 "(null)" UserInfo={_kCFStreamErrorCodeKey=-2102, _kCFStreamErrorDomainKey=4}}, _NSURLErrorFailingURLSessionTaskErrorKey=LocalDataTask <93566718-6B0A-475A-8732-62A158284441>.<5>, _NSURLErrorRelatedURLSessionTaskErrorKey=(
+    "LocalDataTask <93566718-6B0A-475A-8732-62A158284441>.<5>"
+), NSLocalizedDescription=The request timed out., NSErrorFailingURLStringKey=http://127.0.0.1:9009/shot?name=08-1-3, NSErrorFailingURLKey=http://127.0.0.1:9009/shot?name=08-1-3, _kCFStreamErrorDomainKey=4}
+    t =   527.30s Terminate app.swingtheory.tennis:38322
+    t =   530.98s Open app.swingtheory.tennis
+    t =   530.99s     Launch app.swingtheory.tennis
+    t =   534.29s         Setting up automation session
+    t =   792.81s Terminate app.swingtheory.tennis:41595
+    t =   796.16s Open app.swingtheory.tennis
+    t =   796.18s     Launch app.swingtheory.tennis
+    t =   797.62s         Setting up automation session
+    t =   938.20s Terminate app.swingtheory.tennis:44134
+    t =   940.49s Open app.swingtheory.tennis
+    t =   940.49s     Launch app.swingtheory.tennis
+    t =   941.22s         Setting up automation session
+    t =  1016.75s Tear Down
+Test Case '-[Hands.Play test08_Intro]' passed (1037.271 seconds).
+Test Suite 'Play' passed at 2027-01-02 21:55:43.290.
+	 Executed 1 test, with 0 failures (0 unexpected) in 1037.271 (1037.307) seconds
+Test Suite 'Hands.xctest' passed at 2027-01-02 21:55:43.311.
+	 Executed 1 test, with 0 failures (0 unexpected) in 1037.271 (1037.329) seconds
+Test Suite 'Selected tests' passed at 2027-01-02 21:55:43.311.
+	 Executed 1 test, with 0 failures (0 unexpected) in 1037.271 (1037.331) seconds

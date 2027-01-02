@@ -1,0 +1,14 @@
+    51s --- opening 1
+   560s PASS opening 1: the court loads
+   563s "\n6 start hidden=false motion=false hash= Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148\n1953 fetch intro/clay.mp4 {} status=0 type=basic\n2010 play() blob:capacitor://localhost/d7046b9d-88e3-4e73-8419-6ab4b7c56 muted=false net=3 ready=0\n2092 intro box hidden=false native=true\n2648   video waiting t=0.00\n2648   video loadstart t=0.00\n8630   video stalled t=0.00\n8747 pageshow hidden=false\n15044   video loadedmetadata t=0.00\n15325   video suspend t=0.00\n15325   video canplay t=0.00\n15325   video playing t=0.00\n15325   play ok\n35566   video pause t=7.73\n35665 box hidden=false kids=2 display=block\n35866   video ended t=7.73\n36528 box hidden=true kids=0 display=none\n36541   video abort t=0.00\n36541   video emptied t=0.00"
+   575s --- opening 2
+   826s PASS opening 2: the court loads
+   828s "\n4 start hidden=false motion=false hash= Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148\n1349 intro box hidden=false native=true\n1619 pageshow hidden=false\n1629 fetch intro/again.mp4 {} status=0 type=basic\n1646 play() blob:capacitor://localhost/db766b36-c4d8-4039-9568-9b7da339e muted=false net=3 ready=0\n1671   video waiting t=0.00\n1861   video loadstart t=0.00\n4911   video stalled t=0.00\n5097   video loadedmetadata t=0.00\n5326   video suspend t=0.00\n5326   video canplay t=0.00\n5326   video playing t=0.00\n5326   play ok\n12528 box hidden=false kids=3 display=block\n12975 box hidden=false kids=2 display=block\n13465   video pause t=7.73\n13465   video ended t=7.73\n13818 box hidden=true kids=0 display=none\n13874   video abort t=0.00\n13874   video emptied t=0.00"
+   839s --- opening 3
+   971s PASS opening 3: the court loads
+   974s "\n3 start hidden=false motion=false hash= Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148\n1060 intro box hidden=false native=true\n1379 pageshow hidden=false\n1391 fetch intro/sorry.mp4 {} status=0 type=basic\n1404 play() blob:capacitor://localhost/cafa36e7-37c7-4662-ae64-3e1d39e6c muted=false net=3 ready=0\n1439   video waiting t=0.00\n1439   video loadstart t=0.00\n3942   video loadedmetadata t=0.00\n3942   video suspend t=0.00\n3942   video canplay t=0.00\n3942   video playing t=0.00\n3942   play ok\n11614 box hidden=false kids=2 display=block\n12041   video pause t=7.73\n12041   video ended t=7.73\n12460 box hidden=true kids=0 display=none\n12517   video abort t=0.00\n12517   video emptied t=0.00"
+  1014s blob, sound: "play ok t=2.19 size=810x1754"
+  1038s blob, muted: "play ok t=2.46 size=810x1754"
+  1046s file, sound: "play ok t=0.00 size=810x1754"
+  1052s file, muted: "play ok t=0.00 size=810x1754"
+  1052s bytes: "0 basic 3809108 "

@@ -1,0 +1,72 @@
+
+ ⛅️ wrangler 4.177.0
+────────────────────
+Resource location: local 
+
+Use --remote if you want to access the remote instance.
+
+Migrations to be applied:
+┌─────────────────┐
+│ name            │
+├─────────────────┤
+│ 0001_start.sql  │
+├─────────────────┤
+│ 0002_levels.sql │
+├─────────────────┤
+│ 0003_cups.sql   │
+└─────────────────┘
+? About to apply 3 migration(s)
+Your database may not be available to serve requests during the migration, continue?
+🤖 Using fallback value in non-interactive context: yes
+🌀 Executing on local database swing-theory (e082d076-9ba7-413c-a2d0-cc0f5c6cb688) from .wrangler/state/v3/d1:
+🌀 To execute on your remote database, add a --remote flag to your wrangler command.
+🚣 10 commands executed successfully.
+┌─────────────────┬────────┐
+│ name            │ status │
+├─────────────────┼────────┤
+│ 0001_start.sql  │ ✅     │
+├─────────────────┼────────┤
+│ 0002_levels.sql │ 🕒️    │
+├─────────────────┼────────┤
+│ 0003_cups.sql   │ 🕒️    │
+└─────────────────┴────────┘
+🌀 Executing on local database swing-theory (e082d076-9ba7-413c-a2d0-cc0f5c6cb688) from .wrangler/state/v3/d1:
+🌀 To execute on your remote database, add a --remote flag to your wrangler command.
+🚣 7 commands executed successfully.
+┌─────────────────┬────────┐
+│ name            │ status │
+├─────────────────┼────────┤
+│ 0001_start.sql  │ ✅     │
+├─────────────────┼────────┤
+│ 0002_levels.sql │ ✅     │
+├─────────────────┼────────┤
+│ 0003_cups.sql   │ 🕒️    │
+└─────────────────┴────────┘
+🌀 Executing on local database swing-theory (e082d076-9ba7-413c-a2d0-cc0f5c6cb688) from .wrangler/state/v3/d1:
+🌀 To execute on your remote database, add a --remote flag to your wrangler command.
+🚣 6 commands executed successfully.
+┌─────────────────┬────────┐
+│ name            │ status │
+├─────────────────┼────────┤
+│ 0001_start.sql  │ ✅     │
+├─────────────────┼────────┤
+│ 0002_levels.sql │ ✅     │
+├─────────────────┼────────┤
+│ 0003_cups.sql   │ ✅     │
+└─────────────────┴────────┘
+
+ ⛅️ wrangler 4.177.0
+────────────────────
+
+Cloudflare collects anonymous telemetry about your usage of Wrangler. Learn more at https://github.com/cloudflare/workers-sdk/tree/main/packages/wrangler/telemetry.md
+Your Worker has access to the following bindings:
+Binding                           Resource         Mode
+env.DB (swing-theory)             D1 Database      local
+env.SLOW (20 requests/60s)        Rate Limit       local
+env.ASSETS                        Assets           local
+
+⎔ Starting local server...
+[wrangler:info] ✨ Parsed 4 valid header rules.
+[wrangler:info] Ready on http://127.0.0.1:8799
+[wrangler:info] GET / 200 OK (720ms)
+[wrangler:info] GET / 200 OK (6ms)
