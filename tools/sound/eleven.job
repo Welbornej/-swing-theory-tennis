@@ -1,2 +1,2 @@
-DO="fx cut~ swing~ yell~ clap~ aww~ puff~ t_smash~ t_crack~ t_raspberry~ t_buzz~ t_rain~ t_sputter~ t_splat~ t_kiss~ t_zap~ t_plane~ t_creak~ t_slurp~ t_bite~ t_cards~ t_thud~ t_shutter~ t_whoosh~ t_fuse~ t_poof~ t_tick~ t_tada~ m_rewind~ m_late~ s_clay~ s_wood~ c_neon~ c_beach~ c_melb~ c_plaza~"
-MOST=1900
+DO="fx m_trophy~ m_won~ m_womp~ t_boomtss~ l_chip~ l_nova~ aww~ t_smash~ s_wood~ t_kiss~ m_late~ t_thud~ m_rewind~"
+MOST=700

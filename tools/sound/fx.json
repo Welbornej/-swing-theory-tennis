@@ -1073,9 +1073,9 @@
 "model": "eleven_text_to_sound_v3"
 },
 "aww~": {
-"ask": "Large audience saying awww, disappointed",
+"ask": "Crowd groaning in disappointment",
 "secs": 2,
-"n": 4,
+"n": 3,
 "hold": 0.4,
 "model": "eleven_text_to_sound_v3"
 },
@@ -1087,8 +1087,8 @@
 "model": "eleven_text_to_sound_v3"
 },
 "t_smash~": {
-"ask": "Wood breaking, smash, crash",
-"secs": 1.2,
+"ask": "Something breaks, crash and wooden debris",
+"secs": 1.5,
 "n": 2,
 "hold": 0.4,
 "model": "eleven_text_to_sound_v3"
@@ -1136,8 +1136,8 @@
 "model": "eleven_text_to_sound_v3"
 },
 "t_kiss~": {
-"ask": "Loud smooch kiss",
-"secs": 0.7,
+"ask": "Kissing sound, mwah",
+"secs": 1,
 "n": 2,
 "hold": 0.4,
 "model": "eleven_text_to_sound_v3"
@@ -1185,8 +1185,8 @@
 "model": "eleven_text_to_sound_v3"
 },
 "t_thud~": {
-"ask": "Heavy body falling on the ground, thud",
-"secs": 0.8,
+"ask": "Thud, heavy fall",
+"secs": 1,
 "n": 2,
 "hold": 0.4,
 "model": "eleven_text_to_sound_v3"
@@ -1234,14 +1234,14 @@
 "model": "eleven_text_to_sound_v3"
 },
 "m_rewind~": {
-"ask": "Cassette tape rewinding fast",
+"ask": "Fast rewind, tape squeal",
 "secs": 1,
 "n": 2,
 "hold": 0.4,
 "model": "eleven_text_to_sound_v3"
 },
 "m_late~": {
-"ask": "Funny wrong answer buzzer",
+"ask": "Game show wrong answer buzzer",
 "secs": 1,
 "n": 2,
 "hold": 0.4,
@@ -1255,9 +1255,9 @@
 "model": "eleven_text_to_sound_v3"
 },
 "s_wood~": {
-"ask": "Shoe sliding on a wooden floor, one short scrape",
+"ask": "Sneaker squeak on a wooden gym floor",
 "secs": 1,
-"n": 2,
+"n": 3,
 "hold": 0.4,
 "model": "eleven_text_to_sound_v3"
 },
@@ -1292,5 +1292,47 @@
 "hold": 0.4,
 "model": "eleven_text_to_sound_v3",
 "loop": 1
+},
+"m_trophy~": {
+"ask": "Triumphant orchestral trumpet fanfare, victory",
+"secs": 5.5,
+"n": 2,
+"hold": 0.4,
+"model": "eleven_text_to_sound_v3"
+},
+"m_won~": {
+"ask": "Short happy victory trumpet fanfare",
+"secs": 3,
+"n": 2,
+"hold": 0.4,
+"model": "eleven_text_to_sound_v3"
+},
+"m_womp~": {
+"ask": "Sad trombone, womp womp womp",
+"secs": 3,
+"n": 2,
+"hold": 0.4,
+"model": "eleven_text_to_sound_v3"
+},
+"t_boomtss~": {
+"ask": "Beatbox drum beat, boom tss boom tss",
+"secs": 1.5,
+"n": 2,
+"hold": 0.4,
+"model": "eleven_text_to_sound_v3"
+},
+"l_chip~": {
+"ask": "Twangy surf guitar riff",
+"secs": 2.2,
+"n": 2,
+"hold": 0.4,
+"model": "eleven_text_to_sound_v3"
+},
+"l_nova~": {
+"ask": "Glamorous synthesizer hit with cymbal crash",
+"secs": 2,
+"n": 2,
+"hold": 0.4,
+"model": "eleven_text_to_sound_v3"
 }
 }
