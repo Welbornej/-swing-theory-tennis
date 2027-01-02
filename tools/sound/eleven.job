@@ -1,2 +1,4 @@
-DO="design hana dasi"
-MOST=1300
+DO="make chip hana"
+ONLY="go,g,G,w,p,falls,nap,bee"
+TAKES=1
+MOST=1800
