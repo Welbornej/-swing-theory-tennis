@@ -1057,5 +1057,240 @@
 "n": 2,
 "hold": 0.55,
 "model": "eleven_text_to_sound_v3"
+},
+"yell~": {
+"ask": "Crowd cheering and yelling at a tennis match",
+"secs": 3.5,
+"n": 3,
+"hold": 0.4,
+"model": "eleven_text_to_sound_v3"
+},
+"clap~": {
+"ask": "Audience applause, clapping",
+"secs": 3,
+"n": 2,
+"hold": 0.4,
+"model": "eleven_text_to_sound_v3"
+},
+"aww~": {
+"ask": "Large audience saying awww, disappointed",
+"secs": 2,
+"n": 4,
+"hold": 0.4,
+"model": "eleven_text_to_sound_v3"
+},
+"puff~": {
+"ask": "Man exhaling sharply, one breath",
+"secs": 0.8,
+"n": 2,
+"hold": 0.4,
+"model": "eleven_text_to_sound_v3"
+},
+"t_smash~": {
+"ask": "Wood breaking, smash, crash",
+"secs": 1.2,
+"n": 2,
+"hold": 0.4,
+"model": "eleven_text_to_sound_v3"
+},
+"t_crack~": {
+"ask": "Wooden stick snapping, crack",
+"secs": 0.8,
+"n": 2,
+"hold": 0.4,
+"model": "eleven_text_to_sound_v3"
+},
+"t_raspberry~": {
+"ask": "Whoopee cushion, long raspberry",
+"secs": 1.5,
+"n": 2,
+"hold": 0.4,
+"model": "eleven_text_to_sound_v3"
+},
+"t_buzz~": {
+"ask": "Bee buzzing around",
+"secs": 1.5,
+"n": 2,
+"hold": 0.4,
+"model": "eleven_text_to_sound_v3"
+},
+"t_rain~": {
+"ask": "Rain falling",
+"secs": 2.5,
+"n": 2,
+"hold": 0.4,
+"model": "eleven_text_to_sound_v3"
+},
+"t_sputter~": {
+"ask": "Old car engine sputtering and dying",
+"secs": 1.5,
+"n": 2,
+"hold": 0.4,
+"model": "eleven_text_to_sound_v3"
+},
+"t_splat~": {
+"ask": "Wet splat, squish",
+"secs": 0.8,
+"n": 2,
+"hold": 0.4,
+"model": "eleven_text_to_sound_v3"
+},
+"t_kiss~": {
+"ask": "Loud smooch kiss",
+"secs": 0.7,
+"n": 2,
+"hold": 0.4,
+"model": "eleven_text_to_sound_v3"
+},
+"t_zap~": {
+"ask": "Electric shock, electricity crackling",
+"secs": 1,
+"n": 2,
+"hold": 0.4,
+"model": "eleven_text_to_sound_v3"
+},
+"t_plane~": {
+"ask": "Small propeller airplane flying around",
+"secs": 3.5,
+"n": 2,
+"hold": 0.4,
+"model": "eleven_text_to_sound_v3"
+},
+"t_creak~": {
+"ask": "Old wood creaking",
+"secs": 1.2,
+"n": 2,
+"hold": 0.4,
+"model": "eleven_text_to_sound_v3"
+},
+"t_slurp~": {
+"ask": "Slurping noodles loudly",
+"secs": 1.2,
+"n": 2,
+"hold": 0.4,
+"model": "eleven_text_to_sound_v3"
+},
+"t_bite~": {
+"ask": "One bite of an apple, crunch and chew",
+"secs": 0.8,
+"n": 2,
+"hold": 0.4,
+"model": "eleven_text_to_sound_v3"
+},
+"t_cards~": {
+"ask": "Shuffling a deck of playing cards",
+"secs": 1.5,
+"n": 2,
+"hold": 0.4,
+"model": "eleven_text_to_sound_v3"
+},
+"t_thud~": {
+"ask": "Heavy body falling on the ground, thud",
+"secs": 0.8,
+"n": 2,
+"hold": 0.4,
+"model": "eleven_text_to_sound_v3"
+},
+"t_shutter~": {
+"ask": "Camera shutter click",
+"secs": 0.7,
+"n": 2,
+"hold": 0.4,
+"model": "eleven_text_to_sound_v3"
+},
+"t_whoosh~": {
+"ask": "Fast swoosh, whoosh",
+"secs": 0.8,
+"n": 2,
+"hold": 0.4,
+"model": "eleven_text_to_sound_v3"
+},
+"t_fuse~": {
+"ask": "Fuse burning, sizzling sparks",
+"secs": 1,
+"n": 2,
+"hold": 0.4,
+"model": "eleven_text_to_sound_v3"
+},
+"t_poof~": {
+"ask": "Magic poof, puff of smoke",
+"secs": 1,
+"n": 2,
+"hold": 0.4,
+"model": "eleven_text_to_sound_v3"
+},
+"t_tick~": {
+"ask": "Wind-up clockwork toy walking, ratchet ticking",
+"secs": 3.5,
+"n": 2,
+"hold": 0.4,
+"model": "eleven_text_to_sound_v3"
+},
+"t_tada~": {
+"ask": "Trumpet fanfare, ta-da",
+"secs": 1.5,
+"n": 2,
+"hold": 0.4,
+"model": "eleven_text_to_sound_v3"
+},
+"m_rewind~": {
+"ask": "Cassette tape rewinding fast",
+"secs": 1,
+"n": 2,
+"hold": 0.4,
+"model": "eleven_text_to_sound_v3"
+},
+"m_late~": {
+"ask": "Funny wrong answer buzzer",
+"secs": 1,
+"n": 2,
+"hold": 0.4,
+"model": "eleven_text_to_sound_v3"
+},
+"s_clay~": {
+"ask": "Shoe scraping across gravel, one short scrape",
+"secs": 1,
+"n": 2,
+"hold": 0.4,
+"model": "eleven_text_to_sound_v3"
+},
+"s_wood~": {
+"ask": "Shoe sliding on a wooden floor, one short scrape",
+"secs": 1,
+"n": 2,
+"hold": 0.4,
+"model": "eleven_text_to_sound_v3"
+},
+"c_neon~": {
+"ask": "City at night from a rooftop, distant traffic, electric hum",
+"secs": 20,
+"n": 1,
+"hold": 0.4,
+"model": "eleven_text_to_sound_v3",
+"loop": 1
+},
+"c_beach~": {
+"ask": "Ocean waves on a beach, seagulls",
+"secs": 20,
+"n": 1,
+"hold": 0.4,
+"model": "eleven_text_to_sound_v3",
+"loop": 1
+},
+"c_melb~": {
+"ask": "Birds singing in a sunny park, light breeze",
+"secs": 20,
+"n": 1,
+"hold": 0.4,
+"model": "eleven_text_to_sound_v3",
+"loop": 1
+},
+"c_plaza~": {
+"ask": "Water fountain splashing in a town square, pigeons",
+"secs": 20,
+"n": 1,
+"hold": 0.4,
+"model": "eleven_text_to_sound_v3",
+"loop": 1
 }
 }
