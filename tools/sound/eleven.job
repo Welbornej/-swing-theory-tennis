@@ -1,2 +1,2 @@
-DO="trial"
-MOST=2200
+DO="check"
+MOST=10
