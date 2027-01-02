@@ -145,6 +145,33 @@ export const BENCH={
    const B=2.1,b=t*B,s=sin(b*PI),h=abs(sin(b*PI)),n=floor(b/4)%2,u=n?1:0,tr=sm(.86,1,fr(b/8))*TAU,q=(m,v)=>stand({py:.82+.03*h,px:.10*s*m,roll:-.09*s*m,tw:.20*s*m,hyaw:.25*s*m,lean:.02,hp:-.06,R:u?[-.50,1.62+.25*max(0,s),.18]:[-.40,1.0+.16*s,.30],L:u?[.50,1.62+.25*max(0,-s),.18]:[.40,1.0-.16*s,.30],fR:[-.20,.10*max(0,s),.04],fL:[.20,.10*max(0,-s),.04],fpR:.4*max(0,s)||undefined,fpL:.4*max(0,-s)||undefined},{mood:'joy',spin:tr*m,browUp:.4,fx:v?notes(t):[]});
    return{none:1,yAt:[-.95,.4],oAt:[.95,.4],y:q(1,1),o:q(-1,1),p:[]}}}
 };
+/* ---------- and then they just rest ----------
+   One scene is enough. After it nobody says a word: they sit side by side and drift from one quiet thing to the next, always through the same easy way of sitting.
+   Each thing is (k how far into it, u seconds since it began, t the clock, out the hand away from the other one). Hands come back as [that hand, the other one] */
+const EASY=[[.17,.56,.33],[.17,.56,.33]],BPM=124/60,SPAN=6,to=(a,b,k)=>mix(a,b,S(k)*S(k)*(3-2*S(k)));
+const QUIET={
+ // nods along with the song that's playing, and a foot keeps time
+ vibe(k,u,t){const b=abs(sin(t*PI*BPM)),s=sin(t*PI*BPM/2);return{h:[[.17,.56+.05*k*b,.33],[.17,.56+.05*k*(1-b),.33]],q:{hp:.02+.13*k*b,roll:.05*k*s,tw:.05*k*s,foot:.07*k*b},x:{eyes:lerp(1,.2,k),mood:'smile',fx:k>.5?notes(t).map(n=>[...n.slice(0,4),n[4]*.8,...n.slice(5)]):[]}}},
+ // heel up on the bench, and a good tight bow
+ laces(k,u){const w=sin(u*6)*.03*k,pull=on(3.4,4.1,u,.2);return{h:[to(EASY[0],[.17+.10*pull,.60+.06*pull+w,.50],k),to(EASY[1],[.03+.12*pull,.60+.06*pull-w,.50],k)],q:{lean:.02+.34*k,hp:.02+.34*k,up:.27*k},x:{mood:'set',brow:-.15*k}}},
+ // takes the bottle off the bench, has a long drink, puts it back
+ drink(k,u,t,y){const g=sm(.3,.9,u)*(1-sm(5.0,5.5,u)),c=on(.9,5.0,u,.5),m=on(1.7,3.7,u,.45),T=[.47,.62,.10];return{h:[to(to(EASY[0],T,g),to([.24,.72,.40],[.06,1.10,.37],m),c),EASY[1]],q:{hp:.02-.26*m,lean:.02-.05*m},x:{eyes:lerp(1,.35,m),mood:'smile'},p:c>.05?[['bottle',0,[0,.09,.02],[-2.1*m,0,0],1.2]]:null}},
+ // scrolls for a bit, and something is a little bit funny
+ phone(k,u,t){const g=sm(.1,.6,u)*(1-sm(5.2,5.8,u)),c=on(.55,5.3,u,.45),ha=on(3.0,4.4,u);return{h:[to(to(EASY[0],[.27,.50,.08],g),[.10,.84,.42],c),to(EASY[1],[.02+.03*sin(u*2.1),.86+.03*sin(u*4.2),.46],c)],q:{hp:.02+.34*c,lean:.02+.05*c},x:{mood:ha>.5?'joy':'smile',browUp:.5*ha},p:c>.12?[['phone',0,[0,.11,.05],[.45,PI,0],1.1]]:null}},
+ // straightens the strings, the way they all do
+ strings(k,u){const c=k,f=.05*sin(u*3.1);return{h:[to(EASY[0],[.03,.54,.42],c),to(EASY[1],[.05+f,.82+.05*sin(u*1.7),.46],c)],q:{hp:.02+.24*c,lean:.02+.04*c},x:{mood:'set'},p:c>.3?[['racket',0,[0,-.13,.02],[.22,0,0],[.86*c,.86*c,.86*c]]]:null}},
+ // leans back and looks at the sky
+ breathe(k,u,t){return{h:[to(EASY[0],[.46,.66,.02],k),to(EASY[1],[.40,.66,.02],k)],q:{lean:.02-.15*k+.015*sin(t*1.6),hp:.02-.26*k},x:{eyes:lerp(1,.45,k),mood:'smile',browUp:.3*k}}}
+};
+const WAYS=[['drink laces vibe phone breathe','phone drink vibe strings laces'],['phone vibe strings drink laces','drink vibe laces breathe phone'],['laces drink vibe strings phone','strings phone vibe laces drink'],['vibe phone drink laces strings','vibe breathe phone drink laces']].map(w=>w.map(s=>s.split(' ')));
+// not one of the scenes that get dealt (enumerable: false), so whoever lists them never finds it
+Object.defineProperty(BENCH,'rest',{value:{len:1e9,say:[],f(t,Y,O,n=0){
+  const W=WAYS[((n|0)%WAYS.length+WAYS.length)%WAYS.length],p=[],one=(w,B,L,t1)=>{const out=w==='y'?'R':'L',inn=w==='y'?'L':'R',s=w==='y'?-1:1,i=floor(max(0,t1)/SPAN),u=t1<0?0:t1-i*SPAN,a=L[i%L.length],r=QUIET[a](on(.15,SPAN-.25,u,.7),u,t,w==='y');
+    const{foot=0,up=0,...q}=r.q,P={...q,hy:(q.hy||0)+s*-.12*sin(t*.37+(w==='y'?0:2)),[out]:[s*r.h[0][0],r.h[0][1],r.h[0][2]],[inn]:[-s*r.h[1][0],r.h[1][1],r.h[1][2]]},F=w==='y'?'fR':'fL';
+    if(up)P[F]=[s*lerp(.15,.13,up/.27),B.f+up,lerp(.44,.50,up/.27)];else if(foot)P[F]=[s*.15,B.f+foot*.6,.44];
+    for(const[k,,o,rr,z]of r.p||[])p.push([k,w,out,[s*o[0]||0,o[1],o[2]],rr,z]);
+    if(!(a==='drink'&&r.p))p.push(['bottle',0,0,[s*1.66,SEAT+.13,.16],[0,0,0],1.2]);return sit(B,P,{brow:0,...r.x})};
+  return{y:one('y',Y,W[0],t-.6),o:one('o',O,W[1],t-2.4),p}}},enumerable:false});
 export const NAMES=Object.keys(BENCH);
 export const crown=c=>c.hat==='pirate'?.38:c.topBun?.44:c.hair==='afro'?.43:c.hair==='mohawk'?.50:c.hair==='mane'?.36:c.hat==='fedora'?.34:c.hat==='bucket'?.33:c.hair==='flat'?.34:c.gear?.headset?.35:c.hat==='boater'?.26:c.hair==='swept'?.35:.30;
 const _e=new T.Euler,_q=new T.Quaternion,_v=new T.Vector3,_m=new T.Vector3;
