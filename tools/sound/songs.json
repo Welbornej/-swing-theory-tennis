@@ -22,5 +22,29 @@
  "dasi": {
   "secs": 68,
   "ask": "Explosive K-pop dance track for a tireless pop performer playing tennis in a cartoon video game, key of C major. Lead: bright, bouncy synth pluck hook. Support: funky electric guitar licks and brass hits. Rhythm: punchy kick, snappy claps, crisp hi-hats and a big elastic synth bass. Instrumental, exactly 124 BPM, 4/4, strict steady tempo from start to finish. The full band plays the main groove from the very first beat. No intro, no build, no breakdown, no stop, no fade out, no ending. The same energy the whole way, made to loop in a video game. Dry, punchy, modern mix with clearly separate parts."
+ },
+ "d-rock": {
+  "secs": 9,
+  "ask": "Funny heroic air-guitar rock riff with big drums, key of C. Instrumental, exactly 132 BPM, 4/4, strict steady tempo. The groove starts on the very first beat with no intro and keeps going with no ending and no fade. Short silly victory dance in a cartoon video game."
+ },
+ "d-funk": {
+  "secs": 9,
+  "ask": "Goofy disco funk with slap bass, clavinet and claps, key of C. Instrumental, exactly 132 BPM, 4/4, strict steady tempo. The groove starts on the very first beat with no intro and keeps going with no ending and no fade. Short silly victory dance in a cartoon video game."
+ },
+ "d-robot": {
+  "secs": 9,
+  "ask": "Quirky robot dance, squelchy synths and vocoder-style blips, tight electronic drums, key of C. Instrumental, exactly 132 BPM, 4/4, strict steady tempo. The groove starts on the very first beat with no intro and keeps going with no ending and no fade. Short silly victory dance in a cartoon video game."
+ },
+ "d-cluck": {
+  "secs": 9,
+  "ask": "Silly chicken dance on banjo, tuba and clucking clarinet, key of C. Instrumental, exactly 132 BPM, 4/4, strict steady tempo. The groove starts on the very first beat with no intro and keeps going with no ending and no fade. Short silly victory dance in a cartoon video game."
+ },
+ "d-gallop": {
+  "secs": 9,
+  "ask": "Galloping cowboy pony ride, banjo, jaw harp, coconut hooves and whip cracks, key of C. Instrumental, exactly 132 BPM, 4/4, strict steady tempo. The groove starts on the very first beat with no intro and keeps going with no ending and no fade. Short silly victory dance in a cartoon video game."
+ },
+ "d-hula": {
+  "secs": 9,
+  "ask": "Sunny Hawaiian hula with ukulele, steel guitar and light shakers, key of C. Instrumental, exactly 132 BPM, 4/4, strict steady tempo. The groove starts on the very first beat with no intro and keeps going with no ending and no fade. Short silly victory dance in a cartoon video game."
  }
 }
