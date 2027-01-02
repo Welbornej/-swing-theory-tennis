@@ -1,0 +1,24 @@
+# Runs the game in Apple's own web engine on a Mac, for checking the video maker without waiting for a simulated iPhone
+name: Mac lab
+on:
+  push:
+    branches: [mac-lab]
+permissions:
+  contents: write
+concurrency:
+  group: mac-lab
+  cancel-in-progress: true
+jobs:
+  lab:
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [macos-26]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          mkdir -p out; python3 -m venv v && v/bin/pip -q install playwright && v/bin/python -m playwright install webkit > /dev/null 2>&1; v/bin/python tools/lab/lab.py 2>&1 | tee out/lab.txt | tail -60
+      - if: always()
+        run: bash tools/ios-test/keep.sh lab-${{ matrix.runner }} "Results for ${GITHUB_SHA}"
