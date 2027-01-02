@@ -1,0 +1,30 @@
+# Makes the players' voices with ElevenLabs. Runs only when the eleven branch is pushed, and does what tools/sound/eleven.job says.
+# Needs one secret in this project's settings: ELEVENLABS_API_KEY. Nobody else's copy of this project can see it, and the script never prints it.
+name: Player voices
+on:
+  push:
+    branches: [eleven]
+permissions:
+  contents: write
+concurrency:
+  group: eleven
+jobs:
+  voices:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Bring back what's already made
+        run: |
+          mkdir -p out; if git fetch -q --depth 1 origin eleven-results; then git archive FETCH_HEAD out 2>/dev/null | tar x; fi; ls out | head
+      - name: Do the job
+        env:
+          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+        run: |
+          set -o pipefail; set -a; . tools/sound/eleven.job; set +a
+          python3 tools/sound/eleven.py $DO 2>&1 | tee out/log.txt
+      - name: Hand the results back
+        if: always()
+        run: |
+          git config user.name Claude; git config user.email noreply@anthropic.com
+          git checkout -q --orphan eleven-results; git rm -rfq --cached .; git add -f out; git commit -qm "Voices for ${GITHUB_SHA}"; git push -qf origin eleven-results

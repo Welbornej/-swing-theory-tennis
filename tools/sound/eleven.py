@@ -1,0 +1,76 @@
+# the players' voices, made from scratch by ElevenLabs. Runs on GitHub, which holds the key. Nothing here prints the key or anything about the account
+#   eleven.py check      is the key there, does it work, and how many credits are left
+#   eleven.py design     three made-up voices for each player to choose from         [who ...]
+#   eleven.py make       saves the chosen voices (picks.json) and performs the lines  [who ...]
+# results go in out/. MOST is the most credits one run may use
+import base64,hashlib,json,os,sys,time,urllib.error,urllib.request
+H=os.path.dirname(os.path.abspath(__file__));O=os.environ.get('OUT','out');API=os.environ.get('ELEVEN_API','https://api.elevenlabs.io');K=os.environ.get('ELEVENLABS_API_KEY','').strip();MOST=int(os.environ.get('MOST','3000'));used=0
+V=json.load(open(H+'/eleven.json'))
+class No(Exception):pass
+def call(m,path,body=None,raw=False):
+    r=urllib.request.Request(API+path,method=m,data=json.dumps(body).encode() if body is not None else None,headers={'xi-api-key':K,'content-type':'application/json'})
+    for n in range(5):
+        try:
+            with urllib.request.urlopen(r,timeout=180) as f:
+                b=f.read();return (b,{k.lower():v for k,v in f.headers.items()}) if raw else json.loads(b or b'{}')
+        except urllib.error.HTTPError as e:
+            t=e.read().decode(errors='replace').replace(K,'[hidden]')
+            if e.code in(429,500,502,503) and n<4:time.sleep(3*(n+1));continue
+            try:d=json.loads(t).get('detail');t=(d.get('message') or d.get('status')) if isinstance(d,dict) else json.dumps(d)
+            except Exception:t=t[:200]
+            raise No(f'{e.code} {path.split("?")[0].split("/")[2]}: {str(t)[:300]}')
+        except urllib.error.URLError as e:
+            if n==4:raise No('no answer from ElevenLabs')
+            time.sleep(3*(n+1))
+def left():
+    try:s=call('GET','/v1/user/subscription');return s['character_limit']-s['character_count']
+    except No as e:print('  could not read the credits:',e);return None
+def spend(n):
+    global used
+    if used+n>MOST:raise SystemExit(f'Stopped: this run may use {MOST} credits, has used about {used}, and the next one needs {n}.')
+    used+=n
+def save(p,b):os.makedirs(os.path.dirname(f'{O}/{p}'),exist_ok=True);open(f'{O}/{p}','wb').write(b)
+def load(p,d):
+    try:return json.load(open(f'{O}/{p}'))
+    except FileNotFoundError:return d
+def design(who):
+    for w in who:
+        v=V[w];tag=hashlib.sha256((v['voice']+v['sample']).encode()).hexdigest()[:8];D=load('design.json',{})
+        if D.get(w,{}).get('tag')==tag:print(' ',w,'already has three');continue
+        spend(len(v['sample']))
+        try:r=call('POST','/v1/text-to-voice/design?output_format=mp3_44100_128',{'voice_description':v['voice'],'text':v['sample'],'model_id':'eleven_ttv_v4','guidance_scale':5,'seed':v.get('seed',7)})
+        except No as e:print('  NOT done:',w,'|',e);continue
+        L=[]
+        for i,p in enumerate(r['previews']):save(f'design/{w}-{i+1}.mp3',base64.b64decode(p['audio_base_64']));L.append({'id':p['generated_voice_id'],'secs':round(p.get('duration_secs') or 0,1)})
+        D[w]={'tag':tag,'previews':L};save('design.json',json.dumps(D,indent=1).encode());print('  done:',w,len(L),'voices',[q['secs'] for q in L],'seconds')
+def make(who):
+    P=json.load(open(H+'/picks.json')) if os.path.exists(H+'/picks.json') else {};S=load('voices.json',{});D=load('design.json',{})
+    for w in who:
+        if w not in P:print('  no voice chosen yet:',w);continue
+        g=D[w]['previews'][P[w]-1]['id']
+        if S.get(w,{}).get('from')!=g:
+            try:S[w]={'from':g,'id':call('POST','/v1/text-to-voice',{'voice_name':f'Swing Theory {w}','voice_description':V[w]['voice'],'generated_voice_id':g})['voice_id']};save('voices.json',json.dumps(S).encode())
+            except No as e:print('  NOT saved:',w,'|',e);continue
+        M=load('made.json',{});n=c=bad=0
+        for k,L in list(V[w]['lines'].items())+[(f'all-{k}',L) for k,L in V['all']['lines'].items()]:
+            if os.environ.get('ONLY') and k not in os.environ['ONLY'].split(','):continue
+            for i,t in enumerate(L):
+                for take in range(1 if k.startswith('all-') else int(os.environ.get('TAKES','2'))):
+                    f=f'lines/{w}/{k}{i}.{take}.mp3' if k!='G' else f'lines/{w}/big{i}.{take}.mp3';h=hashlib.sha256((g+t+str(take)).encode()).hexdigest()[:8]
+                    if M.get(f)==h:continue
+                    spend(len(t))
+                    try:b,_=call('POST',f"/v1/text-to-speech/{S[w]['id']}?output_format=mp3_44100_128",{'text':t,'model_id':'eleven_v4','seed':100+take,'voice_settings':{'stability':.3}},raw=True)
+                    except No as e:
+                        bad+=1
+                        if bad<4:print('  NOT done:',f,'|',e)
+                        continue
+                    save(f,b);M[f]=h;n+=1;c+=len(t)
+        save('made.json',json.dumps(M).encode());print('  done:',w,n,'noises, about',c,'credits',f'({bad} refused)' if bad else '')
+if __name__=='__main__':
+    what=sys.argv[1];who=[w for w in sys.argv[2:]] or [w for w in V if w!='all']
+    if not K:
+        print('There is no key yet. Add it on GitHub: Settings, Secrets and variables, Actions, New repository secret, named ELEVENLABS_API_KEY.');sys.exit(0 if what=='check' else 1)
+    a=left();print('credits left:',a)
+    if what=='design':design(who)
+    elif what=='make':make(who)
+    if what!='check':b=left();print('credits left:',b,'| this run used',a-b if None not in(a,b) else f'about {used}')
