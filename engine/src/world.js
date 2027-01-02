@@ -418,7 +418,9 @@ function draw(o,T0,dt=.016){
   else if(o.fin){                                // push in on wherever the point is being decided
     const F=o.fin,w=F.w,q=new V3(F.at[0],Math.max(.1,F.at[2]),F.at[1]),to=new V3(q.x+Math.sin(F.az)*F.d,q.y+F.h,q.z+Math.cos(F.az)*F.d);to.y=Math.max(.75,to.y);pos.lerp(to,w);pos.y+=Math.sin(w*Math.PI)*1.2;lk.lerp(q,S(w*1.25));fov=lerp(fov,W/H<.9?42:36,w);foc=lerp(foc,pos.distanceTo(q),S(w*1.6));rg=lerp(24,1.5,S(w*1.1));am=lerp(.0045,.0125,w);vg=lerp(.24,.42,w);bar=.05*w;side3=Math.abs(F.az)>.6&&w>.3}
   else if(o.zoom?.at){const z=o.zoom,q=new V3(z.at[0],z.at[2]||.4,z.at[1]),k=1-1/z.k;lk.lerp(q,Math.min(1,k*1.9));pos.lerp(q,k*.86);pos.y=Math.max(3.2,lerp(pos.y,q.y+pos.distanceTo(q)*.34,k));foc=pos.distanceTo(q);rg=lerp(24,5,S(k*2));am=lerp(.0045,.009,S(k*2))}
-  else{const f=o.you&&o.follow!==false?S(o.you.x,-5.5,5.5)*(W/H<1?VIEW.follow:.20):0;hud.fx=lerp(hud.fx||0,f,1-Math.exp(-dt*3.7));pos.x+=hud.fx*1.7;lk.x+=hud.fx*.55;foc=pos.distanceTo(new V3(0,0,-2))}
+  else{const f=o.you&&o.follow!==false?S(o.you.x,-5.5,5.5)*(W/H<1?VIEW.follow:.20):0;hud.fx=lerp(hud.fx||0,f,1-Math.exp(-dt*3.7));pos.x+=hud.fx*1.7;lk.x+=hud.fx*.55;foc=pos.distanceTo(new V3(0,0,-2));
+    // as a point is decided the camera leans a little towards the ball. It never leaves the view you play from
+    if(o.lean?.w>0){const e=o.lean,q=new V3(e.at[0],.6,e.at[1]);pos.lerp(q,e.p*e.w);lk.lerp(q,e.l*e.w)}}
   // a camera set by hand, for showing how the ball flies. w is how far it has swung round to it
   if(o.cam?.w>0){const c=o.cam,w=S(c.w),e=w*w*(3-2*w),l=new V3(...c.l);pos.lerp(new V3(...c.p),e);pos.y+=Math.sin(e*Math.PI)*.8;lk.lerp(l,e);fov=lerp(fov,c.f,e);foc=lerp(foc,pos.distanceTo(l),e);rg=lerp(rg,c.rg||9,e);if(c.am!=null)am=lerp(am,c.am,e);if(c.bar!=null)bar=lerp(bar,c.bar,e);if(c.vg!=null)vg=lerp(vg,c.vg,e);roll=(c.r||0)*e;if(e>.25)side3=true}
   if(o.lock)vg=lerp(vg,.62,o.lock.a);

@@ -2,6 +2,12 @@
 const Cine=(()=>{
 const lerp=(a,b,t)=>a+(b-a)*t,S=(v,a,b)=>Math.max(a,Math.min(b,v)),INK='#10264a';
 function stamp(c,W,H,txt,k,col,y=.27,x=.5){if(k<=0)return;const s=k<1?lerp(2.4,1,1-Math.pow(1-k,3)):1;c.save();c.translate(W*x,H*y);c.rotate(-.07);c.scale(s,s);c.globalAlpha=S(k*2,0,1);let f=Math.min(H*.2,W*.2);c.font=`400 ${f}px "Passion One","Arial Black",sans-serif`;const w=c.measureText(txt).width;if(w>W*.86){f*=W*.86/w;c.font=`400 ${f}px "Passion One","Arial Black",sans-serif`}c.textAlign='center';c.lineJoin='round';c.lineWidth=f*.17;c.strokeStyle=INK;c.strokeText(txt,0,f*.35);c.fillStyle=col;c.fillText(txt,0,f*.35);c.restore()}
+// the word for how a point ended, small, rising off the court where it happened. x, y: that spot on the screen, t: seconds since, big: it settled a game
+const LIFE_=1.05;
+const sizeOf=(c,W,H,txt,big)=>{const z=S(Math.min(W/390,H/560),.85,1.7),f=(big?46:34)*z;c.save();c.font=`400 ${f}px "Passion One","Arial Black",sans-serif`;const w=c.measureText(txt).width/2+f*.12;c.restore();return{z,f,w}};
+// how far to slide it sideways, as a share of the screen, so it doesn't cover anybody. P: each player's [left, top, right, bottom] on the screen
+function beside(c,W,H,txt,x,y,big,P){const{z,f,w}=sizeOf(c,W,H,txt,big),Y=y-36*z,lo=w+4,hi=W-w-4,X0=S(x,lo,hi),hit=X=>P.reduce((n,b)=>n+(Y>b[1]&&Y-f*1.1<b[3]?Math.max(0,Math.min(X+w,b[2])-Math.max(X-w,b[0])):0),0);let best=X0,v=hit(X0);for(let d=6;d<W*.55&&v>0;d+=6)for(const X of[X0-d,X0+d])if(X>=lo&&X<=hi){const q=hit(X);if(q<v-3){v=q;best=X}}return(best-x)/W}
+function word(c,W,H,txt,t,col,x,y,big,dx=0,top=.1){if(t<=0||t>=LIFE_)return;x+=dx*W;const k=S(t/.14,0,1),z=S(Math.min(W/390,H/560),.85,1.7),f=(big?46:34)*z*(1.28-.28*ease(k));c.save();c.globalAlpha=Math.min(S(t/.07,0,1),S((LIFE_-t)/.28,0,1));c.font=`400 ${f}px "Passion One","Arial Black",sans-serif`;c.textAlign='center';c.textBaseline='alphabetic';c.lineJoin='round';const w=c.measureText(txt).width/2+12;x=S(x,w,W-w);y=S(y-(26+20*ease(t/.9))*z,H*top+f,H-14);c.lineWidth=f*.2;c.strokeStyle=INK;c.strokeText(txt,x,y);c.fillStyle=col;c.fillText(txt,x,y);c.restore()}
 /* a framed ball gets its picture taken, and the picture goes up on a wall. t is seconds since the flash, q says who, which one this is and what's hanging there already */
 const back=u=>{u=S(u,0,1)-1;return 1+2.5*u*u*u+1.5*u*u},ease=u=>{u=S(u,0,1);return 1-(1-u)**3},soft=(a,b,v)=>{v=S((v-a)/(b-a),0,1);return v*v*(3-2*v)};
 const LEN={gallery:2.7,nail:2.0,wall:2.6},TITLES=['Still Life with Rim','Ball, Leaving','Portrait of a Near Miss','Study in Edges','Strings, Unused'];
@@ -59,5 +65,5 @@ const STYLE={gallery,nail,wall},CUES={gallery:[[0,'shutter'],[.62,'click'],[.95,
 // once nothing moves any more, one drawing does for the rest
 function framed(c,W,H,img,t,q,calm,col='#e6f034'){if(q.s==='gallery'&&t>1.4&&c.canvas){const a=c.canvas,k=[a.width,a.height,q.top].join();if(q.still?.k===k){c.save();c.setTransform(1,0,0,1,0,0);c.drawImage(q.still,0,0);return c.restore()}q.still=null;all(c,W,H,img,t,q,calm,col);const b=document.createElement('canvas');b.width=a.width;b.height=a.height;b.getContext('2d').drawImage(a,0,0);b.k=k;q.still=b;return}all(c,W,H,img,t,q,calm,col)}
 function all(c,W,H,img,t,q,calm,col){c.save();c.textBaseline='alphabetic';STYLE[q.s](c,W,H,img,t,q,calm);c.restore();const at={gallery:.62,nail:.42,wall:.55}[q.s];stamp(c,W,H,'FRAMED!',calm?1:(t-at)/.2,col,q.top??{gallery:.088,nail:.115,wall:.115}[q.s])}
-return{stamp,framed,LEN,CUES};
+return{stamp,word,beside,framed,LEN,CUES};
 })();
