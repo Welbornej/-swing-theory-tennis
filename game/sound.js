@@ -19,7 +19,7 @@ let vols={},lanes={},cx='fun',meters=null;
 const lane=c=>{if(!lanes[c]){const g=lanes[c]=a.createGain();g.gain.value=gain(c);g.connect(master)}return lanes[c]},as=(c,f)=>{const was=cx;cx=c;try{return f()}finally{cx=was}};
 // which fader a recorded sound belongs to: shoes, breathing, people, and the ball for the rest of the tennis
 const laneOf=(k,p)=>p.say?'talk':p===PACK.sfx?/^[fs]_/.test(k)?'feet':'ball':p===PACK.crowd?/^puff/.test(k)?'talk':'crowd':'fun';
-let lim=null;const lastOf={},FEET={clay:.74,sand:.58,grass:.6,wood:.8},SKID={hard:.6,clay:.88,sand:.8,grass:.85,wood:.8};
+let lim=null,veil=1,nudge_=0;const lastOf={},FEET={clay:.74,sand:.58,grass:.6,wood:.8},SKID={hard:.6,clay:.88,sand:.8,grass:.85,wood:.8};
 // decodes at a lower rate where it can, which keeps phones from running out of memory
 const dec=(b,rate,ch)=>{let c=a;try{c=new(window.OfflineAudioContext||window.webkitOfflineAudioContext)(ch,1,rate)}catch{}return new Promise((y,n)=>{const p=c.decodeAudioData(b,y,n);p?.catch?.(()=>{})})};
 // The iPhone app hands over its own mp3 files with no status at all (0, not 200), so what counts is whether the file is really there.
@@ -29,7 +29,7 @@ const grab=async f=>{for(const o of[{},{headers:{Range:'bytes=0-'}}])try{const r
 let hand=-1e9;for(const e of['pointerdown','pointerup','click','keydown'])addEventListener(e,q=>{if(q.isTrusted)hand=performance.now()},{capture:true,passive:true});
 const deaf=()=>a.state==='suspended'&&performance.now()-hand>700;
 // a guest in your ears: other people's music keeps playing, and the silent switch works
-function wake(){try{if(!a){if(navigator.audioSession)navigator.audioSession.type='ambient';a=new(window.AudioContext||window.webkitAudioContext)();master=a.createGain();master.gain.value=on?.9:0;lim=a.createDynamicsCompressor();lim.threshold.value=-7;lim.knee.value=5;lim.ratio.value=8;lim.attack.value=.002;lim.release.value=.12;master.connect(lim);lim.connect(a.destination);noise=a.createBuffer(1,a.sampleRate*2,a.sampleRate);const d=noise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+function wake(){try{if(!a){if(navigator.audioSession)navigator.audioSession.type='ambient';a=new(window.AudioContext||window.webkitAudioContext)();master=a.createGain();master.gain.value=on?.9*veil:0;lim=a.createDynamicsCompressor();lim.threshold.value=-7;lim.knee.value=5;lim.ratio.value=8;lim.attack.value=.002;lim.release.value=.12;master.connect(lim);lim.connect(a.destination);noise=a.createBuffer(1,a.sampleRate*2,a.sampleRate);const d=noise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
   const s=a.createBufferSource();s.buffer=noise;s.loop=true;const f=a.createBiquadFilter();f.type='bandpass';f.frequency.value=520;f.Q.value=.5;amb=a.createGain();amb.gain.value=.018;s.connect(f).connect(amb).connect(lane('crowd'));s.start()}a.resume?.();if(gate)fill();if(on)setTimeout(voices,900)}catch{}}
 /* ---------- the soundtracks ----------
    Everybody has their own, in three layers cut to the same length: beat (drums and bass), tune and heat (joins on big points and in long rallies).
@@ -44,7 +44,7 @@ let gate=typeof LAB!=='undefined'&&LAB,th={},cast=['chip'],cur='',nxt='chip',t0=
 const song=k=>SONGS.includes(k)?k:'chip';
 function songs(){if(!a||!mOn||!gate)return;for(const k of cast)if(!th[k]){const q=th[k]={};(async()=>{for(const s of STEM){const b=await dec(await grab(`m-${k}-${s}.mp3`),s==='heat'?24000:32000,s==='heat'?1:2);if(th[k]!==q)return;q[s]={buf:b};roll(k,s)}})().catch(()=>setTimeout(()=>{if(th[k]===q&&!q.beat)delete th[k]},15000))}else for(const s of STEM)roll(k,s)}
 // starts a layer in silence, in step with everything already going
-function roll(k,s){const q=th[k]?.[s];if(!q||q.src||!mOn||!a)return;if(!mOut){mOut=a.createGain();mOut.gain.value=gain('music');mFilt=a.createBiquadFilter();mFilt.type='lowpass';mFilt.frequency.value=16000;mFilt.Q.value=.3;mDuck=a.createGain();mHit=a.createGain();mFilt.connect(mDuck).connect(mHit).connect(mOut).connect(a.destination);if(cap)mOut.connect(cap)}
+function roll(k,s){const q=th[k]?.[s];if(!q||q.src||!mOn||!a)return;if(!mOut){mOut=a.createGain();mOut.gain.value=gain('music')*veil;mFilt=a.createBiquadFilter();mFilt.type='lowpass';mFilt.frequency.value=16000;mFilt.Q.value=.3;mDuck=a.createGain();mHit=a.createGain();mFilt.connect(mDuck).connect(mHit).connect(mOut).connect(a.destination);if(cap)mOut.connect(cap)}
   if(!t0)t0=a.currentTime+.05;const w=Math.max(a.currentTime+.05,t0),b=a.createBufferSource(),g=a.createGain();b.buffer=q.buf;b.loop=true;b.loopStart=.4;b.loopEnd=.4+LOOP;g.gain.value=0;b.connect(g).connect(mFilt);b.start(w,.4+(w-t0)%LOOP);q.src=b;q.g=g;q.v=0;if(s==='beat')lead(nxt);said='';level(lvl)}
 // whose music it should be. It changes on the next strong beat, once it has arrived
 function lead(k){nxt=k=song(k);if(cur===k||!th[k]?.beat?.src)return;const n=a.currentTime+.03;swapAt=cur?t0+Math.ceil((n-t0)/HALF)*HALF:n;cur=k;said='';level(lvl);setTimeout(trim,4000)}
@@ -168,14 +168,17 @@ return{wake,VO,
     }finally{[a,master,bus,show,showEnd,uBus,oohAt,lanes,busy,floor,said_,mDuck,puffAt_]=was}
     return new Promise((y,n)=>{oc.oncomplete=e=>y(e.renderedBuffer);const p=oc.startRendering();p?.then?.(y,n)})},
   get dozing(){return a?.state==='suspended'},
-  sleep(v){if(a)v?a.suspend?.():a.resume?.()},
+  // back from the background the phone sometimes says no the first time, so it keeps asking for a few seconds
+  sleep(v){if(!a)return;clearTimeout(nudge_);if(v)return a.suspend?.();let n=0;const go=()=>{if(a.state==='running'||document.hidden)return;a.resume?.()?.catch?.(()=>{});if(n++<12)nudge_=setTimeout(go,120+90*n)};go()},
+  // while the opening film plays the game itself keeps quiet. secs is how long it takes to come back up
+  veil(v,secs=.8){veil=v?0:1;if(!a)return;const t=a.currentTime;for(const[g,x]of[[master,on?.9:0],[mOut,gain('music')]])if(g){g.gain.cancelScheduledValues(t);if(v)g.gain.setValueAtTime(0,t);else{g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(x,t+secs)}}},
   // starts a dance tune of so many seconds. quiet() ends it if you skip ahead
   tune(k,secs){if(!a||!on||!TUNE[k])return;this.quiet();show=a.createGain();show.gain.value=TUNEV;show.connect(lane('music'));showEnd=a.currentTime+secs+.2;bus=show;try{const q=AT['d_'+k]?'d_'+k:'t_'+k,n=AT[q]?.[1];if(n&&PACK.more.buf){for(let t=0;t<secs;t+=n)smp(q,{when:t,to:Math.min(n,secs-t+.1)});show.gain.setTargetAtTime(0,a.currentTime+secs-.12,.06);for(const o of said_)if(o.t+o.d>a.currentTime)hushTune(o.t,o.d)}else TUNE[k](Math.round(secs/BT))}finally{bus=null}},
   quiet(){if(show){const s=show;show=null;s.gain.setTargetAtTime(0,a.currentTime,.05);setTimeout(()=>s.disconnect(),500)}},
   // the faders. mix({music:40}) sets some of them, mix() reads them, and peaks() says how loud each one is right now for the little lights
-  desk:DESK,NORMAL,mixer(o){if(o){vols={...o};if(a){for(const c in lanes)lanes[c].gain.setTargetAtTime(gain(c),a.currentTime,.02);mOut?.gain.setTargetAtTime(gain('music'),a.currentTime,.02)}}return Object.fromEntries(DESK.map(c=>[c,vols[c]??NORMAL]))},
+  desk:DESK,NORMAL,mixer(o){if(o){vols={...o};if(a){for(const c in lanes)lanes[c].gain.setTargetAtTime(gain(c),a.currentTime,.02);mOut?.gain.setTargetAtTime(gain('music')*veil,a.currentTime,.02)}}return Object.fromEntries(DESK.map(c=>[c,vols[c]??NORMAL]))},
   peaks(){if(!a)return{};if(!meters){meters={};for(const c of DESK){const n=meters[c]=a.createAnalyser();n.fftSize=512;lane(c).connect(n)}}if(mOut&&!meters.on){mOut.connect(meters.music);meters.on=1}const d=new Uint8Array(512),r={};for(const c of DESK){meters[c].getByteTimeDomainData(d);let m=0;for(const v of d)m=Math.max(m,Math.abs(v-128));r[c]=m/128}return r},
-  set(v){on=v;if(master)master.gain.value=v?.9:0},
+  set(v){on=v;if(master)master.gain.value=v?.9*veil:0},
   // o: s the spin, q how good it was (0 weak to 3 great), k the kind of shot, x where, far if he hit it, n great shots in a row
   hit(o=1){if(typeof o==='number')o={s:'flat',q:o>1.5?3:2,far:o===1?1:0};const{s='flat',q=2,k='',x=0,far=0,n=0,mute=0}=o,v=(far?.40:.86)*(k==='serve'||k==='smash'?1.04:1);if(!mute&&!bus)give(far);
     const w=q&&(k==='serve'||k==='smash'&&q>1||k==='drop'||k==='lob')?k:k==='volley'&&(q===1||q===2)?(s==='slice'?'vols':'volf'):s+q;

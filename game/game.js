@@ -36,7 +36,7 @@ const HUE={green:'purple',red:'black',Green:'Purple',Red:'Black'},hue=t=>st.cb?S
 const paint2=()=>{M.tint(st.cb);TONES[st.cb?1:0].forEach((c,i)=>TONE[i]=c)},recolor=()=>{st.cb=st.cb?0:1;paint2();if(g.k&&g.map&&mapOn())g.mapper=chart(g.k);save()};
 const key4=()=>`<span class="key4">${[[3,'Great shot'],[2,'Safe'],[1,'Risky'],[0,'Usually misses']].map(([i,t])=>`<span><i style="background:rgb(${M.TINT[i]})"></i>${t}</span>`).join('')}</span>`,cbBtn=()=>`<button class="quiet" data-cb="1">${st.cb?'Back to the usual colors':'Colors hard to tell apart?'}<small>${st.cb?'The map is set for color blindness':'Set the map for color blindness'}</small></button>`;
 const buzz=p=>{try{window.Native?Native.buzz(p):navigator.vibrate?.(p)}catch{}};
-const BUILD='2027-01-02h',LINK=/*LINK*/'https://claude.ai/artifact/4eupfkP8733wBUug9ropDo';
+const BUILD='2027-01-02i',LINK=/*LINK*/'https://claude.ai/artifact/4eupfkP8733wBUug9ropDo';
 const starsOf=id=>st.stars[id]|0,total=()=>TOUR.reduce((a,s)=>a+starsOf(s.id),0),need2=k=>BONUS.find(b=>b[1]===k)?.[0]||0;
 const has=k=>k==='chip'||k==='beach'||(k in CREW?starsOf(k)>0:TOUR.some(s=>s.ven===k)?starsOf(TOUR.find(s=>s.ven===k).id)>0:total()>=need2(k));
 const opened=i=>i===0||starsOf(TOUR[i].id)>0||starsOf(TOUR[i-1].id)>0,stop1=()=>TOUR.find((s,i)=>opened(i)&&!starsOf(s.id))||TOUR.reduce((a,b)=>starsOf(b.id)<starsOf(a.id)?b:a);
@@ -601,7 +601,7 @@ const HOMETIME='day',SHOOTT=3.6,ORDER=[0,5,2,3,4];
 /* ---------- clockwork ---------- */
 const onSide=matchMedia('(orientation:landscape) and (max-height:480px) and (pointer:coarse)');
 // a point waits while a window is open over it. That's all the pause button does: it opens one
-const resting=()=>!!match&&!LAB&&!Rep.on&&!['home','final','result'].includes(g.phase),halted=()=>$('sheet').open&&resting();
+const resting=()=>!!match&&!LAB&&!Rep.on&&!['home','final','result'].includes(g.phase),halted=()=>($('sheet').open||Intro.on)&&resting();
 let heldAt='';
 function frame(n){requestAnimationFrame(frame);if(onSide.matches&&!LAB){last=n;return}if(halted()){last=n;if(heldAt!==sz){heldAt=sz;DT=RT=0;try{paint()}catch(e){console.error(e)}}return}heldAt=sz;const raw=n-last;let dt=Math.min(.05,raw/1000||0);last=n;RT=dt;if(StarCam.on&&!Rep.on)dt*=StarCam.speed(g);DT=dt;T+=dt;if(!P3())return;if(Rep.on){try{Rep.tick(dt,T);bad=0}catch(e){console.error(e);if(++bad>3){bad=0;Rep.stop()}}return}if(raw&&raw<400){const go=['in','out','fin'].includes(g.phase);if(go){msA=msA?lerp(msA,raw,.02):raw;msN++;if(raw>25)msL++}if(match&&(go||['intro','toss','aim','fault'].includes(g.phase)))World.pace(raw,!go)}step(dt);if(!Mixer.on){tunes();Snd.level(ph0())}try{paint();bad=0;if(poster>0&&!--poster)$('poster').classList.add('off')}catch(e){if(!bad++)console.error(e);if(bad===40)broken()}}
 // what the music does: the whole song all match long. Medium low in a rally, up on points that matter and between points, nearly gone under a conversation. The levels are LV in sound.js
@@ -947,7 +947,7 @@ function autoOn(sec){const b=$('side').querySelector('[data-auto]');if(!b)return
 function autoOff(){if(!(g.auto>0))return;g.auto=0;const b=$('side').querySelector('[data-auto]');b?.classList.remove('run');const n=b?.querySelector('.cnt');if(n)n.textContent=n.dataset.off||'';$('side').querySelector('.auto')?.remove();sz='';resize()}
 // it goes by the real clock, so ten seconds is ten seconds on a slow phone too
 function autoStep(){const b=$('side').querySelector('[data-auto]');if(!b||$('sheet').open)return autoOff();{const n=Math.ceil(g.auto),w=performance.now();g.auto-=Math.min(.5,Math.max(DT,(w-(g.autoT||w))/1000));g.autoT=w;const q=Math.ceil(g.auto);if(q<n&&q>0&&q<=3)Snd.play('three',{v:.30,rate:q===1?1.335:1})}b.classList.add('run');b.style.setProperty('--p',clamp(1-g.auto/g.auto0,0,1));{const n=b.querySelector('.cnt'),q=`${n?.dataset.off?'':'. '}Starts in ${Math.max(1,Math.ceil(g.auto))}`;if(n&&n.textContent!==q)n.textContent=q}if(g.auto<=0){g.auto=0;const m=match;b.click();if(match&&match!==m&&!lesson())match.auto=1}}
-for(const e of['pointerdown','keydown'])document.addEventListener(e,x=>{touched=true;if(g.auto>0&&!x.target.closest?.('[data-auto],[data-feel]'))autoOff()},true);
+for(const e of['pointerdown','keydown'])document.addEventListener(e,x=>{if(Intro.on)return;touched=true;if(g.auto>0&&!x.target.closest?.('[data-auto],[data-feel]'))autoOff()},true);
 /* ---------- the one thing to do next, for the Home Screen ---------- */
 function suggest(){
   const d=today(),L=st.live,n=fresh(),s=stop1(),c=CREW[s.id].name,k=starsOf(s.id);
@@ -1219,7 +1219,7 @@ function load3(){
   $('again').hidden=true;const add=()=>new Promise((ok,no)=>{if(window.World)return ok();const s=document.createElement('script');s.src='world.js'+(tries++?'?'+tries:'');s.onload=ok;s.onerror=()=>no(Error('court download failed'));document.head.append(s)});
   add().then(()=>document.fonts?.load('400 40px "Passion One"').catch(()=>{})).then(()=>{dress();return World.start(Art,$('gl'),$('stage').clientWidth,cv.clientHeight,st.ven,HOMETIME)}).then(()=>{
     $('gl').addEventListener('webglcontextlost',e=>{e.preventDefault();lost=setTimeout(broken,2500)});$('gl').addEventListener('webglcontextrestored',()=>{clearTimeout(lost);$('again').hidden=true;wait('');$('poster').classList.add('off');World.revive()});
-    ready3=Math.round(performance.now()/100)/10;Art.use3(World);sz='';resize();wait('');Snd.open();if(want){const m=want;want=null;m.mode?newMatch(m.mode,m.old):newMatch(m)}else hello()}).catch(e=>{console.error(e);broken()})}
+    ready3=Math.round(performance.now()/100)/10;Art.use3(World);sz='';resize();wait('');Snd.open();if(want){const m=want;want=null;m.mode?newMatch(m.mode,m.old):newMatch(m)}else Intro.then(hello)}).catch(e=>{console.error(e);broken()})}
 let lost;
 $('again').onclick=()=>{if(P3())return location.reload();if(tries>1&&window.World)return location.reload();wait('Walking out onto court');load3()};
 function venue(v){st.ven=v;save();Art.set(v);theme()}
@@ -1247,7 +1247,10 @@ let sz='';function resize(){
 const ro=new ResizeObserver(()=>resize());ro.observe($('stage').parentElement);ro.observe($('side'));
 let iw=innerWidth;addEventListener('resize',()=>{const n=innerWidth!==iw;iw=innerWidth;sz='';resize();if(n)side()});
 function boot(){
-  paint2();Art.init(cv);Art.set(st.ven,HOMETIME);resize();theme();muteUI();side();ui();hint('');requestAnimationFrame(frame);load3();
+  paint2();Art.init(cv);Art.set(st.ven,HOMETIME);resize();theme();muteUI();side();ui();hint('');
+  // in the app nobody has to tap anything before there's sound. A browser won't allow that
+  if(window.Native&&!LAB)Snd.wake();Intro.start(()=>st.mute||!st.music);document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Intro.on)Intro.then(()=>{if(resting()&&!$('sheet').open)sheet('pause')})});
+  requestAnimationFrame(frame);load3();
   if(LAB)return Lab.boot();shopOpen();
   {const q=Folks.site&&ticket();if(q&&Folks.me&&Folks.me.id!==q.id){Folks.sync();sheet('swap')}else if(q)walkIn(q).finally(()=>Folks.sync());else Folks.sync()}if(bell())ring();
   const m={learn:'lesson',daily:'daily',train:'train',spins:'spins'}[window.early];if(m&&!st.coached)newMatch(m);else wait('');

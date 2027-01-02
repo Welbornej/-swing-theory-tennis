@@ -24,6 +24,7 @@ One game, two homes: the website at https://play.swingtheorytennis.workers.dev a
 |---|---|
 | `game/cups.js` | Tournaments: the five cups, the Weekend Cup, who you meet and how strong they are. The server runs it too |
 | `game/drills.js`, `game/drills.json` | The 12 drills, the escape room, and the practice balls. `node tools/drills.cjs` collects new balls. **Run it after any change to how the game plays** (`tune.js`, `match.js`, `sim.js`, `phys.js`) |
+| `game/intro.js`, `app/intro/`, `tools/intro/` | The ten opening promos, only in the iPhone app. They play on a fresh start or after 30 minutes away. `tools/intro/edit.py` is the cut list and the words, `shots.py` and `gamefilm.py` are the camera work, `snd.py` the sound |
 | `game/gate.js`, `game/shop.js` | What's free, the March 11, 2027 founder date, the offers, and buying |
 | `game/modes.js`, `game/card.js` | The screens for tournaments and drills, share pictures, and one-ball links (`#pick=behind.12`) |
 | `game/level.js` | The one question before the first match (`ASKS`: tap an answer and the match starts), and the page where you pick any level, 2.0 to 7.0, and can stay on it. `playOn()` always ends on a court that plays |

@@ -27,5 +27,7 @@ F=sorted(os.path.relpath(os.path.join(r,f),o) for r,_,fs in os.walk(o) for f in 
 v=hashlib.sha256(b''.join(open(o+'/'+f,'rb').read() for f in F)).hexdigest()[:10];open(o+'/sw.js','w').write(open(B+'/site/sw.js').read().replace('/*V*/',v).replace('/*LIST*/[]',json.dumps(['/']+['/'+re.sub(r'\.html$','',f) for f in keep])))
 open(o+'/_headers','w').write("/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n  X-Frame-Options: DENY\n/life/*\n  Cache-Control: public, max-age=3600\n/img/*\n  Cache-Control: public, max-age=3600\n/stats\n  X-Robots-Tag: noindex\n")
 a=B+'/app/www';os.makedirs(B+'/app',exist_ok=True);fill(a,H,json.dumps(H+'/'),True)
+# the opening films are only in the app
+if os.path.isdir(B+'/app/intro'):shutil.copytree(B+'/app/intro',a+'/intro',dirs_exist_ok=True)
 if os.path.exists(B+'/app/native.js'):shutil.copy(B+'/app/native.js',a)
 print('version',v,len(F),'files',sum(os.path.getsize(o+'/'+f) for f in F)//1024,'KB')
