@@ -121,7 +121,7 @@ def song(who):
                 for i in z.namelist():
                     g=os.path.basename(i)
                     if g and '..' not in g and len(z.read(i))<3e7:save(f'songs/{n}-{g}',z.read(i))
-                M['stems/'+n]=h;save('made.json',json.dumps(M).encode());print('  taken apart:',n,[os.path.basename(i) for i in z.namelist()]),flush=True)
+                M['stems/'+n]=h;save('made.json',json.dumps(M).encode());print('  taken apart:',n,[os.path.basename(i) for i in z.namelist()],flush=True)
         except No as e:print('  NOT done:',n,'|',e,flush=True)
 if __name__=='__main__':
     what=sys.argv[1];who=[w for w in sys.argv[2:]] or list(V)
