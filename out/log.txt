@@ -1,0 +1,3 @@
+credits left: 291
+  done: tag 20 letters, charged 8
+credits left: 291 | this run used 0
